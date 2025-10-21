@@ -2,9 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { type SavedPatent } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2 } from "lucide-react";
-import { Link } from "wouter";
+import { AppHeader } from "@/components/AppHeader";
+import { Calendar, TrendingUp, FileText, Loader2 } from "lucide-react";
 
 export default function Dashboard() {
   const { data: patents, isLoading, error } = useQuery<SavedPatent[]>({
@@ -14,19 +13,7 @@ export default function Dashboard() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-lg">
-                <Lightbulb className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold">Patent Dashboard</h1>
-                <p className="text-sm text-muted-foreground">Your Saved Patent Ideas</p>
-              </div>
-            </div>
-          </div>
-        </header>
+        <AppHeader />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center min-h-[400px]" data-testid="container-loading-dashboard">
@@ -43,19 +30,7 @@ export default function Dashboard() {
   if (error) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-lg">
-                <Lightbulb className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold">Patent Dashboard</h1>
-                <p className="text-sm text-muted-foreground">Your Saved Patent Ideas</p>
-              </div>
-            </div>
-          </div>
-        </header>
+        <AppHeader />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Card className="border-destructive" data-testid="container-error-dashboard">
@@ -63,14 +38,6 @@ export default function Dashboard() {
               <CardTitle className="text-destructive">Error Loading Patents</CardTitle>
               <CardDescription>Failed to load your saved patents. Please try again.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <Link href="/">
-                <Button>
-                  <Lightbulb className="mr-2 h-4 w-4" />
-                  Generate New Patents
-                </Button>
-              </Link>
-            </CardContent>
           </Card>
         </main>
       </div>
@@ -94,27 +61,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-lg">
-                <Lightbulb className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold" data-testid="text-dashboard-title">Patent Dashboard</h1>
-                <p className="text-sm text-muted-foreground">Your Saved Patent Ideas</p>
-              </div>
-            </div>
-            <Link href="/">
-              <Button data-testid="button-new-patent">
-                <Lightbulb className="mr-2 h-4 w-4" />
-                Generate New
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {!patents || patents.length === 0 ? (

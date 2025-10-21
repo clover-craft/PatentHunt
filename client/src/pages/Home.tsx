@@ -6,11 +6,9 @@ import { PatentGeneratorForm } from "@/components/PatentGeneratorForm";
 import { PatentResults } from "@/components/PatentResults";
 import { LoadingState } from "@/components/LoadingState";
 import { EmptyState } from "@/components/EmptyState";
+import { AppHeader } from "@/components/AppHeader";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Lightbulb, LayoutDashboard } from "lucide-react";
-import { Link } from "wouter";
 
 export default function Home() {
   const [generatedIdeas, setGeneratedIdeas] = useState<PatentIdea[] | null>(null);
@@ -18,7 +16,7 @@ export default function Home() {
 
   const generateMutation = useMutation({
     mutationFn: async (data: PatentGenerationRequest) => {
-      const result = await apiRequest<{ ideas: PatentIdea[] }>("POST", "/api/generate", data);
+      const result = await apiRequest("/api/generate", "POST", data) as { ideas: PatentIdea[] };
       return result;
     },
     onSuccess: (data) => {
@@ -213,27 +211,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-lg">
-                <Lightbulb className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold" data-testid="text-app-title">Patent Idea Generator</h1>
-                <p className="text-sm text-muted-foreground">AI-Powered IP Discovery Tool</p>
-              </div>
-            </div>
-            <Link href="/dashboard">
-              <Button variant="outline" data-testid="button-view-dashboard">
-                <LayoutDashboard className="mr-2 h-4 w-4" />
-                View Dashboard
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {generateMutation.isPending ? (

@@ -1,13 +1,112 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { patentGenerationRequestSchema, savedPatentSchema } from "@shared/schema";
+import { patentGenerationRequestSchema, savedPatentSchema, insertUserSchema } from "@shared/schema";
 import { generatePatentIdeas } from "./openai";
 import { randomUUID } from "crypto";
+import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./auth";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  app.post("/api/generate", async (req, res) => {
+  // Session middleware
+  app.use(getSession());
+
+  // Auth routes
+  app.post("/api/auth/signup", async (req, res) => {
     try {
+      const { username, password } = insertUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        res.status(400).json({ error: "Username already exists" });
+        return;
+      }
+
+      // Hash password and create user
+      const hashedPassword = await hashPassword(password);
+      const user = await storage.createUser({ username, password: hashedPassword });
+
+      // Set session
+      (req.session as any).userId = user.id;
+
+      res.json({ id: user.id, username: user.username });
+    } catch (error) {
+      console.error("Error in /api/auth/signup:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors[0].message });
+      } else if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to create account" });
+      }
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = insertUserSchema.parse(req.body);
+      
+      // Find user
+      const user = await storage.getUserByUsername(username);
+      if (!user) {
+        res.status(401).json({ error: "Invalid username or password" });
+        return;
+      }
+
+      // Verify password
+      const isValid = await verifyPassword(password, user.password);
+      if (!isValid) {
+        res.status(401).json({ error: "Invalid username or password" });
+        return;
+      }
+
+      // Set session
+      (req.session as any).userId = user.id;
+
+      res.json({ id: user.id, username: user.username });
+    } catch (error) {
+      console.error("Error in /api/auth/login:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors[0].message });
+      } else if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to log in" });
+      }
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("Error destroying session:", err);
+        res.status(500).json({ error: "Failed to log out" });
+        return;
+      }
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
+  app.get("/api/auth/user", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
+      res.json({ id: user.id, username: user.username });
+    } catch (error) {
+      console.error("Error in /api/auth/user:", error);
+      res.status(500).json({ error: "Failed to fetch user" });
+    }
+  });
+
+  // Protected patent routes
+  app.post("/api/generate", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
       const validatedData = patentGenerationRequestSchema.parse(req.body);
       
       const ideas = await generatePatentIdeas(
@@ -24,7 +123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ideas,
       };
 
-      await storage.savePatent(savedPatent);
+      await storage.savePatent(savedPatent, userId);
 
       res.json({ ideas });
     } catch (error) {
@@ -41,9 +140,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/patents", async (req, res) => {
+  app.get("/api/patents", isAuthenticated, async (req, res) => {
     try {
-      const patents = await storage.getPatents();
+      const userId = (req.session as any).userId;
+      const patents = await storage.getPatents(userId);
       res.json(patents);
     } catch (error) {
       console.error("Error in /api/patents:", error);
@@ -65,10 +165,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/patents/save", async (req, res) => {
+  app.post("/api/patents/save", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.session as any).userId;
       const validatedData = savedPatentSchema.parse(req.body);
-      const savedPatent = await storage.savePatent(validatedData);
+      const savedPatent = await storage.savePatent(validatedData, userId);
       res.json(savedPatent);
     } catch (error) {
       console.error("Error in /api/patents/save:", error);
