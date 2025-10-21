@@ -1,13 +1,36 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, jsonb, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, jsonb, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
 });
+
+export const patents = pgTable("patents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  generatedAt: timestamp("generated_at").notNull().defaultNow(),
+  industry: text("industry").notNull(),
+  subdomain: text("subdomain").notNull(),
+  problem: text("problem").notNull(),
+  numIdeas: integer("num_ideas").notNull(),
+  ideas: jsonb("ideas").notNull(),
+});
+
+export const usersRelations = relations(users, ({ many }) => ({
+  patents: many(patents),
+}));
+
+export const patentsRelations = relations(patents, ({ one }) => ({
+  user: one(users, {
+    fields: [patents.userId],
+    references: [users.id],
+  }),
+}));
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,

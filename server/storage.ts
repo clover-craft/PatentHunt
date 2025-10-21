@@ -1,56 +1,103 @@
-import { type User, type InsertUser, type SavedPatent } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { users, patents, type User, type InsertUser, type SavedPatent, type PatentIdea } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  savePatent(patent: SavedPatent): Promise<SavedPatent>;
-  getPatents(): Promise<SavedPatent[]>;
+  savePatent(patent: SavedPatent, userId?: string): Promise<SavedPatent>;
+  getPatents(userId?: string): Promise<SavedPatent[]>;
   getPatentById(id: string): Promise<SavedPatent | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private patents: Map<string, SavedPatent>;
-
-  constructor() {
-    this.users = new Map();
-    this.patents = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
-  async savePatent(patent: SavedPatent): Promise<SavedPatent> {
-    this.patents.set(patent.id, patent);
-    return patent;
+  async savePatent(patent: SavedPatent, userId?: string): Promise<SavedPatent> {
+    const [savedPatent] = await db
+      .insert(patents)
+      .values({
+        id: patent.id,
+        userId: userId || null,
+        generatedAt: new Date(patent.generatedAt),
+        industry: patent.request.industry,
+        subdomain: patent.request.subdomain,
+        problem: patent.request.problem,
+        numIdeas: patent.request.numIdeas,
+        ideas: patent.ideas as any,
+      })
+      .returning();
+
+    return {
+      id: savedPatent.id,
+      generatedAt: savedPatent.generatedAt.toISOString(),
+      request: {
+        industry: savedPatent.industry,
+        subdomain: savedPatent.subdomain,
+        problem: savedPatent.problem,
+        numIdeas: savedPatent.numIdeas,
+      },
+      ideas: savedPatent.ideas as PatentIdea[],
+    };
   }
 
-  async getPatents(): Promise<SavedPatent[]> {
-    return Array.from(this.patents.values()).sort((a, b) => 
-      new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime()
-    );
+  async getPatents(userId?: string): Promise<SavedPatent[]> {
+    const query = userId 
+      ? db.select().from(patents).where(eq(patents.userId, userId)).orderBy(desc(patents.generatedAt))
+      : db.select().from(patents).orderBy(desc(patents.generatedAt));
+    
+    const patentRecords = await query;
+    
+    return patentRecords.map(p => ({
+      id: p.id,
+      generatedAt: p.generatedAt.toISOString(),
+      request: {
+        industry: p.industry,
+        subdomain: p.subdomain,
+        problem: p.problem,
+        numIdeas: p.numIdeas,
+      },
+      ideas: p.ideas as PatentIdea[],
+    }));
   }
 
   async getPatentById(id: string): Promise<SavedPatent | undefined> {
-    return this.patents.get(id);
+    const [patent] = await db.select().from(patents).where(eq(patents.id, id));
+    
+    if (!patent) {
+      return undefined;
+    }
+
+    return {
+      id: patent.id,
+      generatedAt: patent.generatedAt.toISOString(),
+      request: {
+        industry: patent.industry,
+        subdomain: patent.subdomain,
+        problem: patent.problem,
+        numIdeas: patent.numIdeas,
+      },
+      ideas: patent.ideas as PatentIdea[],
+    };
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
