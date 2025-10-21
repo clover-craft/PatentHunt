@@ -2,13 +2,54 @@ import { useQuery } from "@tanstack/react-query";
 import { type SavedPatent } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
-import { Calendar, TrendingUp, FileText, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Calendar, TrendingUp, FileText, Loader2, Share2, ExternalLink, Lightbulb } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Dashboard() {
+  const { toast } = useToast();
   const { data: patents, isLoading, error } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
   });
+
+  const getShareToken = async (patentId: string): Promise<string | null> => {
+    try {
+      const response = await apiRequest("POST", `/api/patents/${patentId}/share`);
+      const data = await response.json() as { shareToken: string };
+      return data.shareToken;
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const handleSharePatent = async (patentId: string) => {
+    try {
+      const shareToken = await getShareToken(patentId);
+      if (!shareToken) {
+        throw new Error("Failed to generate share token");
+      }
+      
+      // Create shareable URL with token
+      const shareUrl = `${window.location.origin}/patents/shared/${shareToken}`;
+      
+      // Copy to clipboard
+      await navigator.clipboard.writeText(shareUrl);
+      
+      toast({
+        title: "Link Copied!",
+        description: "Shareable link copied to clipboard",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate share link",
+        variant: "destructive",
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -163,6 +204,24 @@ export default function Dashboard() {
                             Idea {idx + 1}: {idea.scores.novelty}/10
                           </Badge>
                         ))}
+                      </div>
+
+                      <div className="flex gap-2 pt-3">
+                        <Link href={`/patents/${patent.id}`} className="flex-1">
+                          <Button variant="outline" className="w-full" data-testid={`button-view-patent-${patent.id}`}>
+                            <ExternalLink className="mr-2 h-4 w-4" />
+                            View Details
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="default"
+                          className="flex-1"
+                          onClick={() => handleSharePatent(patent.id)}
+                          data-testid={`button-share-patent-${patent.id}`}
+                        >
+                          <Share2 className="mr-2 h-4 w-4" />
+                          Share Link
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>

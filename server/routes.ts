@@ -151,13 +151,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/patents/:id", async (req, res) => {
+  // Generate share token for a patent (protected)
+  app.post("/api/patents/:id/share", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.session as any).userId;
       const patent = await storage.getPatentById(req.params.id);
+      
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
         return;
       }
+
+      // Verify ownership: check if the patent belongs to the requesting user
+      const userPatents = await storage.getPatents(userId);
+      const isOwner = userPatents.some(p => p.id === req.params.id);
+      
+      if (!isOwner) {
+        res.status(403).json({ error: "You don't have permission to share this patent" });
+        return;
+      }
+
+      // If patent already has a share token, return it
+      if (patent.shareToken) {
+        res.json({ shareToken: patent.shareToken });
+        return;
+      }
+
+      // Generate new share token
+      const shareToken = await storage.generateShareToken(req.params.id);
+      res.json({ shareToken });
+    } catch (error) {
+      console.error("Error in /api/patents/:id/share:", error);
+      res.status(500).json({ error: "Failed to generate share link" });
+    }
+  });
+
+  // Get patent by share token (public)
+  app.get("/api/patents/shared/:shareToken", async (req, res) => {
+    try {
+      const patent = await storage.getPatentByShareToken(req.params.shareToken);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+      res.json(patent);
+    } catch (error) {
+      console.error("Error in /api/patents/shared/:shareToken:", error);
+      res.status(500).json({ error: "Failed to fetch patent" });
+    }
+  });
+
+  // Get patent by ID (protected - only for owner)
+  app.get("/api/patents/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const patent = await storage.getPatentById(req.params.id);
+      
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Verify ownership: check if the patent belongs to the requesting user
+      const userPatents = await storage.getPatents(userId);
+      const isOwner = userPatents.some(p => p.id === req.params.id);
+      
+      if (!isOwner) {
+        res.status(403).json({ error: "You don't have permission to access this patent" });
+        return;
+      }
+
       res.json(patent);
     } catch (error) {
       console.error("Error in /api/patents/:id:", error);

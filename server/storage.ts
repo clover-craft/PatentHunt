@@ -10,6 +10,8 @@ export interface IStorage {
   savePatent(patent: SavedPatent, userId?: string): Promise<SavedPatent>;
   getPatents(userId?: string): Promise<SavedPatent[]>;
   getPatentById(id: string): Promise<SavedPatent | undefined>;
+  generateShareToken(patentId: string): Promise<string>;
+  getPatentByShareToken(shareToken: string): Promise<SavedPatent | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -96,6 +98,41 @@ export class DatabaseStorage implements IStorage {
         numIdeas: patent.numIdeas,
       },
       ideas: patent.ideas as PatentIdea[],
+      shareToken: patent.shareToken,
+    };
+  }
+
+  async generateShareToken(patentId: string): Promise<string> {
+    // Generate a cryptographically secure token (32 bytes = 43 characters base64url)
+    const { randomBytes } = await import('crypto');
+    const shareToken = randomBytes(32).toString('base64url');
+    
+    await db
+      .update(patents)
+      .set({ shareToken })
+      .where(eq(patents.id, patentId));
+    
+    return shareToken;
+  }
+
+  async getPatentByShareToken(shareToken: string): Promise<SavedPatent | undefined> {
+    const [patent] = await db.select().from(patents).where(eq(patents.shareToken, shareToken));
+    
+    if (!patent) {
+      return undefined;
+    }
+
+    return {
+      id: patent.id,
+      generatedAt: patent.generatedAt.toISOString(),
+      request: {
+        industry: patent.industry,
+        subdomain: patent.subdomain,
+        problem: patent.problem,
+        numIdeas: patent.numIdeas,
+      },
+      ideas: patent.ideas as PatentIdea[],
+      shareToken: patent.shareToken,
     };
   }
 }

@@ -16,8 +16,8 @@ export default function Home() {
 
   const generateMutation = useMutation({
     mutationFn: async (data: PatentGenerationRequest) => {
-      const result = await apiRequest("/api/generate", "POST", data) as { ideas: PatentIdea[] };
-      return result;
+      const result = await apiRequest("POST", "/api/generate", data);
+      return await result.json() as { ideas: PatentIdea[] };
     },
     onSuccess: (data) => {
       setGeneratedIdeas(data.ideas);

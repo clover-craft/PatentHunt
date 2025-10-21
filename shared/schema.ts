@@ -29,6 +29,7 @@ export const patents = pgTable("patents", {
   problem: text("problem").notNull(),
   numIdeas: integer("num_ideas").notNull(),
   ideas: jsonb("ideas").notNull(),
+  shareToken: varchar("share_token").unique(),
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
@@ -88,6 +89,7 @@ export const savedPatentSchema = z.object({
   generatedAt: z.string(),
   request: patentGenerationRequestSchema,
   ideas: z.array(patentIdeaSchema),
+  shareToken: z.string().nullable().optional(),
 });
 
 export type PatentClaim = z.infer<typeof patentClaimSchema>;
