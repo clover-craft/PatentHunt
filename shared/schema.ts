@@ -20,6 +20,19 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
 });
 
+export const inventorProfiles = pgTable("inventor_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  inventorName: text("inventor_name").notNull(),
+  residence: text("residence").notNull(),
+  correspondenceAddress: text("correspondence_address").notNull(),
+  email: text("email"),
+  phone: text("phone"),
+  entityStatus: varchar("entity_status", { enum: ["individual", "small", "micro"] }).notNull().default("individual"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const patents = pgTable("patents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id),
@@ -32,8 +45,19 @@ export const patents = pgTable("patents", {
   shareToken: varchar("share_token").unique(),
 });
 
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
   patents: many(patents),
+  inventorProfile: one(inventorProfiles, {
+    fields: [users.id],
+    references: [inventorProfiles.userId],
+  }),
+}));
+
+export const inventorProfilesRelations = relations(inventorProfiles, ({ one }) => ({
+  user: one(users, {
+    fields: [inventorProfiles.userId],
+    references: [users.id],
+  }),
 }));
 
 export const patentsRelations = relations(patents, ({ one }) => ({
@@ -50,6 +74,19 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export const insertInventorProfileSchema = createInsertSchema(inventorProfiles).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateInventorProfileSchema = insertInventorProfileSchema.partial();
+
+export type InsertInventorProfile = z.infer<typeof insertInventorProfileSchema>;
+export type UpdateInventorProfile = z.infer<typeof updateInventorProfileSchema>;
+export type InventorProfile = typeof inventorProfiles.$inferSelect;
 
 export const patentClaimSchema = z.object({
   method: z.string(),

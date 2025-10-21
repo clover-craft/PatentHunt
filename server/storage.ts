@@ -1,4 +1,15 @@
-import { users, patents, type User, type InsertUser, type SavedPatent, type PatentIdea } from "@shared/schema";
+import { 
+  users, 
+  patents, 
+  inventorProfiles,
+  type User, 
+  type InsertUser, 
+  type SavedPatent, 
+  type PatentIdea,
+  type InventorProfile,
+  type InsertInventorProfile,
+  type UpdateInventorProfile,
+} from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -12,6 +23,10 @@ export interface IStorage {
   getPatentById(id: string): Promise<SavedPatent | undefined>;
   generateShareToken(patentId: string): Promise<string>;
   getPatentByShareToken(shareToken: string): Promise<SavedPatent | undefined>;
+  
+  getInventorProfile(userId: string): Promise<InventorProfile | undefined>;
+  createInventorProfile(profile: InsertInventorProfile, userId: string): Promise<InventorProfile>;
+  updateInventorProfile(profile: UpdateInventorProfile, userId: string): Promise<InventorProfile | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -134,6 +149,40 @@ export class DatabaseStorage implements IStorage {
       ideas: patent.ideas as PatentIdea[],
       shareToken: patent.shareToken,
     };
+  }
+
+  async getInventorProfile(userId: string): Promise<InventorProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(inventorProfiles)
+      .where(eq(inventorProfiles.userId, userId));
+    
+    return profile || undefined;
+  }
+
+  async createInventorProfile(profile: InsertInventorProfile, userId: string): Promise<InventorProfile> {
+    const [created] = await db
+      .insert(inventorProfiles)
+      .values({
+        ...profile,
+        userId,
+      })
+      .returning();
+    
+    return created;
+  }
+
+  async updateInventorProfile(profile: UpdateInventorProfile, userId: string): Promise<InventorProfile | undefined> {
+    const [updated] = await db
+      .update(inventorProfiles)
+      .set({
+        ...profile,
+        updatedAt: new Date(),
+      })
+      .where(eq(inventorProfiles.userId, userId))
+      .returning();
+    
+    return updated || undefined;
   }
 }
 
