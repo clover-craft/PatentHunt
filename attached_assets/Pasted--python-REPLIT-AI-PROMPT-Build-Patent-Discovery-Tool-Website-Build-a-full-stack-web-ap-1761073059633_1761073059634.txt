@@ -1,0 +1,133 @@
+```python
+"""
+REPLIT AI PROMPT: Build Patent Discovery Tool Website
+"""
+
+Build a **full-stack web application** on Replit that implements the **Master Patent Template** as an **interactive patent discovery tool**. Users input industry/problem → AI generates **5 novel, defensible patent ideas** with claims, scores, and next steps.
+
+## TECH STACK (MANDATORY):
+- **Frontend**: React.js + Tailwind CSS
+- **Backend**: Node.js + Express
+- **AI**: Integrate **Grok API** (xAI) or **OpenAI GPT-4** for idea generation
+- **Database**: SQLite (store user sessions, generated patents)
+- **Deployment**: Replit built-in hosting
+
+## CORE FEATURES:
+
+### 1. **INPUT FORM** (Homepage)
+```
+[Industry: text input] e.g., "shoelace technology"
+[Subdomain: text] e.g., "fastening systems"  
+[Problem: textarea] e.g., "laces untie during running"
+[Num Ideas: dropdown 1-5]
+[Generate Patents] → LOADING SPINNER
+```
+
+### 2. **AI GENERATION ENGINE**
+- POST `/generate` → Sends **exact template prompt** to Grok/OpenAI
+- Template stored in `prompts/master-patent.txt`
+- Returns JSON: `{ideas: [{id, desc, claims, scores, gaps, risks, next}]}`
+
+### 3. **RESULTS DASHBOARD**
+**Card Layout (5 cards)**:
+```
+IDEA #1: [10-word title]
+PROBLEM: [Current gap + metric]
+SOLUTION: [Core innovation] 
+MARKET: $[XM] opportunity
+
+CLAIMS:
+• Method: [exact text]
+• Device: [exact text]
+
+SCORES: Novelty 9/10 | Defensibility 8/10 | Value $5M
+PRIOR ART GAPS: [3 bullets]
+ROI: 40% cost reduction
+RISKS: [3 bullets]
+NEXT: [3 steps]
+
+[DOWNLOAD PDF] [SAVE TO DB] [SHARE LINK]
+```
+
+### 4. **PATENT VALIDATOR**
+- Button: "Check Prior Art" → Mock USPTO search (Google Patents API)
+- Returns: "Green: Novel" or "Red: Pivot Needed"
+
+### 5. **USER DASHBOARD**
+- Saved patents (SQLite)
+- Export: PDF/CSV
+- Analytics: "Your 12 ideas = $25M potential"
+
+## DATABASE SCHEMA:
+```sql
+users (id, email)
+patents (id, user_id, industry, idea_json, created_at, status)
+```
+
+## API ENDPOINTS:
+```
+POST /generate → {ideas: Array}
+GET /patents/:user → Array
+POST /save → {patent_id}
+```
+
+## UI REQUIREMENTS:
+- **Clean Design**: White cards, green "Novel" badges, red "Risk" warnings
+- **Responsive**: Mobile-first
+- **Loading States**: "AI Thinking..." spinner
+- **PDF Export**: jsPDF library
+
+## FILES TO CREATE:
+```
+├── server.js          # Express + AI API
+├── prompts/master-patent.txt
+├── client/
+│   ├── App.jsx
+│   ├── components/
+│   │   ├── InputForm.jsx
+│   │   ├── PatentCard.jsx
+│   │   └── Dashboard.jsx
+├── database.sql
+└── package.json
+```
+
+## INTEGRATION CODE (PASTE THIS):
+```javascript
+// In server.js - Grok API call
+const response = await openai.chat.completions.create({
+  model: "gpt-4",
+  messages: [{role: "user", content: fullPrompt}]
+});
+```
+
+## SUCCESS CRITERIA:
+1. User types "shoelaces" → 30s → 5 patent cards render
+2. Each card: Claims + Scores + $ Value
+3. PDF download works
+4. Mobile responsive
+5. No errors in console
+
+## DEPLOYMENT:
+- Run `npm install` 
+- Click **Run** → Site live at `your-repl.replit.app`
+
+## BONUS FEATURES (IF TIME):
+- Shareable links (`/patent/abc123`)
+- Email results
+- USPTO API integration
+
+**START CODING NOW. DELIVER WORKING SITE IN 2 HOURS.**
+**TEST: Generate 3 shoelace patents → Download PDFs.**
+
+POST THIS EXACT PROMPT TO REPLIT AI → IT BUILDS EVERYTHING.
+```
+
+---
+
+**TO USE:**
+1. Copy-paste **entire prompt** into Replit AI chat
+2. Click **"Generate Project"** 
+3. **Run** → Website live instantly
+4. Test: Input "shoelace technology" → Get 5 patents
+
+**RESULT:** Professional patent tool ready for clients in **2 hours**.
