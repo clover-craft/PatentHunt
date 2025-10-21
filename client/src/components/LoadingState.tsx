@@ -1,14 +1,45 @@
-import { Loader2, Lightbulb, FileText, Shield, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Loader2, Lightbulb, FileText, Shield, TrendingUp, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export function LoadingState() {
+  const [progress, setProgress] = useState(0);
+  const [timeRemaining, setTimeRemaining] = useState(30);
+  
   const loadingSteps = [
     { icon: Lightbulb, label: "Analyzing industry landscape", delay: "delay-0" },
     { icon: FileText, label: "Generating patent claims", delay: "delay-100" },
     { icon: Shield, label: "Evaluating patentability", delay: "delay-200" },
     { icon: TrendingUp, label: "Calculating market value", delay: "delay-300" },
   ];
+
+  useEffect(() => {
+    const totalTime = 30000;
+    const interval = 100;
+    const increment = (interval / totalTime) * 100;
+    
+    const timer = setInterval(() => {
+      setProgress((prev) => {
+        const next = prev + increment;
+        if (next >= 95) {
+          return 95;
+        }
+        return next;
+      });
+      
+      setTimeRemaining((prev) => {
+        const next = prev - (interval / 1000);
+        if (next <= 1) {
+          return 1;
+        }
+        return next;
+      });
+    }, interval);
+
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="space-y-8" data-testid="container-loading">
@@ -25,6 +56,25 @@ export function LoadingState() {
           <h3 className="text-2xl font-bold">AI Analyzing Your Problem</h3>
           <p className="text-muted-foreground">
             Generating comprehensive patent concepts with claims, scores, and market analysis...
+          </p>
+        </div>
+        
+        <div className="max-w-md mx-auto space-y-3 pt-4">
+          <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span>Estimated time remaining</span>
+            </div>
+            <span className="font-semibold text-primary" data-testid="text-time-remaining">
+              ~{Math.ceil(timeRemaining)}s
+            </span>
+          </div>
+          <Progress value={progress} className="h-2" data-testid="progress-generation" />
+          <p className="text-xs text-muted-foreground text-center">
+            {progress < 25 && "Analyzing industry patterns and prior art..."}
+            {progress >= 25 && progress < 50 && "Generating innovative patent concepts..."}
+            {progress >= 50 && progress < 75 && "Evaluating patentability and defensibility..."}
+            {progress >= 75 && "Finalizing market analysis and scores..."}
           </p>
         </div>
       </div>

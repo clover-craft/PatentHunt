@@ -94,7 +94,7 @@ export default function Login() {
             </div>
           </div>
           <h1 className="text-3xl font-bold" data-testid="text-login-title">
-            Patent Idea Generator
+            patenthunt.ai
           </h1>
           <p className="text-muted-foreground">
             Transform industry problems into defensible patents

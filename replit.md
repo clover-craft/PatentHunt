@@ -1,4 +1,4 @@
-# Patent Idea Generator
+# patenthunt.ai
 
 ## Overview
 

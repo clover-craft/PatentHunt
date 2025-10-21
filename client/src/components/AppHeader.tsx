@@ -44,10 +44,10 @@ export function AppHeader() {
             </div>
             <div>
               <h1 className="text-2xl font-bold" data-testid="text-app-title">
-                {isDashboardPage ? "Patent Dashboard" : "Patent Idea Generator"}
+                patenthunt.ai
               </h1>
               <p className="text-sm text-muted-foreground">
-                {isDashboardPage ? "Your Saved Patent Ideas" : "AI-Powered IP Discovery Tool"}
+                {isDashboardPage ? "Your Saved Patent Ideas" : "AI-Powered Patent Discovery"}
               </p>
             </div>
           </div>
