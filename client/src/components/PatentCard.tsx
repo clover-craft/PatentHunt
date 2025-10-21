@@ -1,0 +1,225 @@
+import { type PatentIdea } from "@shared/schema";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { 
+  Shield, 
+  TrendingUp, 
+  FileText, 
+  Download, 
+  CheckCircle2, 
+  AlertCircle,
+  Lightbulb,
+  ChevronDown,
+  ChevronUp
+} from "lucide-react";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+interface PatentCardProps {
+  idea: PatentIdea;
+  index: number;
+  onDownloadPDF?: (idea: PatentIdea) => void;
+}
+
+export function PatentCard({ idea, index, onDownloadPDF }: PatentCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  
+  const getNoveltyColor = (score: number) => {
+    if (score >= 7) return "bg-secondary text-secondary-foreground";
+    if (score >= 5) return "bg-accent text-accent-foreground";
+    return "bg-destructive text-destructive-foreground";
+  };
+
+  const getNoveltyIcon = (score: number) => {
+    if (score >= 7) return <CheckCircle2 className="h-3.5 w-3.5" />;
+    return <AlertCircle className="h-3.5 w-3.5" />;
+  };
+
+  return (
+    <Card 
+      className="hover-elevate transition-all duration-200" 
+      data-testid={`card-patent-${idea.id}`}
+    >
+      <CardHeader className="space-y-3 pb-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-xs font-semibold px-2 py-1">
+              IDEA #{index + 1}
+            </Badge>
+            <Badge className={cn("text-xs font-semibold px-2 py-1 flex items-center gap-1", getNoveltyColor(idea.scores.novelty))}>
+              {getNoveltyIcon(idea.scores.novelty)}
+              {idea.scores.novelty >= 7 ? "Novel" : idea.scores.novelty >= 5 ? "Review" : "Pivot"}
+            </Badge>
+          </div>
+          <Badge className="bg-accent text-accent-foreground text-xs font-semibold px-2 py-1 whitespace-nowrap">
+            {idea.scores.marketValue}
+          </Badge>
+        </div>
+        
+        <h3 className="text-xl font-bold leading-tight" data-testid={`text-title-${idea.id}`}>
+          {idea.title}
+        </h3>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        <div className="space-y-2">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Problem</p>
+              <p className="text-sm leading-relaxed">{idea.problem}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-start gap-2">
+            <Lightbulb className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Solution</p>
+              <p className="text-sm leading-relaxed font-medium">{idea.solution}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-start gap-2">
+            <TrendingUp className="h-4 w-4 mt-0.5 text-accent shrink-0" />
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Market Opportunity</p>
+              <p className="text-sm leading-relaxed">{idea.marketOpportunity}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t pt-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-muted-foreground" />
+            <h4 className="text-sm font-semibold uppercase tracking-wide">Patent Claims</h4>
+          </div>
+          <div className="space-y-2 pl-6">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-muted-foreground">Method Claim:</p>
+              <p className="text-sm leading-relaxed">{idea.claims.method}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-muted-foreground">Device Claim:</p>
+              <p className="text-sm leading-relaxed">{idea.claims.device}</p>
+            </div>
+            {idea.claims.system && (
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-muted-foreground">System Claim:</p>
+                <p className="text-sm leading-relaxed">{idea.claims.system}</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="border-t pt-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <Shield className="h-4 w-4 text-muted-foreground" />
+            <h4 className="text-sm font-semibold uppercase tracking-wide">Scores</h4>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground font-medium">Novelty</p>
+              <p className="text-2xl font-bold" data-testid={`score-novelty-${idea.id}`}>
+                {idea.scores.novelty}/10
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground font-medium">Defensibility</p>
+              <p className="text-2xl font-bold" data-testid={`score-defensibility-${idea.id}`}>
+                {idea.scores.defensibility}/10
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground font-medium">Market Value</p>
+              <p className="text-lg font-bold" data-testid={`score-marketvalue-${idea.id}`}>
+                {idea.scores.marketValue}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {isExpanded && (
+          <>
+            <div className="border-t pt-4 space-y-3">
+              <h4 className="text-sm font-semibold uppercase tracking-wide">Prior Art Gaps</h4>
+              <ul className="space-y-2 pl-4">
+                {idea.priorArtGaps.map((gap, idx) => (
+                  <li key={idx} className="text-sm leading-relaxed flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
+                    <span>{gap}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {idea.roi && (
+              <div className="border-t pt-4 space-y-2">
+                <h4 className="text-sm font-semibold uppercase tracking-wide">ROI Estimate</h4>
+                <p className="text-sm font-medium text-secondary">{idea.roi}</p>
+              </div>
+            )}
+
+            <div className="border-t pt-4 space-y-3">
+              <h4 className="text-sm font-semibold uppercase tracking-wide">Risks</h4>
+              <ul className="space-y-2 pl-4">
+                {idea.risks.map((risk, idx) => (
+                  <li key={idx} className="text-sm leading-relaxed flex items-start gap-2">
+                    <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                    <span>{risk}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="border-t pt-4 space-y-3">
+              <h4 className="text-sm font-semibold uppercase tracking-wide">Next Steps</h4>
+              <ol className="space-y-2 pl-4 list-decimal list-inside">
+                {idea.nextSteps.map((step, idx) => (
+                  <li key={idx} className="text-sm leading-relaxed">{step}</li>
+                ))}
+              </ol>
+            </div>
+          </>
+        )}
+      </CardContent>
+
+      <CardFooter className="flex flex-col gap-3 pt-4 border-t">
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full"
+          onClick={() => setIsExpanded(!isExpanded)}
+          data-testid={`button-expand-${idea.id}`}
+        >
+          {isExpanded ? (
+            <>
+              <ChevronUp className="mr-2 h-4 w-4" />
+              Show Less
+            </>
+          ) : (
+            <>
+              <ChevronDown className="mr-2 h-4 w-4" />
+              Show Full Analysis
+            </>
+          )}
+        </Button>
+        
+        <Button
+          variant="default"
+          size="sm"
+          className="w-full"
+          onClick={() => onDownloadPDF?.(idea)}
+          data-testid={`button-download-${idea.id}`}
+        >
+          <Download className="mr-2 h-4 w-4" />
+          Download PDF
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
