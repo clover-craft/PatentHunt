@@ -7,11 +7,68 @@ import {
   insertUserSchema,
   insertInventorProfileSchema,
   updateInventorProfileSchema,
+  insertBatchJobSchema,
 } from "@shared/schema";
 import { generatePatentIdeas } from "./openai";
 import { randomUUID } from "crypto";
 import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
+import type { BatchQuery } from "@shared/schema";
+
+// Background batch job processing
+async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[]) {
+  try {
+    console.log(`[Batch ${batchJobId}] Starting processing of ${queries.length} queries`);
+    
+    // Update status to processing
+    await storage.updateBatchJobProgress(batchJobId, 0, "processing");
+    
+    let completed = 0;
+    
+    // Process each query sequentially
+    for (const query of queries) {
+      try {
+        console.log(`[Batch ${batchJobId}] Processing ${completed + 1}/${queries.length}: ${query.industry} - ${query.subdomain}`);
+        
+        // Generate patent ideas
+        const ideas = await generatePatentIdeas(
+          query.industry,
+          query.subdomain,
+          query.problem,
+          query.numIdeas || 5
+        );
+        
+        // Save patent
+        const savedPatent = {
+          id: randomUUID(),
+          generatedAt: new Date().toISOString(),
+          request: query,
+          ideas,
+          batchJobId,
+        };
+        
+        await storage.savePatent(savedPatent, userId, batchJobId);
+        
+        completed++;
+        
+        // Update progress
+        await storage.updateBatchJobProgress(batchJobId, completed);
+        
+        console.log(`[Batch ${batchJobId}] Completed ${completed}/${queries.length}`);
+      } catch (error) {
+        console.error(`[Batch ${batchJobId}] Error processing query:`, error);
+        // Continue with next query even if one fails
+      }
+    }
+    
+    // Mark as completed
+    await storage.updateBatchJobProgress(batchJobId, completed, "completed");
+    console.log(`[Batch ${batchJobId}] Finished! Processed ${completed}/${queries.length} queries`);
+  } catch (error) {
+    console.error(`[Batch ${batchJobId}] Fatal error:`, error);
+    await storage.updateBatchJobProgress(batchJobId, 0, "failed");
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware
@@ -188,6 +245,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in /api/batch-jobs:", error);
       res.status(500).json({ error: "Failed to fetch batch jobs" });
+    }
+  });
+
+  app.post("/api/batch-jobs", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const validatedData = insertBatchJobSchema.parse(req.body);
+      
+      // Create batch job
+      const batchJob = await storage.createBatchJob(validatedData, userId);
+      
+      // Start processing in background
+      processBatchJob(batchJob.id, userId, validatedData.queries).catch((error: Error) => {
+        console.error(`Error processing batch job ${batchJob.id}:`, error);
+      });
+      
+      res.status(201).json(batchJob);
+    } catch (error) {
+      console.error("Error in /api/batch-jobs POST:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors[0].message });
+      } else if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to create batch job" });
+      }
     }
   });
 

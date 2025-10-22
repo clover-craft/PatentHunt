@@ -49,15 +49,32 @@ export default function Home() {
       return;
     }
 
-    toast({
-      title: "Batch Job Created",
-      description: `Processing ${queries.length} patent ${queries.length === 1 ? 'query' : 'queries'}. You'll be redirected to the dashboard.`,
-    });
+    try {
+      const response = await apiRequest("POST", "/api/batch-jobs", {
+        name: `Batch Import - ${new Date().toLocaleDateString()}`,
+        totalJobs: queries.length,
+        queries,
+      });
 
-    // For now, redirect to dashboard - batch processing will be implemented next
-    setTimeout(() => {
-      setLocation("/dashboard");
-    }, 2000);
+      if (!response.ok) {
+        throw new Error("Failed to create batch job");
+      }
+
+      toast({
+        title: "Batch Job Created!",
+        description: `Processing ${queries.length} patent ${queries.length === 1 ? 'query' : 'queries'}. Redirecting to dashboard...`,
+      });
+
+      setTimeout(() => {
+        setLocation("/dashboard");
+      }, 2000);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to create batch job. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleDownloadPDF = async (idea: PatentIdea) => {
