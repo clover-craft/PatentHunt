@@ -1,27 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { type SavedPatent, type BatchJob } from "@shared/schema";
+import { type SavedPatent, type BatchJob, type PatentIdea } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Calendar, TrendingUp, FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, ArrowUpDown } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign } from "lucide-react";
 import { Link } from "wouter";
-import { useState, useEffect } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-type SortBy = "date" | "novelty" | "value";
+import { useEffect } from "react";
 
 export default function Dashboard() {
   const { toast } = useToast();
-  const [sortBy, setSortBy] = useState<SortBy>("date");
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -91,33 +81,6 @@ export default function Dashboard() {
     }
   };
 
-  // Calculate patent value for sorting
-  const getPatentValue = (patent: SavedPatent): number => {
-    return patent.ideas.reduce((sum, idea) => {
-      const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
-      return sum + (isNaN(value) ? 0 : value);
-    }, 0);
-  };
-
-  // Calculate average novelty for sorting
-  const getAvgNovelty = (patent: SavedPatent): number => {
-    if (patent.ideas.length === 0) return 0;
-    return patent.ideas.reduce((sum, idea) => sum + idea.scores.novelty, 0) / patent.ideas.length;
-  };
-
-  // Sort patents
-  const sortedPatents = patents ? [...patents].sort((a, b) => {
-    switch (sortBy) {
-      case "novelty":
-        return getAvgNovelty(b) - getAvgNovelty(a);
-      case "value":
-        return getPatentValue(b) - getPatentValue(a);
-      case "date":
-      default:
-        return new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime();
-    }
-  }) : [];
-
   if (patentsLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -180,6 +143,34 @@ export default function Dashboard() {
   const uniqueIndustries = patents 
     ? new Set(patents.map(p => p.request.industry)).size 
     : 0;
+
+  // Group patents by industry and extract individual ideas
+  type IndustryGroup = {
+    industry: string;
+    ideas: Array<{
+      idea: PatentIdea;
+      patent: SavedPatent;
+    }>;
+  };
+
+  const industryGroups: IndustryGroup[] = patents ? Array.from(
+    patents.reduce((map, patent) => {
+      const industry = patent.request.industry;
+      if (!map.has(industry)) {
+        map.set(industry, { industry, ideas: [] });
+      }
+      patent.ideas.forEach(idea => {
+        map.get(industry)!.ideas.push({ idea, patent });
+      });
+      return map;
+    }, new Map<string, IndustryGroup>()).values()
+  ) : [];
+
+  const getNoveltyColor = (score: number) => {
+    if (score >= 7) return "text-green-600 dark:text-green-500";
+    if (score >= 4) return "text-accent";
+    return "text-red-600 dark:text-red-500";
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -267,108 +258,91 @@ export default function Dashboard() {
               </Card>
             </div>
 
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Saved Patent Portfolios</h2>
-              <div className="flex items-center gap-2">
-                <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-                <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortBy)}>
-                  <SelectTrigger className="w-[180px]" data-testid="select-sort">
-                    <SelectValue placeholder="Sort by..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="date" data-testid="sort-option-date">Most Recent</SelectItem>
-                    <SelectItem value="novelty" data-testid="sort-option-novelty">Highest Novelty</SelectItem>
-                    <SelectItem value="value" data-testid="sort-option-value">Highest Value</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {sortedPatents.map((patent) => {
-                const patentValue = getPatentValue(patent);
-                const avgPatentNovelty = getAvgNovelty(patent);
+            {industryGroups.map((group) => (
+              <div key={group.industry} className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-2xl font-bold" data-testid={`industry-${group.industry}`}>
+                    {group.industry}
+                  </h2>
+                  <Badge variant="secondary">
+                    {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
+                  </Badge>
+                </div>
                 
-                return (
-                  <Card key={patent.id} className="hover-elevate transition-all" data-testid={`card-patent-${patent.id}`}>
-                    <CardHeader>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 space-y-1">
-                          <CardTitle className="text-xl">{patent.request.industry}</CardTitle>
-                          <CardDescription className="text-base">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {group.ideas.map(({ idea, patent }, idx) => {
+                    const marketValue = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, '')) || 0;
+                    
+                    return (
+                      <Card key={`${patent.id}-${idx}`} className="hover-elevate transition-all" data-testid={`card-idea-${patent.id}-${idx}`}>
+                        <CardHeader className="space-y-2">
+                          <CardTitle className="text-lg leading-tight">{idea.title}</CardTitle>
+                          <CardDescription className="text-sm">
                             {patent.request.subdomain}
                           </CardDescription>
-                        </div>
-                        <Badge variant="outline" className="shrink-0">
-                          {patent.ideas.length} {patent.ideas.length === 1 ? 'idea' : 'ideas'}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex items-start gap-2 text-sm">
-                          <Calendar className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                          <span className="text-muted-foreground">
-                            {new Date(patent.generatedAt).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2 text-sm">
-                          <TrendingUp className="h-4 w-4 text-accent shrink-0 mt-0.5" />
-                          <span className="font-medium">
-                            ${patentValue}M market potential
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2 text-sm">
-                          <Lightbulb className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
-                          <span className="font-medium">
-                            {avgPatentNovelty.toFixed(1)}/10 avg novelty
-                          </span>
-                        </div>
-                      </div>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <p className="text-sm text-muted-foreground line-clamp-3">
+                            {idea.problem}
+                          </p>
+                          
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 text-sm">
+                                <Lightbulb className="h-4 w-4 text-secondary" />
+                                <span className="text-muted-foreground">Novelty</span>
+                              </div>
+                              <span className={`text-sm font-bold ${getNoveltyColor(idea.scores.novelty)}`}>
+                                {idea.scores.novelty}/10
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 text-sm">
+                                <Shield className="h-4 w-4 text-green-600 dark:text-green-500" />
+                                <span className="text-muted-foreground">Defensibility</span>
+                              </div>
+                              <span className="text-sm font-bold text-green-600 dark:text-green-500">
+                                {idea.scores.defensibility}/10
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 text-sm">
+                                <DollarSign className="h-4 w-4 text-accent" />
+                                <span className="text-muted-foreground">Market Value</span>
+                              </div>
+                              <span className="text-sm font-bold text-accent">
+                                ${marketValue}M+
+                              </span>
+                            </div>
+                          </div>
 
-                      <div className="border-t pt-3 space-y-2">
-                        <p className="text-sm font-semibold">Problem</p>
-                        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
-                          {patent.request.problem}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {patent.ideas.slice(0, 3).map((idea, idx) => (
-                          <Badge key={idx} variant="secondary" className="text-xs">
-                            Idea {idx + 1}: {idea.scores.novelty}/10
-                          </Badge>
-                        ))}
-                      </div>
-
-                      <div className="flex gap-2 pt-3">
-                        <Link href={`/patents/${patent.id}`} className="flex-1">
-                          <Button variant="outline" className="w-full" data-testid={`button-view-patent-${patent.id}`}>
-                            <ExternalLink className="mr-2 h-4 w-4" />
-                            View Details
-                          </Button>
-                        </Link>
-                        <Button
-                          variant="default"
-                          className="flex-1"
-                          onClick={() => handleSharePatent(patent.id)}
-                          data-testid={`button-share-patent-${patent.id}`}
-                        >
-                          <Share2 className="mr-2 h-4 w-4" />
-                          Share Link
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+                          <div className="flex gap-2 pt-2">
+                            <Link href={`/patents/${patent.id}`} className="flex-1">
+                              <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-idea-${patent.id}-${idx}`}>
+                                <ExternalLink className="mr-2 h-3 w-3" />
+                                Details
+                              </Button>
+                            </Link>
+                            <Button
+                              variant="default"
+                              size="sm"
+                              className="flex-1"
+                              onClick={() => handleSharePatent(patent.id)}
+                              data-testid={`button-share-idea-${patent.id}-${idx}`}
+                            >
+                              <Share2 className="mr-2 h-3 w-3" />
+                              Share
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </main>
