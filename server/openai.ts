@@ -30,8 +30,12 @@ For each patent idea, provide:
 8. ROI estimate
 9. Three potential risks
 10. Three specific next steps
+11. MVP development cost estimate (range like "$25K-$75K" based on technical complexity)
+12. Provisional patent filing cost estimate (typically "$5K-$15K" based on technical complexity and claim breadth)
 
 Target novelty scores ≥7/10 for strong patentability.
+Estimate MVP costs realistically: simple software $20K-$50K, hardware prototypes $75K-$200K, biotech/medical $200K-$500K+.
+Provisional patent costs: simple concepts $5K-$8K, moderate complexity $8K-$12K, highly technical $12K-$15K.
 
 Return a JSON object with an "ideas" array. Each idea must have this exact structure:
 {
@@ -56,7 +60,9 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
       "priorArtGaps": ["Gap 1", "Gap 2", "Gap 3"],
       "roi": "40% cost reduction over 2 years",
       "risks": ["Risk 1", "Risk 2", "Risk 3"],
-      "nextSteps": ["Step 1", "Step 2", "Step 3"]
+      "nextSteps": ["Step 1", "Step 2", "Step 3"],
+      "mvpCost": "$25K-$75K",
+      "provisionalPatentCost": "$8K-$12K"
     }
   ]
 }`;
