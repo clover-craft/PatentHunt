@@ -167,6 +167,20 @@ export default function Dashboard() {
       ) / totalIdeas).toFixed(1)
     : "0";
 
+  const avgDefensibility = patents && totalIdeas > 0
+    ? (patents.reduce((sum, p) => 
+        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + idea.scores.defensibility, 0), 0
+      ) / totalIdeas).toFixed(1)
+    : "0";
+
+  // Estimate capital needed to MVP based on market value (typically 5-10% of market potential)
+  const estimatedCapital = Math.round(totalMarketValue * 0.075); // 7.5% average
+
+  // Count unique industries
+  const uniqueIndustries = patents 
+    ? new Set(patents.map(p => p.request.industry)).size 
+    : 0;
+
   return (
     <div className="min-h-screen bg-background">
       <AppHeader />
@@ -194,37 +208,63 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-muted/50 rounded-lg border">
-              {queueCount > 0 && (
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground font-medium flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    Queries in Queue
-                  </p>
-                  <p className="text-3xl font-bold text-primary" data-testid="text-queue-count">
-                    {queueCount}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Auto-refreshing...</p>
+            {queueCount > 0 && (
+              <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-5 w-5 text-primary animate-pulse" />
+                  <div>
+                    <p className="text-sm text-muted-foreground font-medium">Queries in Queue</p>
+                    <p className="text-2xl font-bold text-primary">
+                      <span data-testid="text-queue-count">{queueCount}</span> processing
+                    </p>
+                    <p className="text-xs text-muted-foreground">Auto-refreshing every 5s...</p>
+                  </div>
                 </div>
-              )}
-              <div className="space-y-1">
+              </div>
+            )}
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              <Card className="p-4">
                 <p className="text-sm text-muted-foreground font-medium">Total Patent Ideas</p>
-                <p className="text-3xl font-bold" data-testid="text-total-ideas">
+                <p className="text-3xl font-bold mt-2" data-testid="text-total-ideas">
                   {totalIdeas}
                 </p>
-              </div>
-              <div className="space-y-1">
+              </Card>
+              
+              <Card className="p-4">
                 <p className="text-sm text-muted-foreground font-medium">Total Market Potential</p>
-                <p className="text-3xl font-bold text-accent" data-testid="text-total-market-value">
+                <p className="text-3xl font-bold text-accent mt-2" data-testid="text-total-market-value">
                   ${totalMarketValue}M+
                 </p>
-              </div>
-              <div className="space-y-1">
+              </Card>
+              
+              <Card className="p-4">
                 <p className="text-sm text-muted-foreground font-medium">Avg. Novelty Score</p>
-                <p className="text-3xl font-bold text-secondary" data-testid="text-avg-novelty-score">
+                <p className="text-3xl font-bold text-secondary mt-2" data-testid="text-avg-novelty-score">
                   {avgNovelty}/10
                 </p>
-              </div>
+              </Card>
+              
+              <Card className="p-4">
+                <p className="text-sm text-muted-foreground font-medium">Avg. Defensibility</p>
+                <p className="text-3xl font-bold text-green-600 dark:text-green-500 mt-2" data-testid="text-avg-defensibility">
+                  {avgDefensibility}/10
+                </p>
+              </Card>
+              
+              <Card className="p-4">
+                <p className="text-sm text-muted-foreground font-medium">Capital to MVP</p>
+                <p className="text-3xl font-bold text-blue-600 dark:text-blue-500 mt-2" data-testid="text-capital-mvp">
+                  ${estimatedCapital}M
+                </p>
+              </Card>
+              
+              <Card className="p-4">
+                <p className="text-sm text-muted-foreground font-medium">Industries</p>
+                <p className="text-3xl font-bold text-purple-600 dark:text-purple-500 mt-2" data-testid="text-industries-total">
+                  {uniqueIndustries}
+                </p>
+              </Card>
             </div>
 
             <div className="flex items-center justify-between">
