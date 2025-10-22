@@ -166,10 +166,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Inventor Profile routes
-  app.get("/api/profile", isAuthenticated, async (req, res) => {
+  // Inventor Profile routes (no auth required - using PasswordGate instead)
+  app.get("/api/inventor-profile", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
+      // Use fixed userId since auth is disabled
+      const userId = (req.session as any).userId || "default-user";
       const profile = await storage.getInventorProfile(userId);
       
       if (!profile) {
@@ -179,19 +180,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(profile);
     } catch (error) {
-      console.error("Error in /api/profile:", error);
+      console.error("Error in /api/inventor-profile:", error);
       res.status(500).json({ error: "Failed to fetch profile" });
     }
   });
 
-  app.post("/api/profile", isAuthenticated, async (req, res) => {
+  app.post("/api/inventor-profile", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
+      // Use fixed userId since auth is disabled
+      const userId = (req.session as any).userId || "default-user";
       
       // Check if profile already exists
       const existingProfile = await storage.getInventorProfile(userId);
       if (existingProfile) {
-        res.status(400).json({ error: "Profile already exists. Use PUT to update." });
+        // If exists, update instead
+        const validatedData = updateInventorProfileSchema.parse(req.body);
+        const profile = await storage.updateInventorProfile(validatedData, userId);
+        res.json(profile);
         return;
       }
       
@@ -200,38 +205,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(profile);
     } catch (error) {
-      console.error("Error in /api/profile POST:", error);
+      console.error("Error in /api/inventor-profile POST:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ error: error.errors[0].message });
       } else if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
-        res.status(500).json({ error: "Failed to create profile" });
-      }
-    }
-  });
-
-  app.put("/api/profile", isAuthenticated, async (req, res) => {
-    try {
-      const userId = (req.session as any).userId;
-      const validatedData = updateInventorProfileSchema.parse(req.body);
-      
-      const profile = await storage.updateInventorProfile(validatedData, userId);
-      
-      if (!profile) {
-        res.status(404).json({ error: "Profile not found" });
-        return;
-      }
-      
-      res.json(profile);
-    } catch (error) {
-      console.error("Error in /api/profile PUT:", error);
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ error: error.errors[0].message });
-      } else if (error instanceof Error) {
-        res.status(400).json({ error: error.message });
-      } else {
-        res.status(500).json({ error: "Failed to update profile" });
+        res.status(500).json({ error: "Failed to save profile" });
       }
     }
   });
