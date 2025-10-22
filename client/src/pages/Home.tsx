@@ -7,11 +7,15 @@ import { PatentResults } from "@/components/PatentResults";
 import { LoadingState } from "@/components/LoadingState";
 import { EmptyState } from "@/components/EmptyState";
 import { AppHeader } from "@/components/AppHeader";
+import { CSVImport } from "@/components/CSVImport";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 export default function Home() {
   const [generatedIdeas, setGeneratedIdeas] = useState<PatentIdea[] | null>(null);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const generateMutation = useMutation({
@@ -34,6 +38,27 @@ export default function Home() {
       });
     },
   });
+
+  const handleBatchImport = async (queries: PatentGenerationRequest[]) => {
+    if (queries.length === 0) {
+      toast({
+        title: "No Queries",
+        description: "Please import at least one patent query",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Batch Job Created",
+      description: `Processing ${queries.length} patent ${queries.length === 1 ? 'query' : 'queries'}. You'll be redirected to the dashboard.`,
+    });
+
+    // For now, redirect to dashboard - batch processing will be implemented next
+    setTimeout(() => {
+      setLocation("/dashboard");
+    }, 2000);
+  };
 
   const handleDownloadPDF = async (idea: PatentIdea) => {
     try {
@@ -223,22 +248,39 @@ export default function Home() {
             onReset={handleReset}
           />
         ) : (
-          <div className="max-w-2xl mx-auto space-y-8">
+          <div className="max-w-4xl mx-auto space-y-8">
             <EmptyState />
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-2xl">Generate Patent Ideas</CardTitle>
-                <CardDescription className="text-base">
-                  Fill in the details below to generate comprehensive patent concepts with AI
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <PatentGeneratorForm
-                  onSubmit={(data) => generateMutation.mutate(data)}
-                  isLoading={generateMutation.isPending}
-                />
-              </CardContent>
-            </Card>
+            <Tabs defaultValue="single" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="single" data-testid="tab-single-query">
+                  Single Query
+                </TabsTrigger>
+                <TabsTrigger value="batch" data-testid="tab-batch-import">
+                  Batch CSV Import
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="single" className="mt-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-2xl">Generate Patent Ideas</CardTitle>
+                    <CardDescription className="text-base">
+                      Fill in the details below to generate comprehensive patent concepts with AI
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <PatentGeneratorForm
+                      onSubmit={(data) => generateMutation.mutate(data)}
+                      isLoading={generateMutation.isPending}
+                    />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="batch" className="mt-6">
+                <CSVImport onQueriesImported={handleBatchImport} />
+              </TabsContent>
+            </Tabs>
           </div>
         )}
       </main>
