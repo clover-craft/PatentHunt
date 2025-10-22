@@ -179,6 +179,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Batch jobs routes
+  app.get("/api/batch-jobs", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const jobs = await storage.getBatchJobs(userId);
+      res.json(jobs);
+    } catch (error) {
+      console.error("Error in /api/batch-jobs:", error);
+      res.status(500).json({ error: "Failed to fetch batch jobs" });
+    }
+  });
+
   // Protected patent routes
   app.post("/api/generate", isAuthenticated, async (req, res) => {
     try {
