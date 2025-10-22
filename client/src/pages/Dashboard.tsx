@@ -415,7 +415,7 @@ export default function Dashboard() {
                         return (
                           <Card 
                             key={`${patent.id}-${idea.id}`} 
-                            className={`hover-elevate transition-all ${isTopRanked ? 'ring-2 ring-accent' : ''}`} 
+                            className={`transition-all duration-300 hover:scale-[1.02] hover:-translate-y-2 hover:border-blue-400 hover:shadow-xl ${isTopRanked ? 'ring-2 ring-accent' : ''}`} 
                             data-testid={`card-idea-${patent.id}-${idea.id}`}
                           >
                             <CardHeader className="space-y-2">
@@ -500,27 +500,11 @@ export default function Dashboard() {
                                 </div>
                               </div>
 
-                              {idea.priorArt && (
-                                <div className="mt-4 p-3 bg-muted rounded-md space-y-2">
-                                  <h4 className="text-sm font-semibold flex items-center gap-2">
-                                    <Search className="h-4 w-4" />
-                                    Prior Art Analysis
-                                  </h4>
-                                  <p className="text-xs text-muted-foreground">{idea.priorArt.summary}</p>
-                                  <p className="text-xs"><strong>Patentability:</strong> {idea.priorArt.patentabilityAssessment}</p>
-                                  {idea.priorArt.similarPatents.length > 0 && (
-                                    <div className="text-xs">
-                                      <strong>Similar Patents Found:</strong> {idea.priorArt.similarPatents.length}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-
                               <div className="flex gap-2 pt-2">
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="flex-1"
+                                  className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
                                   onClick={() => handlePriorArtSearch(patent.id, idea.id)}
                                   disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
                                   data-testid={`button-prior-art-${patent.id}-${idea.id}`}
@@ -537,16 +521,16 @@ export default function Dashboard() {
                                     </>
                                   )}
                                 </Button>
-                                <Link href={`/patents/${patent.id}`} className="flex-1">
-                                  <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-idea-${patent.id}-${idea.id}`}>
-                                    <ExternalLink className="mr-2 h-3 w-3" />
+                                <Link href={`/patents/${patent.id}`} className="flex-1 group hover:underline">
+                                  <Button variant="outline" size="sm" className="w-full transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid={`button-view-idea-${patent.id}-${idea.id}`}>
+                                    <ExternalLink className="mr-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
                                     Details
                                   </Button>
                                 </Link>
                                 <Button
                                   variant="default"
                                   size="sm"
-                                  className="flex-1"
+                                  className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
                                   onClick={() => handleSharePatent(patent.id)}
                                   data-testid={`button-share-idea-${patent.id}-${idea.id}`}
                                 >

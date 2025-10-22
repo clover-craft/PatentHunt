@@ -79,23 +79,24 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
               </span>
             )}
             {isHomePage && (
-              <Link href="/dashboard">
-                <Button variant="outline" data-testid="button-view-dashboard">
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
+              <Link href="/dashboard" className="group hover:underline">
+                <Button variant="outline" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-view-dashboard">
+                  <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                   View Dashboard
                 </Button>
               </Link>
             )}
             {isDashboardPage && (
-              <Link href="/">
-                <Button data-testid="button-new-patent">
-                  <Lightbulb className="mr-2 h-4 w-4" />
+              <Link href="/" className="group hover:underline">
+                <Button className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-new-patent">
+                  <Lightbulb className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                   Generate New
                 </Button>
               </Link>
             )}
             <Button
               variant="outline"
+              className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
               data-testid="button-logout"
