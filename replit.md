@@ -41,9 +41,44 @@ Preferred communication style: Simple, everyday language.
 **Key Pages & Components**
 - **Home Page**: Patent generation form and results display with three states (empty, loading, results)
 - **Dashboard**: Saved patents listing with metadata
-- **PatentCard**: Expandable card showing patent details with visual score indicators
+- **PatentCard**: Expandable card showing patent details with visual score indicators and USPTO generation button
+- **InventorProfileModal**: One-time form for collecting inventor information (name, address, entity status)
 - **LoadingState**: Multi-step animation showing AI processing stages
 - **EmptyState**: Initial state with call-to-action
+
+### USPTO Document Generation
+
+**Feature Overview**
+Generates complete USPTO-compliant provisional patent application packages from saved patent ideas. Each package includes 6 PDFs packaged as a downloadable ZIP file.
+
+**Document Suite**
+1. **Cover Sheet (SB-16)**: Standard USPTO form with application metadata and entity status
+2. **Application Data Sheet (ADS)**: Applicant information, correspondence details, and entity status declaration
+3. **Specification**: Full patent document including Background, Summary, Detailed Description, Claims (method/device/system), Abstract
+4. **Drawings**: 10 AI-generated figure descriptions with proper USPTO formatting
+5. **Declaration**: Inventor oath/declaration with signature blocks
+6. **Combined Packet**: All documents merged into single PDF for easy filing
+
+**Entity Status Handling**
+- Three options: Micro Entity, Small Entity, Individual Inventor
+- All three qualify for small entity reduced fees (per USPTO rules)
+- Consistent labeling across all documents: "Claims small entity status: Yes"
+- Form labels clearly indicate "(reduced fees)" or "(lowest fees)"
+
+**Workflow**
+1. User clicks "Generate USPTO Docs" button on saved patent card
+2. InventorProfileModal opens (pre-filled if profile exists)
+3. User enters/confirms inventor information and entity status
+4. Profile saved to database for future use
+5. AI generates USPTO-formatted content from patent idea
+6. 6 PDFs created and packaged into ZIP file
+7. ZIP automatically downloads to user's device
+
+**Implementation**
+- `server/uspto-pdf.ts`: PDF generation using jsPDF
+- `server/openai.ts`: AI content formatting for USPTO compliance
+- `server/routes.ts`: API endpoints for profile and document generation
+- `client/src/components/InventorProfileModal.tsx`: Form for inventor data collection
 
 ### Backend Architecture
 
@@ -58,6 +93,9 @@ Preferred communication style: Simple, everyday language.
 - `POST /api/generate` - Generates patent ideas from user input
 - `GET /api/patents` - Retrieves all saved patents
 - `GET /api/patents/:id` - Retrieves single patent by ID
+- `GET /api/inventor-profile` - Retrieves saved inventor profile
+- `POST /api/inventor-profile` - Saves or updates inventor profile
+- `POST /api/generate-uspto` - Generates USPTO provisional patent application documents
 - JSON request/response format with Zod schema validation
 
 **Business Logic**
@@ -74,21 +112,27 @@ Preferred communication style: Simple, everyday language.
 ### Data Storage
 
 **Current Implementation**
-- **In-Memory Storage** (`MemStorage` class) for development/demo
-- Stores users and patents in JavaScript Maps
+- **PostgreSQL Database** via Neon serverless with Drizzle ORM
+- Automatic initialization creates "default-user" on startup for PasswordGate mode
+- Patent storage with full metadata and relationships
+- Inventor profile storage for USPTO document generation
 - Patent sorting by generation timestamp (newest first)
 
 **Database Schema (Drizzle ORM)**
-- PostgreSQL-compatible schema defined but not actively used
-- Tables: `users` (id, username, password), ready for authentication
-- Patent data structure: SavedPatent with nested ideas array
+- **users**: id, username, password (default-user created automatically for FK constraints)
+- **inventor_profiles**: Stores inventor information for USPTO filings (name, address, entity status)
+- **patents**: Patent records with industry, subdomain, problem, ideas JSON
+- **batch_jobs**: Tracks background batch patent generation jobs
+- **sessions**: Express session storage for future auth features
 - Configured for Neon serverless PostgreSQL (DATABASE_URL)
 
 **Data Models**
-- **User**: id, username, password (authentication ready)
-- **SavedPatent**: id, generatedAt timestamp, request metadata, ideas array
+- **User**: id, username, password (default-user exists for PasswordGate mode)
+- **InventorProfile**: id, userId, inventorName, residence, correspondenceAddress, email, phone, entityStatus
+- **SavedPatent**: id, userId, generatedAt, industry, subdomain, problem, numIdeas, ideas JSON
 - **PatentIdea**: title, problem, solution, claims (method/device/system), scores (novelty, defensibility, market value), risks, next steps, ROI
 - **PatentGenerationRequest**: industry, subdomain, problem, numIdeas (1-5)
+- **BatchJob**: id, userId, name, status, totalJobs, completedJobs, queries JSON
 
 **Schema Validation**
 - Shared Zod schemas in `@shared/schema.ts` for type-safe data flow
