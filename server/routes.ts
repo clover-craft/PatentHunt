@@ -237,10 +237,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Batch jobs routes
-  app.get("/api/batch-jobs", isAuthenticated, async (req, res) => {
+  app.get("/api/batch-jobs", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
-      const jobs = await storage.getBatchJobs(userId);
+      // Get all batch jobs (no user filtering since auth is disabled)
+      const jobs = await storage.getBatchJobs("");
       res.json(jobs);
     } catch (error) {
       console.error("Error in /api/batch-jobs:", error);
@@ -248,16 +248,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batch-jobs", isAuthenticated, async (req, res) => {
+  app.post("/api/batch-jobs", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
       const validatedData = insertBatchJobSchema.parse(req.body);
       
-      // Create batch job
-      const batchJob = await storage.createBatchJob(validatedData, userId);
+      // Create batch job without userId since auth is disabled
+      const batchJob = await storage.createBatchJob(validatedData, "");
       
       // Start processing in background
-      processBatchJob(batchJob.id, userId, validatedData.queries).catch((error: Error) => {
+      processBatchJob(batchJob.id, "", validatedData.queries).catch((error: Error) => {
         console.error(`Error processing batch job ${batchJob.id}:`, error);
       });
       
@@ -275,9 +274,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Protected patent routes
-  app.post("/api/generate", isAuthenticated, async (req, res) => {
+  app.post("/api/generate", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
       const validatedData = patentGenerationRequestSchema.parse(req.body);
       
       const ideas = await generatePatentIdeas(
@@ -294,7 +292,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ideas,
       };
 
-      await storage.savePatent(savedPatent, userId);
+      // Save without userId since auth is disabled
+      await storage.savePatent(savedPatent);
 
       res.json({ ideas });
     } catch (error) {
@@ -311,10 +310,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/patents", isAuthenticated, async (req, res) => {
+  app.get("/api/patents", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
-      const patents = await storage.getPatents(userId);
+      // Get all patents (no user filtering since auth is disabled)
+      const patents = await storage.getPatents();
       res.json(patents);
     } catch (error) {
       console.error("Error in /api/patents:", error);
@@ -322,23 +321,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate share token for a patent (protected)
-  app.post("/api/patents/:id/share", isAuthenticated, async (req, res) => {
+  // Generate share token for a patent
+  app.post("/api/patents/:id/share", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
       const patent = await storage.getPatentById(req.params.id);
       
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
-        return;
-      }
-
-      // Verify ownership: check if the patent belongs to the requesting user
-      const userPatents = await storage.getPatents(userId);
-      const isOwner = userPatents.some(p => p.id === req.params.id);
-      
-      if (!isOwner) {
-        res.status(403).json({ error: "You don't have permission to share this patent" });
         return;
       }
 
@@ -372,23 +361,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get patent by ID (protected - only for owner)
-  app.get("/api/patents/:id", isAuthenticated, async (req, res) => {
+  // Get patent by ID
+  app.get("/api/patents/:id", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
       const patent = await storage.getPatentById(req.params.id);
       
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
-        return;
-      }
-
-      // Verify ownership: check if the patent belongs to the requesting user
-      const userPatents = await storage.getPatents(userId);
-      const isOwner = userPatents.some(p => p.id === req.params.id);
-      
-      if (!isOwner) {
-        res.status(403).json({ error: "You don't have permission to access this patent" });
         return;
       }
 
@@ -416,22 +395,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Search prior art for a specific patent idea
-  app.post("/api/patents/:patentId/ideas/:ideaId/prior-art", isAuthenticated, async (req, res) => {
+  app.post("/api/patents/:patentId/ideas/:ideaId/prior-art", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
       const { patentId, ideaId } = req.params;
       
-      // Get the patent and verify ownership
+      // Get the patent
       const patent = await storage.getPatentById(patentId);
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
-        return;
-      }
-
-      const userPatents = await storage.getPatents(userId);
-      const isOwner = userPatents.some(p => p.id === patentId);
-      if (!isOwner) {
-        res.status(403).json({ error: "You don't have permission to access this patent" });
         return;
       }
 

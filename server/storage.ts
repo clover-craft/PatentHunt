@@ -238,11 +238,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBatchJobs(userId: string): Promise<BatchJob[]> {
-    const jobs = await db
-      .select()
-      .from(batchJobs)
-      .where(eq(batchJobs.userId, userId))
-      .orderBy(desc(batchJobs.createdAt));
+    // If userId is empty, return all batch jobs (auth disabled)
+    const query = userId 
+      ? db.select().from(batchJobs).where(eq(batchJobs.userId, userId)).orderBy(desc(batchJobs.createdAt))
+      : db.select().from(batchJobs).orderBy(desc(batchJobs.createdAt));
+    
+    const jobs = await query;
     
     return jobs.map(job => ({
       id: job.id,
