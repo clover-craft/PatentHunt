@@ -234,7 +234,7 @@ export default function Dashboard() {
               <Card className="p-4">
                 <p className="text-sm text-muted-foreground font-medium">Total Market Potential</p>
                 <p className="text-3xl font-bold text-accent mt-2" data-testid="text-total-market-value">
-                  ${totalMarketValue}M+
+                  ${totalMarketValue.toLocaleString()}M+
                 </p>
               </Card>
               
