@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent } from "react";
 import Papa from "papaparse";
-import { Upload, X, FileSpreadsheet, Check } from "lucide-react";
+import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import type { PatentGenerationRequest } from "@shared/schema";
 
@@ -37,7 +38,7 @@ function parseCSV(text: string): PatentGenerationRequest[] {
         industry: industry.trim(),
         subdomain: subdomain.trim(),
         problem: problem.trim(),
-        numIdeas: 3, // Default to 3 ideas per query for batch processing
+        numIdeas: 5, // 5 ideas per query
       });
     }
   }
@@ -47,6 +48,7 @@ function parseCSV(text: string): PatentGenerationRequest[] {
 
 export function CSVImport({ onQueriesImported }: CSVImportProps) {
   const [queries, setQueries] = useState<PatentGenerationRequest[]>([]);
+  const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
   const [fileName, setFileName] = useState<string>("");
   const { toast } = useToast();
 
@@ -78,6 +80,8 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
       }
 
       setQueries(parsed);
+      // Select all by default
+      setSelectedIndices(new Set(Array.from({ length: parsed.length }, (_, i) => i)));
       setFileName(file.name);
       toast({
         title: "CSV Imported",
@@ -96,18 +100,62 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     reader.readAsText(file);
   };
 
+  const handleToggleQuery = (index: number) => {
+    const newSelected = new Set(selectedIndices);
+    if (newSelected.has(index)) {
+      newSelected.delete(index);
+    } else {
+      newSelected.add(index);
+    }
+    setSelectedIndices(newSelected);
+  };
+
+  const handleSelectAll = () => {
+    setSelectedIndices(new Set(Array.from({ length: queries.length }, (_, i) => i)));
+  };
+
+  const handleDeselectAll = () => {
+    setSelectedIndices(new Set());
+  };
+
   const handleRemoveQuery = (index: number) => {
-    setQueries(queries.filter((_, i) => i !== index));
+    const newQueries = queries.filter((_, i) => i !== index);
+    setQueries(newQueries);
+    
+    // Update selected indices
+    const newSelected = new Set<number>();
+    selectedIndices.forEach(i => {
+      if (i < index) {
+        newSelected.add(i);
+      } else if (i > index) {
+        newSelected.add(i - 1);
+      }
+    });
+    setSelectedIndices(newSelected);
   };
 
   const handleSubmit = () => {
-    onQueriesImported(queries);
+    const selectedQueries = queries.filter((_, index) => selectedIndices.has(index));
+    
+    if (selectedQueries.length === 0) {
+      toast({
+        title: "No Queries Selected",
+        description: "Please select at least one query to process",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    onQueriesImported(selectedQueries);
   };
 
   const handleClear = () => {
     setQueries([]);
+    setSelectedIndices(new Set());
     setFileName("");
   };
+
+  const selectedCount = selectedIndices.size;
 
   return (
     <div className="space-y-6">
@@ -151,16 +199,36 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium">
-                  {queries.length} {queries.length === 1 ? 'Query' : 'Queries'} Loaded
+                  <span data-testid="text-selected-count">{selectedCount}</span> of {queries.length} selected
                 </p>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleClear}
-                  data-testid="button-clear-csv"
-                >
-                  Clear All
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSelectAll}
+                    data-testid="button-select-all"
+                  >
+                    <CheckSquare className="mr-1 h-4 w-4" />
+                    Select All
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleDeselectAll}
+                    data-testid="button-deselect-all"
+                  >
+                    <Square className="mr-1 h-4 w-4" />
+                    Deselect All
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleClear}
+                    data-testid="button-clear-csv"
+                  >
+                    Clear All
+                  </Button>
+                </div>
               </div>
 
               <div className="border rounded-lg max-h-96 overflow-y-auto">
@@ -172,6 +240,12 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
                       data-testid={`csv-query-${index}`}
                     >
                       <div className="flex items-start gap-3">
+                        <Checkbox
+                          checked={selectedIndices.has(index)}
+                          onCheckedChange={() => handleToggleQuery(index)}
+                          className="mt-1"
+                          data-testid={`checkbox-query-${index}`}
+                        />
                         <div className="flex-1 space-y-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-medium text-muted-foreground">#{index + 1}</span>
@@ -202,10 +276,11 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
                 onClick={handleSubmit}
                 className="w-full"
                 size="lg"
+                disabled={selectedCount === 0}
                 data-testid="button-process-batch"
               >
                 <Check className="mr-2 h-5 w-5" />
-                Process {queries.length} {queries.length === 1 ? 'Query' : 'Queries'} as Batch
+                Process {selectedCount} Selected {selectedCount === 1 ? 'Query' : 'Queries'} as Batch
               </Button>
             </div>
           )}
