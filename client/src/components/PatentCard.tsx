@@ -21,10 +21,12 @@ import { cn } from "@/lib/utils";
 interface PatentCardProps {
   idea: PatentIdea;
   index: number;
+  patentId?: string;
   onDownloadPDF?: (idea: PatentIdea) => void;
+  onGenerateUSPTO?: (patentId: string, ideaId: string) => void;
 }
 
-export function PatentCard({ idea, index, onDownloadPDF }: PatentCardProps) {
+export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSPTO }: PatentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   
   const getNoveltyColor = (score: number) => {
@@ -238,16 +240,40 @@ export function PatentCard({ idea, index, onDownloadPDF }: PatentCardProps) {
           )}
         </Button>
         
-        <Button
-          variant="default"
-          size="sm"
-          className="w-full"
-          onClick={() => onDownloadPDF?.(idea)}
-          data-testid={`button-download-${idea.id}`}
-        >
-          <Download className="mr-2 h-4 w-4" />
-          Download PDF
-        </Button>
+        {patentId && onGenerateUSPTO ? (
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onDownloadPDF?.(idea)}
+              data-testid={`button-download-${idea.id}`}
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Download PDF
+            </Button>
+            
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => onGenerateUSPTO(patentId, idea.id)}
+              data-testid={`button-uspto-${idea.id}`}
+            >
+              <Gavel className="mr-2 h-4 w-4" />
+              USPTO Docs
+            </Button>
+          </div>
+        ) : (
+          <Button
+            variant="default"
+            size="sm"
+            className="w-full"
+            onClick={() => onDownloadPDF?.(idea)}
+            data-testid={`button-download-${idea.id}`}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Download PDF
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

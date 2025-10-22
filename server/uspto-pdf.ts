@@ -89,8 +89,16 @@ export function generateCoverSheet(
   doc.text("Applicant claims small entity status:", MARGINS.left, y);
   y += LINE_HEIGHT;
   doc.setFont("times", "normal");
-  const entityText = inventor.entityStatus === "small" ? "Yes" : "No";
+  // All three form options (micro, small, individual) qualify as small entities
+  const entityText = "Yes";
   doc.text(entityText, MARGINS.left + 20, y);
+  y += LINE_HEIGHT;
+  
+  // Specify entity type
+  const coverEntityType = inventor.entityStatus === "micro" ? " (Micro Entity)" :
+                         inventor.entityStatus === "small" ? " (Small Entity)" :
+                         " (Individual)";
+  doc.text(coverEntityType, MARGINS.left + 20, y);
   y += LINE_HEIGHT;
 
   y += 20;
@@ -163,6 +171,24 @@ export function generateADS(
     doc.text("  Telephone: " + inventor.phone, MARGINS.left, y);
     y += LINE_HEIGHT;
   }
+
+  y += 20;
+
+  // Entity Status
+  doc.setFont("times", "bold");
+  doc.text("APPLICANT STATUS INFORMATION", MARGINS.left, y);
+  y += LINE_HEIGHT + 10;
+
+  doc.setFont("times", "normal");
+  const adsEntityLabel = inventor.entityStatus === "micro" ? "Micro Entity" : 
+                         inventor.entityStatus === "small" ? "Small Entity" : 
+                         "Individual Inventor";
+  doc.text("Applicant Status: " + adsEntityLabel, MARGINS.left, y);
+  y += LINE_HEIGHT;
+  
+  // All three form options (micro, small, individual) qualify as small entities
+  doc.text("Claims small entity status: Yes", MARGINS.left, y);
+  y += LINE_HEIGHT;
 
   y += 20;
 
@@ -423,7 +449,19 @@ export function generateDeclaration(
     y += LINE_HEIGHT;
   }
 
-  y += 30;
+  y += 10;
+
+  const declEntityLabel = inventor.entityStatus === "micro" ? "Micro Entity" : 
+                          inventor.entityStatus === "small" ? "Small Entity" : 
+                          "Individual Inventor";
+  doc.text("Entity Status: " + declEntityLabel, MARGINS.left, y);
+  y += LINE_HEIGHT;
+  
+  // All three form options (micro, small, individual) qualify as small entities
+  doc.text("Claims small entity status: Yes", MARGINS.left, y);
+  y += LINE_HEIGHT;
+
+  y += 20;
 
   doc.text("Signature: _______________________________", MARGINS.left, y);
   y += LINE_HEIGHT + 10;

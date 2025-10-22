@@ -15,11 +15,15 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { InventorProfileModal } from "@/components/InventorProfileModal";
 
 export default function Dashboard() {
   const { toast } = useToast();
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
+  const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
+  const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -122,6 +126,70 @@ export default function Dashboard() {
         newSet.delete(key);
         return newSet;
       });
+    }
+  };
+
+  const handleGenerateUSPTO = async (patentId: string, ideaId: string) => {
+    try {
+      // Check if inventor profile exists
+      const profileResponse = await fetch("/api/inventor-profile");
+      
+      if (!profileResponse.ok) {
+        // No profile exists, show modal
+        setPendingUSPTOGeneration({ patentId, ideaId });
+        setShowInventorProfileModal(true);
+        return;
+      }
+
+      // Profile exists, proceed with generation
+      const key = `${patentId}-${ideaId}`;
+      setGeneratingUSPTO(key);
+      
+      toast({
+        title: "Generating USPTO Documents",
+        description: "AI is creating your provisional patent application package...",
+      });
+
+      const response = await fetch(`/api/patents/${patentId}/ideas/${ideaId}/generate-uspto`, {
+        method: "POST",
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate USPTO documents");
+      }
+
+      // Download the ZIP file
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = response.headers.get("Content-Disposition")?.split("filename=")[1] || "USPTO_PACKAGE.zip";
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "USPTO Package Ready",
+        description: "Your provisional patent application has been downloaded",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to generate USPTO documents",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingUSPTO(null);
+    }
+  };
+
+  const handleInventorProfileComplete = () => {
+    // After profile is saved, retry the USPTO generation
+    if (pendingUSPTOGeneration) {
+      handleGenerateUSPTO(pendingUSPTOGeneration.patentId, pendingUSPTOGeneration.ideaId);
+      setPendingUSPTOGeneration(null);
     }
   };
 
@@ -524,42 +592,64 @@ export default function Dashboard() {
                                 )}
                               </div>
 
-                              <div className="flex gap-2 pt-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
-                                  onClick={() => handlePriorArtSearch(patent.id, idea.id)}
-                                  disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
-                                  data-testid={`button-prior-art-${patent.id}-${idea.id}`}
-                                >
-                                  {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
-                                    <>
-                                      <Loader2 className="mr-2 h-3 w-3 animate-spin" />
-                                      Searching...
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Search className="mr-2 h-3 w-3" />
-                                      Prior Art
-                                    </>
-                                  )}
-                                </Button>
-                                <Link href={`/patents/${patent.id}`} className="flex-1 group hover:underline">
-                                  <Button variant="outline" size="sm" className="w-full transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid={`button-view-idea-${patent.id}-${idea.id}`}>
-                                    <ExternalLink className="mr-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
-                                    Details
+                              <div className="space-y-2 pt-2">
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
+                                    onClick={() => handlePriorArtSearch(patent.id, idea.id)}
+                                    disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
+                                    data-testid={`button-prior-art-${patent.id}-${idea.id}`}
+                                  >
+                                    {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
+                                      <>
+                                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                        Searching...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Search className="mr-2 h-3 w-3" />
+                                        Prior Art
+                                      </>
+                                    )}
                                   </Button>
-                                </Link>
+                                  <Link href={`/patents/${patent.id}`} className="flex-1 group hover:underline">
+                                    <Button variant="outline" size="sm" className="w-full transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid={`button-view-idea-${patent.id}-${idea.id}`}>
+                                      <ExternalLink className="mr-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
+                                      Details
+                                    </Button>
+                                  </Link>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
+                                    onClick={() => handleSharePatent(patent.id)}
+                                    data-testid={`button-share-idea-${patent.id}-${idea.id}`}
+                                  >
+                                    <Share2 className="mr-2 h-3 w-3" />
+                                    Share
+                                  </Button>
+                                </div>
                                 <Button
                                   variant="default"
                                   size="sm"
-                                  className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
-                                  onClick={() => handleSharePatent(patent.id)}
-                                  data-testid={`button-share-idea-${patent.id}-${idea.id}`}
+                                  className="w-full bg-purple-600 hover:bg-purple-700 dark:bg-purple-700 dark:hover:bg-purple-600 transition-all duration-300"
+                                  onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
+                                  disabled={generatingUSPTO === `${patent.id}-${idea.id}`}
+                                  data-testid={`button-uspto-${patent.id}-${idea.id}`}
                                 >
-                                  <Share2 className="mr-2 h-3 w-3" />
-                                  Share
+                                  {generatingUSPTO === `${patent.id}-${idea.id}` ? (
+                                    <>
+                                      <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                      Generating USPTO Docs...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Gavel className="mr-2 h-3 w-3" />
+                                      Generate USPTO Docs
+                                    </>
+                                  )}
                                 </Button>
                               </div>
                             </CardContent>
@@ -582,6 +672,12 @@ export default function Dashboard() {
           </p>
         </div>
       </footer>
+
+      <InventorProfileModal
+        open={showInventorProfileModal}
+        onOpenChange={setShowInventorProfileModal}
+        onComplete={handleInventorProfileComplete}
+      />
     </div>
   );
 }
