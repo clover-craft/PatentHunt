@@ -9,7 +9,7 @@ import {
   updateInventorProfileSchema,
   insertBatchJobSchema,
 } from "@shared/schema";
-import { generatePatentIdeas } from "./openai";
+import { generatePatentIdeas, searchPriorArt } from "./openai";
 import { randomUUID } from "crypto";
 import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
@@ -411,6 +411,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(400).json({ error: error.message });
       } else {
         res.status(500).json({ error: "Failed to save patent" });
+      }
+    }
+  });
+
+  // Search prior art for a specific patent idea
+  app.post("/api/patents/:patentId/ideas/:ideaId/prior-art", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { patentId, ideaId } = req.params;
+      
+      // Get the patent and verify ownership
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      const userPatents = await storage.getPatents(userId);
+      const isOwner = userPatents.some(p => p.id === patentId);
+      if (!isOwner) {
+        res.status(403).json({ error: "You don't have permission to access this patent" });
+        return;
+      }
+
+      // Find the specific idea
+      const idea = patent.ideas.find(i => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+
+      // Search for prior art
+      const priorArtResult = await searchPriorArt(idea.title, idea.solution, idea.claims);
+
+      // Update the patent idea with prior art results
+      await storage.updatePatentIdea(patentId, ideaId, { priorArt: priorArtResult });
+
+      res.json(priorArtResult);
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ideas/:ideaId/prior-art:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to search prior art" });
       }
     }
   });
