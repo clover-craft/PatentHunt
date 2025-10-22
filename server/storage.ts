@@ -2,6 +2,7 @@ import {
   users, 
   patents, 
   inventorProfiles,
+  batchJobs,
   type User, 
   type InsertUser, 
   type SavedPatent, 
@@ -9,6 +10,8 @@ import {
   type InventorProfile,
   type InsertInventorProfile,
   type UpdateInventorProfile,
+  type BatchJob,
+  type InsertBatchJob,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -18,7 +21,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  savePatent(patent: SavedPatent, userId?: string): Promise<SavedPatent>;
+  savePatent(patent: SavedPatent, userId?: string, batchJobId?: string): Promise<SavedPatent>;
   getPatents(userId?: string): Promise<SavedPatent[]>;
   getPatentById(id: string): Promise<SavedPatent | undefined>;
   generateShareToken(patentId: string): Promise<string>;
@@ -27,6 +30,12 @@ export interface IStorage {
   getInventorProfile(userId: string): Promise<InventorProfile | undefined>;
   createInventorProfile(profile: InsertInventorProfile, userId: string): Promise<InventorProfile>;
   updateInventorProfile(profile: UpdateInventorProfile, userId: string): Promise<InventorProfile | undefined>;
+  
+  createBatchJob(batchJob: InsertBatchJob, userId: string): Promise<BatchJob>;
+  getBatchJobs(userId: string): Promise<BatchJob[]>;
+  getBatchJobById(id: string, userId: string): Promise<BatchJob | undefined>;
+  updateBatchJobProgress(id: string, completedJobs: number, status?: "pending" | "processing" | "completed" | "failed"): Promise<void>;
+  getBatchJobPatents(batchJobId: string): Promise<SavedPatent[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -48,7 +57,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async savePatent(patent: SavedPatent, userId?: string): Promise<SavedPatent> {
+  async savePatent(patent: SavedPatent, userId?: string, batchJobId?: string): Promise<SavedPatent> {
     const [savedPatent] = await db
       .insert(patents)
       .values({
@@ -60,6 +69,7 @@ export class DatabaseStorage implements IStorage {
         problem: patent.request.problem,
         numIdeas: patent.request.numIdeas,
         ideas: patent.ideas as any,
+        batchJobId: batchJobId || null,
       })
       .returning();
 
@@ -183,6 +193,104 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return updated || undefined;
+  }
+
+  async createBatchJob(batchJob: InsertBatchJob, userId: string): Promise<BatchJob> {
+    const [created] = await db
+      .insert(batchJobs)
+      .values({
+        ...batchJob,
+        userId,
+        queries: batchJob.queries as any,
+      })
+      .returning();
+    
+    return {
+      id: created.id,
+      userId: created.userId,
+      name: created.name,
+      status: created.status,
+      totalJobs: created.totalJobs,
+      completedJobs: created.completedJobs,
+      queries: created.queries as any,
+      createdAt: created.createdAt.toISOString(),
+      updatedAt: created.updatedAt.toISOString(),
+    };
+  }
+
+  async getBatchJobs(userId: string): Promise<BatchJob[]> {
+    const jobs = await db
+      .select()
+      .from(batchJobs)
+      .where(eq(batchJobs.userId, userId))
+      .orderBy(desc(batchJobs.createdAt));
+    
+    return jobs.map(job => ({
+      id: job.id,
+      userId: job.userId,
+      name: job.name,
+      status: job.status,
+      totalJobs: job.totalJobs,
+      completedJobs: job.completedJobs,
+      queries: job.queries as any,
+      createdAt: job.createdAt.toISOString(),
+      updatedAt: job.updatedAt.toISOString(),
+    }));
+  }
+
+  async getBatchJobById(id: string, userId: string): Promise<BatchJob | undefined> {
+    const [job] = await db
+      .select()
+      .from(batchJobs)
+      .where(eq(batchJobs.id, id));
+    
+    if (!job || job.userId !== userId) {
+      return undefined;
+    }
+    
+    return {
+      id: job.id,
+      userId: job.userId,
+      name: job.name,
+      status: job.status,
+      totalJobs: job.totalJobs,
+      completedJobs: job.completedJobs,
+      queries: job.queries as any,
+      createdAt: job.createdAt.toISOString(),
+      updatedAt: job.updatedAt.toISOString(),
+    };
+  }
+
+  async updateBatchJobProgress(id: string, completedJobs: number, status?: "pending" | "processing" | "completed" | "failed"): Promise<void> {
+    await db
+      .update(batchJobs)
+      .set({
+        completedJobs,
+        ...(status && { status }),
+        updatedAt: new Date(),
+      })
+      .where(eq(batchJobs.id, id));
+  }
+
+  async getBatchJobPatents(batchJobId: string): Promise<SavedPatent[]> {
+    const batchPatents = await db
+      .select()
+      .from(patents)
+      .where(eq(patents.batchJobId, batchJobId))
+      .orderBy(desc(patents.generatedAt));
+    
+    return batchPatents.map(patent => ({
+      id: patent.id,
+      generatedAt: patent.generatedAt.toISOString(),
+      request: {
+        industry: patent.industry,
+        subdomain: patent.subdomain,
+        problem: patent.problem,
+        numIdeas: patent.numIdeas,
+      },
+      ideas: patent.ideas as PatentIdea[],
+      shareToken: patent.shareToken,
+    }));
   }
 }
 

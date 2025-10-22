@@ -33,6 +33,18 @@ export const inventorProfiles = pgTable("inventor_profiles", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const batchJobs = pgTable("batch_jobs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  name: text("name"),
+  status: varchar("status", { enum: ["pending", "processing", "completed", "failed"] }).notNull().default("pending"),
+  totalJobs: integer("total_jobs").notNull(),
+  completedJobs: integer("completed_jobs").notNull().default(0),
+  queries: jsonb("queries").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const patents = pgTable("patents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id),
@@ -43,10 +55,12 @@ export const patents = pgTable("patents", {
   numIdeas: integer("num_ideas").notNull(),
   ideas: jsonb("ideas").notNull(),
   shareToken: varchar("share_token").unique(),
+  batchJobId: varchar("batch_job_id").references(() => batchJobs.id),
 });
 
 export const usersRelations = relations(users, ({ many, one }) => ({
   patents: many(patents),
+  batchJobs: many(batchJobs),
   inventorProfile: one(inventorProfiles, {
     fields: [users.id],
     references: [inventorProfiles.userId],
@@ -65,6 +79,18 @@ export const patentsRelations = relations(patents, ({ one }) => ({
     fields: [patents.userId],
     references: [users.id],
   }),
+  batchJob: one(batchJobs, {
+    fields: [patents.batchJobId],
+    references: [batchJobs.id],
+  }),
+}));
+
+export const batchJobsRelations = relations(batchJobs, ({ one, many }) => ({
+  user: one(users, {
+    fields: [batchJobs.userId],
+    references: [users.id],
+  }),
+  patents: many(patents),
 }));
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -136,3 +162,33 @@ export type PatentGenerationRequest = z.infer<typeof patentGenerationRequestSche
 export type SavedPatent = z.infer<typeof savedPatentSchema>;
 
 export type InsertPatentGenerationRequest = z.infer<typeof patentGenerationRequestSchema>;
+
+export const batchQuerySchema = patentGenerationRequestSchema;
+
+export const insertBatchJobSchema = createInsertSchema(batchJobs).omit({
+  id: true,
+  userId: true,
+  status: true,
+  completedJobs: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  queries: z.array(batchQuerySchema),
+});
+
+export const batchJobSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  name: z.string().nullable().optional(),
+  status: z.enum(["pending", "processing", "completed", "failed"]),
+  totalJobs: z.number(),
+  completedJobs: z.number(),
+  queries: z.array(batchQuerySchema),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  patentIds: z.array(z.string()).optional(),
+});
+
+export type InsertBatchJob = z.infer<typeof insertBatchJobSchema>;
+export type BatchJob = z.infer<typeof batchJobSchema>;
+export type BatchQuery = z.infer<typeof batchQuerySchema>;
