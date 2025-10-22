@@ -6,12 +6,19 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search } from "lucide-react";
 import { Link } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export default function Dashboard() {
   const { toast } = useToast();
+  const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -81,6 +88,42 @@ export default function Dashboard() {
     }
   };
 
+  const handlePriorArtSearch = async (patentId: string, ideaId: string) => {
+    const key = `${patentId}-${ideaId}`;
+    if (searchingPriorArt.has(key)) return;
+
+    try {
+      setSearchingPriorArt(prev => new Set(prev).add(key));
+      
+      toast({
+        title: "Searching Prior Art",
+        description: "AI is analyzing prior art for this invention...",
+      });
+
+      await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/prior-art`);
+      
+      // Refetch patents to get updated data with prior art results
+      await refetchPatents();
+      
+      toast({
+        title: "Prior Art Search Complete",
+        description: "Results have been added to the patent idea",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to search prior art. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSearchingPriorArt(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+    }
+  };
+
   if (patentsLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -144,27 +187,69 @@ export default function Dashboard() {
     ? new Set(patents.map(p => p.request.industry)).size 
     : 0;
 
-  // Group patents by industry and extract individual ideas
+  // Calculate composite score for ranking (0-100)
+  const calculateCompositeScore = (idea: PatentIdea): number => {
+    const noveltyWeight = 0.35;
+    const defensibilityWeight = 0.35;
+    const speedToClaimWeight = 0.20;
+    const marketValueWeight = 0.10;
+    
+    // Normalize scores to 0-10 scale
+    const novelty = idea.scores.novelty || 0;
+    const defensibility = idea.scores.defensibility || 0;
+    const speedToClaim = idea.scores.speedToClaim || 5; // default to middle if not set
+    
+    // Normalize market value (rough estimate: $1M = 1 point, capped at 10)
+    const marketValue = Math.min(
+      10,
+      (parseInt(idea.scores.marketValue.replace(/[^0-9]/g, '')) || 0) / 10
+    );
+    
+    const compositeScore = (
+      (novelty * noveltyWeight) +
+      (defensibility * defensibilityWeight) +
+      (speedToClaim * speedToClaimWeight) +
+      (marketValue * marketValueWeight)
+    ) * 10; // Scale to 0-100
+    
+    return Math.round(compositeScore * 10) / 10; // Round to 1 decimal
+  };
+
+  // Group patents by industry and extract individual ideas with ranking
+  type RankedIdea = {
+    idea: PatentIdea;
+    patent: SavedPatent;
+    rank: number;
+    compositeScore: number;
+  };
+
   type IndustryGroup = {
     industry: string;
-    ideas: Array<{
-      idea: PatentIdea;
-      patent: SavedPatent;
-    }>;
+    ideas: RankedIdea[];
+    topIdea: RankedIdea | null;
   };
 
   const industryGroups: IndustryGroup[] = patents ? Array.from(
     patents.reduce((map, patent) => {
       const industry = patent.request.industry;
       if (!map.has(industry)) {
-        map.set(industry, { industry, ideas: [] });
+        map.set(industry, { industry, ideas: [], topIdea: null });
       }
       patent.ideas.forEach(idea => {
-        map.get(industry)!.ideas.push({ idea, patent });
+        const compositeScore = calculateCompositeScore(idea);
+        map.get(industry)!.ideas.push({ idea, patent, rank: 0, compositeScore });
       });
       return map;
     }, new Map<string, IndustryGroup>()).values()
-  ) : [];
+  ).map(group => {
+    // Sort by composite score (highest first) and assign ranks
+    group.ideas.sort((a, b) => b.compositeScore - a.compositeScore);
+    group.ideas.forEach((item, index) => {
+      item.rank = index + 1;
+    });
+    group.topIdea = group.ideas[0] || null;
+    return group;
+  }) : [];
 
   const getNoveltyColor = (score: number) => {
     if (score >= 7) return "text-green-600 dark:text-green-500";
@@ -258,91 +343,188 @@ export default function Dashboard() {
               </Card>
             </div>
 
-            {industryGroups.map((group) => (
-              <div key={group.industry} className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-2xl font-bold" data-testid={`industry-${group.industry}`}>
-                    {group.industry}
-                  </h2>
-                  <Badge variant="secondary">
-                    {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
-                  </Badge>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {group.ideas.map(({ idea, patent }, idx) => {
-                    const marketValue = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, '')) || 0;
-                    
-                    return (
-                      <Card key={`${patent.id}-${idx}`} className="hover-elevate transition-all" data-testid={`card-idea-${patent.id}-${idx}`}>
-                        <CardHeader className="space-y-2">
-                          <CardTitle className="text-lg leading-tight">{idea.title}</CardTitle>
-                          <CardDescription className="text-sm">
-                            {patent.request.subdomain}
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          <p className="text-sm text-muted-foreground line-clamp-3">
-                            {idea.problem}
-                          </p>
-                          
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2 text-sm">
-                                <Lightbulb className="h-4 w-4 text-secondary" />
-                                <span className="text-muted-foreground">Novelty</span>
+            <Accordion type="multiple" defaultValue={industryGroups.map(g => g.industry)} className="space-y-4">
+              {industryGroups.map((group) => (
+                <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
+                  <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
+                    <div className="flex items-center gap-3 flex-1 justify-between pr-4">
+                      <div className="flex items-center gap-3">
+                        <h2 className="text-2xl font-bold">
+                          {group.industry}
+                        </h2>
+                        <Badge variant="secondary">
+                          {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
+                        </Badge>
+                      </div>
+                      {group.topIdea && (
+                        <div className="flex items-center gap-2">
+                          <Badge variant="default" className="bg-accent text-accent-foreground">
+                            <Award className="h-3 w-3 mr-1" />
+                            Top: {group.topIdea.idea.title.slice(0, 30)}...
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+                  </AccordionTrigger>
+                  
+                  <AccordionContent className="px-6 pb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
+                      {group.ideas.map((rankedItem) => {
+                        const { idea, patent, rank, compositeScore } = rankedItem;
+                        const marketValue = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, '')) || 0;
+                        const isTopRanked = rank === 1;
+                        
+                        return (
+                          <Card 
+                            key={`${patent.id}-${idea.id}`} 
+                            className={`hover-elevate transition-all ${isTopRanked ? 'ring-2 ring-accent' : ''}`} 
+                            data-testid={`card-idea-${patent.id}-${idea.id}`}
+                          >
+                            <CardHeader className="space-y-2">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1">
+                                  <CardTitle className="text-lg leading-tight">{idea.title}</CardTitle>
+                                  <CardDescription className="text-sm mt-1">
+                                    {patent.request.subdomain}
+                                  </CardDescription>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                  <Badge 
+                                    variant={rank === 1 ? "default" : "secondary"} 
+                                    className={rank === 1 ? "bg-accent text-accent-foreground" : ""}
+                                  >
+                                    #{rank}
+                                  </Badge>
+                                  {isTopRanked && (
+                                    <Badge variant="default" className="bg-accent text-accent-foreground">
+                                      <Award className="h-3 w-3" />
+                                    </Badge>
+                                  )}
+                                </div>
                               </div>
-                              <span className={`text-sm font-bold ${getNoveltyColor(idea.scores.novelty)}`}>
-                                {idea.scores.novelty}/10
-                              </span>
-                            </div>
-                            
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2 text-sm">
-                                <Shield className="h-4 w-4 text-green-600 dark:text-green-500" />
-                                <span className="text-muted-foreground">Defensibility</span>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                              <p className="text-sm text-muted-foreground line-clamp-3">
+                                {idea.problem}
+                              </p>
+                              
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2 text-sm">
+                                    <Zap className="h-4 w-4 text-purple-600 dark:text-purple-500" />
+                                    <span className="text-muted-foreground">Composite</span>
+                                  </div>
+                                  <span className="text-sm font-bold text-purple-600 dark:text-purple-500">
+                                    {compositeScore}/100
+                                  </span>
+                                </div>
+                                
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2 text-sm">
+                                    <Lightbulb className="h-4 w-4 text-secondary" />
+                                    <span className="text-muted-foreground">Novelty</span>
+                                  </div>
+                                  <span className={`text-sm font-bold ${getNoveltyColor(idea.scores.novelty)}`}>
+                                    {idea.scores.novelty}/10
+                                  </span>
+                                </div>
+                                
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2 text-sm">
+                                    <Shield className="h-4 w-4 text-green-600 dark:text-green-500" />
+                                    <span className="text-muted-foreground">Defensibility</span>
+                                  </div>
+                                  <span className="text-sm font-bold text-green-600 dark:text-green-500">
+                                    {idea.scores.defensibility}/10
+                                  </span>
+                                </div>
+                                
+                                {idea.scores.speedToClaim && (
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Clock className="h-4 w-4 text-blue-600 dark:text-blue-500" />
+                                      <span className="text-muted-foreground">Speed to Claim</span>
+                                    </div>
+                                    <span className="text-sm font-bold text-blue-600 dark:text-blue-500">
+                                      {idea.scores.speedToClaim}/10
+                                    </span>
+                                  </div>
+                                )}
+                                
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2 text-sm">
+                                    <DollarSign className="h-4 w-4 text-accent" />
+                                    <span className="text-muted-foreground">Market Value</span>
+                                  </div>
+                                  <span className="text-sm font-bold text-accent">
+                                    ${marketValue}M+
+                                  </span>
+                                </div>
                               </div>
-                              <span className="text-sm font-bold text-green-600 dark:text-green-500">
-                                {idea.scores.defensibility}/10
-                              </span>
-                            </div>
-                            
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2 text-sm">
-                                <DollarSign className="h-4 w-4 text-accent" />
-                                <span className="text-muted-foreground">Market Value</span>
-                              </div>
-                              <span className="text-sm font-bold text-accent">
-                                ${marketValue}M+
-                              </span>
-                            </div>
-                          </div>
 
-                          <div className="flex gap-2 pt-2">
-                            <Link href={`/patents/${patent.id}`} className="flex-1">
-                              <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-idea-${patent.id}-${idx}`}>
-                                <ExternalLink className="mr-2 h-3 w-3" />
-                                Details
-                              </Button>
-                            </Link>
-                            <Button
-                              variant="default"
-                              size="sm"
-                              className="flex-1"
-                              onClick={() => handleSharePatent(patent.id)}
-                              data-testid={`button-share-idea-${patent.id}-${idx}`}
-                            >
-                              <Share2 className="mr-2 h-3 w-3" />
-                              Share
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+                              {idea.priorArt && (
+                                <div className="mt-4 p-3 bg-muted rounded-md space-y-2">
+                                  <h4 className="text-sm font-semibold flex items-center gap-2">
+                                    <Search className="h-4 w-4" />
+                                    Prior Art Analysis
+                                  </h4>
+                                  <p className="text-xs text-muted-foreground">{idea.priorArt.summary}</p>
+                                  <p className="text-xs"><strong>Patentability:</strong> {idea.priorArt.patentabilityAssessment}</p>
+                                  {idea.priorArt.similarPatents.length > 0 && (
+                                    <div className="text-xs">
+                                      <strong>Similar Patents Found:</strong> {idea.priorArt.similarPatents.length}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              <div className="flex gap-2 pt-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="flex-1"
+                                  onClick={() => handlePriorArtSearch(patent.id, idea.id)}
+                                  disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
+                                  data-testid={`button-prior-art-${patent.id}-${idea.id}`}
+                                >
+                                  {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
+                                    <>
+                                      <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                      Searching...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Search className="mr-2 h-3 w-3" />
+                                      Prior Art
+                                    </>
+                                  )}
+                                </Button>
+                                <Link href={`/patents/${patent.id}`} className="flex-1">
+                                  <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-idea-${patent.id}-${idea.id}`}>
+                                    <ExternalLink className="mr-2 h-3 w-3" />
+                                    Details
+                                  </Button>
+                                </Link>
+                                <Button
+                                  variant="default"
+                                  size="sm"
+                                  className="flex-1"
+                                  onClick={() => handleSharePatent(patent.id)}
+                                  data-testid={`button-share-idea-${patent.id}-${idea.id}`}
+                                >
+                                  <Share2 className="mr-2 h-3 w-3" />
+                                  Share
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
         )}
       </main>
