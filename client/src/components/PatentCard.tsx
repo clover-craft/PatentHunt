@@ -11,7 +11,9 @@ import {
   AlertCircle,
   Lightbulb,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Briefcase,
+  Gavel
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -142,6 +144,33 @@ export function PatentCard({ idea, index, onDownloadPDF }: PatentCardProps) {
             </div>
           </div>
         </div>
+
+        {(idea.mvpCost || idea.provisionalPatentCost) && (
+          <div className="border-t pt-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-muted-foreground" />
+              <h4 className="text-sm font-semibold uppercase tracking-wide">Cost Estimates</h4>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {idea.mvpCost && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground font-medium">MVP Development</p>
+                  <p className="text-lg font-bold text-blue-600 dark:text-blue-500" data-testid={`cost-mvp-${idea.id}`}>
+                    {idea.mvpCost}
+                  </p>
+                </div>
+              )}
+              {idea.provisionalPatentCost && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground font-medium">Provisional Patent</p>
+                  <p className="text-lg font-bold text-purple-600 dark:text-purple-500" data-testid={`cost-provisional-${idea.id}`}>
+                    {idea.provisionalPatentCost}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {isExpanded && (
           <>
