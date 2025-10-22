@@ -1,19 +1,59 @@
 import { useQuery } from "@tanstack/react-query";
-import { type SavedPatent } from "@shared/schema";
+import { type SavedPatent, type BatchJob } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Calendar, TrendingUp, FileText, Loader2, Share2, ExternalLink, Lightbulb } from "lucide-react";
+import { Calendar, TrendingUp, FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, ArrowUpDown } from "lucide-react";
 import { Link } from "wouter";
+import { useState, useEffect } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+type SortBy = "date" | "novelty" | "value";
 
 export default function Dashboard() {
   const { toast } = useToast();
-  const { data: patents, isLoading, error } = useQuery<SavedPatent[]>({
+  const [sortBy, setSortBy] = useState<SortBy>("date");
+  
+  const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
   });
+
+  const { data: batchJobs, refetch: refetchBatchJobs } = useQuery<BatchJob[]>({
+    queryKey: ["/api/batch-jobs"],
+  });
+
+  // Count pending/processing queries
+  const queueCount = batchJobs?.reduce((sum, job) => {
+    if (job.status === "pending" || job.status === "processing") {
+      return sum + (job.totalJobs - job.completedJobs);
+    }
+    return sum;
+  }, 0) || 0;
+
+  const hasActiveJobs = batchJobs?.some(
+    job => job.status === "pending" || job.status === "processing"
+  ) || false;
+
+  // Auto-refresh every 5 seconds if there are active batch jobs
+  useEffect(() => {
+    if (!hasActiveJobs) return;
+
+    const interval = setInterval(() => {
+      refetchPatents();
+      refetchBatchJobs();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [hasActiveJobs, refetchPatents, refetchBatchJobs]);
 
   const getShareToken = async (patentId: string): Promise<string | null> => {
     try {
@@ -51,7 +91,34 @@ export default function Dashboard() {
     }
   };
 
-  if (isLoading) {
+  // Calculate patent value for sorting
+  const getPatentValue = (patent: SavedPatent): number => {
+    return patent.ideas.reduce((sum, idea) => {
+      const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
+      return sum + (isNaN(value) ? 0 : value);
+    }, 0);
+  };
+
+  // Calculate average novelty for sorting
+  const getAvgNovelty = (patent: SavedPatent): number => {
+    if (patent.ideas.length === 0) return 0;
+    return patent.ideas.reduce((sum, idea) => sum + idea.scores.novelty, 0) / patent.ideas.length;
+  };
+
+  // Sort patents
+  const sortedPatents = patents ? [...patents].sort((a, b) => {
+    switch (sortBy) {
+      case "novelty":
+        return getAvgNovelty(b) - getAvgNovelty(a);
+      case "value":
+        return getPatentValue(b) - getPatentValue(a);
+      case "date":
+      default:
+        return new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime();
+    }
+  }) : [];
+
+  if (patentsLoading) {
     return (
       <div className="min-h-screen bg-background">
         <AppHeader />
@@ -68,7 +135,7 @@ export default function Dashboard() {
     );
   }
 
-  if (error) {
+  if (patentsError) {
     return (
       <div className="min-h-screen bg-background">
         <AppHeader />
@@ -127,7 +194,19 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-muted/50 rounded-lg border">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-muted/50 rounded-lg border">
+              {queueCount > 0 && (
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground font-medium flex items-center gap-1">
+                    <Clock className="h-4 w-4" />
+                    Queries in Queue
+                  </p>
+                  <p className="text-3xl font-bold text-primary" data-testid="text-queue-count">
+                    {queueCount}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Auto-refreshing...</p>
+                </div>
+              )}
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground font-medium">Total Patent Ideas</p>
                 <p className="text-3xl font-bold" data-testid="text-total-ideas">
@@ -148,10 +227,29 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold">Saved Patent Portfolios</h2>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {patents.map((patent) => (
+              <div className="flex items-center gap-2">
+                <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+                <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortBy)}>
+                  <SelectTrigger className="w-[180px]" data-testid="select-sort">
+                    <SelectValue placeholder="Sort by..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="date" data-testid="sort-option-date">Most Recent</SelectItem>
+                    <SelectItem value="novelty" data-testid="sort-option-novelty">Highest Novelty</SelectItem>
+                    <SelectItem value="value" data-testid="sort-option-value">Highest Value</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {sortedPatents.map((patent) => {
+                const patentValue = getPatentValue(patent);
+                const avgPatentNovelty = getAvgNovelty(patent);
+                
+                return (
                   <Card key={patent.id} className="hover-elevate transition-all" data-testid={`card-patent-${patent.id}`}>
                     <CardHeader>
                       <div className="flex items-start justify-between gap-3">
@@ -183,10 +281,13 @@ export default function Dashboard() {
                         <div className="flex items-start gap-2 text-sm">
                           <TrendingUp className="h-4 w-4 text-accent shrink-0 mt-0.5" />
                           <span className="font-medium">
-                            ${patent.ideas.reduce((sum, idea) => {
-                              const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
-                              return sum + (isNaN(value) ? 0 : value);
-                            }, 0)}M market potential
+                            ${patentValue}M market potential
+                          </span>
+                        </div>
+                        <div className="flex items-start gap-2 text-sm">
+                          <Lightbulb className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
+                          <span className="font-medium">
+                            {avgPatentNovelty.toFixed(1)}/10 avg novelty
                           </span>
                         </div>
                       </div>
@@ -225,8 +326,8 @@ export default function Dashboard() {
                       </div>
                     </CardContent>
                   </Card>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
         )}
