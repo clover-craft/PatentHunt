@@ -410,6 +410,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate USPTO provisional patent documents
+  app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto", async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId || "default-user";
+      
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Find the specific idea
+      const idea = patent.ideas.find(i => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+
+      // Get inventor profile
+      const inventorProfile = await storage.getInventorProfile(userId);
+      if (!inventorProfile) {
+        res.status(400).json({ error: "Inventor profile required. Please set up your profile first." });
+        return;
+      }
+
+      // Dynamic imports
+      const { generateUSPTOContent } = await import("./openai");
+      const { 
+        generateCoverSheet, 
+        generateADS, 
+        generateSpecification, 
+        generateDrawings, 
+        generateDeclaration,
+        combinePDFs 
+      } = await import("./uspto-pdf");
+      const JSZip = (await import("jszip")).default;
+
+      // Generate USPTO content with AI
+      const usptoContent = await generateUSPTOContent(
+        idea.title,
+        idea.problem,
+        idea.solution,
+        idea.marketOpportunity,
+        idea.claims,
+        idea.priorArtGaps,
+        patent.request.industry,
+        patent.request.subdomain
+      );
+
+      const today = new Date().toLocaleDateString("en-US");
+
+      // Generate all 5 PDFs
+      const coverSheet = generateCoverSheet(idea.title, inventorProfile, today);
+      const ads = generateADS(idea.title, inventorProfile, today);
+      const specification = generateSpecification(idea.title, usptoContent, today);
+      const drawings = generateDrawings(idea.title, usptoContent.drawingDescriptions);
+      const declaration = generateDeclaration(idea.title, inventorProfile, today);
+
+      // Generate combined PDF
+      const combined = combinePDFs(coverSheet, ads, specification, drawings, declaration);
+
+      // Create acronym from title
+      const acronym = idea.title
+        .split(" ")
+        .slice(0, 3)
+        .map(word => word.charAt(0).toUpperCase())
+        .join("");
+
+      // Create ZIP file
+      const zip = new JSZip();
+      
+      zip.file("01_Provisional_Cover_Sheet_" + acronym + ".pdf", coverSheet.output("arraybuffer"));
+      zip.file("02_Application_Data_Sheet_" + acronym + ".pdf", ads.output("arraybuffer"));
+      zip.file("03_Specification_Claims_Abstract_" + acronym + ".pdf", specification.output("arraybuffer"));
+      zip.file("04_Drawings_" + acronym + ".pdf", drawings.output("arraybuffer"));
+      zip.file("05_Declaration_" + acronym + ".pdf", declaration.output("arraybuffer"));
+      zip.file("00_COMBINED_FULL_PACKAGE_" + acronym + ".pdf", combined.output("arraybuffer"));
+
+      // Add README
+      const readmeContent = "USPTO PROVISIONAL PATENT APPLICATION PACKAGE\n\n" +
+        "Title: " + idea.title + "\n" +
+        "Generated: " + today + "\n\n" +
+        "FILES INCLUDED:\n" +
+        "1. 01_Provisional_Cover_Sheet_" + acronym + ".pdf - Form SB/16\n" +
+        "2. 02_Application_Data_Sheet_" + acronym + ".pdf - ADS form\n" +
+        "3. 03_Specification_Claims_Abstract_" + acronym + ".pdf - Main technical document\n" +
+        "4. 04_Drawings_" + acronym + ".pdf - 10 figure descriptions\n" +
+        "5. 05_Declaration_" + acronym + ".pdf - Inventor declaration\n" +
+        "6. 00_COMBINED_FULL_PACKAGE_" + acronym + ".pdf - ALL 5 DOCUMENTS COMBINED\n\n" +
+        "FILING INSTRUCTIONS:\n" +
+        "1. Review all documents carefully\n" +
+        "2. Sign the declaration (document 05)\n" +
+        "3. File electronically at USPTO.gov or mail to USPTO\n" +
+        "4. Keep a copy for your records\n\n" +
+        "For more information, visit www.uspto.gov";
+
+      zip.file("README_" + acronym + ".txt", readmeContent);
+
+      // Generate ZIP
+      const zipBuffer = await zip.generateAsync({ type: "nodebuffer" });
+
+      // Send ZIP file
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader("Content-Disposition", "attachment; filename=" + acronym + "_USPTO_PACKAGE.zip");
+      res.send(zipBuffer);
+
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ideas/:ideaId/generate-uspto:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to generate USPTO documents" });
+      }
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
