@@ -124,6 +124,20 @@ export const patentScoresSchema = z.object({
   novelty: z.number().min(0).max(10),
   defensibility: z.number().min(0).max(10),
   marketValue: z.string(),
+  speedToClaim: z.number().min(0).max(10).optional(),
+});
+
+export const priorArtResultSchema = z.object({
+  searchedAt: z.string(),
+  summary: z.string(),
+  similarPatents: z.array(z.object({
+    title: z.string(),
+    number: z.string().optional(),
+    similarity: z.string(),
+    differentiators: z.array(z.string()),
+  })),
+  patentabilityAssessment: z.string(),
+  recommendations: z.array(z.string()),
 });
 
 export const patentIdeaSchema = z.object({
@@ -138,6 +152,7 @@ export const patentIdeaSchema = z.object({
   risks: z.array(z.string()),
   nextSteps: z.array(z.string()),
   roi: z.string().optional(),
+  priorArt: priorArtResultSchema.optional(),
 });
 
 export const patentGenerationRequestSchema = z.object({
@@ -157,6 +172,7 @@ export const savedPatentSchema = z.object({
 
 export type PatentClaim = z.infer<typeof patentClaimSchema>;
 export type PatentScores = z.infer<typeof patentScoresSchema>;
+export type PriorArtResult = z.infer<typeof priorArtResultSchema>;
 export type PatentIdea = z.infer<typeof patentIdeaSchema>;
 export type PatentGenerationRequest = z.infer<typeof patentGenerationRequestSchema>;
 export type SavedPatent = z.infer<typeof savedPatentSchema>;

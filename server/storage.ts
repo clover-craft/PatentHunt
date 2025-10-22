@@ -26,6 +26,7 @@ export interface IStorage {
   getPatentById(id: string): Promise<SavedPatent | undefined>;
   generateShareToken(patentId: string): Promise<string>;
   getPatentByShareToken(shareToken: string): Promise<SavedPatent | undefined>;
+  updatePatentIdea(patentId: string, ideaId: string, updates: Partial<PatentIdea>): Promise<SavedPatent | undefined>;
   
   getInventorProfile(userId: string): Promise<InventorProfile | undefined>;
   createInventorProfile(profile: InsertInventorProfile, userId: string): Promise<InventorProfile>;
@@ -159,6 +160,24 @@ export class DatabaseStorage implements IStorage {
       ideas: patent.ideas as PatentIdea[],
       shareToken: patent.shareToken,
     };
+  }
+
+  async updatePatentIdea(patentId: string, ideaId: string, updates: Partial<PatentIdea>): Promise<SavedPatent | undefined> {
+    const patent = await this.getPatentById(patentId);
+    if (!patent) {
+      return undefined;
+    }
+
+    const updatedIdeas = patent.ideas.map(idea => 
+      idea.id === ideaId ? { ...idea, ...updates } : idea
+    );
+
+    await db
+      .update(patents)
+      .set({ ideas: updatedIdeas as any })
+      .where(eq(patents.id, patentId));
+
+    return this.getPatentById(patentId);
   }
 
   async getInventorProfile(userId: string): Promise<InventorProfile | undefined> {

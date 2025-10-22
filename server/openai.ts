@@ -25,7 +25,7 @@ For each patent idea, provide:
 3. The core innovative solution
 4. Market opportunity estimate
 5. Three detailed patent claims (method, device, and system)
-6. Patentability scores (novelty 1-10, defensibility 1-10, market value like "$5M" or "$20M")
+6. Patentability scores (novelty 1-10, defensibility 1-10, speedToClaim 1-10, market value like "$5M" or "$20M")
 7. Three key prior art gaps
 8. ROI estimate
 9. Three potential risks
@@ -50,6 +50,7 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
       "scores": {
         "novelty": 8,
         "defensibility": 7,
+        "speedToClaim": 6,
         "marketValue": "$5M"
       },
       "priorArtGaps": ["Gap 1", "Gap 2", "Gap 3"],
@@ -96,5 +97,70 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
   } catch (error) {
     console.error("Error generating patent ideas:", error);
     throw new Error("Failed to generate patent ideas. Please try again.");
+  }
+}
+
+export async function searchPriorArt(
+  title: string,
+  solution: string,
+  claims: { method: string; device: string; system?: string }
+): Promise<any> {
+  const prompt = `You are an expert patent examiner conducting a prior art search. Analyze the following invention for potential prior art:
+
+Title: ${title}
+Solution: ${solution}
+Claims:
+- Method: ${claims.method}
+- Device: ${claims.device}
+- System: ${claims.system || "N/A"}
+
+Conduct a comprehensive prior art analysis and return a JSON object with this exact structure:
+{
+  "searchedAt": "ISO timestamp",
+  "summary": "2-3 sentence summary of the prior art landscape",
+  "similarPatents": [
+    {
+      "title": "Similar patent title",
+      "number": "Patent number if known (or omit)",
+      "similarity": "Brief description of similarity",
+      "differentiators": ["Key difference 1", "Key difference 2"]
+    }
+  ],
+  "patentabilityAssessment": "Assessment of patentability given the prior art (2-3 sentences)",
+  "recommendations": ["Recommendation 1", "Recommendation 2", "Recommendation 3"]
+}
+
+Focus on finding 3-5 most relevant similar patents or technologies. Be thorough but concise.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        {
+          role: "system",
+          content: "You are an expert patent examiner. Respond only with valid JSON in the exact format requested."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 4096,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response from AI");
+    }
+
+    const parsed = JSON.parse(content);
+    return {
+      ...parsed,
+      searchedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    console.error("Error searching prior art:", error);
+    throw new Error("Failed to search prior art. Please try again.");
   }
 }
