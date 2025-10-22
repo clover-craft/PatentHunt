@@ -106,6 +106,116 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
   }
 }
 
+export async function generateUSPTOContent(
+  title: string,
+  problem: string,
+  solution: string,
+  marketOpportunity: string,
+  claims: { method: string; device: string; system?: string },
+  priorArtGaps: string[],
+  industry: string,
+  subdomain: string
+): Promise<any> {
+  const prompt = `You are an expert patent attorney drafting a USPTO provisional patent application. Generate COMPLETE USPTO-COMPLIANT content.
+
+INVENTION TITLE: ${title}
+FIELD: ${industry} - ${subdomain}
+PROBLEM: ${problem}
+SOLUTION: ${solution}
+MARKET OPPORTUNITY: ${marketOpportunity}
+PRIOR ART GAPS: ${priorArtGaps.join(", ")}
+
+CLAIMS PROVIDED:
+Method: ${claims.method}
+Device: ${claims.device}
+System: ${claims.system || "N/A"}
+
+Generate USPTO provisional application content following this EXACT structure:
+
+{
+  "fieldOfInvention": "1 paragraph describing the technical field and domain",
+  "background": {
+    "currentState": "1 paragraph describing current state of technology",
+    "problems": ["Problem 1 from existing tech", "Problem 2", "Problem 3", "Problem 4"],
+    "limitations": ["Limitation 1 of prior art", "Limitation 2", "Limitation 3"],
+    "need": "1 paragraph describing the need for this invention"
+  },
+  "briefSummary": "3 paragraphs summarizing the invention, its key features, and advantages",
+  "drawingDescriptions": [
+    {"figNumber": 1, "description": "System architecture overview showing..."},
+    {"figNumber": 2, "description": "Process flowchart illustrating..."},
+    {"figNumber": 3, "description": "Component 1 diagram depicting..."},
+    {"figNumber": 4, "description": "Component 2 diagram showing..."},
+    {"figNumber": 5, "description": "Component 3 detailed view..."},
+    {"figNumber": 6, "description": "Component combination and interaction..."},
+    {"figNumber": 7, "description": "Threshold selection mechanism..."},
+    {"figNumber": 8, "description": "Selective process implementation..."},
+    {"figNumber": 9, "description": "Example outputs and results..."},
+    {"figNumber": 10, "description": "Performance comparison chart..."}
+  ],
+  "detailedDescription": [
+    {"section": "Overview", "content": "Detailed technical description with reference to FIG. 1..."},
+    {"section": "System Architecture", "content": "Description referencing FIG. 2 and FIG. 3..."},
+    {"section": "Core Components", "content": "Technical details with equations if applicable, referencing FIG. 4-6..."},
+    {"section": "Processing Method", "content": "Step-by-step process description referencing FIG. 7-8..."},
+    {"section": "Implementation Details", "content": "Specific implementation with technical parameters..."},
+    {"section": "Performance Analysis", "content": "Results and metrics referencing FIG. 9-10..."},
+    {"section": "Variations", "content": "Alternative embodiments and configurations..."},
+    {"section": "Advantages", "content": "Summary of technical and commercial advantages..."}
+  ],
+  "claims": [
+    "1. A method comprising: (a) ${claims.method.split(':')[1]?.trim() || 'first step'}; (b) analyzing...; (c) determining...; (d) applying...; (e) generating...; (f) validating...; (g) outputting...; (h) storing results.",
+    "2. The method of claim 1, wherein the analyzing step comprises evaluating multiple parameters simultaneously.",
+    "3. The method of claim 1, wherein the determining step uses adaptive thresholds based on input characteristics.",
+    "4. The method of claim 1, further comprising iterative refinement of results.",
+    "5. The method of claim 1, wherein the method is performed in real-time with latency under 100ms.",
+    "6. The method of claim 1, wherein the outputting includes detailed metadata and confidence scores.",
+    "7. A system comprising: (a) ${claims.device.split(':')[1]?.trim() || 'first component'}; (b) a processing module; (c) an analysis engine; (d) a data storage unit; (e) an interface component; (f) a validation module; (g) an output generator; (h) a control system.",
+    "8. The system of claim 7, wherein the processing module operates with parallel processing capabilities.",
+    "9. The system of claim 7, wherein the system includes machine learning models for adaptive optimization."
+  ],
+  "abstract": "Single paragraph 100-150 words describing the invention, problem solved, key technical approach, and main advantages. NO equations or claim language."
+}
+
+REQUIREMENTS:
+- Field of Invention: 1 concise paragraph
+- Background: 4 problems, 3 limitations, substantive descriptions
+- Brief Summary: Exactly 3 paragraphs
+- Drawings: Exactly 10 figure descriptions, technically detailed
+- Detailed Description: 8 sections, reference specific figures
+- Claims: 9 total (Claims 1 and 7 are independent, 2-6 depend on 1, 8-9 depend on 7)
+- Abstract: 100-150 words, NO equations, plain language
+- All content must be technically accurate and USPTO-compliant`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        {
+          role: "system",
+          content: "You are an expert USPTO patent attorney. Generate complete, technically accurate provisional patent content in valid JSON format."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 8192,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response from AI");
+    }
+
+    return JSON.parse(content);
+  } catch (error) {
+    console.error("Error generating USPTO content:", error);
+    throw new Error("Failed to generate USPTO content. Please try again.");
+  }
+}
+
 export async function searchPriorArt(
   title: string,
   solution: string,
