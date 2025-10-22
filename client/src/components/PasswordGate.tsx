@@ -1,0 +1,101 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Lock, Lightbulb } from "lucide-react";
+
+const CORRECT_PASSWORD = "PatentHuntAI";
+const STORAGE_KEY = "patenthunt_access";
+
+interface PasswordGateProps {
+  children: React.ReactNode;
+}
+
+export function PasswordGate({ children }: PasswordGateProps) {
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === "granted") {
+      setIsUnlocked(true);
+    }
+  }, []);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (password === CORRECT_PASSWORD) {
+      localStorage.setItem(STORAGE_KEY, "granted");
+      setIsUnlocked(true);
+      setError("");
+    } else {
+      setError("Incorrect password. Please try again.");
+      setPassword("");
+    }
+  };
+
+  if (isUnlocked) {
+    return <>{children}</>;
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-8">
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <div className="p-4 bg-primary rounded-xl">
+              <Lightbulb className="h-12 w-12 text-primary-foreground" />
+            </div>
+          </div>
+          <h1 className="text-4xl font-bold">patenthunt.ai</h1>
+          <p className="text-muted-foreground text-lg">
+            AI-Powered Patent Discovery
+          </p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5" />
+              Access Required
+            </CardTitle>
+            <CardDescription>
+              Enter the password to access the patent discovery tool
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Input
+                  type="password"
+                  placeholder="Enter password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="text-base"
+                  autoFocus
+                  data-testid="input-gate-password"
+                />
+                {error && (
+                  <p className="text-sm text-destructive" data-testid="text-password-error">
+                    {error}
+                  </p>
+                )}
+              </div>
+              <Button type="submit" className="w-full" data-testid="button-gate-submit">
+                Unlock Access
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <div className="text-center">
+          <p className="text-xs text-muted-foreground">
+            Transform industry problems into defensible patents
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
