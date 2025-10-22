@@ -1,12 +1,18 @@
 import { Button } from "@/components/ui/button";
-import { Lightbulb, LayoutDashboard, LogOut } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Lightbulb, LayoutDashboard, LogOut, Search as SearchIcon } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 
-export function AppHeader() {
+interface AppHeaderProps {
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+}
+
+export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps = {}) {
   const [location] = useLocation();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -37,7 +43,7 @@ export function AppHeader() {
   return (
     <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary rounded-lg">
               <Lightbulb className="h-6 w-6 text-primary-foreground" />
@@ -51,6 +57,21 @@ export function AppHeader() {
               </p>
             </div>
           </div>
+          
+          {isDashboardPage && onSearchChange && (
+            <div className="relative flex-1 max-w-md">
+              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search patents by title, problem, industry..."
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                className="pl-9"
+                data-testid="input-search"
+              />
+            </div>
+          )}
+          
           <div className="flex items-center gap-2">
             {user && (
               <span className="text-sm text-muted-foreground mr-2" data-testid="text-username">

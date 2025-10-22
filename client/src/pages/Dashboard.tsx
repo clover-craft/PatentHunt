@@ -19,6 +19,7 @@ import {
 export default function Dashboard() {
   const { toast } = useToast();
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState("");
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -127,7 +128,7 @@ export default function Dashboard() {
   if (patentsLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <AppHeader />
+        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center min-h-[400px]" data-testid="container-loading-dashboard">
@@ -144,7 +145,7 @@ export default function Dashboard() {
   if (patentsError) {
     return (
       <div className="min-h-screen bg-background">
-        <AppHeader />
+        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Card className="border-destructive" data-testid="container-error-dashboard">
@@ -215,6 +216,26 @@ export default function Dashboard() {
     return Math.round(compositeScore * 10) / 10; // Round to 1 decimal
   };
 
+  // Filter patents based on search query
+  const filterPatentsBySearch = (patents: SavedPatent[]): SavedPatent[] => {
+    if (!searchQuery.trim()) return patents;
+    
+    const query = searchQuery.toLowerCase();
+    
+    return patents.map(patent => ({
+      ...patent,
+      ideas: patent.ideas.filter(idea => 
+        idea.title.toLowerCase().includes(query) ||
+        idea.problem.toLowerCase().includes(query) ||
+        idea.solution.toLowerCase().includes(query) ||
+        patent.request.industry.toLowerCase().includes(query) ||
+        patent.request.subdomain.toLowerCase().includes(query)
+      )
+    })).filter(patent => patent.ideas.length > 0);
+  };
+
+  const filteredPatents = patents ? filterPatentsBySearch(patents) : [];
+
   // Group patents by industry and extract individual ideas with ranking
   type RankedIdea = {
     idea: PatentIdea;
@@ -229,8 +250,8 @@ export default function Dashboard() {
     topIdea: RankedIdea | null;
   };
 
-  const industryGroups: IndustryGroup[] = patents ? Array.from(
-    patents.reduce((map, patent) => {
+  const industryGroups: IndustryGroup[] = filteredPatents ? Array.from(
+    filteredPatents.reduce((map, patent) => {
       const industry = patent.request.industry;
       if (!map.has(industry)) {
         map.set(industry, { industry, ideas: [], topIdea: null });
@@ -259,7 +280,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
+      <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {!patents || patents.length === 0 ? (
@@ -281,6 +302,23 @@ export default function Dashboard() {
                 Get Started
               </Button>
             </Link>
+          </div>
+        ) : industryGroups.length === 0 ? (
+          <div className="text-center py-16 space-y-4" data-testid="container-no-search-results">
+            <div className="flex justify-center">
+              <div className="p-6 bg-muted rounded-full">
+                <Search className="h-12 w-12 text-muted-foreground" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold">No Results Found</h3>
+              <p className="text-muted-foreground">
+                No patent ideas match your search query "{searchQuery}"
+              </p>
+            </div>
+            <Button variant="outline" onClick={() => setSearchQuery("")} data-testid="button-clear-search">
+              Clear Search
+            </Button>
           </div>
         ) : (
           <div className="space-y-6">
