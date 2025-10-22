@@ -1,0 +1,121 @@
+text# USPTO Provisional Patent Application Generator
+# Paste this ENTIRE prompt into Replit AI Agent
+# Outputs: 4 READY-TO-FILE PDF FILES
+
+---
+
+**TASK**: Generate COMPLETE USPTO-COMPLIANT provisional patent package for **[INVENTION TITLE]**
+
+**INPUT VARIABLES** (REPLACE THESE):
+INVENTION_TITLE = "[YOUR INVENTION TITLE]"
+INVENTOR_NAME = "Mr. [FULL NAME]"
+INVENTOR_ADDRESS = "[STREET, CITY, STATE ZIP]"
+INVENTOR_EMAIL = "[EMAIL]"
+INVENTOR_PHONE = "[PHONE]"
+INVENTION_FIELD = "[ONE SENTENCE FIELD DESCRIPTION]"
+PROBLEM_SUMMARY = "[3-5 EXISTING TECH PROBLEMS]"
+SOLUTION_SUMMARY = "[100-WORD SOLUTION DESCRIPTION]"
+KEY_COMPONENTS = ["Component 1", "Component 2", "Component 3", "Component 4"]
+PERFORMANCE_METRICS = ["50% CPU reduction", "2x speedup", "0.5dB quality loss"]
+APPLICATIONS = ["App 1", "App 2", "App 3"]
+text**EXECUTE MODULES IN ORDER:**
+
+## MODULE 1: DRAWINGS (04_Drawings_[ID].pdf)
+**Generate 10 BLACK-AND-WHITE LINE DRAWINGS**
+- Format: 8.5x11", 1" top/left margins, 5/8" right, 3/8" bottom
+- Font: Times New Roman 12pt
+- Reference numerals: 102, 104, 106... (even numbers)
+- Sheet numbering: "Sheet X of 10"
+- **FIGURES REQUIRED**:
+  1. FIG. 1: System architecture overview
+  2. FIG. 2: Process flowchart  
+  3. FIG. 3: Component 1 diagram
+  4. FIG. 4: Component 2 diagram
+  5. FIG. 5: Component 3 diagram
+  6. FIG. 6: Component combination
+  7. FIG. 7: Threshold selection
+  8. FIG. 8: Selective process
+  9. FIG. 9: Example outputs
+  10. FIG. 10: Performance comparison
+
+**OUTPUT**: High-res PDF with all 10 figures
+
+## MODULE 2: SPECIFICATION (03_Specification_Claims_Abstract_[ID].pdf)
+**EXACT STRUCTURE** (Times New Roman 12pt, DOUBLE-SPACED):
+[INVENTION_TITLE - ALL CAPS, CENTERED]
+[0001] CROSS-REFERENCE TO RELATED APPLICATIONS
+Not applicable.
+[0002] STATEMENT REGARDING FEDERALLY SPONSORED RESEARCH
+Not applicable.
+[0003] FIELD OF THE INVENTION
+[INVENTION_FIELD - 1 paragraph]
+[0004] BACKGROUND OF THE INVENTION
+Current State: [1 paragraph]
+Problems:
+
+[Problem 1]
+[Problem 2]
+[Problem 3]
+[Problem 4]
+Limitations of Prior Art:
+[Limitation 1]
+[Limitation 2]
+[Limitation 3]
+Need: [1 paragraph]
+
+[0016] BRIEF SUMMARY OF THE INVENTION
+[3 paragraphs]
+[0022] BRIEF DESCRIPTION OF THE DRAWINGS
+FIG. 1: [description]
+... (10 figures)
+[0033] DETAILED DESCRIPTION
+[8 subsections with equations referencing FIGS]
+[0058] CLAIMS
+Claim 1. A method comprising: (a) [step1]; ... (h) [step8].
+Claim 2. The method of claim 1, wherein [component1].
+...
+Claim 7. A system comprising: [8 elements].
+Claim 8. The system of claim 7, wherein [detail1].
+Claim 9. The system of claim 7, wherein [detail2].
+[0065] ABSTRACT
+[SINGLE PARAGRAPH, 100-150 WORDS, NO EQUATIONS]
+text## MODULE 3: FORMS (01 & 02)
+**01_Provisional_Cover_Sheet_[ID].pdf**
+- USPTO Form SB/16 (auto-populate with inventor data)
+- Title, inventor, address, date
+
+**02_Application_Data_Sheet_[ID].pdf**  
+- USPTO Form ADS (auto-populate)
+- Inventor details, correspondence address
+
+## MODULE 4: DECLARATION (05_Declaration_[ID].pdf)
+INVENTOR DECLARATION
+[INVENTION_TITLE - ALL CAPS]
+I hereby declare... [EXACT USPTO TEXT]
+Inventor: [NAME]
+Address: [ADDRESS]
+Email: [EMAIL]
+Phone: [PHONE]
+Signature: /[NAME]/
+Date: [TODAY]
+text## MODULE 5: ASSEMBLE PACKAGE
+**FILE NAMING** (ID = 3-letter acronym from title):
+01_Provisional_Cover_Sheet_[ID].pdf
+02_Application_Data_Sheet_[ID].pdf
+03_Specification_Claims_Abstract_[ID].pdf
+04_Drawings_[ID].pdf
+05_Declaration_[ID].pdf
+README_[ID].txt (filing instructions)
+text**FINAL OUTPUT**: ZIP all 6 files as `[ID]_COMPLETE_USPTO_PACKAGE.zip`
+
+---
+
+**MANDATORY USPTO RULES**:
+- Paragraphs: [0001] to [0066] - NO GAPS
+- 9 Claims: 2 independent (1,7), all end with "."
+- Abstract: 1 paragraph ≤150 words
+- Drawings: B&W line art only, 10 figures
+- NO hyperlinks/bookmarks/SmartArt
+- Sequential numbering throughout
+
+**GENERATE NOW**: Run this prompt → Download ZIP → File with USPTO
