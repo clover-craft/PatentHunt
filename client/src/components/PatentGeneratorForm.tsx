@@ -1,3 +1,4 @@
+import { type ClipboardEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { patentGenerationRequestSchema, type PatentGenerationRequest } from "@shared/schema";
@@ -19,14 +20,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Lightbulb, Loader2 } from "lucide-react";
+import { Lightbulb, Loader2, ClipboardPaste } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface PatentGeneratorFormProps {
   onSubmit: (data: PatentGenerationRequest) => void;
   isLoading?: boolean;
 }
 
+function parseTabularData(text: string): { industry: string; subdomain: string; problem: string } | null {
+  // Try to parse tab-separated values (from Excel/Sheets)
+  const lines = text.trim().split('\n');
+  
+  for (const line of lines) {
+    // Split by tabs
+    const parts = line.split('\t').map(p => p.trim()).filter(p => p.length > 0);
+    
+    // If we have at least 3 parts, assume it's Industry, Subdomain, Problem
+    if (parts.length >= 3) {
+      return {
+        industry: parts[0],
+        subdomain: parts[1],
+        problem: parts[2],
+      };
+    }
+  }
+  
+  return null;
+}
+
 export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGeneratorFormProps) {
+  const { toast } = useToast();
+  
   const form = useForm<PatentGenerationRequest>({
     resolver: zodResolver(patentGenerationRequestSchema),
     defaultValues: {
@@ -37,9 +62,39 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
     },
   });
 
+  const handlePaste = (e: ClipboardEvent) => {
+    const pastedText = e.clipboardData.getData('text');
+    
+    // Try to parse as tabular data
+    const parsed = parseTabularData(pastedText);
+    
+    if (parsed) {
+      e.preventDefault();
+      
+      // Auto-fill the form fields
+      form.setValue('industry', parsed.industry);
+      form.setValue('subdomain', parsed.subdomain);
+      form.setValue('problem', parsed.problem);
+      
+      toast({
+        title: "Data Imported",
+        description: "Successfully populated form from pasted table data",
+      });
+    }
+  };
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" onPaste={handlePaste}>
+        <div className="bg-muted/50 border border-dashed rounded-lg p-3 mb-4">
+          <div className="flex items-start gap-2 text-sm">
+            <ClipboardPaste className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+            <p className="text-muted-foreground leading-relaxed">
+              <span className="font-medium text-foreground">Tip:</span> Copy a row from your spreadsheet (Industry, Subdomain, Problem) and paste anywhere in this form to auto-fill all fields
+            </p>
+          </div>
+        </div>
+
         <div className="space-y-4">
           <FormField
             control={form.control}
@@ -50,7 +105,7 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="e.g., shoelace technology, medical devices, renewable energy"
+                    placeholder="e.g., Quantum Computing, Medical Devices, Renewable Energy"
                     disabled={isLoading}
                     data-testid="input-industry"
                     className="text-base"
@@ -70,7 +125,7 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="e.g., fastening systems, wearable sensors, solar panels"
+                    placeholder="e.g., Post-Quantum Cryptography, Wearable Sensors, Solar Panels"
                     disabled={isLoading}
                     data-testid="input-subdomain"
                     className="text-base"
