@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import {
@@ -498,6 +498,30 @@ export default function Dashboard() {
                                     ${marketValue}M+
                                   </span>
                                 </div>
+                                
+                                {idea.mvpCost && (
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Briefcase className="h-4 w-4 text-blue-600 dark:text-blue-500" />
+                                      <span className="text-muted-foreground">MVP Cost</span>
+                                    </div>
+                                    <span className="text-sm font-bold text-blue-600 dark:text-blue-500" data-testid={`text-mvp-cost-${patent.id}-${idea.id}`}>
+                                      {idea.mvpCost}
+                                    </span>
+                                  </div>
+                                )}
+                                
+                                {idea.provisionalPatentCost && (
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Gavel className="h-4 w-4 text-purple-600 dark:text-purple-500" />
+                                      <span className="text-muted-foreground">Provisional Patent</span>
+                                    </div>
+                                    <span className="text-sm font-bold text-purple-600 dark:text-purple-500" data-testid={`text-provisional-cost-${patent.id}-${idea.id}`}>
+                                      {idea.provisionalPatentCost}
+                                    </span>
+                                  </div>
+                                )}
                               </div>
 
                               <div className="flex gap-2 pt-2">
