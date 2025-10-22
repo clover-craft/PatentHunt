@@ -1,6 +1,40 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { db } from "./db";
+import { users } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { hashPassword } from "./auth";
+
+async function initializeDatabase() {
+  try {
+    // Ensure default user exists for PasswordGate mode
+    // Note: This user is only needed to satisfy foreign key constraints in inventor_profiles
+    // The password is never used since authentication is handled by PasswordGate frontend
+    const [existingUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, "default-user"));
+    
+    if (!existingUser) {
+      log("Creating default user for PasswordGate mode...");
+      // Use a valid bcrypt hash to satisfy schema requirements
+      // The actual password value doesn't matter as it's never authenticated against
+      const hashedPassword = await hashPassword(crypto.randomUUID());
+      await db
+        .insert(users)
+        .values({
+          id: "default-user",
+          username: "default",
+          password: hashedPassword,
+        });
+      log("Default user created successfully");
+    }
+  } catch (error) {
+    console.error("Error initializing database:", error);
+    // Don't throw - allow app to continue, error will surface when profile is created
+  }
+}
 
 const app = express();
 app.use(express.json());
@@ -37,6 +71,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialize database (ensure default user exists)
+  await initializeDatabase();
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
