@@ -16,16 +16,12 @@ interface CSVImportProps {
 function parseCSV(text: string): PatentGenerationRequest[] {
   const queries: PatentGenerationRequest[] = [];
   
-  // Auto-detect delimiter (comma or tab)
-  const hasTab = text.includes('\t');
-  const hasComma = text.includes(',');
-  const delimiter = hasTab && !hasComma ? '\t' : ',';
-  
-  // Use Papa Parse for robust CSV/TSV parsing
+  // Let PapaParse auto-detect the delimiter
+  // It's smart enough to distinguish between tabs and commas even when both are present
   const result = Papa.parse(text, {
     header: true,
     skipEmptyLines: true,
-    delimiter: delimiter,
+    // No delimiter specified - PapaParse will auto-detect
     transformHeader: (header) => header.toLowerCase().trim(),
   });
 
@@ -245,9 +241,9 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
                     Paste data from Excel, Google Sheets, or any spreadsheet
                   </label>
                   <Textarea
-                    placeholder="Industry	Subdomain	Problem
-Quantum Computing	Encryption	Need quantum-resistant cryptography for data security
-Healthcare	Diagnostics	Real-time AI analysis of medical imaging for early disease detection"
+                    placeholder="Industry       Subdomain       Problem
+Quantum Computing       Encryption      Need quantum-resistant cryptography for data security
+Healthcare      Diagnostics     Real-time AI analysis of medical imaging for early disease detection"
                     value={pastedText}
                     onChange={(e) => setPastedText(e.target.value)}
                     rows={8}
@@ -377,9 +373,9 @@ Healthcare,Diagnostics,Real-time AI medical imaging analysis
           <div>
             <p className="text-xs font-medium mb-1">TSV/Pasted from Excel (Tab-separated):</p>
             <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
-Industry	Subdomain	Problem
-Quantum Computing	Encryption	Need quantum-resistant cryptography
-Healthcare	Diagnostics	Real-time AI medical imaging analysis
+Industry        Subdomain       Problem
+Quantum Computing       Encryption      Need quantum-resistant cryptography
+Healthcare      Diagnostics     Real-time AI medical imaging analysis
             </pre>
           </div>
         </div>
