@@ -25,7 +25,7 @@ For each patent idea, provide:
 3. The core innovative solution
 4. Market opportunity estimate
 5. Three detailed patent claims (method, device, and system)
-6. Patentability scores (novelty 1-10, defensibility 1-10, speedToClaim 1-10, market value like "$5M" or "$20M")
+6. Patentability scores (novelty 1-10, defensibility 1-10, speedToClaim 1-10, market value as dollar amount only like "$5M" or "$20M" - no score suffix)
 7. Three key prior art gaps
 8. ROI estimate
 9. Three potential risks

@@ -123,7 +123,7 @@ export const patentClaimSchema = z.object({
 export const patentScoresSchema = z.object({
   novelty: z.number().min(0).max(10),
   defensibility: z.number().min(0).max(10),
-  marketValue: z.string(),
+  marketValue: z.string(), // Dollar amount only (e.g., "$5M", "$20M") - NOT a score
   speedToClaim: z.number().min(0).max(10).optional(),
 });
 
