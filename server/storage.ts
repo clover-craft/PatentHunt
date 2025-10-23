@@ -3,6 +3,7 @@ import {
   patents, 
   inventorProfiles,
   batchJobs,
+  feedback,
   type User, 
   type InsertUser, 
   type SavedPatent, 
@@ -12,9 +13,11 @@ import {
   type UpdateInventorProfile,
   type BatchJob,
   type InsertBatchJob,
+  type Feedback,
+  type InsertFeedback,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -37,6 +40,11 @@ export interface IStorage {
   getBatchJobById(id: string, userId: string): Promise<BatchJob | undefined>;
   updateBatchJobProgress(id: string, completedJobs: number, status?: "pending" | "processing" | "completed" | "failed"): Promise<void>;
   getBatchJobPatents(batchJobId: string): Promise<SavedPatent[]>;
+  
+  createFeedback(feedback: InsertFeedback): Promise<Feedback>;
+  getAllFeedback(): Promise<Feedback[]>;
+  getFeedbackByPatentIdea(patentId: string, ideaId: string): Promise<Feedback[]>;
+  updateFeedbackStatus(id: string, reviewed: boolean): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -311,6 +319,44 @@ export class DatabaseStorage implements IStorage {
       ideas: patent.ideas as PatentIdea[],
       shareToken: patent.shareToken,
     }));
+  }
+
+  async createFeedback(insertFeedback: InsertFeedback): Promise<Feedback> {
+    const [created] = await db
+      .insert(feedback)
+      .values(insertFeedback)
+      .returning();
+    
+    return created;
+  }
+
+  async getAllFeedback(): Promise<Feedback[]> {
+    const feedbackRecords = await db
+      .select()
+      .from(feedback)
+      .orderBy(desc(feedback.createdAt));
+    
+    return feedbackRecords;
+  }
+
+  async getFeedbackByPatentIdea(patentId: string, ideaId: string): Promise<Feedback[]> {
+    const feedbackRecords = await db
+      .select()
+      .from(feedback)
+      .where(and(eq(feedback.patentId, patentId), eq(feedback.ideaId, ideaId)))
+      .orderBy(desc(feedback.createdAt));
+    
+    return feedbackRecords;
+  }
+
+  async updateFeedbackStatus(id: string, reviewed: boolean): Promise<void> {
+    await db
+      .update(feedback)
+      .set({ 
+        status: reviewed ? "reviewed" : "pending",
+        reviewedAt: reviewed ? new Date() : null,
+      })
+      .where(eq(feedback.id, id));
   }
 }
 

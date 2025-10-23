@@ -8,6 +8,7 @@ import {
   insertInventorProfileSchema,
   updateInventorProfileSchema,
   insertBatchJobSchema,
+  insertFeedbackSchema,
 } from "@shared/schema";
 import { generatePatentIdeas, searchPriorArt } from "./openai";
 import { randomUUID } from "crypto";
@@ -547,6 +548,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in /api/chat:", error);
       res.status(500).json({ error: "Failed to get response from AI assistant" });
+    }
+  });
+
+  // Feedback endpoints
+  
+  // Submit feedback
+  app.post("/api/feedback", async (req, res) => {
+    try {
+      const validatedData = insertFeedbackSchema.parse(req.body);
+      const feedback = await storage.createFeedback(validatedData);
+      res.json(feedback);
+    } catch (error) {
+      console.error("Error in POST /api/feedback:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid feedback data", details: error.errors });
+        return;
+      }
+      res.status(500).json({ error: "Failed to submit feedback" });
+    }
+  });
+
+  // Get all feedback (admin only)
+  app.get("/api/feedback", async (req, res) => {
+    try {
+      const feedbackList = await storage.getAllFeedback();
+      res.json(feedbackList);
+    } catch (error) {
+      console.error("Error in GET /api/feedback:", error);
+      res.status(500).json({ error: "Failed to retrieve feedback" });
+    }
+  });
+
+  // Get feedback for specific patent idea
+  app.get("/api/feedback/:patentId/:ideaId", async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const feedbackList = await storage.getFeedbackByPatentIdea(patentId, ideaId);
+      res.json(feedbackList);
+    } catch (error) {
+      console.error("Error in GET /api/feedback/:patentId/:ideaId:", error);
+      res.status(500).json({ error: "Failed to retrieve feedback" });
+    }
+  });
+
+  // Update feedback status
+  app.patch("/api/feedback/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { reviewed } = req.body;
+      
+      if (typeof reviewed !== "boolean") {
+        res.status(400).json({ error: "reviewed field must be a boolean" });
+        return;
+      }
+      
+      await storage.updateFeedbackStatus(id, reviewed);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error in PATCH /api/feedback/:id:", error);
+      res.status(500).json({ error: "Failed to update feedback status" });
     }
   });
 
