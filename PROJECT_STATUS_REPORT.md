@@ -64,14 +64,14 @@
 ### Market Size Estimate
 
 **TAM (Total Addressable Market):**
-- 650,000 provisional patent applications filed annually (USPTO 2024)
-- Average cost: $8,000-$15,000 per application
-- **Market Size: $5.2B - $9.75B annually**
+- Global patent services market including filing, prosecution, and IP services
+- USPTO + International patent offices (EPO, WIPO, JPO, CNIPA)
+- **Market Size: $53.9B annually**
 
 **SAM (Serviceable Addressable Market):**
-- Solo inventors, startups, small businesses: ~40% of filings
-- ~260,000 applications/year
-- **Addressable: $2.08B - $3.9B annually**
+- Solo inventors, startups, small businesses (AI-assisted segment)
+- Estimated 15% of global patent services market
+- **Addressable: $8.1B annually**
 
 **SOM (Serviceable Obtainable Market):**
 - Year 1 target: 0.5% of SAM = 1,300 users
