@@ -95,15 +95,20 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
     }
   }, [selectedProfileId, profiles, form]);
 
-  // Auto-select default profile on open
+  // Auto-select default profile on open and reset state on close
   useEffect(() => {
     if (open && profiles.length > 0 && !selectedProfileId) {
       const defaultProfile = profiles.find(p => p.isDefault);
       if (defaultProfile) {
         setSelectedProfileId(defaultProfile.id);
       }
+    } else if (!open) {
+      // Reset state when modal closes
+      setSelectedProfileId(null);
+      setShowNewProfileForm(false);
+      form.reset();
     }
-  }, [open, profiles, selectedProfileId]);
+  }, [open, profiles, selectedProfileId, form]);
 
   const onSubmit = async (data: InsertInventorProfile) => {
     try {
@@ -122,17 +127,16 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
         await queryClient.invalidateQueries({ queryKey: ["/api/inventor-profiles"] });
         onComplete(newProfile.id);
       } else if (selectedProfileId) {
-        // Update existing profile
-        const response = await apiRequest("PATCH", `/api/inventor-profiles/${selectedProfileId}`, data);
-        const updatedProfile = await response.json() as InventorProfile;
-        
+        // Use existing profile - just pass the ID without updating
+        onComplete(selectedProfileId);
+      } else {
+        // No profile selected - show validation error
         toast({
-          title: "Profile Updated",
-          description: `Profile "${data.profileName}" has been updated successfully`,
+          title: "No Profile Selected",
+          description: "Please select a profile or create a new one",
+          variant: "destructive",
         });
-        
-        await queryClient.invalidateQueries({ queryKey: ["/api/inventor-profiles"] });
-        onComplete(updatedProfile.id);
+        return;
       }
       
       onOpenChange(false);

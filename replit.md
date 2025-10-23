@@ -127,20 +127,31 @@ Generates complete USPTO-compliant provisional patent application packages from 
 - Consistent labeling across all documents: "Claims small entity status: Yes"
 - Form labels clearly indicate "(reduced fees)" or "(lowest fees)"
 
+**Multi-Profile Inventor System**
+- Supports multiple inventor profiles per user (e.g., "Personal", "Business LLC", "Research")
+- Each profile has a unique name, inventor details, and entity status
+- One profile can be set as the default (marked with star icon)
+- Profiles can be created, selected, deleted, and set as default
+- Dropdown selection shows all saved profiles with "Create New Profile" option
+
 **Workflow**
 1. User clicks "Generate USPTO Docs" button on saved patent card
-2. InventorProfileModal opens (pre-filled if profile exists)
-3. User enters/confirms inventor information and entity status
-4. Profile saved to database for future use
-5. AI generates USPTO-formatted content from patent idea
-6. 6 PDFs created and packaged into ZIP file
-7. ZIP automatically downloads to user's device
+2. InventorProfileModal opens with dropdown of saved profiles
+3. User selects existing profile OR clicks "Create New Profile"
+4. If creating new: User enters profile name, inventor information, and entity status
+5. If using existing: Modal shows profile details (read-only)
+6. User clicks "Use This Profile" or "Create Profile"
+7. Profile ID is passed to USPTO generation endpoint
+8. AI generates USPTO-formatted content from patent idea
+9. 6 PDFs created and packaged into ZIP file
+10. ZIP automatically downloads to user's device
 
 **Implementation**
 - `server/uspto-pdf.ts`: PDF generation using jsPDF
 - `server/openai.ts`: AI content formatting for USPTO compliance
-- `server/routes.ts`: API endpoints for profile and document generation
-- `client/src/components/InventorProfileModal.tsx`: Form for inventor data collection
+- `server/routes.ts`: API endpoints for profile CRUD and USPTO document generation
+- `client/src/components/InventorProfileModal.tsx`: Profile selection and creation UI
+- `server/storage.ts`: Multi-profile CRUD operations (list, get, create, delete, setDefault)
 
 ### Backend Architecture
 
@@ -155,9 +166,14 @@ Generates complete USPTO-compliant provisional patent application packages from 
 - `POST /api/generate` - Generates patent ideas from user input
 - `GET /api/patents` - Retrieves all saved patents
 - `GET /api/patents/:id` - Retrieves single patent by ID
-- `GET /api/inventor-profile` - Retrieves saved inventor profile
-- `POST /api/inventor-profile` - Saves or updates inventor profile
-- `POST /api/generate-uspto` - Generates USPTO provisional patent application documents
+- `GET /api/inventor-profiles` - Retrieves all inventor profiles for user
+- `GET /api/inventor-profiles/default` - Retrieves default inventor profile
+- `GET /api/inventor-profiles/:id` - Retrieves specific inventor profile
+- `POST /api/inventor-profiles` - Creates new inventor profile
+- `PATCH /api/inventor-profiles/:id` - Updates inventor profile
+- `DELETE /api/inventor-profiles/:id` - Deletes inventor profile
+- `POST /api/inventor-profiles/:id/set-default` - Sets profile as default
+- `POST /api/patents/:patentId/ideas/:ideaId/generate-uspto` - Generates USPTO provisional patent application documents (requires profileId in body)
 - `POST /api/feedback` - Submit new expert feedback on patent idea
 - `GET /api/feedback` - Retrieve all feedback submissions (admin)
 - `GET /api/feedback/:patentId/:ideaId` - Get feedback for specific patent idea
@@ -186,7 +202,7 @@ Generates complete USPTO-compliant provisional patent application packages from 
 
 **Database Schema (Drizzle ORM)**
 - **users**: id, username, password (default-user created automatically for FK constraints)
-- **inventor_profiles**: Stores inventor information for USPTO filings (name, address, entity status)
+- **inventor_profiles**: Stores multiple inventor profiles per user with profileName, isDefault flag
 - **patents**: Patent records with industry, subdomain, problem, ideas JSON
 - **feedback**: Expert feedback on patent ideas (submitter info, viability, status, timestamps)
 - **batch_jobs**: Tracks background batch patent generation jobs
@@ -195,7 +211,7 @@ Generates complete USPTO-compliant provisional patent application packages from 
 
 **Data Models**
 - **User**: id, username, password (default-user exists for PasswordGate mode)
-- **InventorProfile**: id, userId, inventorName, residence, correspondenceAddress, email, phone, entityStatus
+- **InventorProfile**: id, userId, profileName, inventorName, residence, correspondenceAddress, email, phone, entityStatus, isDefault, createdAt, updatedAt
 - **SavedPatent**: id, userId, generatedAt, industry, subdomain, problem, numIdeas, ideas JSON
 - **PatentIdea**: title, problem, solution, claims (method/device/system), scores (novelty, defensibility, market value), risks, next steps, ROI
 - **PatentGenerationRequest**: industry, subdomain, problem, numIdeas (1-5)
