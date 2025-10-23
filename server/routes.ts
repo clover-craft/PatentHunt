@@ -538,12 +538,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create ZIP file
       const zip = new JSZip();
       
-      zip.file("01_Provisional_Cover_Sheet_" + acronym + ".pdf", coverSheet.output("arraybuffer"));
-      zip.file("02_Application_Data_Sheet_" + acronym + ".pdf", ads.output("arraybuffer"));
-      zip.file("03_Specification_Claims_Abstract_" + acronym + ".pdf", specification.output("arraybuffer"));
-      zip.file("04_Drawings_" + acronym + ".pdf", drawings.output("arraybuffer"));
-      zip.file("05_Declaration_" + acronym + ".pdf", declaration.output("arraybuffer"));
-      zip.file("00_COMBINED_FULL_PACKAGE_" + acronym + ".pdf", combined.output("arraybuffer"));
+      // Use uint8array for Node.js compatibility
+      zip.file("01_Provisional_Cover_Sheet_" + acronym + ".pdf", coverSheet.output("uint8array"));
+      zip.file("02_Application_Data_Sheet_" + acronym + ".pdf", ads.output("uint8array"));
+      zip.file("03_Specification_Claims_Abstract_" + acronym + ".pdf", specification.output("uint8array"));
+      zip.file("04_Drawings_" + acronym + ".pdf", drawings.output("uint8array"));
+      zip.file("05_Declaration_" + acronym + ".pdf", declaration.output("uint8array"));
+      zip.file("00_COMBINED_FULL_PACKAGE_" + acronym + ".pdf", combined.output("uint8array"));
 
       // Add README
       const readmeContent = "USPTO PROVISIONAL PATENT APPLICATION PACKAGE\n\n" +
