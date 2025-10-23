@@ -439,13 +439,28 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="micro">Micro Entity (lowest fees)</SelectItem>
-                            <SelectItem value="small">Small Entity (reduced fees)</SelectItem>
-                            <SelectItem value="individual">Individual Inventor (reduced fees)</SelectItem>
+                            <SelectItem value="micro">
+                              <div className="flex flex-col">
+                                <span className="font-medium">Micro Entity - $60 (80% discount)</span>
+                                <span className="text-xs text-muted-foreground">Filed ≤4 prior applications, income &lt;3× median household</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="small">
+                              <div className="flex flex-col">
+                                <span className="font-medium">Small Entity - $140 (60% discount)</span>
+                                <span className="text-xs text-muted-foreground">Small business (&lt;500 employees) or nonprofit organization</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="individual">
+                              <div className="flex flex-col">
+                                <span className="font-medium">Individual Inventor - $140 (60% discount)</span>
+                                <span className="text-xs text-muted-foreground">Independent inventor qualifying as small entity</span>
+                              </div>
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                         <FormDescription>
-                          Your entity status determines USPTO filing fees
+                          USPTO provisional patent filing fees (2025). Micro Entity offers the lowest fees for qualifying applicants.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
