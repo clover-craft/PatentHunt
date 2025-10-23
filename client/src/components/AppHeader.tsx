@@ -13,7 +13,7 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps = {}) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -27,6 +27,8 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
         title: "Logged out",
         description: "You have been logged out successfully",
       });
+      // Redirect to login page after successful logout
+      setLocation("/login");
     },
     onError: (error: Error) => {
       toast({
