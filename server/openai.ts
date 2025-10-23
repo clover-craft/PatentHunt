@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 
 // This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
-// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+// Using gpt-4-turbo model for optimal performance and reliability
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
@@ -72,7 +72,7 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4-turbo",
       messages: [
         {
           role: "system",
@@ -192,7 +192,7 @@ REQUIREMENTS:
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4-turbo",
       messages: [
         {
           role: "system",
@@ -253,7 +253,7 @@ Focus on finding 3-5 most relevant similar patents or technologies. Be thorough 
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4-turbo",
       messages: [
         {
           role: "system",
@@ -306,7 +306,7 @@ Be friendly, helpful, and concise. Provide actionable advice. If you don't know 
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4-turbo",
       messages: [
         { role: "system", content: systemPrompt },
         ...messages.map(m => ({ role: m.role as "user" | "assistant", content: m.content }))
