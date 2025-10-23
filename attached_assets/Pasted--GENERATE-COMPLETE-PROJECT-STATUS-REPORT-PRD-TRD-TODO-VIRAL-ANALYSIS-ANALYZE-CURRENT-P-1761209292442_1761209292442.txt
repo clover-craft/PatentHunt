@@ -1,0 +1,81 @@
+**GENERATE COMPLETE PROJECT STATUS REPORT** - PRD + TRD + TODO + VIRAL ANALYSIS
+
+**ANALYZE CURRENT PROJECT & OUTPUT:**
+
+**1. PRODUCT REQUIREMENTS DOCUMENT (PRD):**
+- **Product Name:** [AUTO-DETECT]
+- **Target Users:** 3 personas (pain points, goals)
+- **Core Value Prop:** 1 sentence
+- **Key Features:** 5-7 prioritized (MVP vs Nice-to-Have)
+- **Success Metrics:** 3 KPIs (conversion, retention, revenue)
+- **Market Size:** TAM/SAM/SOM estimate
+- **Competitors:** 3 + differentiation
+
+**2. TECHNICAL REQUIREMENTS DOCUMENT (TRD):**
+- **Tech Stack:** Current + recommended upgrades
+- **Database Schema:** Tables/relations (auto-detect)
+- **API Endpoints:** List all + status (working/broken)
+- **Integrations:** Stripe/OpenAI/etc + status
+- **Performance:** Load time, mobile score
+- **Security:** Vulnerabilities + fixes needed
+- **Scalability:** Current limit + cloud migration plan
+
+**3. CURRENT STATUS (GREEN/YELLOW/RED):**
+✅ DONE: [List completed features w/ screenshots]
+⚠️  IN PROGRESS: [List 50% done]
+❌ TODO: [Prioritized backlog - 10 items max]
+text- **Code Health:** Bugs, console errors, HMR issues
+- **UI/UX:** Mobile responsive, accessibility score
+- **Deployment:** Live URL + build status
+
+**4. VIRAL LOOP ANALYSIS:**
+- **Current Sharing:** Where/how users share
+- **KOL Loop:** 3 viral mechanics (referral, social proof)
+- **Growth Hacks:** 
+  1. [Viral CTA] → [Share trigger]
+  2. [Waitlist embed] → [Social blast]
+  3. [Referral $] → [Discount code]
+- **Projected Growth:** 10x users in 90 days
+
+**5. DIRECTION RECOMMENDATIONS:**
+- **PIVOT?** Yes/No + Why
+- **KILL:** 3 features to remove
+- **ADD:** 3 must-have features
+- **MONETIZATION:** 3 revenue streams + pricing
+- **LAUNCH PLAN:** 30-day checklist
+
+**6. AI ENHANCEMENTS:**
+- **Integrate GPT-4:** 3 use cases
+- **Analytics:** GA4 + Mixpanel setup
+- **A/B Tests:** 3 experiments to run
+
+**7. ROADMAP (90 DAYS):**
+Week 1-2: [MVP fixes]
+Week 3-4: [Viral loop]
+Week 5-8: [Monetization]
+Week 9-12: [Scale + $10K MRR]
+text**8. SHAREABLE OUTPUT FORMAT:**
+[PROJECT NAME] STATUS REPORT
+PRD | TRD | STATUS | VIRAL | ROADMAP
+[COLLAPSIBLE SECTIONS]
+
+PRD: [Details]
+TRD: [Code health]
+STATUS: [Green/Yellow/Red]
+VIRAL: [3 loops]
+ROADMAP: [90-day plan]
+
+QUICK WIN: [1 action = 2x growth]
+NEXT STEP: [Deploy this today]
+text**9. VISUALS:**
+- 3 Screenshots (mobile/desktop/admin)
+- Revenue projection chart (Recharts)
+- User journey flowchart
+- Competitive matrix
+
+**10. EXPORT:**
+- PDF: `project-status-[DATE].pdf`
+- JSON: `project-status.json`
+- GitHub README.md update
+
+**RUN ANALYSIS NOW & OUTPUT SHAREABLE REPORT**
