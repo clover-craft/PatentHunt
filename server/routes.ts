@@ -220,8 +220,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Batch jobs routes
   app.get("/api/batch-jobs", async (req, res) => {
     try {
-      // Get all batch jobs (no user filtering since auth is disabled)
-      const jobs = await storage.getBatchJobs("");
+      // Use default user ID for PasswordGate mode
+      const userId = "default-user";
+      const jobs = await storage.getBatchJobs(userId);
       res.json(jobs);
     } catch (error) {
       console.error("Error in /api/batch-jobs:", error);
@@ -233,11 +234,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertBatchJobSchema.parse(req.body);
       
-      // Create batch job without userId since auth is disabled
-      const batchJob = await storage.createBatchJob(validatedData, "");
+      // Use default user ID for PasswordGate mode
+      const userId = "default-user";
+      const batchJob = await storage.createBatchJob(validatedData, userId);
       
       // Start processing in background
-      processBatchJob(batchJob.id, "", validatedData.queries).catch((error: Error) => {
+      processBatchJob(batchJob.id, userId, validatedData.queries).catch((error: Error) => {
         console.error(`Error processing batch job ${batchJob.id}:`, error);
       });
       
@@ -273,8 +275,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ideas,
       };
 
-      // Save without userId since auth is disabled
-      await storage.savePatent(savedPatent);
+      // Use default user ID for PasswordGate mode
+      const userId = "default-user";
+      await storage.savePatent(savedPatent, userId);
 
       res.json({ ideas });
     } catch (error) {
