@@ -228,13 +228,16 @@ export default function Dashboard() {
   }
 
   const totalIdeas = patents?.reduce((sum, p) => sum + p.ideas.length, 0) || 0;
-  const totalMarketValue = patents?.reduce((sum, p) => {
+  const totalMarketValueRaw = patents?.reduce((sum, p) => {
     const patentValue = p.ideas.reduce((ideaSum, idea) => {
       const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
       return ideaSum + (isNaN(value) ? 0 : value);
     }, 0);
     return sum + patentValue;
   }, 0) || 0;
+  
+  // Reduce by 10% to remove legal fees
+  const totalMarketValue = Math.round(totalMarketValueRaw * 0.90);
 
   const avgNovelty = patents && totalIdeas > 0
     ? (patents.reduce((sum, p) => 
