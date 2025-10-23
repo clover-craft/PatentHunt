@@ -9,6 +9,7 @@ import Dashboard from "@/pages/Dashboard";
 import PatentView from "@/pages/PatentView";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
+import { AIChatAssistant } from "@/components/AIChatAssistant";
 
 function Router() {
   // Authentication disabled - access controlled by PasswordGate only
@@ -29,6 +30,7 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <Router />
+        <AIChatAssistant />
       </TooltipProvider>
     </QueryClientProvider>
   );
