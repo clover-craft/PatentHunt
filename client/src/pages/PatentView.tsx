@@ -4,12 +4,12 @@ import { type SavedPatent } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 
 export default function PatentView() {
@@ -19,6 +19,7 @@ export default function PatentView() {
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
+  const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -37,6 +38,42 @@ export default function PatentView() {
   const handleGenerateUSPTO = async (patentId: string, ideaId: string) => {
     setPendingUSPTOGeneration({ patentId, ideaId });
     setShowInventorProfileModal(true);
+  };
+
+  const handlePriorArtSearch = async (patentId: string, ideaId: string) => {
+    const key = `${patentId}-${ideaId}`;
+    if (searchingPriorArt.has(key)) return;
+
+    try {
+      setSearchingPriorArt(prev => new Set(prev).add(key));
+      
+      toast({
+        title: "Searching Prior Art",
+        description: "AI is analyzing prior art for this invention...",
+      });
+
+      await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/prior-art`);
+      
+      // Refetch patent to get updated data with prior art results
+      await queryClient.invalidateQueries({ queryKey });
+      
+      toast({
+        title: "Prior Art Search Complete",
+        description: "Results have been added to the patent idea",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to search prior art. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSearchingPriorArt(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(key);
+        return newSet;
+      });
+    }
   };
 
   const handleInventorProfileComplete = async () => {
@@ -241,28 +278,62 @@ export default function PatentView() {
                         </Badge>
                         <Badge className={getScoreBadgeColor(Number(idea.scores.marketValue))}>
                           <DollarSign className="mr-1 h-3 w-3" />
-                          Market: {idea.scores.marketValue}/10
+                          Market: {idea.scores.marketValue}
                         </Badge>
+                        {idea.mvpCost && (
+                          <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                            <Coins className="mr-1 h-3 w-3" />
+                            MVP: {idea.mvpCost}
+                          </Badge>
+                        )}
+                        {idea.mvpTimeframe && (
+                          <Badge variant="secondary" className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                            <Clock className="mr-1 h-3 w-3" />
+                            {idea.mvpTimeframe}
+                          </Badge>
+                        )}
                       </div>
                     </div>
                     {!isSharedRoute && patent.id && (
-                      <Button
-                        onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
-                        disabled={generatingUSPTO === idea.id}
-                        data-testid={`button-generate-uspto-${index}`}
-                      >
-                        {generatingUSPTO === idea.id ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Generating...
-                          </>
-                        ) : (
-                          <>
-                            <Download className="mr-2 h-4 w-4" />
-                            Generate USPTO Docs
-                          </>
+                      <div className="flex gap-2 flex-wrap">
+                        {!idea.priorArt && (
+                          <Button
+                            variant="outline"
+                            onClick={() => handlePriorArtSearch(patent.id, idea.id)}
+                            disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
+                            data-testid={`button-prior-art-${index}`}
+                          >
+                            {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Searching...
+                              </>
+                            ) : (
+                              <>
+                                <Search className="mr-2 h-4 w-4" />
+                                Search Prior Art
+                              </>
+                            )}
+                          </Button>
                         )}
-                      </Button>
+                        <Button
+                          onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
+                          disabled={generatingUSPTO === idea.id}
+                          data-testid={`button-generate-uspto-${index}`}
+                        >
+                          {generatingUSPTO === idea.id ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Generating...
+                            </>
+                          ) : (
+                            <>
+                              <Download className="mr-2 h-4 w-4" />
+                              Generate USPTO Docs
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </CardHeader>

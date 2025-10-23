@@ -154,6 +154,7 @@ export const patentIdeaSchema = z.object({
   roi: z.string().optional(),
   priorArt: priorArtResultSchema.optional(),
   mvpCost: z.string(),
+  mvpTimeframe: z.string(),
   provisionalPatentCost: z.string(),
 });
 
