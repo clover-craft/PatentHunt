@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertInventorProfileSchema, type InsertInventorProfile } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
+import { insertInventorProfileSchema, type InsertInventorProfile, type InventorProfile } from "@shared/schema";
 import {
   Dialog,
   DialogContent,
@@ -28,23 +29,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User } from "lucide-react";
+import { Loader2, User, Plus, Trash2, Star } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface InventorProfileModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onComplete: () => void;
+  onComplete: (profileId: string) => void;
 }
 
 export function InventorProfileModal({ open, onOpenChange, onComplete }: InventorProfileModalProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+  const [showNewProfileForm, setShowNewProfileForm] = useState(false);
+
+  // Fetch all profiles
+  const { data: profiles = [], isLoading } = useQuery<InventorProfile[]>({
+    queryKey: ["/api/inventor-profiles"],
+    enabled: open,
+  });
 
   const form = useForm<InsertInventorProfile>({
     resolver: zodResolver(insertInventorProfileSchema),
     defaultValues: {
+      profileName: "",
       inventorName: "",
       residence: "",
       correspondenceAddress: "",
@@ -54,17 +65,76 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
     },
   });
 
+  // When a profile is selected from dropdown, populate the form
+  useEffect(() => {
+    if (selectedProfileId && selectedProfileId !== "new") {
+      const profile = profiles.find(p => p.id === selectedProfileId);
+      if (profile) {
+        form.reset({
+          profileName: profile.profileName,
+          inventorName: profile.inventorName,
+          residence: profile.residence,
+          correspondenceAddress: profile.correspondenceAddress,
+          email: profile.email || "",
+          phone: profile.phone || "",
+          entityStatus: profile.entityStatus,
+        });
+        setShowNewProfileForm(false);
+      }
+    } else if (selectedProfileId === "new") {
+      form.reset({
+        profileName: "",
+        inventorName: "",
+        residence: "",
+        correspondenceAddress: "",
+        email: "",
+        phone: "",
+        entityStatus: "individual",
+      });
+      setShowNewProfileForm(true);
+    }
+  }, [selectedProfileId, profiles, form]);
+
+  // Auto-select default profile on open
+  useEffect(() => {
+    if (open && profiles.length > 0 && !selectedProfileId) {
+      const defaultProfile = profiles.find(p => p.isDefault);
+      if (defaultProfile) {
+        setSelectedProfileId(defaultProfile.id);
+      }
+    }
+  }, [open, profiles, selectedProfileId]);
+
   const onSubmit = async (data: InsertInventorProfile) => {
     try {
       setIsSubmitting(true);
-      await apiRequest("POST", "/api/inventor-profile", data);
       
-      toast({
-        title: "Profile Saved",
-        description: "Your inventor profile has been saved successfully",
-      });
+      if (showNewProfileForm || selectedProfileId === "new") {
+        // Create new profile
+        const response = await apiRequest("POST", "/api/inventor-profiles", data);
+        const newProfile = await response.json() as InventorProfile;
+        
+        toast({
+          title: "Profile Created",
+          description: `Profile "${data.profileName}" has been created successfully`,
+        });
+        
+        await queryClient.invalidateQueries({ queryKey: ["/api/inventor-profiles"] });
+        onComplete(newProfile.id);
+      } else if (selectedProfileId) {
+        // Update existing profile
+        const response = await apiRequest("PATCH", `/api/inventor-profiles/${selectedProfileId}`, data);
+        const updatedProfile = await response.json() as InventorProfile;
+        
+        toast({
+          title: "Profile Updated",
+          description: `Profile "${data.profileName}" has been updated successfully`,
+        });
+        
+        await queryClient.invalidateQueries({ queryKey: ["/api/inventor-profiles"] });
+        onComplete(updatedProfile.id);
+      }
       
-      onComplete();
       onOpenChange(false);
     } catch (error) {
       toast({
@@ -77,189 +147,339 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
     }
   };
 
+  const handleDelete = async () => {
+    if (!selectedProfileId || selectedProfileId === "new") return;
+    
+    if (!confirm("Are you sure you want to delete this profile?")) {
+      return;
+    }
+    
+    try {
+      await apiRequest("DELETE", `/api/inventor-profiles/${selectedProfileId}`);
+      
+      toast({
+        title: "Profile Deleted",
+        description: "The profile has been deleted successfully",
+      });
+      
+      await queryClient.invalidateQueries({ queryKey: ["/api/inventor-profiles"] });
+      setSelectedProfileId(null);
+      form.reset();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete profile. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSetDefault = async () => {
+    if (!selectedProfileId || selectedProfileId === "new") return;
+    
+    try {
+      await apiRequest("POST", `/api/inventor-profiles/${selectedProfileId}/set-default`, {});
+      
+      toast({
+        title: "Default Profile Set",
+        description: "This profile is now your default",
+      });
+      
+      await queryClient.invalidateQueries({ queryKey: ["/api/inventor-profiles"] });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to set default profile. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const selectedProfile = profiles.find(p => p.id === selectedProfileId);
+  const isDefaultProfile = selectedProfile?.isDefault;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <User className="h-5 w-5 text-primary" />
-            <DialogTitle>Inventor Profile Setup</DialogTitle>
+            <DialogTitle>Inventor Profile</DialogTitle>
           </div>
           <DialogDescription>
-            Set up your inventor profile to generate USPTO provisional patent applications.
-            This information will be used in all your patent filings.
+            Select an existing profile or create a new one for USPTO provisional patent applications.
           </DialogDescription>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="inventorName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Legal Name*</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="John Smith"
-                      {...field}
-                      data-testid="input-inventor-name"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Your full legal name as it should appear on patent documents
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="residence"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Residence*</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="City, State, Country"
-                      {...field}
-                      data-testid="input-residence"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Your city, state, and country of residence
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="correspondenceAddress"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Mailing Address*</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="123 Main Street&#10;Apartment 4B&#10;City, ST 12345&#10;Country"
-                      {...field}
-                      rows={4}
-                      data-testid="input-address"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Complete mailing address for USPTO correspondence
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="email"
-                      placeholder="inventor@example.com"
-                      {...field}
-                      value={field.value || ""}
-                      data-testid="input-email"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Email address for correspondence (optional)
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="tel"
-                      placeholder="+1 (555) 123-4567"
-                      {...field}
-                      value={field.value || ""}
-                      data-testid="input-phone"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Contact phone number (optional)
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="entityStatus"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Entity Status*</FormLabel>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : (
+          <>
+            {profiles.length > 0 && (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Select Profile</label>
                   <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    data-testid="select-entity-status"
+                    value={selectedProfileId || undefined}
+                    onValueChange={setSelectedProfileId}
+                    data-testid="select-profile"
                   >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select entity status" />
-                      </SelectTrigger>
-                    </FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a profile..." />
+                    </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="micro">Micro Entity (lowest fees)</SelectItem>
-                      <SelectItem value="small">Small Entity (reduced fees)</SelectItem>
-                      <SelectItem value="individual">Individual Inventor (reduced fees)</SelectItem>
+                      {profiles.map((profile) => (
+                        <SelectItem key={profile.id} value={profile.id}>
+                          {profile.profileName}
+                          {profile.isDefault && " ⭐"}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="new">
+                        <div className="flex items-center gap-2">
+                          <Plus className="h-4 w-4" />
+                          Create New Profile
+                        </div>
+                      </SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormDescription>
-                    Your entity status determines USPTO filing fees
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                disabled={isSubmitting}
-                data-testid="button-cancel-profile"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                data-testid="button-save-profile"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  "Save Profile"
+                {selectedProfileId && selectedProfileId !== "new" && (
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSetDefault}
+                      disabled={isDefaultProfile}
+                      data-testid="button-set-default"
+                    >
+                      <Star className={`h-4 w-4 mr-1 ${isDefaultProfile ? "fill-yellow-400 text-yellow-400" : ""}`} />
+                      {isDefaultProfile ? "Default Profile" : "Set as Default"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDelete}
+                      data-testid="button-delete-profile"
+                    >
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Delete Profile
+                    </Button>
+                  </div>
                 )}
-              </Button>
-            </div>
-          </form>
-        </Form>
+              </div>
+            )}
+
+            {(profiles.length === 0 || showNewProfileForm || selectedProfileId === "new") && (
+              <Alert>
+                <AlertDescription>
+                  {profiles.length === 0 
+                    ? "You don't have any profiles yet. Create your first profile below." 
+                    : "Creating a new inventor profile."}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {(selectedProfileId || profiles.length === 0) && (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="profileName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Profile Name*</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., Personal, Business LLC, Research"
+                            {...field}
+                            data-testid="input-profile-name"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          A name to identify this profile (e.g., "Personal" or "My Company LLC")
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="inventorName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Legal Name*</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="John Smith"
+                            {...field}
+                            data-testid="input-inventor-name"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Your full legal name as it should appear on patent documents
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="residence"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Residence*</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="City, State, Country"
+                            {...field}
+                            data-testid="input-residence"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Your city, state, and country of residence
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="correspondenceAddress"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mailing Address*</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="123 Main Street&#10;Apartment 4B&#10;City, ST 12345&#10;Country"
+                            {...field}
+                            rows={4}
+                            data-testid="input-address"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Complete mailing address for USPTO correspondence
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="inventor@example.com"
+                            {...field}
+                            value={field.value || ""}
+                            data-testid="input-email"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Email address for correspondence (optional)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="tel"
+                            placeholder="+1 (555) 123-4567"
+                            {...field}
+                            value={field.value || ""}
+                            data-testid="input-phone"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Contact phone number (optional)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="entityStatus"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Entity Status*</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          data-testid="select-entity-status"
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select entity status" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="micro">Micro Entity (lowest fees)</SelectItem>
+                            <SelectItem value="small">Small Entity (reduced fees)</SelectItem>
+                            <SelectItem value="individual">Individual Inventor (reduced fees)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormDescription>
+                          Your entity status determines USPTO filing fees
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="flex justify-end gap-3 pt-4 border-t">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => onOpenChange(false)}
+                      disabled={isSubmitting}
+                      data-testid="button-cancel-profile"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      data-testid="button-save-profile"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Saving...
+                        </>
+                      ) : showNewProfileForm || selectedProfileId === "new" ? (
+                        "Create Profile"
+                      ) : (
+                        "Use This Profile"
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            )}
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

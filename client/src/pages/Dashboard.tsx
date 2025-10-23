@@ -130,21 +130,20 @@ export default function Dashboard() {
   };
 
   const handleGenerateUSPTO = async (patentId: string, ideaId: string) => {
-    try {
-      // Check if inventor profile exists
-      const profileResponse = await fetch("/api/inventor-profile");
-      
-      if (!profileResponse.ok) {
-        // No profile exists, show modal
-        setPendingUSPTOGeneration({ patentId, ideaId });
-        setShowInventorProfileModal(true);
-        return;
-      }
+    // Always show modal to let user select profile
+    setPendingUSPTOGeneration({ patentId, ideaId });
+    setShowInventorProfileModal(true);
+  };
 
-      // Profile exists, proceed with generation
-      const key = `${patentId}-${ideaId}`;
-      setGeneratingUSPTO(key);
-      
+  const handleInventorProfileComplete = async (profileId: string) => {
+    // After profile is selected, proceed with USPTO generation
+    if (!pendingUSPTOGeneration) return;
+    
+    const { patentId, ideaId } = pendingUSPTOGeneration;
+    const key = `${patentId}-${ideaId}`;
+    setGeneratingUSPTO(key);
+    
+    try {
       toast({
         title: "Generating USPTO Documents",
         description: "AI is creating your provisional patent application package...",
@@ -152,7 +151,11 @@ export default function Dashboard() {
 
       const response = await fetch(`/api/patents/${patentId}/ideas/${ideaId}/generate-uspto`, {
         method: "POST",
-        credentials: "include"
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ profileId }),
       });
 
       if (!response.ok) {
@@ -182,13 +185,6 @@ export default function Dashboard() {
       });
     } finally {
       setGeneratingUSPTO(null);
-    }
-  };
-
-  const handleInventorProfileComplete = () => {
-    // After profile is saved, retry the USPTO generation
-    if (pendingUSPTOGeneration) {
-      handleGenerateUSPTO(pendingUSPTOGeneration.patentId, pendingUSPTOGeneration.ideaId);
       setPendingUSPTOGeneration(null);
     }
   };

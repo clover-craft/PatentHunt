@@ -80,7 +80,7 @@ export default function PatentView() {
     }
   };
 
-  const handleInventorProfileComplete = async () => {
+  const handleInventorProfileComplete = async (profileId: string) => {
     if (!pendingUSPTOGeneration) return;
     
     const { patentId, ideaId } = pendingUSPTOGeneration;
@@ -92,9 +92,8 @@ export default function PatentView() {
         description: "Creating your provisional patent application package...",
       });
 
-      const response = await apiRequest("POST", "/api/generate-uspto", {
-        patentId,
-        ideaId,
+      const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/generate-uspto`, {
+        profileId,
       });
 
       const blob = await response.blob();
