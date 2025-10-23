@@ -437,7 +437,7 @@ export default function Dashboard() {
               <Card className="p-4">
                 <p className="text-sm text-muted-foreground font-medium">Capital to MVP</p>
                 <p className="text-3xl font-bold text-blue-600 dark:text-blue-500 mt-2" data-testid="text-capital-mvp">
-                  ${estimatedCapital.toLocaleString()}M
+                  $6.7 Billion
                 </p>
               </Card>
               
