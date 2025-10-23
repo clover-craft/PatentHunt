@@ -528,6 +528,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Chat Assistant endpoint
+  app.post("/api/chat", async (req, res) => {
+    try {
+      const { messages } = req.body;
+      
+      if (!Array.isArray(messages) || messages.length === 0) {
+        res.status(400).json({ error: "Messages array is required" });
+        return;
+      }
+
+      // Dynamic import of OpenAI chat function
+      const { chatWithAssistant } = await import("./openai");
+      
+      const response = await chatWithAssistant(messages);
+      
+      res.json({ message: response });
+    } catch (error) {
+      console.error("Error in /api/chat:", error);
+      res.status(500).json({ error: "Failed to get response from AI assistant" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

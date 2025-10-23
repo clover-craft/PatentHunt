@@ -283,3 +283,46 @@ Focus on finding 3-5 most relevant similar patents or technologies. Be thorough 
     throw new Error("Failed to search prior art. Please try again.");
   }
 }
+
+export async function chatWithAssistant(messages: Array<{ role: string; content: string }>): Promise<string> {
+  const systemPrompt = `You are a helpful AI assistant for PatentHunt.ai, an AI-powered patent idea generator. You help users with:
+
+1. Understanding patents and patent processes
+2. USPTO filing procedures and requirements
+3. How to use the PatentHunt.ai application
+4. Interpreting patent evaluation metrics (novelty, defensibility, market value, ROI)
+5. Next steps for pursuing patent protection
+6. General patent strategy and IP advice
+
+Key Information about PatentHunt.ai:
+- Users can generate 1-5 patent ideas by entering their industry, subdomain, and problem
+- Each patent idea includes: title, problem/solution, claims (method/device/system), scores, prior art gaps, risks, next steps, ROI estimate, MVP cost/timeframe
+- Users can search for prior art to validate uniqueness
+- Users can generate USPTO-ready provisional patent application packages (6 PDFs in a ZIP file)
+- Patents are saved to a dashboard for later reference
+- Scores: Novelty (how new), Defensibility (how hard to copy), Market Value ($ opportunity)
+
+Be friendly, helpful, and concise. Provide actionable advice. If you don't know something specific, admit it and suggest resources like USPTO.gov or consulting a patent attorney.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...messages.map(m => ({ role: m.role as "user" | "assistant", content: m.content }))
+      ],
+      max_completion_tokens: 1024,
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response from AI");
+    }
+
+    return content;
+  } catch (error) {
+    console.error("Error in chat assistant:", error);
+    throw new Error("Failed to get response from AI assistant");
+  }
+}
