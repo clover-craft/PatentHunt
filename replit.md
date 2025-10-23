@@ -45,6 +45,32 @@ Preferred communication style: Simple, everyday language.
 - **InventorProfileModal**: One-time form for collecting inventor information (name, address, entity status)
 - **LoadingState**: Multi-step animation showing AI processing stages
 - **EmptyState**: Initial state with call-to-action
+- **AIChatAssistant**: Floating chat widget for patent questions and USPTO guidance
+
+### AI Chat Assistant
+
+**Feature Overview**
+A floating chat interface powered by OpenAI GPT-5 that provides instant help with patent questions, USPTO processes, and application guidance. Available on all pages via a persistent floating button.
+
+**Capabilities**
+- Patent concepts and terminology explanation
+- USPTO filing procedures and requirements
+- Application feature guidance
+- Patent evaluation metrics interpretation (novelty, defensibility, market value, ROI)
+- Next steps for pursuing patent protection
+- General patent strategy and IP advice
+
+**UI Components**
+- Floating button: Bottom-right corner, round blue button with message icon
+- Chat panel: 400px × 600px card with conversation history
+- Message display: User messages (blue, right-aligned), AI messages (gray, left-aligned)
+- Input controls: Text field with send button, Enter key shortcut
+
+**Implementation**
+- `client/src/components/AIChatAssistant.tsx`: React component with state management
+- `POST /api/chat`: Backend endpoint accepting message history
+- `server/openai.ts::chatWithAssistant()`: AI integration with patent-specific system prompt
+- Integrated globally in `App.tsx` for availability across all routes
 
 ### USPTO Document Generation
 
