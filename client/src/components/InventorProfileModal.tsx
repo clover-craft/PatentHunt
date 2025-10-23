@@ -223,15 +223,17 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
           <>
             {profiles.length > 0 && (
               <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium mb-2 block">Select Profile</label>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium mb-2 block">
+                    Select Profile <span className="text-destructive">*</span>
+                  </label>
                   <Select
                     value={selectedProfileId || undefined}
                     onValueChange={setSelectedProfileId}
                     data-testid="select-profile"
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose a profile..." />
+                    <SelectTrigger className="w-full bg-background">
+                      <SelectValue placeholder="👆 Click here to choose a profile or create new..." />
                     </SelectTrigger>
                     <SelectContent>
                       {profiles.map((profile) => (
@@ -248,6 +250,9 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
                       </SelectItem>
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Select an existing profile to use for USPTO documents, or create a new one
+                  </p>
                 </div>
 
                 {selectedProfileId && selectedProfileId !== "new" && (
