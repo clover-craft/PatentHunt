@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, jsonb, timestamp, integer, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, jsonb, timestamp, integer, index, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -22,13 +22,15 @@ export const users = pgTable("users", {
 
 export const inventorProfiles = pgTable("inventor_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  profileName: text("profile_name").notNull(), // e.g., "Personal", "Business LLC", etc.
   inventorName: text("inventor_name").notNull(),
   residence: text("residence").notNull(),
   correspondenceAddress: text("correspondence_address").notNull(),
   email: text("email"),
   phone: text("phone"),
   entityStatus: varchar("entity_status", { enum: ["individual", "small", "micro"] }).notNull().default("individual"),
+  isDefault: boolean("is_default").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -72,13 +74,10 @@ export const feedback = pgTable("feedback", {
   adminNotes: text("admin_notes"),
 });
 
-export const usersRelations = relations(users, ({ many, one }) => ({
+export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
-  inventorProfile: one(inventorProfiles, {
-    fields: [users.id],
-    references: [inventorProfiles.userId],
-  }),
+  inventorProfiles: many(inventorProfiles),
 }));
 
 export const inventorProfilesRelations = relations(inventorProfiles, ({ one }) => ({
