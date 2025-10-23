@@ -1,5 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
+import { registerRoutes, resumeStuckBatchJobs } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { db } from "./db";
 import { users } from "@shared/schema";
@@ -75,6 +75,14 @@ app.use((req, res, next) => {
   await initializeDatabase();
   
   const server = await registerRoutes(app);
+  
+  // Resume any stuck batch jobs from server restarts
+  try {
+    log("Initializing batch job recovery system...");
+    await resumeStuckBatchJobs();
+  } catch (error) {
+    console.error("Error resuming stuck batch jobs:", error);
+  }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

@@ -17,19 +17,30 @@ import { z } from "zod";
 import type { BatchQuery } from "@shared/schema";
 
 // Background batch job processing
-async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[]) {
+async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[], resuming: boolean = false) {
   try {
-    console.log(`[Batch ${batchJobId}] Starting processing of ${queries.length} queries`);
-    
-    // Update status to processing
-    await storage.updateBatchJobProgress(batchJobId, 0, "processing");
-    
+    // Get current progress - always check actual saved patents for idempotency
     let completed = 0;
     
-    // Process each query sequentially
-    for (const query of queries) {
+    if (resuming) {
+      // Get actual count of saved patents for this batch job (source of truth)
+      const savedPatents = await storage.getBatchJobPatents(batchJobId);
+      completed = savedPatents.length;
+      console.log(`[Batch ${batchJobId}] Resuming from ${completed}/${queries.length} completed (verified from saved patents)`);
+      
+      // Update status to processing if it was stuck in failed
+      await storage.updateBatchJobProgress(batchJobId, completed, "processing");
+    } else {
+      console.log(`[Batch ${batchJobId}] Starting processing of ${queries.length} queries`);
+      // Set to processing and start from 0
+      await storage.updateBatchJobProgress(batchJobId, 0, "processing");
+    }
+    
+    // Process each query sequentially, skipping already completed ones
+    for (let i = completed; i < queries.length; i++) {
+      const query = queries[i];
       try {
-        console.log(`[Batch ${batchJobId}] Processing ${completed + 1}/${queries.length}: ${query.industry} - ${query.subdomain}`);
+        console.log(`[Batch ${batchJobId}] Processing ${i + 1}/${queries.length}: ${query.industry} - ${query.subdomain}`);
         
         // Generate patent ideas
         const ideas = await generatePatentIdeas(
@@ -67,7 +78,47 @@ async function processBatchJob(batchJobId: string, userId: string, queries: Batc
     console.log(`[Batch ${batchJobId}] Finished! Processed ${completed}/${queries.length} queries`);
   } catch (error) {
     console.error(`[Batch ${batchJobId}] Fatal error:`, error);
-    await storage.updateBatchJobProgress(batchJobId, 0, "failed");
+    // On fatal error, preserve progress by checking saved patents
+    try {
+      const savedPatents = await storage.getBatchJobPatents(batchJobId);
+      await storage.updateBatchJobProgress(batchJobId, savedPatents.length, "failed");
+    } catch (progressError) {
+      console.error(`[Batch ${batchJobId}] Error updating progress on failure:`, progressError);
+      await storage.updateBatchJobProgress(batchJobId, 0, "failed");
+    }
+  }
+}
+
+// Resume stuck batch jobs on server startup
+export async function resumeStuckBatchJobs() {
+  try {
+    console.log("Checking for stuck batch jobs...");
+    const userId = "default-user";
+    const allJobs = await storage.getBatchJobs(userId);
+    
+    // Find jobs that are stuck in "processing" or "failed" status with incomplete work
+    const stuckJobs = allJobs.filter(job => {
+      if (job.status === "processing") return true;
+      if (job.status === "failed" && job.completedJobs < job.totalJobs) return true;
+      return false;
+    });
+    
+    if (stuckJobs.length === 0) {
+      console.log("No stuck batch jobs found");
+      return;
+    }
+    
+    console.log(`Found ${stuckJobs.length} stuck batch job(s), resuming...`);
+    
+    for (const job of stuckJobs) {
+      console.log(`Resuming batch job ${job.id} (status: ${job.status}): ${job.name}`);
+      // Resume processing from where it left off
+      processBatchJob(job.id, userId, job.queries, true).catch((error: Error) => {
+        console.error(`Error resuming batch job ${job.id}:`, error);
+      });
+    }
+  } catch (error) {
+    console.error("Error checking for stuck batch jobs:", error);
   }
 }
 
