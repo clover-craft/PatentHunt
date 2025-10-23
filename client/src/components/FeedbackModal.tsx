@@ -68,13 +68,10 @@ export function FeedbackModal({
   const onSubmit = async (data: FeedbackFormData) => {
     setIsSubmitting(true);
     try {
-      await apiRequest("/api/feedback", {
-        method: "POST",
-        body: JSON.stringify({
-          patentId,
-          ideaId,
-          ...data,
-        }),
+      await apiRequest("POST", "/api/feedback", {
+        patentId,
+        ideaId,
+        ...data,
       });
 
       toast({

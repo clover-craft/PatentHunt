@@ -5,13 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
+import { FeedbackModal } from "@/components/FeedbackModal";
 
 export default function PatentView() {
   const [matchShared, paramsShared] = useRoute("/patents/shared/:shareToken");
@@ -21,6 +22,8 @@ export default function PatentView() {
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [feedbackTarget, setFeedbackTarget] = useState<{ patentId: string; ideaId: string; ideaTitle: string } | null>(null);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -118,6 +121,11 @@ export default function PatentView() {
       setGeneratingUSPTO(null);
       setPendingUSPTOGeneration(null);
     }
+  };
+
+  const handleOpenFeedback = (patentId: string, ideaId: string, ideaTitle: string) => {
+    setFeedbackTarget({ patentId, ideaId, ideaTitle });
+    setShowFeedbackModal(true);
   };
 
   if (isLoading) {
@@ -295,9 +303,9 @@ export default function PatentView() {
                         )}
                       </div>
                     </div>
-                    {!isSharedRoute && patent.id && (
+                    {patent.id && (
                       <div className="flex gap-2 flex-wrap">
-                        {!idea.priorArt && (
+                        {!isSharedRoute && !idea.priorArt && (
                           <Button
                             variant="outline"
                             onClick={() => handlePriorArtSearch(patent.id, idea.id)}
@@ -317,22 +325,32 @@ export default function PatentView() {
                             )}
                           </Button>
                         )}
+                        {!isSharedRoute && (
+                          <Button
+                            onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
+                            disabled={generatingUSPTO === idea.id}
+                            data-testid={`button-generate-uspto-${index}`}
+                          >
+                            {generatingUSPTO === idea.id ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Generating...
+                              </>
+                            ) : (
+                              <>
+                                <Download className="mr-2 h-4 w-4" />
+                                Generate USPTO Docs
+                              </>
+                            )}
+                          </Button>
+                        )}
                         <Button
-                          onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
-                          disabled={generatingUSPTO === idea.id}
-                          data-testid={`button-generate-uspto-${index}`}
+                          variant="outline"
+                          onClick={() => handleOpenFeedback(patent.id, idea.id, idea.title)}
+                          data-testid={`button-feedback-${index}`}
                         >
-                          {generatingUSPTO === idea.id ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Generating...
-                            </>
-                          ) : (
-                            <>
-                              <Download className="mr-2 h-4 w-4" />
-                              Generate USPTO Docs
-                            </>
-                          )}
+                          <MessageSquare className="mr-2 h-4 w-4" />
+                          Expert Feedback
                         </Button>
                       </div>
                     )}
@@ -435,6 +453,16 @@ export default function PatentView() {
         onOpenChange={setShowInventorProfileModal}
         onComplete={handleInventorProfileComplete}
       />
+
+      {feedbackTarget && (
+        <FeedbackModal
+          open={showFeedbackModal}
+          onOpenChange={setShowFeedbackModal}
+          patentId={feedbackTarget.patentId}
+          ideaId={feedbackTarget.ideaId}
+          ideaTitle={feedbackTarget.ideaTitle}
+        />
+      )}
     </div>
   );
 }
