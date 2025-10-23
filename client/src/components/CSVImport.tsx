@@ -1,9 +1,11 @@
 import { useState, type ChangeEvent } from "react";
 import Papa from "papaparse";
-import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square } from "lucide-react";
+import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import type { PatentGenerationRequest } from "@shared/schema";
 
@@ -14,15 +16,21 @@ interface CSVImportProps {
 function parseCSV(text: string): PatentGenerationRequest[] {
   const queries: PatentGenerationRequest[] = [];
   
-  // Use Papa Parse for robust CSV parsing (handles quoted commas, various delimiters)
+  // Auto-detect delimiter (comma or tab)
+  const hasTab = text.includes('\t');
+  const hasComma = text.includes(',');
+  const delimiter = hasTab && !hasComma ? '\t' : ',';
+  
+  // Use Papa Parse for robust CSV/TSV parsing
   const result = Papa.parse(text, {
     header: true,
     skipEmptyLines: true,
+    delimiter: delimiter,
     transformHeader: (header) => header.toLowerCase().trim(),
   });
 
   if (result.errors.length > 0) {
-    console.error("CSV parsing errors:", result.errors);
+    console.warn("CSV parsing warnings:", result.errors);
   }
 
   for (const row of result.data) {
@@ -30,15 +38,15 @@ function parseCSV(text: string): PatentGenerationRequest[] {
     
     // Try different column name variations
     const industry = rowData.industry || rowData['industry'] || '';
-    const subdomain = rowData.subdomain || rowData['sub-domain'] || rowData['sub domain'] || '';
-    const problem = rowData.problem || rowData['problem description'] || rowData['problem_description'] || '';
+    const subdomain = rowData.subdomain || rowData['sub-domain'] || rowData['sub domain'] || rowData['subdomain'] || '';
+    const problem = rowData.problem || rowData['problem description'] || rowData['problem_description'] || rowData['description'] || '';
     
     if (industry && subdomain && problem && problem.length >= 10) {
       queries.push({
         industry: industry.trim(),
         subdomain: subdomain.trim(),
         problem: problem.trim(),
-        numIdeas: 5, // 5 ideas per query
+        numIdeas: 5,
       });
     }
   }
@@ -50,16 +58,41 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
   const [queries, setQueries] = useState<PatentGenerationRequest[]>([]);
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
   const [fileName, setFileName] = useState<string>("");
+  const [pastedText, setPastedText] = useState<string>("");
   const { toast } = useToast();
+
+  const processImportedData = (text: string, sourceName: string) => {
+    const parsed = parseCSV(text);
+    
+    if (parsed.length === 0) {
+      toast({
+        title: "No Valid Queries Found",
+        description: "Could not find valid patent queries. Ensure you have columns: Industry, Subdomain, Problem (with at least 10 characters)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setQueries(parsed);
+    setSelectedIndices(new Set(Array.from({ length: parsed.length }, (_, i) => i)));
+    setFileName(sourceName);
+    toast({
+      title: "Data Imported Successfully",
+      description: `Parsed ${parsed.length} patent ${parsed.length === 1 ? 'query' : 'queries'}`,
+    });
+  };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.name.endsWith('.csv')) {
+    const validExtensions = ['.csv', '.txt', '.tsv'];
+    const isValid = validExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+    
+    if (!isValid) {
       toast({
-        title: "Invalid File",
-        description: "Please upload a CSV file",
+        title: "Invalid File Type",
+        description: "Please upload a CSV, TXT, or TSV file",
         variant: "destructive",
       });
       return;
@@ -68,36 +101,32 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     const reader = new FileReader();
     reader.onload = (event) => {
       const text = event.target?.result as string;
-      const parsed = parseCSV(text);
-      
-      if (parsed.length === 0) {
-        toast({
-          title: "No Valid Queries",
-          description: "Could not find valid patent queries in CSV. Ensure columns are: Industry, Subdomain, Problem",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      setQueries(parsed);
-      // Select all by default
-      setSelectedIndices(new Set(Array.from({ length: parsed.length }, (_, i) => i)));
-      setFileName(file.name);
-      toast({
-        title: "CSV Imported",
-        description: `Successfully parsed ${parsed.length} patent ${parsed.length === 1 ? 'query' : 'queries'}`,
-      });
+      processImportedData(text, file.name);
     };
 
     reader.onerror = () => {
       toast({
         title: "Error Reading File",
-        description: "Failed to read CSV file. Please try again.",
+        description: "Failed to read file. Please try again.",
         variant: "destructive",
       });
     };
 
     reader.readAsText(file);
+  };
+
+  const handlePasteImport = () => {
+    if (!pastedText.trim()) {
+      toast({
+        title: "No Data to Import",
+        description: "Please paste some data first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    processImportedData(pastedText, "Pasted Data");
+    setPastedText("");
   };
 
   const handleToggleQuery = (index: number) => {
@@ -122,7 +151,6 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     const newQueries = queries.filter((_, i) => i !== index);
     setQueries(newQueries);
     
-    // Update selected indices
     const newSelected = new Set<number>();
     selectedIndices.forEach(i => {
       if (i < index) {
@@ -153,6 +181,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     setQueries([]);
     setSelectedIndices(new Set());
     setFileName("");
+    setPastedText("");
   };
 
   const selectedCount = selectedIndices.size;
@@ -163,37 +192,84 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5" />
-            CSV Import
+            Bulk Import
           </CardTitle>
           <CardDescription>
-            Upload a CSV file with columns: <strong>Industry, Subdomain, Problem Description</strong>
+            Upload a file or paste data with columns: <strong>Industry, Subdomain, Problem</strong>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            <label
-              htmlFor="csv-upload"
-              className="flex-1 cursor-pointer"
-            >
-              <div className="border-2 border-dashed rounded-lg p-6 hover:border-primary/50 transition-colors text-center">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm font-medium">
-                  {fileName || "Click to upload CSV file"}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  or drag and drop
-                </p>
+          <Tabs defaultValue="file" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="file" data-testid="tab-file-upload">
+                <Upload className="mr-2 h-4 w-4" />
+                Upload File
+              </TabsTrigger>
+              <TabsTrigger value="paste" data-testid="tab-paste-data">
+                <ClipboardPaste className="mr-2 h-4 w-4" />
+                Paste Data
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="file" className="space-y-4">
+              <div className="flex items-center gap-4">
+                <label
+                  htmlFor="csv-upload"
+                  className="flex-1 cursor-pointer"
+                >
+                  <div className="border-2 border-dashed rounded-lg p-6 hover:border-primary/50 transition-colors text-center">
+                    <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-sm font-medium">
+                      {fileName || "Click to upload CSV, TXT, or TSV file"}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Supports comma or tab delimiters
+                    </p>
+                  </div>
+                  <input
+                    id="csv-upload"
+                    type="file"
+                    accept=".csv,.txt,.tsv"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    data-testid="input-csv-upload"
+                  />
+                </label>
               </div>
-              <input
-                id="csv-upload"
-                type="file"
-                accept=".csv"
-                onChange={handleFileChange}
-                className="hidden"
-                data-testid="input-csv-upload"
-              />
-            </label>
-          </div>
+            </TabsContent>
+
+            <TabsContent value="paste" className="space-y-4">
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">
+                    Paste data from Excel, Google Sheets, or any spreadsheet
+                  </label>
+                  <Textarea
+                    placeholder="Industry	Subdomain	Problem
+Quantum Computing	Encryption	Need quantum-resistant cryptography for data security
+Healthcare	Diagnostics	Real-time AI analysis of medical imaging for early disease detection"
+                    value={pastedText}
+                    onChange={(e) => setPastedText(e.target.value)}
+                    rows={8}
+                    className="font-mono text-xs"
+                    data-testid="textarea-paste-data"
+                  />
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Tip: Copy cells from Excel/Sheets and paste here. Both comma and tab separators work!
+                  </p>
+                </div>
+                <Button
+                  onClick={handlePasteImport}
+                  className="w-full"
+                  disabled={!pastedText.trim()}
+                  data-testid="button-import-pasted"
+                >
+                  <ClipboardPaste className="mr-2 h-4 w-4" />
+                  Import Pasted Data
+                </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
 
           {queries.length > 0 && (
             <div className="space-y-3">
@@ -287,13 +363,29 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
         </CardContent>
       </Card>
 
-      <div className="bg-muted/50 rounded-lg p-4 space-y-2">
-        <p className="text-sm font-medium">CSV Format Example:</p>
-        <pre className="text-xs bg-background p-3 rounded border overflow-x-auto">
-Industry,Subdomain,Problem Description{'\n'}
-Quantum Computing,Post-Quantum Cryptography,"Preparing for Q-Day when quantum computers will break current encryption"{'\n'}
-Healthcare,Wearable Sensors,"Real-time monitoring of patient vitals with low power consumption"
-        </pre>
+      <div className="bg-muted/50 rounded-lg p-4 space-y-3">
+        <p className="text-sm font-medium">Supported Formats:</p>
+        <div className="space-y-2">
+          <div>
+            <p className="text-xs font-medium mb-1">CSV (Comma-separated):</p>
+            <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
+Industry,Subdomain,Problem
+Quantum Computing,Encryption,Need quantum-resistant cryptography
+Healthcare,Diagnostics,Real-time AI medical imaging analysis
+            </pre>
+          </div>
+          <div>
+            <p className="text-xs font-medium mb-1">TSV/Pasted from Excel (Tab-separated):</p>
+            <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
+Industry	Subdomain	Problem
+Quantum Computing	Encryption	Need quantum-resistant cryptography
+Healthcare	Diagnostics	Real-time AI medical imaging analysis
+            </pre>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          <strong>Pro tip:</strong> Select cells in Excel or Google Sheets (including header row), copy (Ctrl+C), and paste directly into the "Paste Data" tab!
+        </p>
       </div>
     </div>
   );
