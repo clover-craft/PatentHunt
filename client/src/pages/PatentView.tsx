@@ -4,7 +4,8 @@ import { type SavedPatent } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { useState } from "react";
@@ -403,7 +404,22 @@ export default function PatentView() {
 
                   {idea.roi && (
                     <div className="bg-muted/50 rounded-lg p-3">
-                      <h3 className="text-sm font-semibold text-foreground mb-1">ROI Estimate</h3>
+                      <div className="flex items-center gap-1 mb-1">
+                        <h3 className="text-sm font-semibold text-foreground">ROI Estimate</h3>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <HelpCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs">
+                              <p className="text-sm">
+                                Return on Investment (ROI) estimate shows the expected financial benefit of implementing this patent. 
+                                This includes potential cost savings, revenue increases, or market advantages over a typical 2-3 year period.
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
                       <p className="text-sm text-muted-foreground">{idea.roi}</p>
                     </div>
                   )}
