@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import PatentView from "@/pages/PatentView";
+import FeedbackAdmin from "@/pages/FeedbackAdmin";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 import { AIChatAssistant } from "@/components/AIChatAssistant";
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/patents/:id" component={PatentView} />
       <Route path="/patents/shared/:shareToken" component={PatentView} />
+      <Route path="/admin/feedback" component={FeedbackAdmin} />
       <Route component={NotFound} />
     </Switch>
   );

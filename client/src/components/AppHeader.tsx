@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Lightbulb, LayoutDashboard, LogOut, Search as SearchIcon } from "lucide-react";
+import { Lightbulb, LayoutDashboard, LogOut, Search as SearchIcon, MessageSquare } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -39,6 +39,7 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
 
   const isHomePage = location === "/";
   const isDashboardPage = location === "/dashboard";
+  const isFeedbackAdminPage = location === "/admin/feedback";
 
   return (
     <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
@@ -87,10 +88,26 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
               </Link>
             )}
             {isDashboardPage && (
-              <Link href="/" className="group hover:underline">
-                <Button className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-new-patent">
-                  <Lightbulb className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  Generate New
+              <>
+                <Link href="/admin/feedback" className="group hover:underline">
+                  <Button variant="outline" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-feedback-admin">
+                    <MessageSquare className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    Expert Feedback
+                  </Button>
+                </Link>
+                <Link href="/" className="group hover:underline">
+                  <Button className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-new-patent">
+                    <Lightbulb className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    Generate New
+                  </Button>
+                </Link>
+              </>
+            )}
+            {isFeedbackAdminPage && (
+              <Link href="/dashboard" className="group hover:underline">
+                <Button variant="outline" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-back-dashboard">
+                  <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  Back to Dashboard
                 </Button>
               </Link>
             )}
