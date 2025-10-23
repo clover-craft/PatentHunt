@@ -227,7 +227,7 @@ Generates complete USPTO-compliant provisional patent application packages from 
 
 **AI Service**
 - **OpenAI API** via Replit's AI Integrations service
-- Uses GPT-5 model (latest as of August 2025)
+- Uses GPT-4-Turbo model for optimal performance and reliability
 - Configured with environment variables (AI_INTEGRATIONS_OPENAI_API_KEY, AI_INTEGRATIONS_OPENAI_BASE_URL)
 - Structured prompt engineering for consistent patent idea generation
 - Returns JSON-formatted patent concepts with detailed scores and analysis
