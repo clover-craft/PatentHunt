@@ -72,6 +72,42 @@ A floating chat interface powered by OpenAI GPT-5 that provides instant help wit
 - `server/openai.ts::chatWithAssistant()`: AI integration with patent-specific system prompt
 - Integrated globally in `App.tsx` for availability across all routes
 
+### Expert Feedback System
+
+**Feature Overview**
+Allows subject matter experts to review patent ideas and provide viability assessments. Experts can submit detailed feedback with ratings, and administrators can review and manage all submitted feedback through a dedicated admin panel.
+
+**Feedback Submission**
+- **FeedbackModal**: Modal dialog for submitting expert feedback on patent ideas
+- Available on PatentView page via "Expert Feedback" button on each patent idea card
+- Collects: Submitter name, email, viability rating (viable/not-viable/needs-modification), detailed feedback text
+- Available to all users including shared patent viewers (no authentication required)
+
+**Admin Review Panel**
+- **FeedbackAdmin** page at `/admin/feedback` for reviewing all submitted feedback
+- Status filtering: All, Pending, Reviewed, Resolved
+- Visual indicators: Viability badges (green/red/yellow), Status badges (blue/purple/gray)
+- One-click status updates to mark feedback as reviewed
+- Full audit trail with submission and review timestamps
+
+**Workflow**
+1. Expert views a patent idea (via direct link or shared token)
+2. Clicks "Expert Feedback" button on patent idea card
+3. Fills out feedback form with viability assessment and detailed comments
+4. Submits feedback (stored with timestamps)
+5. Admin navigates to `/admin/feedback` to review submissions
+6. Admin filters by status, reads feedback, marks as reviewed
+7. Status updates trigger UI refresh with updated badges
+
+**Implementation**
+- `client/src/components/FeedbackModal.tsx`: Feedback submission form component
+- `client/src/pages/FeedbackAdmin.tsx`: Admin review page with filtering and status management
+- `POST /api/feedback`: Submit new feedback endpoint
+- `GET /api/feedback`: Retrieve all feedback (admin)
+- `PATCH /api/feedback/:id`: Update feedback status
+- `shared/schema.ts`: Feedback table with viability/status enums
+- `server/storage.ts`: Feedback CRUD operations
+
 ### USPTO Document Generation
 
 **Feature Overview**
@@ -122,6 +158,10 @@ Generates complete USPTO-compliant provisional patent application packages from 
 - `GET /api/inventor-profile` - Retrieves saved inventor profile
 - `POST /api/inventor-profile` - Saves or updates inventor profile
 - `POST /api/generate-uspto` - Generates USPTO provisional patent application documents
+- `POST /api/feedback` - Submit new expert feedback on patent idea
+- `GET /api/feedback` - Retrieve all feedback submissions (admin)
+- `GET /api/feedback/:patentId/:ideaId` - Get feedback for specific patent idea
+- `PATCH /api/feedback/:id` - Update feedback status (mark as reviewed)
 - JSON request/response format with Zod schema validation
 
 **Business Logic**
@@ -148,6 +188,7 @@ Generates complete USPTO-compliant provisional patent application packages from 
 - **users**: id, username, password (default-user created automatically for FK constraints)
 - **inventor_profiles**: Stores inventor information for USPTO filings (name, address, entity status)
 - **patents**: Patent records with industry, subdomain, problem, ideas JSON
+- **feedback**: Expert feedback on patent ideas (submitter info, viability, status, timestamps)
 - **batch_jobs**: Tracks background batch patent generation jobs
 - **sessions**: Express session storage for future auth features
 - Configured for Neon serverless PostgreSQL (DATABASE_URL)
@@ -159,6 +200,7 @@ Generates complete USPTO-compliant provisional patent application packages from 
 - **PatentIdea**: title, problem, solution, claims (method/device/system), scores (novelty, defensibility, market value), risks, next steps, ROI
 - **PatentGenerationRequest**: industry, subdomain, problem, numIdeas (1-5)
 - **BatchJob**: id, userId, name, status, totalJobs, completedJobs, queries JSON
+- **Feedback**: id, patentId, ideaId, submitterName, submitterEmail, viability, feedbackText, status, createdAt, reviewedAt, adminNotes
 
 **Schema Validation**
 - Shared Zod schemas in `@shared/schema.ts` for type-safe data flow
