@@ -58,6 +58,20 @@ export const patents = pgTable("patents", {
   batchJobId: varchar("batch_job_id").references(() => batchJobs.id),
 });
 
+export const feedback = pgTable("feedback", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  ideaId: varchar("idea_id").notNull(),
+  submitterName: text("submitter_name"),
+  submitterEmail: text("submitter_email"),
+  viability: varchar("viability", { enum: ["viable", "not-viable", "needs-modification"] }).notNull(),
+  feedbackText: text("feedback_text").notNull(),
+  status: varchar("status", { enum: ["pending", "reviewed", "resolved"] }).notNull().default("pending"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+  adminNotes: text("admin_notes"),
+});
+
 export const usersRelations = relations(users, ({ many, one }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
@@ -74,7 +88,7 @@ export const inventorProfilesRelations = relations(inventorProfiles, ({ one }) =
   }),
 }));
 
-export const patentsRelations = relations(patents, ({ one }) => ({
+export const patentsRelations = relations(patents, ({ one, many }) => ({
   user: one(users, {
     fields: [patents.userId],
     references: [users.id],
@@ -82,6 +96,14 @@ export const patentsRelations = relations(patents, ({ one }) => ({
   batchJob: one(batchJobs, {
     fields: [patents.batchJobId],
     references: [batchJobs.id],
+  }),
+  feedback: many(feedback),
+}));
+
+export const feedbackRelations = relations(feedback, ({ one }) => ({
+  patent: one(patents, {
+    fields: [feedback.patentId],
+    references: [patents.id],
   }),
 }));
 
@@ -211,3 +233,21 @@ export const batchJobSchema = z.object({
 export type InsertBatchJob = z.infer<typeof insertBatchJobSchema>;
 export type BatchJob = z.infer<typeof batchJobSchema>;
 export type BatchQuery = z.infer<typeof batchQuerySchema>;
+
+// Feedback schemas
+export const insertFeedbackSchema = createInsertSchema(feedback).omit({
+  id: true,
+  createdAt: true,
+  reviewedAt: true,
+  adminNotes: true,
+});
+
+export const updateFeedbackSchema = z.object({
+  status: z.enum(["pending", "reviewed", "resolved"]).optional(),
+  reviewedAt: z.string().optional(),
+  adminNotes: z.string().optional(),
+});
+
+export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
+export type UpdateFeedback = z.infer<typeof updateFeedbackSchema>;
+export type Feedback = typeof feedback.$inferSelect;
