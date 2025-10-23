@@ -4,13 +4,21 @@ import { type SavedPatent } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { InventorProfileModal } from "@/components/InventorProfileModal";
 
 export default function PatentView() {
   const [matchShared, paramsShared] = useRoute("/patents/shared/:shareToken");
   const [matchDirect, paramsDirect] = useRoute("/patents/:id");
+  const { toast } = useToast();
+  const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
+  const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
+  const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -25,6 +33,54 @@ export default function PatentView() {
     queryKey,
     enabled: !!(shareToken || patentId),
   });
+
+  const handleGenerateUSPTO = async (patentId: string, ideaId: string) => {
+    setPendingUSPTOGeneration({ patentId, ideaId });
+    setShowInventorProfileModal(true);
+  };
+
+  const handleInventorProfileComplete = async () => {
+    if (!pendingUSPTOGeneration) return;
+    
+    const { patentId, ideaId } = pendingUSPTOGeneration;
+    setGeneratingUSPTO(ideaId);
+    
+    try {
+      toast({
+        title: "Generating USPTO Documents",
+        description: "Creating your provisional patent application package...",
+      });
+
+      const response = await apiRequest("POST", "/api/generate-uspto", {
+        patentId,
+        ideaId,
+      });
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `patent-${ideaId}-uspto.zip`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "USPTO Package Ready!",
+        description: "Your provisional patent application has been downloaded.",
+      });
+    } catch (error) {
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate USPTO documents. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingUSPTO(null);
+      setPendingUSPTOGeneration(null);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -108,22 +164,35 @@ export default function PatentView() {
     <div className="min-h-screen bg-background">
       <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          {/* Breadcrumbs */}
+          <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-4" data-testid="breadcrumbs">
+            <Link href="/" className="hover:text-foreground transition-colors">
+              <span>Home</span>
+            </Link>
+            <ChevronRight className="h-4 w-4" />
+            <Link href="/dashboard" className="hover:text-foreground transition-colors">
+              <span>Dashboard</span>
+            </Link>
+            <ChevronRight className="h-4 w-4" />
+            <span className="text-foreground font-medium">Patent Details</span>
+          </nav>
+
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-primary rounded-lg">
                 <Lightbulb className="h-6 w-6 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold" data-testid="text-patent-view-title">Shared Patent Ideas</h1>
+                <h1 className="text-2xl font-bold" data-testid="text-patent-view-title">Patent Ideas</h1>
                 <p className="text-sm text-muted-foreground">
                   Generated {format(new Date(patent.generatedAt), "MMM d, yyyy")}
                 </p>
               </div>
             </div>
-            <Link href="/">
-              <Button variant="outline" data-testid="button-go-home">
+            <Link href="/dashboard">
+              <Button variant="outline" data-testid="button-go-dashboard">
                 <Home className="mr-2 h-4 w-4" />
-                Create Your Own
+                Back to Dashboard
               </Button>
             </Link>
           </div>
@@ -162,20 +231,39 @@ export default function PatentView() {
                         {idea.title}
                       </CardTitle>
                       <div className="flex flex-wrap gap-2 mb-3">
-                        <Badge className={getScoreBadgeColor(idea.scores.novelty)}>
+                        <Badge className={getScoreBadgeColor(Number(idea.scores.novelty))}>
                           <CheckCircle2 className="mr-1 h-3 w-3" />
                           Novelty: {idea.scores.novelty}/10
                         </Badge>
-                        <Badge className={getScoreBadgeColor(idea.scores.defensibility)}>
+                        <Badge className={getScoreBadgeColor(Number(idea.scores.defensibility))}>
                           <Shield className="mr-1 h-3 w-3" />
                           Defensibility: {idea.scores.defensibility}/10
                         </Badge>
-                        <Badge className={getScoreBadgeColor(idea.scores.marketValue)}>
+                        <Badge className={getScoreBadgeColor(Number(idea.scores.marketValue))}>
                           <DollarSign className="mr-1 h-3 w-3" />
                           Market: {idea.scores.marketValue}/10
                         </Badge>
                       </div>
                     </div>
+                    {!isSharedRoute && patent.id && (
+                      <Button
+                        onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
+                        disabled={generatingUSPTO === idea.id}
+                        data-testid={`button-generate-uspto-${index}`}
+                      >
+                        {generatingUSPTO === idea.id ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Generating...
+                          </>
+                        ) : (
+                          <>
+                            <Download className="mr-2 h-4 w-4" />
+                            Generate USPTO Docs
+                          </>
+                        )}
+                      </Button>
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -254,6 +342,12 @@ export default function PatentView() {
           </div>
         </div>
       </main>
+
+      <InventorProfileModal
+        open={showInventorProfileModal}
+        onOpenChange={setShowInventorProfileModal}
+        onComplete={handleInventorProfileComplete}
+      />
     </div>
   );
 }
