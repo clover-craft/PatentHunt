@@ -218,12 +218,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Inventor Profile routes (no auth required - using PasswordGate instead)
-  app.get("/api/inventor-profile", async (req, res) => {
+  // Inventor Profile routes (support multiple profiles per user)
+  
+  // Get all profiles for user
+  app.get("/api/inventor-profiles", async (req, res) => {
     try {
-      // Use fixed userId since auth is disabled
       const userId = (req.session as any).userId || "default-user";
-      const profile = await storage.getInventorProfile(userId);
+      const profiles = await storage.getInventorProfiles(userId);
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error in /api/inventor-profiles:", error);
+      res.status(500).json({ error: "Failed to fetch profiles" });
+    }
+  });
+
+  // Get default profile
+  app.get("/api/inventor-profiles/default", async (req, res) => {
+    try {
+      const userId = (req.session as any).userId || "default-user";
+      const profile = await storage.getDefaultInventorProfile(userId);
+      
+      if (!profile) {
+        res.status(404).json({ error: "No default profile found" });
+        return;
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error in /api/inventor-profiles/default:", error);
+      res.status(500).json({ error: "Failed to fetch default profile" });
+    }
+  });
+
+  // Get specific profile by ID
+  app.get("/api/inventor-profiles/:id", async (req, res) => {
+    try {
+      const userId = (req.session as any).userId || "default-user";
+      const profile = await storage.getInventorProfileById(req.params.id, userId);
       
       if (!profile) {
         res.status(404).json({ error: "Profile not found" });
@@ -232,39 +263,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(profile);
     } catch (error) {
-      console.error("Error in /api/inventor-profile:", error);
+      console.error("Error in /api/inventor-profiles/:id:", error);
       res.status(500).json({ error: "Failed to fetch profile" });
     }
   });
 
-  app.post("/api/inventor-profile", async (req, res) => {
+  // Create new profile
+  app.post("/api/inventor-profiles", async (req, res) => {
     try {
-      // Use fixed userId since auth is disabled
       const userId = (req.session as any).userId || "default-user";
-      
-      // Check if profile already exists
-      const existingProfile = await storage.getInventorProfile(userId);
-      if (existingProfile) {
-        // If exists, update instead
-        const validatedData = updateInventorProfileSchema.parse(req.body);
-        const profile = await storage.updateInventorProfile(validatedData, userId);
-        res.json(profile);
-        return;
-      }
-      
       const validatedData = insertInventorProfileSchema.parse(req.body);
       const profile = await storage.createInventorProfile(validatedData, userId);
       
       res.status(201).json(profile);
     } catch (error) {
-      console.error("Error in /api/inventor-profile POST:", error);
+      console.error("Error in POST /api/inventor-profiles:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ error: error.errors[0].message });
       } else if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
-        res.status(500).json({ error: "Failed to save profile" });
+        res.status(500).json({ error: "Failed to create profile" });
       }
+    }
+  });
+
+  // Update profile
+  app.patch("/api/inventor-profiles/:id", async (req, res) => {
+    try {
+      const userId = (req.session as any).userId || "default-user";
+      const validatedData = updateInventorProfileSchema.parse(req.body);
+      const profile = await storage.updateInventorProfile(req.params.id, validatedData, userId);
+      
+      if (!profile) {
+        res.status(404).json({ error: "Profile not found" });
+        return;
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error in PATCH /api/inventor-profiles/:id:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors[0].message });
+      } else {
+        res.status(500).json({ error: "Failed to update profile" });
+      }
+    }
+  });
+
+  // Delete profile
+  app.delete("/api/inventor-profiles/:id", async (req, res) => {
+    try {
+      const userId = (req.session as any).userId || "default-user";
+      await storage.deleteInventorProfile(req.params.id, userId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error in DELETE /api/inventor-profiles/:id:", error);
+      res.status(500).json({ error: "Failed to delete profile" });
+    }
+  });
+
+  // Set default profile
+  app.post("/api/inventor-profiles/:id/set-default", async (req, res) => {
+    try {
+      const userId = (req.session as any).userId || "default-user";
+      await storage.setDefaultProfile(req.params.id, userId);
+      res.status(200).json({ success: true });
+    } catch (error) {
+      console.error("Error in POST /api/inventor-profiles/:id/set-default:", error);
+      res.status(500).json({ error: "Failed to set default profile" });
     }
   });
 
@@ -469,6 +536,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto", async (req, res) => {
     try {
       const { patentId, ideaId } = req.params;
+      const { profileId } = req.body; // Get selected profile ID from request body
       const userId = (req.session as any).userId || "default-user";
       
       // Get the patent
@@ -485,8 +553,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      // Get inventor profile
-      const inventorProfile = await storage.getInventorProfile(userId);
+      // Get inventor profile - either specified profile or default
+      let inventorProfile;
+      if (profileId) {
+        inventorProfile = await storage.getInventorProfileById(profileId, userId);
+      } else {
+        inventorProfile = await storage.getDefaultInventorProfile(userId);
+      }
+      
       if (!inventorProfile) {
         res.status(400).json({ error: "Inventor profile required. Please set up your profile first." });
         return;

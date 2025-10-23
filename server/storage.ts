@@ -31,9 +31,14 @@ export interface IStorage {
   getPatentByShareToken(shareToken: string): Promise<SavedPatent | undefined>;
   updatePatentIdea(patentId: string, ideaId: string, updates: Partial<PatentIdea>): Promise<SavedPatent | undefined>;
   
-  getInventorProfile(userId: string): Promise<InventorProfile | undefined>;
+  // Inventor Profile Management - Multiple profiles per user
+  getInventorProfiles(userId: string): Promise<InventorProfile[]>;
+  getInventorProfileById(id: string, userId: string): Promise<InventorProfile | undefined>;
+  getDefaultInventorProfile(userId: string): Promise<InventorProfile | undefined>;
   createInventorProfile(profile: InsertInventorProfile, userId: string): Promise<InventorProfile>;
-  updateInventorProfile(profile: UpdateInventorProfile, userId: string): Promise<InventorProfile | undefined>;
+  updateInventorProfile(id: string, profile: UpdateInventorProfile, userId: string): Promise<InventorProfile | undefined>;
+  deleteInventorProfile(id: string, userId: string): Promise<void>;
+  setDefaultProfile(id: string, userId: string): Promise<void>;
   
   createBatchJob(batchJob: InsertBatchJob, userId: string): Promise<BatchJob>;
   getBatchJobs(userId: string): Promise<BatchJob[]>;
@@ -188,38 +193,82 @@ export class DatabaseStorage implements IStorage {
     return this.getPatentById(patentId);
   }
 
-  async getInventorProfile(userId: string): Promise<InventorProfile | undefined> {
+  async getInventorProfiles(userId: string): Promise<InventorProfile[]> {
+    const profiles = await db
+      .select()
+      .from(inventorProfiles)
+      .where(eq(inventorProfiles.userId, userId))
+      .orderBy(desc(inventorProfiles.isDefault), desc(inventorProfiles.createdAt));
+    
+    return profiles;
+  }
+
+  async getInventorProfileById(id: string, userId: string): Promise<InventorProfile | undefined> {
     const [profile] = await db
       .select()
       .from(inventorProfiles)
-      .where(eq(inventorProfiles.userId, userId));
+      .where(and(eq(inventorProfiles.id, id), eq(inventorProfiles.userId, userId)));
+    
+    return profile || undefined;
+  }
+
+  async getDefaultInventorProfile(userId: string): Promise<InventorProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(inventorProfiles)
+      .where(and(eq(inventorProfiles.userId, userId), eq(inventorProfiles.isDefault, true)));
     
     return profile || undefined;
   }
 
   async createInventorProfile(profile: InsertInventorProfile, userId: string): Promise<InventorProfile> {
+    // If this is the first profile, make it default
+    const existingProfiles = await this.getInventorProfiles(userId);
+    const isFirstProfile = existingProfiles.length === 0;
+    
     const [created] = await db
       .insert(inventorProfiles)
       .values({
         ...profile,
         userId,
+        isDefault: isFirstProfile,
       })
       .returning();
     
     return created;
   }
 
-  async updateInventorProfile(profile: UpdateInventorProfile, userId: string): Promise<InventorProfile | undefined> {
+  async updateInventorProfile(id: string, profile: UpdateInventorProfile, userId: string): Promise<InventorProfile | undefined> {
     const [updated] = await db
       .update(inventorProfiles)
       .set({
         ...profile,
         updatedAt: new Date(),
       })
-      .where(eq(inventorProfiles.userId, userId))
+      .where(and(eq(inventorProfiles.id, id), eq(inventorProfiles.userId, userId)))
       .returning();
     
     return updated || undefined;
+  }
+
+  async deleteInventorProfile(id: string, userId: string): Promise<void> {
+    await db
+      .delete(inventorProfiles)
+      .where(and(eq(inventorProfiles.id, id), eq(inventorProfiles.userId, userId)));
+  }
+
+  async setDefaultProfile(id: string, userId: string): Promise<void> {
+    // First, unset all other defaults for this user
+    await db
+      .update(inventorProfiles)
+      .set({ isDefault: false, updatedAt: new Date() })
+      .where(eq(inventorProfiles.userId, userId));
+    
+    // Then set this profile as default
+    await db
+      .update(inventorProfiles)
+      .set({ isDefault: true, updatedAt: new Date() })
+      .where(and(eq(inventorProfiles.id, id), eq(inventorProfiles.userId, userId)));
   }
 
   async createBatchJob(batchJob: InsertBatchJob, userId: string): Promise<BatchJob> {
