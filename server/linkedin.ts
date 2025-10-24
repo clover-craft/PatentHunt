@@ -55,7 +55,7 @@ function extractLinkedInUsername(url: string): string {
 }
 
 /**
- * Fetch LinkedIn profile data using RapidAPI Fresh LinkedIn Profile Data API
+ * Fetch LinkedIn profile data using RapidAPI Fresh LinkedIn Scraper API
  */
 export async function fetchLinkedInProfile(linkedinUrl: string): Promise<LinkedInProfileData> {
   const apiKey = process.env.RAPIDAPI_KEY;
@@ -68,15 +68,14 @@ export async function fetchLinkedInProfile(linkedinUrl: string): Promise<LinkedI
   
   try {
     const response = await axios.get(
-      "https://fresh-linkedin-profile-data.p.rapidapi.com/get-linkedin-profile",
+      "https://fresh-linkedin-scraper-api.p.rapidapi.com/api/v1/user/profile",
       {
         params: {
-          linkedin_url: `https://www.linkedin.com/in/${username}/`,
-          include_skills: "true"
+          username: username
         },
         headers: {
-          "X-RapidAPI-Key": apiKey,
-          "X-RapidAPI-Host": "fresh-linkedin-profile-data.p.rapidapi.com"
+          "x-rapidapi-key": apiKey,
+          "x-rapidapi-host": "fresh-linkedin-scraper-api.p.rapidapi.com"
         },
         timeout: 30000 // 30 second timeout
       }
