@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import type { LinkedInProfileData } from "./linkedin";
 
 // This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
 // Using gpt-4o model for optimal performance and reliability
@@ -324,5 +325,95 @@ Be friendly, helpful, and concise. Provide actionable advice. If you don't know 
   } catch (error) {
     console.error("Error in chat assistant:", error);
     throw new Error("Failed to get response from AI assistant");
+  }
+}
+
+/**
+ * Analyze LinkedIn profile data to extract industry problems and generate patent ideas
+ */
+export async function analyzeLinkedInProfile(profileData: LinkedInProfileData): Promise<{
+  industry: string;
+  subdomain: string;
+  problem: string;
+  analysis: string;
+}> {
+  const experiences = profileData.experiences
+    .map((exp, idx) => `${idx + 1}. ${exp.title} at ${exp.company} (${exp.startDate} - ${exp.endDate || 'Present'})${exp.description ? `\n   ${exp.description}` : ''}`)
+    .join('\n');
+  
+  const educations = profileData.educations
+    .map((edu) => `${edu.degree || 'Degree'} in ${edu.fieldOfStudy || 'N/A'} from ${edu.school}`)
+    .join('\n');
+  
+  const skills = profileData.skills.join(', ');
+  
+  const prompt = `You are an expert patent strategist and innovation consultant. Analyze this LinkedIn profile to identify the most valuable patent opportunities based on this person's career expertise.
+
+PROFILE INFORMATION:
+Name: ${profileData.fullName}
+Headline: ${profileData.headline}
+Location: ${profileData.location || 'N/A'}
+
+ABOUT:
+${profileData.about || 'No about section provided'}
+
+WORK EXPERIENCE:
+${experiences || 'No work experience listed'}
+
+EDUCATION:
+${educations || 'No education listed'}
+
+SKILLS:
+${skills || 'No skills listed'}
+
+TASK:
+1. Analyze their career trajectory, industry expertise, and domain knowledge
+2. Identify the PRIMARY industry they work in (e.g., Healthcare, Fintech, Cybersecurity, AI/ML, etc.)
+3. Identify the SPECIFIC subdomain or niche (e.g., Medical Devices, Payment Processing, Network Security, etc.)
+4. Identify the TOP 3-5 PROBLEMS this person likely faces or has expertise solving in their industry
+5. Choose the SINGLE MOST VALUABLE problem that would make the best patent opportunity
+
+Return your analysis as JSON with this exact structure:
+{
+  "industry": "Primary industry name",
+  "subdomain": "Specific subdomain/niche",
+  "problem": "The single most valuable problem to solve (detailed, 2-3 sentences describing the specific pain point with metrics/context)",
+  "analysis": "Brief explanation of why this problem was chosen based on their expertise (2-3 sentences)",
+  "alternativeProblems": [
+    "Alternative problem 1",
+    "Alternative problem 2",
+    "Alternative problem 3"
+  ]
+}
+
+Make the problem statement specific and actionable - not generic. Include metrics, pain points, or business impact where possible based on their industry expertise.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        { role: "user", content: prompt }
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 2048,
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response from AI");
+    }
+
+    const analysis = JSON.parse(content);
+    
+    return {
+      industry: analysis.industry || "Technology",
+      subdomain: analysis.subdomain || "General",
+      problem: analysis.problem || "Efficiency and automation challenges",
+      analysis: analysis.analysis || "Based on career experience",
+    };
+  } catch (error) {
+    console.error("Error analyzing LinkedIn profile:", error);
+    throw new Error("Failed to analyze LinkedIn profile");
   }
 }

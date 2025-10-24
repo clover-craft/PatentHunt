@@ -10,7 +10,8 @@ import {
   insertBatchJobSchema,
   insertFeedbackSchema,
 } from "@shared/schema";
-import { generatePatentIdeas, searchPriorArt } from "./openai";
+import { generatePatentIdeas, searchPriorArt, analyzeLinkedInProfile } from "./openai";
+import { fetchLinkedInProfile } from "./linkedin";
 import { randomUUID } from "crypto";
 import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
@@ -807,6 +808,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in /api/industry-summary/:industry:", error);
       res.status(500).json({ error: "Failed to generate industry summary" });
+    }
+  });
+
+  // LinkedIn Profile Analysis endpoint
+  app.post("/api/linkedin/analyze", isAuthenticated, async (req, res) => {
+    try {
+      const { linkedinUrl } = req.body;
+      
+      if (!linkedinUrl || typeof linkedinUrl !== 'string') {
+        res.status(400).json({ error: "LinkedIn URL is required" });
+        return;
+      }
+      
+      // Fetch LinkedIn profile data
+      const profileData = await fetchLinkedInProfile(linkedinUrl);
+      
+      // Analyze profile to extract industry problems
+      const analysis = await analyzeLinkedInProfile(profileData);
+      
+      res.json({
+        profileData,
+        analysis,
+      });
+      
+    } catch (error: any) {
+      console.error("Error in /api/linkedin/analyze:", error);
+      res.status(500).json({ error: error.message || "Failed to analyze LinkedIn profile" });
+    }
+  });
+  
+  // LinkedIn to Patent Generation endpoint
+  app.post("/api/linkedin/generate-patents", isAuthenticated, async (req, res) => {
+    try {
+      const { linkedinUrl, numIdeas = 5 } = req.body;
+      const userId = (req.session as any).userId;
+      
+      if (!linkedinUrl || typeof linkedinUrl !== 'string') {
+        res.status(400).json({ error: "LinkedIn URL is required" });
+        return;
+      }
+      
+      if (numIdeas < 1 || numIdeas > 5) {
+        res.status(400).json({ error: "numIdeas must be between 1 and 5" });
+        return;
+      }
+      
+      // Fetch LinkedIn profile data
+      const profileData = await fetchLinkedInProfile(linkedinUrl);
+      
+      // Analyze profile to extract industry problems
+      const analysis = await analyzeLinkedInProfile(profileData);
+      
+      // Generate patent ideas based on analysis
+      const ideas = await generatePatentIdeas(
+        analysis.industry,
+        analysis.subdomain,
+        analysis.problem,
+        numIdeas
+      );
+      
+      // Save patent with LinkedIn source data
+      const savedPatent = {
+        id: randomUUID(),
+        generatedAt: new Date().toISOString(),
+        request: {
+          industry: analysis.industry,
+          subdomain: analysis.subdomain,
+          problem: analysis.problem,
+          numIdeas,
+        },
+        ideas,
+        linkedinUrl,
+        linkedinProfileData: profileData,
+      };
+      
+      await storage.savePatent(savedPatent, userId);
+      
+      res.json({
+        patent: savedPatent,
+        analysis: analysis.analysis,
+        profileSummary: {
+          name: profileData.fullName,
+          headline: profileData.headline,
+          experience: profileData.experiences.length,
+        }
+      });
+      
+    } catch (error: any) {
+      console.error("Error in /api/linkedin/generate-patents:", error);
+      res.status(500).json({ error: error.message || "Failed to generate patents from LinkedIn profile" });
     }
   });
 
