@@ -58,6 +58,8 @@ export const patents = pgTable("patents", {
   ideas: jsonb("ideas").notNull(),
   shareToken: varchar("share_token").unique(),
   batchJobId: varchar("batch_job_id").references(() => batchJobs.id),
+  linkedinUrl: text("linkedin_url"),
+  linkedinProfileData: jsonb("linkedin_profile_data"),
 });
 
 export const feedback = pgTable("feedback", {
