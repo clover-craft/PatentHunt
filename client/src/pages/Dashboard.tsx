@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import {
@@ -24,6 +24,7 @@ export default function Dashboard() {
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
+  const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -345,6 +346,46 @@ export default function Dashboard() {
     return "text-red-600 dark:text-red-500";
   };
 
+  const handleDownloadIndustrySummary = async (industry: string) => {
+    try {
+      setDownloadingIndustrySummary(industry);
+      
+      toast({
+        title: "Generating Report",
+        description: "Creating industry portfolio summary...",
+      });
+
+      const response = await fetch(`/api/industry-summary/${encodeURIComponent(industry)}`);
+      
+      if (!response.ok) {
+        throw new Error("Failed to generate summary");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${industry.replace(/[^a-zA-Z0-9]/g, '_')}_Portfolio_Summary.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "Download Complete",
+        description: "Industry summary has been downloaded",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate industry summary",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingIndustrySummary(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
@@ -461,14 +502,36 @@ export default function Dashboard() {
                           {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
                         </Badge>
                       </div>
-                      {group.topIdea && (
-                        <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2">
+                        {group.topIdea && (
                           <Badge variant="default" className="bg-accent text-accent-foreground">
                             <Award className="h-3 w-3 mr-1" />
                             Top: {group.topIdea.idea.title.slice(0, 30)}...
                           </Badge>
-                        </div>
-                      )}
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadIndustrySummary(group.industry);
+                          }}
+                          disabled={downloadingIndustrySummary === group.industry}
+                          data-testid={`button-download-summary-${group.industry}`}
+                        >
+                          {downloadingIndustrySummary === group.industry ? (
+                            <>
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                              Generating...
+                            </>
+                          ) : (
+                            <>
+                              <Download className="h-4 w-4 mr-2" />
+                              Download Portfolio Summary
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   </AccordionTrigger>
                   

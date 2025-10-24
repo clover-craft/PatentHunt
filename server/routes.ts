@@ -740,6 +740,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Industry summary download endpoint
+  app.get("/api/industry-summary/:industry", isAuthenticated, async (req, res) => {
+    try {
+      const { industry } = req.params;
+      const userId = (req.session as any).userId;
+      
+      // Get all patents for this user
+      const allPatents = await storage.getPatents(userId);
+      
+      // Filter patents by industry
+      const industryPatents = allPatents.filter(p => p.request.industry === industry);
+      
+      if (industryPatents.length === 0) {
+        res.status(404).json({ error: "No patents found for this industry" });
+        return;
+      }
+      
+      // Helper function to parse market value with M/B/K suffixes
+      const parseMarketValue = (marketValue: string): number => {
+        const cleanValue = marketValue.replace(/[$,]/g, '').trim();
+        const match = cleanValue.match(/^([\d.]+)\s*([MBK])?/i);
+        
+        if (!match) return 0;
+        
+        const num = parseFloat(match[1]) || 0;
+        const suffix = (match[2] || '').toUpperCase();
+        
+        if (suffix === 'B') return num * 1000; // Billions to millions
+        if (suffix === 'M') return num; // Already in millions
+        if (suffix === 'K') return num / 1000; // Thousands to millions
+        return num; // Assume millions if no suffix
+      };
+      
+      // Calculate aggregate metrics
+      const ideas = industryPatents.flatMap(p => p.ideas);
+      const totalIdeas = ideas.length;
+      
+      const avgNovelty = ideas.reduce((sum, i) => sum + i.scores.novelty, 0) / totalIdeas;
+      const avgDefensibility = ideas.reduce((sum, i) => sum + i.scores.defensibility, 0) / totalIdeas;
+      const avgSpeedToClaim = ideas.reduce((sum, i) => sum + (i.scores.speedToClaim || 5), 0) / totalIdeas;
+      
+      const totalMarketValue = ideas.reduce((sum, i) => {
+        return sum + parseMarketValue(i.scores.marketValue);
+      }, 0);
+      
+      // Generate PDF using jsPDF
+      const { generateIndustrySummaryPDF } = await import("./industry-summary-pdf");
+      
+      const pdfBuffer = await generateIndustrySummaryPDF({
+        industry,
+        patents: industryPatents,
+        totalIdeas,
+        avgNovelty: avgNovelty.toFixed(1),
+        avgDefensibility: avgDefensibility.toFixed(1),
+        avgSpeedToClaim: avgSpeedToClaim.toFixed(1),
+        totalMarketValue,
+      });
+      
+      // Send PDF
+      const filename = `${industry.replace(/[^a-zA-Z0-9]/g, '_')}_Portfolio_Summary.pdf`;
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send(pdfBuffer);
+      
+    } catch (error) {
+      console.error("Error in /api/industry-summary/:industry:", error);
+      res.status(500).json({ error: "Failed to generate industry summary" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
