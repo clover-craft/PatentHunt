@@ -7,12 +7,15 @@ PatenHunt.ai is an AI-powered patent discovery tool that generates comprehensive
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Performance priority: Speed and responsiveness are key user concerns.
 
 ## System Architecture
 
 ### Frontend Architecture
 
 The frontend is built with **React 18** and **TypeScript**, utilizing **Wouter** for routing, **TanStack Query** for server state, and **React Hook Form** with **Zod** for form management. Styling is handled by **Tailwind CSS** with a custom design system based on **Radix UI** primitives and **shadcn/ui** components, following a card-based layout inspired by ProductHunt and Figma. The UI features a professional color palette, semantic color coding for patent scores, and a responsive spacing system. State management is primarily localized to components, with TanStack Query managing server state and React Hook Form handling form-specific state. Key pages include the Home Page for patent generation, a Dashboard for saved patents, and a comprehensive set of UI components like `PatentCard` and `InventorProfileModal`.
+
+**Dashboard Performance Optimization**: The Dashboard component uses React `useMemo` and `useCallback` hooks to memoize expensive calculations including composite score calculations, patent filtering by search query, and industry grouping/ranking. This prevents unnecessary recalculations on every render, significantly improving performance when displaying large numbers of patents.
 
 ### AI Chat Assistant
 
@@ -37,6 +40,14 @@ The backend is developed with **Node.js** and **Express** using **TypeScript** a
 ### Data Storage
 
 The project utilizes a **PostgreSQL Database** via Neon serverless, managed with **Drizzle ORM**. The database stores user information, multiple inventor profiles per user, patent records with detailed metadata and ideas, expert feedback, and batch job tracking. The schema is defined with Drizzle ORM and validated using shared Zod schemas, ensuring type safety across the application.
+
+**Database Performance**: The schema includes comprehensive indexes on frequently queried columns:
+- **patents table**: userId, generatedAt, industry, batchJobId
+- **batchJobs table**: userId, createdAt, status
+- **inventorProfiles table**: userId
+- **feedback table**: patentId, status
+
+These indexes significantly speed up Dashboard queries and related API endpoints. Legacy columns (linkedinUrl, linkedinProfileData) are preserved in the schema to prevent data loss from existing records.
 
 ## External Dependencies
 
@@ -64,4 +75,16 @@ The project utilizes a **PostgreSQL Database** via Neon serverless, managed with
 
 ### Authentication Infrastructure
 
-- **Express session management** with `connect-pg-simple` is prepared for future authentication features.
+- **Express session management** with `connect-pg-simple` provides session-based authentication
+- Logout endpoint properly clears session cookie (`connect.sid`) to ensure users are fully logged out
+- Session cookies are httpOnly for security and have appropriate expiration times
+
+### Top 10 Cross-Industry Rankings
+
+The Dashboard now features a "Top 10 Ideas - All Industries" section that displays the strongest patent opportunities ranked across all categories. Ideas are ranked by a **composite score** (0-100) calculated from:
+- **35% Novelty** - Uniqueness of the invention
+- **35% Defensibility** - Strength of legal protection
+- **20% Speed to Claim** - How quickly a claim can be filed
+- **10% Market Value** - Size of the market opportunity
+
+The top 3 ideas receive special highlighting (#1 gold, #2 silver, #3 bronze badges).
