@@ -5,7 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { useState } from "react";
@@ -20,7 +26,7 @@ export default function PatentView() {
   const { toast } = useToast();
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
-  const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
+  const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string; format: 'individual' | 'combined' | 'both' } | null>(null);
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [feedbackTarget, setFeedbackTarget] = useState<{ patentId: string; ideaId: string; ideaTitle: string } | null>(null);
@@ -39,8 +45,8 @@ export default function PatentView() {
     enabled: !!(shareToken || patentId),
   });
 
-  const handleGenerateUSPTO = async (patentId: string, ideaId: string) => {
-    setPendingUSPTOGeneration({ patentId, ideaId });
+  const handleGenerateUSPTO = async (patentId: string, ideaId: string, format: 'individual' | 'combined' | 'both') => {
+    setPendingUSPTOGeneration({ patentId, ideaId, format });
     setShowInventorProfileModal(true);
   };
 
@@ -83,27 +89,36 @@ export default function PatentView() {
   const handleInventorProfileComplete = async (profileId: string) => {
     if (!pendingUSPTOGeneration) return;
     
-    const { patentId, ideaId } = pendingUSPTOGeneration;
+    const { patentId, ideaId, format } = pendingUSPTOGeneration;
     setGeneratingUSPTO(ideaId);
     
     try {
+      const formatDescriptions = {
+        individual: "5 separate PDFs (ADS, Specification, Claims, Abstract, Drawings)",
+        combined: "single combined PDF",
+        both: "6 files (5 individual PDFs + 1 combined PDF)"
+      };
+
       toast({
-        title: "Generating USPTO Document",
-        description: "Creating your professional provisional patent application...",
+        title: "Generating USPTO Documents",
+        description: `Creating ${formatDescriptions[format]}...`,
       });
 
-      const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/generate-uspto`, {
+      const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/generate-uspto-docs`, {
         profileId,
+        format,
       });
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      // Get filename from Content-Disposition header if available
+      
+      // Get filename from Content-Disposition header
       const contentDisposition = response.headers.get("Content-Disposition");
       const filenameMatch = contentDisposition?.match(/filename="?(.+?)"?$/);
-      const filename = filenameMatch ? filenameMatch[1] : `patent-${ideaId}-uspto.pdf`;
+      const filename = filenameMatch ? filenameMatch[1] : `patent-${ideaId}-uspto.${format === 'combined' ? 'pdf' : 'zip'}`;
+      
       a.download = filename;
       document.body.appendChild(a);
       a.click();
@@ -111,8 +126,8 @@ export default function PatentView() {
       document.body.removeChild(a);
 
       toast({
-        title: "USPTO Document Ready!",
-        description: "Your provisional patent application PDF has been downloaded and is ready to file.",
+        title: "USPTO Documents Ready!",
+        description: `Your ${formatDescriptions[format]} ${format === 'combined' ? 'has' : 'have'} been downloaded and ready to file.`,
       });
     } catch (error) {
       toast({
@@ -329,23 +344,59 @@ export default function PatentView() {
                           </Button>
                         )}
                         {!isSharedRoute && (
-                          <Button
-                            onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
-                            disabled={generatingUSPTO === idea.id}
-                            data-testid={`button-generate-uspto-${index}`}
-                          >
-                            {generatingUSPTO === idea.id ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Generating...
-                              </>
-                            ) : (
-                              <>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                disabled={generatingUSPTO === idea.id}
+                                data-testid={`button-generate-uspto-${index}`}
+                              >
+                                {generatingUSPTO === idea.id ? (
+                                  <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Generating...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Generate USPTO Docs
+                                    <ChevronDown className="ml-2 h-4 w-4" />
+                                  </>
+                                )}
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => handleGenerateUSPTO(patent.id, idea.id, 'individual')}
+                                data-testid={`menu-item-individual-${index}`}
+                              >
+                                <FileText className="mr-2 h-4 w-4" />
+                                <div className="flex flex-col">
+                                  <span className="font-medium">Individual PDFs</span>
+                                  <span className="text-xs text-muted-foreground">5 separate documents (ZIP)</span>
+                                </div>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleGenerateUSPTO(patent.id, idea.id, 'combined')}
+                                data-testid={`menu-item-combined-${index}`}
+                              >
+                                <FileText className="mr-2 h-4 w-4" />
+                                <div className="flex flex-col">
+                                  <span className="font-medium">Combined PDF</span>
+                                  <span className="text-xs text-muted-foreground">Single merged document</span>
+                                </div>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleGenerateUSPTO(patent.id, idea.id, 'both')}
+                                data-testid={`menu-item-both-${index}`}
+                              >
                                 <Download className="mr-2 h-4 w-4" />
-                                Generate USPTO Docs
-                              </>
-                            )}
-                          </Button>
+                                <div className="flex flex-col">
+                                  <span className="font-medium">Both Formats</span>
+                                  <span className="text-xs text-muted-foreground">6 files: 5 individual + 1 combined (ZIP)</span>
+                                </div>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         )}
                         <Button
                           variant="outline"

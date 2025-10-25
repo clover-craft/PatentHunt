@@ -615,7 +615,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate USPTO documents with modular 5-document system
+  // Generate USPTO documents with modular 5-document system (with auto-generation)
   app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto-docs", async (req, res) => {
     try {
       const { patentId, ideaId } = req.params;
@@ -636,18 +636,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Find the specific idea
-      const idea = patent.ideas.find(i => i.id === ideaId);
+      let idea = patent.ideas.find(i => i.id === ideaId);
       if (!idea) {
         res.status(404).json({ error: "Patent idea not found" });
         return;
       }
       
-      // Check if USPTO documents configuration exists
+      // Auto-generate USPTO documents configuration if it doesn't exist
       if (!idea.usptoDocuments) {
-        res.status(400).json({ 
-          error: "USPTO documents configuration not found. Please generate USPTO content first." 
+        console.log(`Auto-generating USPTO documents configuration for idea ${ideaId}`);
+        
+        const { generateUSPTODocumentsConfig } = await import("./openai");
+        
+        const usptoConfig = await generateUSPTODocumentsConfig(
+          idea.title,
+          idea.problem,
+          idea.solution,
+          idea.marketOpportunity,
+          idea.claims,
+          idea.priorArtGaps,
+          patent.request.industry,
+          patent.request.subdomain
+        );
+        
+        // Save the generated configuration to the patent idea
+        await storage.updatePatentIdea(patentId, ideaId, {
+          usptoDocuments: usptoConfig
         });
-        return;
+        
+        // Refresh the idea with the updated configuration
+        const updatedPatent = await storage.getPatentById(patentId);
+        idea = updatedPatent!.ideas.find(i => i.id === ideaId)!;
+        
+        console.log(`Successfully generated and saved USPTO documents configuration`);
       }
 
       // Get inventor profile

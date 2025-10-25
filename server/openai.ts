@@ -417,3 +417,312 @@ Make the problem statement specific and actionable - not generic. Include metric
     throw new Error("Failed to analyze LinkedIn profile");
   }
 }
+
+/**
+ * Generate complete USPTO documents configuration for a patent idea
+ * This creates all the structured data needed for the modular 5-document system
+ */
+export async function generateUSPTODocumentsConfig(
+  title: string,
+  problem: string,
+  solution: string,
+  marketOpportunity: string,
+  claims: { method: string; device: string; system?: string },
+  priorArtGaps: string[],
+  industry: string,
+  subdomain: string
+): Promise<any> {
+  const prompt = `You are an expert patent attorney preparing a complete USPTO provisional patent application. Generate comprehensive, structured content for all required documents.
+
+INVENTION DETAILS:
+Title: ${title}
+Industry: ${industry} - ${subdomain}
+Problem: ${problem}
+Solution: ${solution}
+Market Opportunity: ${marketOpportunity}
+Prior Art Gaps: ${priorArtGaps.join(", ")}
+
+EXISTING CLAIMS:
+Method: ${claims.method}
+Device: ${claims.device}
+System: ${claims.system || "N/A"}
+
+Generate a COMPLETE USPTO documents configuration with this EXACT JSON structure:
+
+{
+  "fieldOfInvention": "1-2 sentences describing the technical field (e.g., 'This invention relates to machine learning systems for predictive analytics, specifically to methods and apparatus for real-time data processing.')",
+  
+  "background": {
+    "currentState": "2-3 sentences describing existing technology state",
+    "problems": [
+      "Current limitation 1",
+      "Current limitation 2", 
+      "Current limitation 3",
+      "Current limitation 4"
+    ],
+    "limitations": [
+      "Prior art limitation 1",
+      "Prior art limitation 2",
+      "Prior art limitation 3"
+    ],
+    "need": "1-2 sentences describing why this invention is needed"
+  },
+  
+  "summary": {
+    "overview": "2-3 sentences summarizing the invention's core innovation",
+    "keyFeatures": [
+      "Key feature/advantage 1",
+      "Key feature/advantage 2",
+      "Key feature/advantage 3",
+      "Key feature/advantage 4"
+    ],
+    "advantages": "2-3 sentences describing technical and commercial benefits"
+  },
+  
+  "detailedSections": [
+    {
+      "title": "System Overview",
+      "paragraphs": [
+        "Detailed paragraph 1 describing system architecture with references to FIG. 1 and FIG. 2",
+        "Detailed paragraph 2 with technical specifics",
+        "Detailed paragraph 3 explaining key components"
+      ]
+    },
+    {
+      "title": "Core Components",
+      "paragraphs": [
+        "Paragraph describing component 1 with reference to FIG. 3",
+        "Paragraph describing component 2 with reference to FIG. 4",
+        "Paragraph describing component interactions with reference to FIG. 5"
+      ]
+    },
+    {
+      "title": "Processing Method",
+      "paragraphs": [
+        "Step-by-step process description referencing FIG. 6 and FIG. 7",
+        "Detailed implementation specifics with technical parameters",
+        "Algorithm or logic flow explanation with reference to FIG. 8"
+      ]
+    },
+    {
+      "title": "Implementation Details",
+      "paragraphs": [
+        "Hardware/software implementation details with reference to FIG. 9",
+        "Configuration and setup procedures",
+        "Technical specifications and parameters with reference to FIG. 10"
+      ]
+    },
+    {
+      "title": "Results and Performance",
+      "paragraphs": [
+        "Performance metrics and benchmarks with reference to FIG. 11",
+        "Comparative analysis with prior art with reference to FIG. 12",
+        "Example use cases and outcomes"
+      ]
+    },
+    {
+      "title": "Alternative Embodiments",
+      "paragraphs": [
+        "Variation 1 of the invention",
+        "Variation 2 with different configuration",
+        "Variation 3 for specific use cases"
+      ]
+    }
+  ],
+  
+  "claims": {
+    "independent": [
+      {
+        "number": 1,
+        "preamble": "A method for [doing something innovative]",
+        "elements": [
+          "receiving input data comprising [specific data types]",
+          "processing the input data using [specific technique or algorithm]",
+          "determining [specific output or result] based on [criteria]",
+          "applying [transformation or operation] to generate [result]",
+          "validating [the result] against [threshold or criteria]",
+          "outputting [final result] to [destination or user interface]"
+        ],
+        "wherein": "the processing step operates in real-time with latency under 100ms"
+      },
+      {
+        "number": 10,
+        "preamble": "A system for [doing the same innovative thing]",
+        "elements": [
+          "a processor configured to execute instructions",
+          "a memory storing [specific data structures or models]",
+          "an input interface for receiving [data]",
+          "a processing module configured to [perform key operation]",
+          "an output interface for transmitting [results]"
+        ]
+      }
+    ],
+    "dependent": [
+      {
+        "number": 2,
+        "dependsOn": 1,
+        "limitation": "wherein the input data comprises sensor readings from multiple sources"
+      },
+      {
+        "number": 3,
+        "dependsOn": 1,
+        "limitation": "wherein the processing uses machine learning models trained on historical data"
+      },
+      {
+        "number": 4,
+        "dependsOn": 1,
+        "limitation": "further comprising storing the results in a distributed database"
+      },
+      {
+        "number": 5,
+        "dependsOn": 2,
+        "limitation": "wherein the sensor readings are preprocessed to remove noise and outliers"
+      },
+      {
+        "number": 6,
+        "dependsOn": 1,
+        "limitation": "wherein the method is performed continuously in a streaming data environment"
+      },
+      {
+        "number": 7,
+        "dependsOn": 1,
+        "limitation": "wherein the validation includes comparing against multiple threshold values"
+      },
+      {
+        "number": 8,
+        "dependsOn": 1,
+        "limitation": "further comprising generating alerts when anomalies are detected"
+      },
+      {
+        "number": 9,
+        "dependsOn": 1,
+        "limitation": "wherein the output is formatted for display on a user dashboard"
+      },
+      {
+        "number": 11,
+        "dependsOn": 10,
+        "limitation": "wherein the processor is part of a distributed computing cluster"
+      },
+      {
+        "number": 12,
+        "dependsOn": 10,
+        "limitation": "wherein the system further comprises a caching layer for improved performance"
+      }
+    ]
+  },
+  
+  "figures": [
+    {
+      "number": 1,
+      "title": "System Architecture Overview",
+      "description": "A block diagram showing the overall system architecture including data input, processing modules, and output interfaces"
+    },
+    {
+      "number": 2,
+      "title": "Data Flow Diagram",
+      "description": "A flowchart illustrating the complete data flow from input to output through various processing stages"
+    },
+    {
+      "number": 3,
+      "title": "Component 1 Detail",
+      "description": "A detailed schematic of the primary processing component showing internal modules and data pathways"
+    },
+    {
+      "number": 4,
+      "title": "Component 2 Detail",
+      "description": "A detailed diagram of the secondary processing component illustrating algorithm implementation"
+    },
+    {
+      "number": 5,
+      "title": "Component Interaction",
+      "description": "A diagram showing how multiple components interact and exchange data within the system"
+    },
+    {
+      "number": 6,
+      "title": "Processing Method Flowchart",
+      "description": "A flowchart depicting the step-by-step processing method with decision points and data transformations"
+    },
+    {
+      "number": 7,
+      "title": "Algorithm Logic Flow",
+      "description": "A detailed flowchart showing the core algorithm logic including loops, conditions, and data operations"
+    },
+    {
+      "number": 8,
+      "title": "State Diagram",
+      "description": "A state transition diagram showing different operational states and triggers for state changes"
+    },
+    {
+      "number": 9,
+      "title": "Hardware Implementation",
+      "description": "A hardware architecture diagram showing physical components, connections, and interfaces"
+    },
+    {
+      "number": 10,
+      "title": "Software Stack",
+      "description": "A layered diagram illustrating the software architecture including APIs, services, and data layers"
+    },
+    {
+      "number": 11,
+      "title": "Performance Metrics Graph",
+      "description": "A graph showing performance benchmarks comparing the invention to prior art solutions"
+    },
+    {
+      "number": 12,
+      "title": "Use Case Example",
+      "description": "A diagram illustrating a specific use case scenario with sample inputs and expected outputs"
+    }
+  ],
+  
+  "abstract": "A concise 150-word summary of the invention describing: (1) what it is, (2) how it works, (3) what problem it solves, and (4) key advantages. Must be exactly 150 words or less, written in third-person technical language suitable for USPTO submission."
+}
+
+CRITICAL REQUIREMENTS:
+1. Generate exactly 12 figures with varied, specific descriptions relevant to the invention
+2. Create at least 1-2 independent claims and 8-10 dependent claims with specific technical limitations
+3. Abstract must be 150 words or less
+4. All sections must reference specific figure numbers (FIG. 1, FIG. 2, etc.)
+5. Make content specific to THIS invention - not generic templates
+6. Use proper USPTO terminology and formatting
+7. Ensure dependent claims properly reference their parent claim numbers
+8. Number claims sequentially (1, 2, 3... for dependent claims on claim 1, then jump to 10+ for independent claim 2)
+
+Return ONLY valid JSON with no additional text.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: "You are an expert patent attorney preparing USPTO provisional applications. Respond only with valid JSON in the exact format requested."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 8192,
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response from AI");
+    }
+
+    const config = JSON.parse(content);
+    
+    // Validate that we have all required fields
+    if (!config.fieldOfInvention || !config.background || !config.summary || 
+        !config.detailedSections || !config.claims || !config.figures || !config.abstract) {
+      throw new Error("Incomplete USPTO documents configuration generated");
+    }
+    
+    return config;
+  } catch (error) {
+    console.error("Error generating USPTO documents configuration:", error);
+    throw new Error("Failed to generate USPTO documents configuration. Please try again.");
+  }
+}
