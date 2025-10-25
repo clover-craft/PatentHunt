@@ -199,40 +199,6 @@ export default function Dashboard() {
     }
   };
 
-  if (patentsLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]" data-testid="container-loading-dashboard">
-            <div className="text-center space-y-4">
-              <Loader2 className="h-12 w-12 text-primary animate-spin mx-auto" />
-              <p className="text-muted-foreground">Loading your saved patents...</p>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  if (patentsError) {
-    return (
-      <div className="min-h-screen bg-background">
-        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Card className="border-destructive" data-testid="container-error-dashboard">
-            <CardHeader>
-              <CardTitle className="text-destructive">Error Loading Patents</CardTitle>
-              <CardDescription>Failed to load your saved patents. Please try again.</CardDescription>
-            </CardHeader>
-          </Card>
-        </main>
-      </div>
-    );
-  }
-
   // Helper function to parse market value with M/B/K suffixes
   const parseMarketValue = (marketValue: string | null | undefined): number => {
     if (!marketValue) return 0;
@@ -266,37 +232,6 @@ export default function Dashboard() {
       return `$${thousands.toFixed(0)}K`;
     }
   };
-
-  const totalIdeas = patents?.reduce((sum, p) => sum + p.ideas.length, 0) || 0;
-  const totalMarketValueRaw = patents?.reduce((sum, p) => {
-    const patentValue = p.ideas.reduce((ideaSum, idea) => {
-      return ideaSum + parseMarketValue(idea.scores.marketValue);
-    }, 0);
-    return sum + patentValue;
-  }, 0) || 0;
-  
-  // Reduce by 10% to remove legal fees
-  const totalMarketValue = Math.round(totalMarketValueRaw * 0.90);
-
-  const avgNovelty = patents && totalIdeas > 0
-    ? (patents.reduce((sum, p) => 
-        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + idea.scores.novelty, 0), 0
-      ) / totalIdeas).toFixed(1)
-    : "0";
-
-  const avgDefensibility = patents && totalIdeas > 0
-    ? (patents.reduce((sum, p) => 
-        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + idea.scores.defensibility, 0), 0
-      ) / totalIdeas).toFixed(1)
-    : "0";
-
-  // Estimate capital needed to MVP based on market value (typically 5-10% of market potential)
-  const estimatedCapital = Math.round(totalMarketValue * 0.075); // 7.5% average
-
-  // Count unique industries
-  const uniqueIndustries = patents 
-    ? new Set(patents.map(p => p.request.industry)).size 
-    : 0;
 
   // Calculate composite score for ranking (0-100) - memoized for performance
   const calculateCompositeScore = useCallback((idea: PatentIdea): number => {
@@ -405,11 +340,78 @@ export default function Dashboard() {
     });
   }, [filteredPatents, calculateCompositeScore, sortOrder]);
 
+  // Calculate statistics from patents
+  const totalIdeas = patents?.reduce((sum, p) => sum + p.ideas.length, 0) || 0;
+  const totalMarketValueRaw = patents?.reduce((sum, p) => {
+    const patentValue = p.ideas.reduce((ideaSum, idea) => {
+      return ideaSum + parseMarketValue(idea.scores.marketValue);
+    }, 0);
+    return sum + patentValue;
+  }, 0) || 0;
+  
+  // Reduce by 10% to remove legal fees
+  const totalMarketValue = Math.round(totalMarketValueRaw * 0.90);
+
+  const avgNovelty = patents && totalIdeas > 0
+    ? (patents.reduce((sum, p) => 
+        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + idea.scores.novelty, 0), 0
+      ) / totalIdeas).toFixed(1)
+    : "0";
+
+  const avgDefensibility = patents && totalIdeas > 0
+    ? (patents.reduce((sum, p) => 
+        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + idea.scores.defensibility, 0), 0
+      ) / totalIdeas).toFixed(1)
+    : "0";
+
+  // Estimate capital needed to MVP based on market value (typically 5-10% of market potential)
+  const estimatedCapital = Math.round(totalMarketValue * 0.075); // 7.5% average
+
+  // Count unique industries
+  const uniqueIndustries = patents 
+    ? new Set(patents.map(p => p.request.industry)).size 
+    : 0;
+
   const getNoveltyColor = (score: number) => {
     if (score >= 7) return "text-green-600 dark:text-green-500";
     if (score >= 4) return "text-accent";
     return "text-red-600 dark:text-red-500";
   };
+
+  // Early returns for loading and error states (must come after hooks)
+  if (patentsLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center justify-center min-h-[400px]" data-testid="container-loading-dashboard">
+            <div className="text-center space-y-4">
+              <Loader2 className="h-12 w-12 text-primary animate-spin mx-auto" />
+              <p className="text-muted-foreground">Loading your saved patents...</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (patentsError) {
+    return (
+      <div className="min-h-screen bg-background">
+        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <Card className="border-destructive" data-testid="container-error-dashboard">
+            <CardHeader>
+              <CardTitle className="text-destructive">Error Loading Patents</CardTitle>
+              <CardDescription>Failed to load your saved patents. Please try again.</CardDescription>
+            </CardHeader>
+          </Card>
+        </main>
+      </div>
+    );
+  }
 
   const handleDownloadIndustrySummary = async (industry: string) => {
     try {
