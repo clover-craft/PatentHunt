@@ -30,7 +30,8 @@ export function generateSingleUSPTOPDF(
   
   let y = MARGINS.top;
   let paragraphNum = 1;
-  const maxWidth = PAGE_WIDTH - MARGINS.left - MARGINS.right;
+  const maxWidth = PAGE_WIDTH - MARGINS.left - MARGINS.right; // For unnumbered text
+  const numberedMaxWidth = PAGE_WIDTH - (MARGINS.left + 60) - MARGINS.right; // For numbered paragraphs
 
   // Helper to check if we need a new page
   const checkPageBreak = (neededSpace: number = 60) => {
@@ -40,9 +41,10 @@ export function generateSingleUSPTOPDF(
     }
   };
 
-  // Helper to wrap text
-  const wrapText = (text: string): string[] => {
-    return doc.splitTextToSize(text, maxWidth);
+  // Helper to wrap text with proper width calculation
+  const wrapText = (text: string, availableWidth?: number): string[] => {
+    const width = availableWidth !== undefined ? availableWidth : maxWidth;
+    return doc.splitTextToSize(text, width);
   };
 
   // Helper to add paragraph with [0001+] numbering
@@ -56,7 +58,12 @@ export function generateSingleUSPTOPDF(
       paragraphNum++;
     }
     
-    const lines = wrapText(text);
+    // Calculate available width based on numbering and indent
+    const availableWidth = skipNumbering 
+      ? maxWidth - indent 
+      : numberedMaxWidth - indent;
+    
+    const lines = wrapText(text, availableWidth);
     const xPos = skipNumbering ? MARGINS.left + indent : MARGINS.left + 60 + indent;
     
     lines.forEach((line, idx) => {
