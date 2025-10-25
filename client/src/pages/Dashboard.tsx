@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy } from "lucide-react";
 import { Link } from "wouter";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -287,8 +287,8 @@ export default function Dashboard() {
     ? new Set(patents.map(p => p.request.industry)).size 
     : 0;
 
-  // Calculate composite score for ranking (0-100)
-  const calculateCompositeScore = (idea: PatentIdea): number => {
+  // Calculate composite score for ranking (0-100) - memoized for performance
+  const calculateCompositeScore = useCallback((idea: PatentIdea): number => {
     const noveltyWeight = 0.35;
     const defensibilityWeight = 0.35;
     const speedToClaimWeight = 0.20;
@@ -311,10 +311,11 @@ export default function Dashboard() {
     ) * 10; // Scale to 0-100
     
     return Math.round(compositeScore * 10) / 10; // Round to 1 decimal
-  };
+  }, []);
 
-  // Filter patents based on search query
-  const filterPatentsBySearch = (patents: SavedPatent[]): SavedPatent[] => {
+  // Filter patents based on search query - memoized
+  const filteredPatents = useMemo(() => {
+    if (!patents) return [];
     if (!searchQuery.trim()) return patents;
     
     const query = searchQuery.toLowerCase();
@@ -329,9 +330,7 @@ export default function Dashboard() {
         patent.request.subdomain.toLowerCase().includes(query)
       )
     })).filter(patent => patent.ideas.length > 0);
-  };
-
-  const filteredPatents = patents ? filterPatentsBySearch(patents) : [];
+  }, [patents, searchQuery]);
 
   // Group patents by industry and extract individual ideas with ranking
   type RankedIdea = {
@@ -347,27 +346,32 @@ export default function Dashboard() {
     topIdea: RankedIdea | null;
   };
 
-  const industryGroups: IndustryGroup[] = filteredPatents ? Array.from(
-    filteredPatents.reduce((map, patent) => {
-      const industry = patent.request.industry;
-      if (!map.has(industry)) {
-        map.set(industry, { industry, ideas: [], topIdea: null });
-      }
-      patent.ideas.forEach(idea => {
-        const compositeScore = calculateCompositeScore(idea);
-        map.get(industry)!.ideas.push({ idea, patent, rank: 0, compositeScore });
+  // Memoize industry grouping and ranking - expensive calculation
+  const industryGroups: IndustryGroup[] = useMemo(() => {
+    if (!filteredPatents.length) return [];
+    
+    return Array.from(
+      filteredPatents.reduce((map, patent) => {
+        const industry = patent.request.industry;
+        if (!map.has(industry)) {
+          map.set(industry, { industry, ideas: [], topIdea: null });
+        }
+        patent.ideas.forEach(idea => {
+          const compositeScore = calculateCompositeScore(idea);
+          map.get(industry)!.ideas.push({ idea, patent, rank: 0, compositeScore });
+        });
+        return map;
+      }, new Map<string, IndustryGroup>()).values()
+    ).map(group => {
+      // Sort by composite score (highest first) and assign ranks
+      group.ideas.sort((a, b) => b.compositeScore - a.compositeScore);
+      group.ideas.forEach((item, index) => {
+        item.rank = index + 1;
       });
-      return map;
-    }, new Map<string, IndustryGroup>()).values()
-  ).map(group => {
-    // Sort by composite score (highest first) and assign ranks
-    group.ideas.sort((a, b) => b.compositeScore - a.compositeScore);
-    group.ideas.forEach((item, index) => {
-      item.rank = index + 1;
+      group.topIdea = group.ideas[0] || null;
+      return group;
     });
-    group.topIdea = group.ideas[0] || null;
-    return group;
-  }) : [];
+  }, [filteredPatents, calculateCompositeScore]);
 
   const getNoveltyColor = (score: number) => {
     if (score >= 7) return "text-green-600 dark:text-green-500";
