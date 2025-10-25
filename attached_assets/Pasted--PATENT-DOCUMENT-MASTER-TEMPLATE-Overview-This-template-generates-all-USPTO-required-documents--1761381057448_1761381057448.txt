@@ -1,0 +1,619 @@
+# PATENT DOCUMENT MASTER TEMPLATE
+
+## Overview
+This template generates all USPTO-required documents for a patent filing (provisional or non-provisional).
+
+---
+
+## REQUIRED DOCUMENTS (5 files)
+
+### 1. APPLICATION DATA SHEET (ADS)
+**Purpose:** Official form with applicant info, priority claims, entity status
+
+**Structure:**
+- Application Information (type, classification)
+- Title of Invention
+- Priority Claim (if applicable)
+- Applicant Information (name, address)
+- Correspondence Information
+- Entity Status (Small/Micro/Large)
+- Signature Block
+
+**USPTO Requirements:**
+- Form PTO/AIS/14 format
+- Times New Roman 12pt
+- 1-inch margins
+
+---
+
+### 2. SPECIFICATION
+**Purpose:** Complete technical description of the invention
+
+**Structure:**
+- Title (centered, all caps)
+- Cross-Reference to Related Applications
+- Technical Field (1 paragraph)
+- Background (3-5 paragraphs describing problem)
+- Summary (3-5 paragraphs describing solution)
+- Brief Description of Drawings (1 line per figure)
+- Detailed Description (main technical content)
+  - System Architecture
+  - Key Components (one subsection each)
+  - Method/Process Description
+  - Implementation Details
+  - Advantages/Benefits
+  - Conclusion
+  
+**USPTO Requirements:**
+- Paragraph numbering: [0001], [0002], etc.
+- Times New Roman 12pt
+- Double-spaced (2.0 line spacing)
+- 1-inch margins all sides
+- Reference figures as "FIG. 1", "FIG. 2", etc.
+
+**Length:** 40-100 numbered paragraphs typical
+
+---
+
+### 3. CLAIMS
+**Purpose:** Legal definition of what you're claiming as your invention
+
+**Structure:**
+- "What is claimed is:" header
+- Independent Claims (1-3 broad claims)
+- Dependent Claims (15-25 narrower claims referencing independent claims)
+
+**Claim Format:**
+```
+1. A [system/method/apparatus] for [purpose], comprising:
+   [element A];
+   [element B] configured to [function];
+   [element C] comprising:
+      [sub-element 1],
+      [sub-element 2];
+   wherein [relationship/result].
+
+2. The [system/method] of claim 1, wherein [additional limitation].
+
+3. The [system/method] of claim 1, further comprising [new element].
+```
+
+**USPTO Requirements:**
+- Single sentence per claim (can be long with semicolons)
+- Independent claims: broad, standalone
+- Dependent claims: reference prior claim, add limitations
+- Times New Roman 12pt, double-spaced
+- Indented with claim number
+
+**Typical Count:** 20 claims (2 independent + 18 dependent)
+
+---
+
+### 4. ABSTRACT
+**Purpose:** 150-word summary for patent database searches
+
+**Structure:**
+- Single paragraph
+- 100-150 words
+- Describes problem, solution, key features, results
+- No claims or references
+
+**USPTO Requirements:**
+- Times New Roman 12pt
+- Must be ≤150 words
+- Should include key technical terms
+
+---
+
+### 5. DRAWINGS DESCRIPTION
+**Purpose:** List and describe all figures
+
+**Structure:**
+- "BRIEF DESCRIPTION OF THE DRAWINGS" header
+- One sentence per figure: "FIG. X shows/depicts/illustrates [description]"
+- Note that actual drawings must be prepared separately
+
+**USPTO Requirements:**
+- Figures must be black & white line drawings
+- Each figure on separate sheet
+- Meet 37 CFR 1.84 standards
+- Reference in spec must match drawing numbers
+
+**Typical Count:** 8-12 figures
+
+---
+
+## VARIABLE FIELDS TO CUSTOMIZE
+
+### Inventor Information
+```
+INVENTOR_NAME = "Michael J. Morgan"
+INVENTOR_ADDRESS = "7262 South Walker Park Lane, Midvale, UT 84047"
+INVENTOR_EMAIL = "Mike@mmivip.com"
+INVENTOR_PHONE = "(801) 674-6229"
+```
+
+### Patent-Specific Information
+```
+PATENT_NUMBER = "2" (or 3, 4, 5)
+PATENT_TITLE = "Transformer-Based Video Frame Prediction Without Motion Estimation"
+PATENT_SHORT_NAME = "Transformer Frame Prediction"
+APPLICATION_TYPE = "Provisional" (or "Non-Provisional Utility")
+FILING_FEE = "$150" (provisional) or "$470+" (non-provisional)
+```
+
+### Priority Information (for Patents 2-5)
+```
+PRIORITY_APPLICATION = "19/357,125"
+PRIORITY_DATE = "October 14, 2025"
+PRIORITY_TITLE = "Information-Theoretic Selective Video Encoding System"
+```
+
+### Technical Content
+```
+CLASSIFICATION = "H04N 19/00 (Video Compression)"
+KEY_INNOVATION = "5-10× speedup via transformer attention"
+PERFORMANCE_METRICS = "50-70% CPU reduction, <1 dB PSNR loss"
+PROBLEM_SOLVED = "Eliminates O(2n√n) motion estimation complexity"
+```
+
+### Figure Descriptions (12 standard figures)
+```
+FIG_1 = "System Architecture Overview"
+FIG_2 = "[Main Component] Architecture"
+FIG_3 = "[Key Innovation] Mechanism"
+FIG_4 = "[Process Flow]"
+FIG_5 = "Training/Optimization Pipeline"
+FIG_6 = "Performance Comparison"
+FIG_7 = "Computational Complexity Analysis"
+FIG_8 = "Rate-Distortion Performance"
+FIG_9 = "[Adaptive/Dynamic Feature]"
+FIG_10 = "Integration with Standard Codecs"
+FIG_11 = "Hardware Acceleration"
+FIG_12 = "Real-Time Performance Metrics"
+```
+
+---
+
+## FORMATTING STANDARDS (USPTO 37 CFR 1.52)
+
+### Typography
+- Font: Times New Roman
+- Size: 12pt
+- Line Spacing: Double (2.0)
+- Text Color: Black only
+
+### Margins
+- Top: 1 inch (72pt)
+- Bottom: 1 inch (72pt)
+- Left: 1 inch (72pt)
+- Right: 1 inch (72pt)
+
+### Page Layout
+- Paper: 8.5" × 11" (US Letter)
+- Orientation: Portrait
+- Page numbers: Bottom center (optional for provisional)
+
+### Paragraph Numbering
+- Format: [0001], [0002], [0003], etc.
+- Indent: 0.5 inches (36pt) after number
+- Every paragraph in spec must be numbered
+
+### Section Headers
+- ALL CAPS for major sections
+- Bold
+- Left-aligned
+- Blank line before and after
+
+---
+
+## CONTENT GUIDELINES
+
+### Technical Writing Style
+✅ **DO:**
+- Use present tense
+- Be specific with numbers and metrics
+- Define all acronyms on first use
+- Reference figures explicitly
+- Use "comprises" not "consists of" (broader claim scope)
+- Include quantitative performance data
+
+❌ **DON'T:**
+- Use vague terms like "fast" or "efficient" without numbers
+- Include marketing language
+- Make unsubstantiated claims
+- Use future tense
+- Include information not enabled in the spec
+
+### Claim Writing Strategy
+- **Independent Claim:** Broadest reasonable scope
+- **Dependent Claims:** Add progressively narrower limitations
+- **Claim Types to Include:**
+  - System claims (apparatus)
+  - Method claims (process steps)
+  - Hardware implementation
+  - Software implementation
+  - Specific numerical ranges
+  - Alternative embodiments
+
+### Prior Art Differentiation
+Every patent must clearly distinguish from prior art:
+- What existing solutions do
+- Why they're inadequate
+- How your invention differs
+- What advantages you provide
+
+---
+
+## DOCUMENT GENERATION WORKFLOW
+
+### Step 1: Prepare Technical Content
+- Write detailed description of invention
+- Identify 8-12 key aspects to illustrate
+- Gather performance metrics
+- List all components/steps
+
+### Step 2: Create Specification
+- Structure content into numbered paragraphs
+- Ensure each figure is referenced
+- Include sufficient detail for enablement
+- Describe alternative embodiments
+
+### Step 3: Write Claims
+- Draft 2 independent claims (system + method)
+- Add 8-10 dependent claims per independent claim
+- Ensure claims are supported by specification
+- Check for antecedent basis
+
+### Step 4: Write Abstract
+- Summarize in 100-150 words
+- Include problem, solution, results
+- Use key technical terms
+
+### Step 5: Complete ADS
+- Fill in all inventor information
+- Add priority claim if applicable
+- Sign and date
+
+### Step 6: Describe Figures
+- List all 12 figures
+- One-sentence description each
+- Plan actual drawing creation
+
+---
+
+## QUALITY CHECKLIST
+
+### Before Filing:
+- [ ] All 5 documents created
+- [ ] Paragraph numbering consecutive
+- [ ] All figures referenced in spec
+- [ ] All claim limitations supported by spec
+- [ ] Abstract ≤150 words
+- [ ] Times New Roman 12pt throughout
+- [ ] Double-spacing applied
+- [ ] 1-inch margins set
+- [ ] Priority claim correct (if applicable)
+- [ ] Inventor info accurate
+- [ ] Signature present on ADS
+- [ ] No typos or grammatical errors
+
+### Technical Completeness:
+- [ ] Problem clearly stated
+- [ ] Solution clearly described
+- [ ] Enablement sufficient (someone skilled could build it)
+- [ ] Performance metrics included
+- [ ] Prior art distinguished
+- [ ] Advantages listed
+- [ ] Alternative embodiments mentioned
+
+---
+
+## EXPORT FORMATS
+
+### For USPTO Filing:
+- **Preferred:** PDF/A format
+- **Acceptable:** DOCX with proper formatting
+- **File naming:** `PatentX-[DocumentType].pdf`
+  - Example: `Patent2-Specification.pdf`
+
+### Resolution:
+- Text documents: Any (vector)
+- Drawings: 300 DPI minimum if bitmap
+
+---
+
+END OF MASTER TEMPLATE
+```
+
+---
+
+## Part 2: Replit AI Prompt
+
+Copy and paste this into your Replit AI chat:
+```
+I need you to add patent document generation functionality to this project.
+
+## OBJECTIVE
+Create a system that generates all 5 required USPTO patent filing documents:
+1. Application Data Sheet (ADS)
+2. Specification with paragraph numbering
+3. Claims (independent + dependent)
+4. Abstract (150 words max)
+5. Drawings Description
+
+## TECHNICAL REQUIREMENTS
+
+### Output Format
+- Generate as Microsoft Word-compatible documents (.docx)
+- Use the `docx` library for Python or equivalent for your language
+- Format: Times New Roman 12pt, double-spaced, 1-inch margins
+- Include paragraph numbering [0001], [0002], etc. in Specification
+
+### Document Structure Per Master Template
+
+**APPLICATION DATA SHEET:**
+```
+- Title: "APPLICATION DATA SHEET" (centered, bold)
+- Sections:
+  * Application Information (type, classification)
+  * Title of Invention
+  * Priority Claim (with checkbox: ☒)
+  * Applicant Information
+  * Correspondence Information
+  * Entity Status
+  * Signature Block
+```
+
+**SPECIFICATION:**
+```
+- Title (centered, all caps)
+- Cross-Reference to Related Applications [0001]
+- Technical Field [0002]
+- Background [0003-0007] (3-5 paragraphs)
+- Summary [0008-0012] (3-5 paragraphs)
+- Brief Description of Drawings [0013-0024] (12 figures)
+- Detailed Description [0025-0089] (main content)
+  * System Architecture Overview
+  * Component descriptions with subsections
+  * Implementation details
+  * Advantages and benefits
+  * Conclusion
+```
+
+**CLAIMS:**
+```
+- Header: "CLAIMS" (centered)
+- "What is claimed is:"
+- Independent Claim 1 (system claim)
+- Dependent Claims 2-10
+- Independent Claim 11 (method claim)
+- Dependent Claims 12-20
+- Format: Indented, numbered, single-sentence structure
+```
+
+**ABSTRACT:**
+```
+- Header: "ABSTRACT" (centered)
+- Single paragraph, 100-150 words
+- No paragraph numbering
+```
+
+**DRAWINGS DESCRIPTION:**
+```
+- Header: "BRIEF DESCRIPTION OF THE DRAWINGS" (centered)
+- List of 12 figures with descriptions
+- Format: "FIG. 1 - [Description]: [Details]"
+- Note about preparing actual drawings separately
+```
+
+## INPUT DATA STRUCTURE
+
+Create a configuration system that accepts these variables:
+```python
+patent_config = {
+    # Inventor Info
+    "inventor_name": "Michael J. Morgan",
+    "inventor_address": "7262 South Walker Park Lane, Midvale, UT 84047",
+    "inventor_email": "Mike@mmivip.com",
+    "inventor_phone": "(801) 674-6229",
+    
+    # Patent Info
+    "patent_number": "2",
+    "patent_title": "Transformer-Based Video Frame Prediction Without Motion Estimation",
+    "application_type": "Provisional",
+    "classification": "H04N 19/00",
+    
+    # Priority (for patents 2-5)
+    "has_priority": True,
+    "priority_application": "19/357,125",
+    "priority_date": "October 14, 2025",
+    "priority_title": "Information-Theoretic Selective Video Encoding System",
+    
+    # Technical Content
+    "technical_field": "video compression systems using transformer architectures...",
+    "background_problem": "Traditional motion estimation has O(2n√n) complexity...",
+    "summary_solution": "Transformer-based system achieves 5-10× speedup...",
+    "key_innovation": "Multi-head self-attention replaces motion estimation",
+    "performance_metrics": "5-10× speedup, within 3-5% HEVC efficiency",
+    
+    # Figures (12 required)
+    "figures": [
+        {"num": 1, "title": "System Architecture", "description": "Shows transformer-based frame prediction with encoder, temporal transformer, hierarchical attention, and decoder."},
+        {"num": 2, "title": "Temporal Transformer", "description": "Multi-head self-attention mechanism with query, key, value projections."},
+        # ... 10 more figures
+    ],
+    
+    # Detailed Description Sections
+    "detailed_sections": [
+        {
+            "title": "System Architecture Overview",
+            "paragraphs": [
+                "Referring to FIG. 1, the transformer-based frame prediction system 100...",
+                "The core innovation lies in replacing traditional block-matching...",
+                # ... more paragraphs
+            ]
+        },
+        # ... more sections
+    ],
+    
+    # Claims
+    "independent_claims": [
+        {
+            "number": 1,
+            "preamble": "A video encoding system for predicting video frames without explicit motion estimation, comprising:",
+            "elements": [
+                "a frame encoder configured to convert reference video frames into latent representations;",
+                "a temporal transformer module comprising a multi-head self-attention mechanism...",
+                # ... more elements
+            ],
+            "wherein": "the system eliminates motion estimation search complexity and achieves encoding speedup of at least 5×..."
+        },
+        # ... second independent claim
+    ],
+    
+    "dependent_claims": [
+        {"number": 2, "depends_on": 1, "limitation": "wherein the temporal transformer module comprises 8 to 16 attention heads..."},
+        # ... more dependent claims
+    ]
+}
+```
+
+## IMPLEMENTATION REQUIREMENTS
+
+### Code Structure
+```
+patent_generator/
+├── __init__.py
+├── config.py              # Patent configuration loader
+├── document_generator.py  # Main document creation logic
+├── formatters.py          # USPTO formatting functions
+├── templates/
+│   ├── ads_template.py
+│   ├── specification_template.py
+│   ├── claims_template.py
+│   ├── abstract_template.py
+│   └── drawings_template.py
+└── utils.py               # Helper functions
+```
+
+### Key Functions to Implement
+```python
+def generate_ads(config: dict) -> Document:
+    """Generate Application Data Sheet"""
+    pass
+
+def generate_specification(config: dict) -> Document:
+    """Generate Specification with paragraph numbering"""
+    pass
+
+def generate_claims(config: dict) -> Document:
+    """Generate Claims document"""
+    pass
+
+def generate_abstract(config: dict) -> Document:
+    """Generate Abstract (150 words max)"""
+    pass
+
+def generate_drawings_description(config: dict) -> Document:
+    """Generate Drawings Description"""
+    pass
+
+def apply_uspto_formatting(doc: Document) -> Document:
+    """Apply Times New Roman 12pt, double-space, 1" margins"""
+    pass
+
+def add_paragraph_numbers(doc: Document, start: int = 1) -> Document:
+    """Add [0001], [0002] numbering to paragraphs"""
+    pass
+
+def generate_all_documents(config: dict, output_dir: str):
+    """Generate all 5 documents and save as .docx files"""
+    pass
+```
+
+### USPTO Formatting Helper
+```python
+def setup_uspto_style(document):
+    """
+    Apply standard USPTO formatting:
+    - Font: Times New Roman 12pt
+    - Line spacing: Double (2.0)
+    - Margins: 1 inch all sides
+    - Color: Black text only
+    """
+    style = document.styles['Normal']
+    font = style.font
+    font.name = 'Times New Roman'
+    font.size = Pt(12)
+    
+    paragraph_format = style.paragraph_format
+    paragraph_format.line_spacing = 2.0
+    paragraph_format.space_before = Pt(0)
+    paragraph_format.space_after = Pt(0)
+    
+    sections = document.sections
+    for section in sections:
+        section.top_margin = Inches(1.0)
+        section.bottom_margin = Inches(1.0)
+        section.left_margin = Inches(1.0)
+        section.right_margin = Inches(1.0)
+```
+
+## USAGE INTERFACE
+
+Create a simple CLI or function that accepts patent configuration:
+```python
+# Example usage
+from patent_generator import generate_all_documents
+
+config = load_patent_config('patent2_config.json')
+generate_all_documents(config, output_dir='./patent2_documents/')
+
+# Output:
+# ✓ Patent2-ApplicationDataSheet.docx
+# ✓ Patent2-Specification.docx
+# ✓ Patent2-Claims.docx
+# ✓ Patent2-Abstract.docx
+# ✓ Patent2-DrawingsDescription.docx
+```
+
+## VALIDATION CHECKS
+
+Implement these validation functions:
+- [ ] Abstract word count ≤ 150 words
+- [ ] All figures referenced in specification
+- [ ] Paragraph numbering consecutive
+- [ ] All claims have antecedent basis in spec
+- [ ] Formatting matches USPTO requirements
+- [ ] Priority claim present if configured
+- [ ] All inventor information complete
+
+## DEPENDENCIES
+
+For Python, use:
+```
+python-docx>=0.8.11  # For .docx generation
+```
+
+For JavaScript/Node.js, use:
+```
+docx>=7.0.0  # For .docx generation
+```
+
+## DELIVERABLES
+
+1. Working code that generates all 5 documents
+2. Example configuration file for Patent #2
+3. README with usage instructions
+4. Validation function that checks USPTO compliance
+
+## NOTES
+
+- This follows official USPTO formatting requirements (37 CFR 1.52)
+- Documents must be print-ready for filing
+- Paragraph numbering is critical for Specification
+- Claims must be precise single sentences
+- All files should export as .docx and be convertible to PDF
+
+Please implement this system and let me know when it's ready to test.
