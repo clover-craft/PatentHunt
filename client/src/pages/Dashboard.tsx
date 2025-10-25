@@ -224,11 +224,42 @@ export default function Dashboard() {
     );
   }
 
+  // Helper function to parse market value with M/B/K suffixes
+  const parseMarketValue = (marketValue: string): number => {
+    const cleanValue = marketValue.replace(/[$,]/g, '').trim();
+    const match = cleanValue.match(/^([\d.]+)\s*([MBK])?/i);
+    
+    if (!match) return 0;
+    
+    const num = parseFloat(match[1]) || 0;
+    const suffix = (match[2] || '').toUpperCase();
+    
+    if (suffix === 'B') return num * 1000; // Billions to millions
+    if (suffix === 'M') return num; // Already in millions
+    if (suffix === 'K') return num / 1000; // Thousands to millions
+    return num; // Assume millions if no suffix
+  };
+
+  // Helper function to format market value for display
+  const formatMarketValue = (valueInMillions: number): string => {
+    if (valueInMillions >= 1000) {
+      // Convert to billions
+      const billions = valueInMillions / 1000;
+      return `$${billions.toFixed(1)} billion`;
+    } else if (valueInMillions >= 1) {
+      // Display in millions
+      return `$${valueInMillions.toFixed(1)}M`;
+    } else {
+      // Display in thousands
+      const thousands = valueInMillions * 1000;
+      return `$${thousands.toFixed(0)}K`;
+    }
+  };
+
   const totalIdeas = patents?.reduce((sum, p) => sum + p.ideas.length, 0) || 0;
   const totalMarketValueRaw = patents?.reduce((sum, p) => {
     const patentValue = p.ideas.reduce((ideaSum, idea) => {
-      const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
-      return ideaSum + (isNaN(value) ? 0 : value);
+      return ideaSum + parseMarketValue(idea.scores.marketValue);
     }, 0);
     return sum + patentValue;
   }, 0) || 0;
@@ -268,11 +299,9 @@ export default function Dashboard() {
     const defensibility = idea.scores.defensibility || 0;
     const speedToClaim = idea.scores.speedToClaim || 5; // default to middle if not set
     
-    // Normalize market value (rough estimate: $1M = 1 point, capped at 10)
-    const marketValue = Math.min(
-      10,
-      (parseInt(idea.scores.marketValue.replace(/[^0-9]/g, '')) || 0) / 10
-    );
+    // Normalize market value ($10M = 1 point, capped at 10)
+    const marketValueInMillions = parseMarketValue(idea.scores.marketValue);
+    const marketValue = Math.min(10, marketValueInMillions / 10);
     
     const compositeScore = (
       (novelty * noveltyWeight) +
@@ -456,7 +485,7 @@ export default function Dashboard() {
               <Card className="p-4">
                 <p className="text-sm text-muted-foreground font-medium">Total Market Potential</p>
                 <p className="text-3xl font-bold text-accent mt-2" data-testid="text-total-market-value">
-                  ${totalMarketValue.toLocaleString()}M+
+                  {formatMarketValue(totalMarketValue)}
                 </p>
               </Card>
               
@@ -477,7 +506,7 @@ export default function Dashboard() {
               <Card className="p-4">
                 <p className="text-sm text-muted-foreground font-medium">Capital to MVP</p>
                 <p className="text-3xl font-bold text-blue-600 dark:text-blue-500 mt-2" data-testid="text-capital-mvp">
-                  $6.7 Billion
+                  {formatMarketValue(estimatedCapital)}
                 </p>
               </Card>
               
