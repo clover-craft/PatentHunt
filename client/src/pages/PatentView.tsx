@@ -87,9 +87,16 @@ export default function PatentView() {
   };
 
   const handleInventorProfileComplete = async (profileId: string) => {
-    if (!pendingUSPTOGeneration) return;
+    console.log("[USPTO] handleInventorProfileComplete called with profileId:", profileId);
+    console.log("[USPTO] pendingUSPTOGeneration:", pendingUSPTOGeneration);
+    
+    if (!pendingUSPTOGeneration) {
+      console.error("[USPTO] No pending generation found!");
+      return;
+    }
     
     const { patentId, ideaId, format } = pendingUSPTOGeneration;
+    console.log("[USPTO] Starting generation:", { patentId, ideaId, format, profileId });
     setGeneratingUSPTO(ideaId);
     
     try {
@@ -104,10 +111,12 @@ export default function PatentView() {
         description: `Creating ${formatDescriptions[format]}...`,
       });
 
+      console.log("[USPTO] Making API request to:", `/api/patents/${patentId}/ideas/${ideaId}/generate-uspto-docs`);
       const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/generate-uspto-docs`, {
         profileId,
         format,
       });
+      console.log("[USPTO] API response received");
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);

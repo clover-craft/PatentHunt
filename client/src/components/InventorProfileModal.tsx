@@ -93,7 +93,8 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
       });
       setShowNewProfileForm(true);
     }
-  }, [selectedProfileId, profiles, form]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProfileId, profiles]);
 
   // Auto-select default profile on open and reset state on close
   useEffect(() => {
@@ -108,7 +109,8 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
       setShowNewProfileForm(false);
       form.reset();
     }
-  }, [open, profiles, selectedProfileId, form]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, profiles, selectedProfileId]);
 
   const onSubmit = async (data: InsertInventorProfile) => {
     try {
