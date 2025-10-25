@@ -18,46 +18,6 @@ The frontend is built with **React 18** and **TypeScript**, utilizing **Wouter**
 
 A floating chat interface powered by **OpenAI GPT-5** provides real-time assistance on patent questions, USPTO processes, and application guidance. It is globally accessible and offers explanations of patent concepts, filing procedures, patent evaluation metrics, and general IP strategy.
 
-### LinkedIn Profile to Patent Generator
-
-**NEW FEATURE**: Transform any LinkedIn profile into targeted patent ideas by analyzing career history and industry expertise.
-
-**How It Works:**
-1. User enters a LinkedIn profile URL (e.g., https://www.linkedin.com/in/username/)
-2. System fetches profile data via RapidAPI Fresh LinkedIn Scraper API
-3. AI analyzes work experience, education, skills, and career trajectory
-4. Identifies primary industry, subdomain, and key problems the person likely faces
-5. Automatically generates 1-5 patent ideas tailored to their expertise
-
-**Key Features:**
-- Profile Analysis: Extracts name, headline, work history, education, and skills
-- Industry Detection: Identifies primary industry (e.g., Healthcare, Fintech, Cybersecurity)
-- Problem Identification: Analyzes career context to find valuable patent opportunities
-- Auto-Generation: Creates patents without manual industry/problem input
-- Source Tracking: Stores LinkedIn URL and profile data with generated patents
-
-**Technical Implementation:**
-- Frontend: `LinkedInImport.tsx` component with tabbed interface on Home page
-- Backend API Endpoints:
-  - `POST /api/linkedin/analyze`: Fetch profile + AI analysis (returns industry/subdomain/problem)
-  - `POST /api/linkedin/generate-patents`: Full pipeline (fetch → analyze → generate → save)
-- LinkedIn Service: `server/linkedin.ts` handles RapidAPI integration
-- AI Analysis: `analyzeLinkedInProfile()` in `server/openai.ts` uses GPT-4o to extract problems
-- Database: `linkedinUrl` and `linkedinProfileData` JSONB fields in patents table
-
-**API Integration:**
-- Service: RapidAPI Fresh LinkedIn Scraper API
-- Endpoint: `https://fresh-linkedin-scraper-api.p.rapidapi.com/api/v1/user/profile`
-- Authentication: Requires `RAPIDAPI_KEY` environment variable
-- Subscription: Free tier available, paid plans start at ~$200/month for 100K requests
-
-**User Flow:**
-1. Navigate to Home page → "LinkedIn Profile" tab
-2. Enter LinkedIn URL and number of ideas (1-5)
-3. Click "Analyze Profile" to preview AI analysis (optional)
-4. Click "Generate Patents" to create and save patent ideas
-5. Redirects to Dashboard with newly generated patents
-
 ### Industry Summary Download Feature
 
 This feature allows authenticated users to download comprehensive PDF reports summarizing all patent ideas within a specific industry category from the Dashboard. Reports include an executive summary, portfolio metrics, market analysis with robust value parsing (e.g., $1.2M, $5.3B), top 10 patent opportunities, and detailed patent cards, all professionally formatted for investor presentations. The backend aggregates user patents by industry, calculates metrics, and generates PDFs using `jsPDF`.

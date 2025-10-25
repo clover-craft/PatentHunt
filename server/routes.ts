@@ -10,8 +10,7 @@ import {
   insertBatchJobSchema,
   insertFeedbackSchema,
 } from "@shared/schema";
-import { generatePatentIdeas, searchPriorArt, analyzeLinkedInProfile } from "./openai";
-import { fetchLinkedInProfile } from "./linkedin";
+import { generatePatentIdeas, searchPriorArt } from "./openai";
 import { randomUUID } from "crypto";
 import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
@@ -569,7 +568,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Dynamic imports
       const { generateUSPTOContent } = await import("./openai");
-      const { generateSingleUSPTOPDF } = await import("./uspto-single-pdf");
+      const { 
+        generateCoverSheet, 
+        generateADS, 
+        generateSpecification, 
+        generateDrawings, 
+        generateDeclaration,
+        combinePDFs 
+      } = await import("./uspto-pdf");
+      const JSZip = (await import("jszip")).default;
 
       // Generate USPTO content with AI
       const usptoContent = await generateUSPTOContent(
@@ -585,137 +592,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const today = new Date().toLocaleDateString("en-US");
 
-      // Generate single clean USPTO PDF
-      const usptoPDF = generateSingleUSPTOPDF(idea.title, inventorProfile, usptoContent, today);
+      // Generate all 5 PDFs
+      const coverSheet = generateCoverSheet(idea.title, inventorProfile, today);
+      const ads = generateADS(idea.title, inventorProfile, today);
+      const specification = generateSpecification(idea.title, usptoContent, today);
+      const drawings = generateDrawings(idea.title, usptoContent.drawingDescriptions);
+      const declaration = generateDeclaration(idea.title, inventorProfile, today);
 
-      // Create clean filename from title (remove special chars, limit length)
-      const cleanTitle = idea.title
-        .replace(/[^a-zA-Z0-9\s]/g, '')
-        .split(' ')
-        .slice(0, 5)
-        .join('_');
+      // Generate combined PDF
+      const combined = combinePDFs(coverSheet, ads, specification, drawings, declaration);
+
+      // Create acronym from title
+      const acronym = idea.title
+        .split(" ")
+        .slice(0, 3)
+        .map(word => word.charAt(0).toUpperCase())
+        .join("");
+
+      // Create ZIP file
+      const zip = new JSZip();
       
-      const filename = `${cleanTitle}_USPTO_Provisional.pdf`;
+      // Use uint8array for Node.js compatibility
+      zip.file("01_Provisional_Cover_Sheet_" + acronym + ".pdf", coverSheet.output("uint8array"));
+      zip.file("02_Application_Data_Sheet_" + acronym + ".pdf", ads.output("uint8array"));
+      zip.file("03_Specification_Claims_Abstract_" + acronym + ".pdf", specification.output("uint8array"));
+      zip.file("04_Drawings_" + acronym + ".pdf", drawings.output("uint8array"));
+      zip.file("05_Declaration_" + acronym + ".pdf", declaration.output("uint8array"));
+      zip.file("00_COMBINED_FULL_PACKAGE_" + acronym + ".pdf", combined.output("uint8array"));
 
-      // Get PDF as buffer
-      const pdfBuffer = Buffer.from(usptoPDF.output('arraybuffer'));
+      // Add README
+      const readmeContent = "USPTO PROVISIONAL PATENT APPLICATION PACKAGE\n\n" +
+        "Title: " + idea.title + "\n" +
+        "Generated: " + today + "\n\n" +
+        "FILES INCLUDED:\n" +
+        "1. 01_Provisional_Cover_Sheet_" + acronym + ".pdf - Form SB/16\n" +
+        "2. 02_Application_Data_Sheet_" + acronym + ".pdf - ADS form\n" +
+        "3. 03_Specification_Claims_Abstract_" + acronym + ".pdf - Main technical document\n" +
+        "4. 04_Drawings_" + acronym + ".pdf - 10 figure descriptions\n" +
+        "5. 05_Declaration_" + acronym + ".pdf - Inventor declaration\n" +
+        "6. 00_COMBINED_FULL_PACKAGE_" + acronym + ".pdf - ALL 5 DOCUMENTS COMBINED\n\n" +
+        "FILING INSTRUCTIONS:\n" +
+        "1. Review all documents carefully\n" +
+        "2. Sign the declaration (document 05)\n" +
+        "3. File electronically at USPTO.gov or mail to USPTO\n" +
+        "4. Keep a copy for your records\n\n" +
+        "For more information, visit www.uspto.gov";
 
-      // Send single PDF file
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      res.send(pdfBuffer);
+      zip.file("README_" + acronym + ".txt", readmeContent);
+
+      // Generate ZIP
+      const zipBuffer = await zip.generateAsync({ type: "nodebuffer" });
+
+      // Send ZIP file
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader("Content-Disposition", "attachment; filename=" + acronym + "_USPTO_PACKAGE.zip");
+      res.send(zipBuffer);
 
     } catch (error) {
       console.error("Error in /api/patents/:patentId/ideas/:ideaId/generate-uspto:", error);
-      if (error instanceof Error) {
-        res.status(400).json({ error: error.message });
-      } else {
-        res.status(500).json({ error: "Failed to generate USPTO documents" });
-      }
-    }
-  });
-
-  // Generate USPTO documents with modular 5-document system (with auto-generation)
-  app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto-docs", async (req, res) => {
-    try {
-      const { patentId, ideaId } = req.params;
-      const { profileId, format = "individual", documents } = req.body;
-      const userId = (req.session as any).userId || "default-user";
-      
-      // Validate format
-      if (!["individual", "combined", "both"].includes(format)) {
-        res.status(400).json({ error: "Invalid format. Must be 'individual', 'combined', or 'both'" });
-        return;
-      }
-      
-      // Get the patent
-      const patent = await storage.getPatentById(patentId);
-      if (!patent) {
-        res.status(404).json({ error: "Patent not found" });
-        return;
-      }
-
-      // Find the specific idea
-      let idea = patent.ideas.find(i => i.id === ideaId);
-      if (!idea) {
-        res.status(404).json({ error: "Patent idea not found" });
-        return;
-      }
-      
-      // Auto-generate USPTO documents configuration if it doesn't exist
-      if (!idea.usptoDocuments) {
-        console.log(`Auto-generating USPTO documents configuration for idea ${ideaId}`);
-        
-        const { generateUSPTODocumentsConfig } = await import("./openai");
-        
-        const usptoConfig = await generateUSPTODocumentsConfig(
-          idea.title,
-          idea.problem,
-          idea.solution,
-          idea.marketOpportunity,
-          idea.claims,
-          idea.priorArtGaps,
-          patent.request.industry,
-          patent.request.subdomain
-        );
-        
-        // Save the generated configuration to the patent idea
-        await storage.updatePatentIdea(patentId, ideaId, {
-          usptoDocuments: usptoConfig
-        });
-        
-        // Refresh the idea with the updated configuration
-        const updatedPatent = await storage.getPatentById(patentId);
-        idea = updatedPatent!.ideas.find(i => i.id === ideaId)!;
-        
-        console.log(`Successfully generated and saved USPTO documents configuration`);
-      }
-
-      // Get inventor profile
-      let inventorProfile;
-      if (profileId) {
-        inventorProfile = await storage.getInventorProfileById(profileId, userId);
-      } else {
-        inventorProfile = await storage.getDefaultInventorProfile(userId);
-      }
-      
-      if (!inventorProfile) {
-        res.status(400).json({ error: "Inventor profile required. Please set up your profile first." });
-        return;
-      }
-
-      // Generate USPTO documents using the modular system
-      const { USPTODocumentsGenerator } = await import("./generators/uspto-documents-generator");
-      
-      const generator = new USPTODocumentsGenerator({
-        patentIdea: idea,
-        inventor: inventorProfile,
-        filingDate: new Date(),
-        format,
-        documents,
-      });
-      
-      const result = await generator.generate();
-      
-      // Handle different output formats
-      if (format === "combined" && result.combined) {
-        // Send single combined PDF
-        const filename = USPTODocumentsGenerator.generateFilename(idea.title, format, "pdf");
-        res.setHeader("Content-Type", "application/pdf");
-        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-        res.send(result.combined.buffer);
-      } else if (result.zip) {
-        // Send ZIP file (individual or both)
-        const filename = USPTODocumentsGenerator.generateFilename(idea.title, format, "zip");
-        res.setHeader("Content-Type", "application/zip");
-        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-        res.send(result.zip);
-      } else {
-        res.status(500).json({ error: "Failed to generate documents" });
-      }
-
-    } catch (error) {
-      console.error("Error in /api/patents/:patentId/ideas/:ideaId/generate-uspto-docs:", error);
       if (error instanceof Error) {
         res.status(400).json({ error: error.message });
       } else {
@@ -873,96 +807,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in /api/industry-summary/:industry:", error);
       res.status(500).json({ error: "Failed to generate industry summary" });
-    }
-  });
-
-  // LinkedIn Profile Analysis endpoint
-  app.post("/api/linkedin/analyze", isAuthenticated, async (req, res) => {
-    try {
-      const { linkedinUrl } = req.body;
-      
-      if (!linkedinUrl || typeof linkedinUrl !== 'string') {
-        res.status(400).json({ error: "LinkedIn URL is required" });
-        return;
-      }
-      
-      // Fetch LinkedIn profile data
-      const profileData = await fetchLinkedInProfile(linkedinUrl);
-      
-      // Analyze profile to extract industry problems
-      const analysis = await analyzeLinkedInProfile(profileData);
-      
-      res.json({
-        profileData,
-        analysis,
-      });
-      
-    } catch (error: any) {
-      console.error("Error in /api/linkedin/analyze:", error);
-      res.status(500).json({ error: error.message || "Failed to analyze LinkedIn profile" });
-    }
-  });
-  
-  // LinkedIn to Patent Generation endpoint
-  app.post("/api/linkedin/generate-patents", isAuthenticated, async (req, res) => {
-    try {
-      const { linkedinUrl, numIdeas = 5 } = req.body;
-      const userId = (req.session as any).userId;
-      
-      if (!linkedinUrl || typeof linkedinUrl !== 'string') {
-        res.status(400).json({ error: "LinkedIn URL is required" });
-        return;
-      }
-      
-      if (numIdeas < 1 || numIdeas > 5) {
-        res.status(400).json({ error: "numIdeas must be between 1 and 5" });
-        return;
-      }
-      
-      // Fetch LinkedIn profile data
-      const profileData = await fetchLinkedInProfile(linkedinUrl);
-      
-      // Analyze profile to extract industry problems
-      const analysis = await analyzeLinkedInProfile(profileData);
-      
-      // Generate patent ideas based on analysis
-      const ideas = await generatePatentIdeas(
-        analysis.industry,
-        analysis.subdomain,
-        analysis.problem,
-        numIdeas
-      );
-      
-      // Save patent with LinkedIn source data
-      const savedPatent = {
-        id: randomUUID(),
-        generatedAt: new Date().toISOString(),
-        request: {
-          industry: analysis.industry,
-          subdomain: analysis.subdomain,
-          problem: analysis.problem,
-          numIdeas,
-        },
-        ideas,
-        linkedinUrl,
-        linkedinProfileData: profileData,
-      };
-      
-      await storage.savePatent(savedPatent, userId);
-      
-      res.json({
-        patent: savedPatent,
-        analysis: analysis.analysis,
-        profileSummary: {
-          name: profileData.fullName,
-          headline: profileData.headline,
-          experience: profileData.experiences.length,
-        }
-      });
-      
-    } catch (error: any) {
-      console.error("Error in /api/linkedin/generate-patents:", error);
-      res.status(500).json({ error: error.message || "Failed to generate patents from LinkedIn profile" });
     }
   });
 

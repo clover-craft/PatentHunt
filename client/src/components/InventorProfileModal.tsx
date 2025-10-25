@@ -93,8 +93,7 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
       });
       setShowNewProfileForm(true);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedProfileId, profiles]);
+  }, [selectedProfileId, profiles, form]);
 
   // Auto-select default profile on open and reset state on close
   useEffect(() => {
@@ -109,17 +108,13 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
       setShowNewProfileForm(false);
       form.reset();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, profiles, selectedProfileId]);
+  }, [open, profiles, selectedProfileId, form]);
 
   const onSubmit = async (data: InsertInventorProfile) => {
     try {
       setIsSubmitting(true);
       
-      // Check if we're creating a new profile
-      const isCreatingNew = showNewProfileForm || selectedProfileId === "new" || profiles.length === 0;
-      
-      if (isCreatingNew) {
+      if (showNewProfileForm || selectedProfileId === "new") {
         // Create new profile
         const response = await apiRequest("POST", "/api/inventor-profiles", data);
         const newProfile = await response.json() as InventorProfile;
@@ -497,7 +492,7 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Saving...
                         </>
-                      ) : showNewProfileForm || selectedProfileId === "new" || profiles.length === 0 ? (
+                      ) : showNewProfileForm || selectedProfileId === "new" ? (
                         "Create Profile"
                       ) : (
                         "Use This Profile"

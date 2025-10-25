@@ -58,8 +58,6 @@ export const patents = pgTable("patents", {
   ideas: jsonb("ideas").notNull(),
   shareToken: varchar("share_token").unique(),
   batchJobId: varchar("batch_job_id").references(() => batchJobs.id),
-  linkedinUrl: text("linkedin_url"),
-  linkedinProfileData: jsonb("linkedin_profile_data"),
 });
 
 export const feedback = pgTable("feedback", {
@@ -163,59 +161,6 @@ export const priorArtResultSchema = z.object({
   recommendations: z.array(z.string()),
 });
 
-// USPTO document configuration schemas
-export const usptoFigureSchema = z.object({
-  number: z.number(),
-  title: z.string(),
-  description: z.string(),
-});
-
-export const usptoIndependentClaimSchema = z.object({
-  number: z.number(),
-  preamble: z.string(),
-  elements: z.array(z.string()),
-  wherein: z.string().optional(),
-});
-
-export const usptoDependentClaimSchema = z.object({
-  number: z.number(),
-  dependsOn: z.number(),
-  limitation: z.string(),
-});
-
-export const usptoSpecificationSectionSchema = z.object({
-  title: z.string(),
-  paragraphs: z.array(z.string()),
-});
-
-export const usptoDocumentsSchema = z.object({
-  classification: z.string().optional(), // e.g., "H04N 19/00"
-  priority: z.object({
-    applicationNumber: z.string(),
-    filingDate: z.string(),
-    title: z.string(),
-  }).optional(),
-  fieldOfInvention: z.string(),
-  background: z.object({
-    currentState: z.string().optional(),
-    problems: z.array(z.string()).optional(),
-    limitations: z.array(z.string()).optional(),
-    need: z.string().optional(),
-  }),
-  summary: z.object({
-    overview: z.string().optional(),
-    keyFeatures: z.array(z.string()).optional(),
-    advantages: z.string().optional(),
-  }),
-  detailedSections: z.array(usptoSpecificationSectionSchema),
-  claims: z.object({
-    independent: z.array(usptoIndependentClaimSchema),
-    dependent: z.array(usptoDependentClaimSchema),
-  }),
-  figures: z.array(usptoFigureSchema),
-  abstract: z.string(), // 150 words max
-}).optional();
-
 export const patentIdeaSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -232,7 +177,6 @@ export const patentIdeaSchema = z.object({
   mvpCost: z.string(),
   mvpTimeframe: z.string(),
   provisionalPatentCost: z.string(),
-  usptoDocuments: usptoDocumentsSchema, // USPTO document configuration
 });
 
 export const patentGenerationRequestSchema = z.object({
@@ -253,11 +197,6 @@ export const savedPatentSchema = z.object({
 export type PatentClaim = z.infer<typeof patentClaimSchema>;
 export type PatentScores = z.infer<typeof patentScoresSchema>;
 export type PriorArtResult = z.infer<typeof priorArtResultSchema>;
-export type USPTOFigure = z.infer<typeof usptoFigureSchema>;
-export type USPTOIndependentClaim = z.infer<typeof usptoIndependentClaimSchema>;
-export type USPTODependentClaim = z.infer<typeof usptoDependentClaimSchema>;
-export type USPTOSpecificationSection = z.infer<typeof usptoSpecificationSectionSchema>;
-export type USPTODocuments = z.infer<typeof usptoDocumentsSchema>;
 export type PatentIdea = z.infer<typeof patentIdeaSchema>;
 export type PatentGenerationRequest = z.infer<typeof patentGenerationRequestSchema>;
 export type SavedPatent = z.infer<typeof savedPatentSchema>;

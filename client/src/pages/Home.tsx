@@ -12,7 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-import { LinkedInImport } from "@/components/LinkedInImport";
 
 export default function Home() {
   const [generatedIdeas, setGeneratedIdeas] = useState<PatentIdea[] | null>(null);
@@ -269,12 +268,9 @@ export default function Home() {
           <div className="max-w-4xl mx-auto space-y-8">
             <EmptyState />
             <Tabs defaultValue="single" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="single" data-testid="tab-single-query">
                   Single Query
-                </TabsTrigger>
-                <TabsTrigger value="linkedin" data-testid="tab-linkedin-import">
-                  LinkedIn Profile
                 </TabsTrigger>
                 <TabsTrigger value="batch" data-testid="tab-batch-import">
                   Batch CSV Import
@@ -296,10 +292,6 @@ export default function Home() {
                     />
                   </CardContent>
                 </Card>
-              </TabsContent>
-
-              <TabsContent value="linkedin" className="mt-6">
-                <LinkedInImport />
               </TabsContent>
 
               <TabsContent value="batch" className="mt-6">
