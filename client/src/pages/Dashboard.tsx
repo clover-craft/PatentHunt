@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import {
@@ -520,7 +520,99 @@ export default function Dashboard() {
               </Card>
             </div>
 
-            <Accordion type="multiple" defaultValue={industryGroups.map(g => g.industry)} className="space-y-4">
+            {/* Top 10 Ideas Overall - Across All Industries */}
+            {(() => {
+              // Collect all ideas across all industries
+              const allIdeasFlat = industryGroups.flatMap(group => 
+                group.ideas.map(item => ({ ...item, industry: group.industry }))
+              );
+              
+              // Sort by composite score and get top 10
+              const top10Overall = allIdeasFlat
+                .sort((a, b) => b.compositeScore - a.compositeScore)
+                .slice(0, 10);
+              
+              if (top10Overall.length === 0) return null;
+              
+              return (
+                <Card className="mt-6">
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <Trophy className="h-6 w-6 text-accent" />
+                      <CardTitle className="text-2xl">Top 10 Ideas - All Industries</CardTitle>
+                    </div>
+                    <CardDescription>
+                      Your strongest patent opportunities ranked by overall potential (Novelty, Defensibility, Speed, Market Value)
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {top10Overall.map((rankedItem, index) => {
+                        const { idea, patent, compositeScore, industry } = rankedItem;
+                        
+                        return (
+                          <div 
+                            key={`top-${patent.id}-${idea.id}`}
+                            className="flex items-center gap-4 p-4 rounded-lg border hover-elevate transition-all"
+                            data-testid={`top-idea-${index + 1}`}
+                          >
+                            {/* Rank Badge */}
+                            <div className="flex-shrink-0">
+                              <div className={`flex items-center justify-center w-10 h-10 rounded-full font-bold ${
+                                index === 0 ? 'bg-accent text-accent-foreground' :
+                                index === 1 ? 'bg-secondary text-secondary-foreground' :
+                                index === 2 ? 'bg-muted text-muted-foreground' :
+                                'bg-muted text-muted-foreground'
+                              }`}>
+                                #{index + 1}
+                              </div>
+                            </div>
+                            
+                            {/* Content */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1 min-w-0">
+                                  <h4 className="font-semibold text-base truncate">{idea.title}</h4>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <Badge variant="outline" className="text-xs">
+                                      {industry}
+                                    </Badge>
+                                    <span className="text-xs text-muted-foreground">•</span>
+                                    <span className="text-xs text-muted-foreground">{patent.request.subdomain}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Scores */}
+                            <div className="flex gap-4 flex-shrink-0">
+                              <div className="text-center">
+                                <p className="text-xs text-muted-foreground">Novelty</p>
+                                <p className="text-sm font-semibold">{idea.scores.novelty}/10</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-xs text-muted-foreground">Defense</p>
+                                <p className="text-sm font-semibold">{idea.scores.defensibility}/10</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-xs text-muted-foreground">Market</p>
+                                <p className="text-sm font-semibold">{idea.scores.marketValue}</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-xs text-muted-foreground">Score</p>
+                                <p className="text-sm font-bold text-accent">{compositeScore}</p>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })()}
+
+            <Accordion type="multiple" defaultValue={industryGroups.map(g => g.industry)} className="space-y-4 mt-6">
               {industryGroups.map((group) => (
                 <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
                   <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
