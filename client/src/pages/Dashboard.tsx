@@ -10,23 +10,6 @@ import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, Doll
 import { Link } from "wouter";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -42,15 +25,6 @@ export default function Dashboard() {
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
-  const [industryOrder, setIndustryOrder] = useState<string[]>([]);
-
-  // Drag and drop sensors
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -399,67 +373,6 @@ export default function Dashboard() {
     });
   }, [filteredPatents, calculateCompositeScore]);
 
-  // Load industry order from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem('industryOrder');
-    if (saved) {
-      try {
-        setIndustryOrder(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse saved industry order');
-      }
-    }
-  }, []);
-
-  // Save industry order to localStorage whenever it changes
-  useEffect(() => {
-    if (industryOrder.length > 0) {
-      localStorage.setItem('industryOrder', JSON.stringify(industryOrder));
-    }
-  }, [industryOrder]);
-
-  // Initialize order when industryGroups first load
-  useEffect(() => {
-    if (industryGroups.length > 0 && industryOrder.length === 0) {
-      setIndustryOrder(industryGroups.map(g => g.industry));
-    }
-  }, [industryGroups, industryOrder.length]);
-
-  // Order industryGroups based on saved order
-  const orderedIndustryGroups = useMemo(() => {
-    if (industryOrder.length === 0) return industryGroups;
-    
-    const ordered: IndustryGroup[] = [];
-    const groupMap = new Map(industryGroups.map(g => [g.industry, g]));
-    
-    // Add industries in saved order
-    industryOrder.forEach(industry => {
-      const group = groupMap.get(industry);
-      if (group) {
-        ordered.push(group);
-        groupMap.delete(industry);
-      }
-    });
-    
-    // Add any new industries that weren't in saved order
-    groupMap.forEach(group => ordered.push(group));
-    
-    return ordered;
-  }, [industryGroups, industryOrder]);
-
-  // Handle drag end
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-    
-    if (over && active.id !== over.id) {
-      setIndustryOrder((items) => {
-        const oldIndex = items.indexOf(active.id as string);
-        const newIndex = items.indexOf(over.id as string);
-        return arrayMove(items, oldIndex, newIndex);
-      });
-    }
-  }, []);
-
   const getNoveltyColor = (score: number) => {
     if (score >= 7) return "text-green-600 dark:text-green-500";
     if (score >= 4) return "text-accent";
@@ -703,31 +616,55 @@ export default function Dashboard() {
               );
             })()}
 
-            <DndContext 
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext 
-                items={orderedIndustryGroups.map(g => g.industry)}
-                strategy={verticalListSortingStrategy}
-              >
-                <Accordion type="multiple" defaultValue={[]} className="space-y-4 mt-6">
-                  {orderedIndustryGroups.map((group) => (
-                    <SortableIndustryItem
-                      key={group.industry}
-                      group={group}
-                      downloadingIndustrySummary={downloadingIndustrySummary}
-                      handleDownloadIndustrySummary={handleDownloadIndustrySummary}
-                      searchingPriorArt={searchingPriorArt}
-                      generatingUSPTO={generatingUSPTO}
-                      handleSearchPriorArt={handleSearchPriorArt}
-                      handleGenerateUSPTO={handleGenerateUSPTO}
-                    />
-                  ))}
-                </Accordion>
-              </SortableContext>
-            </DndContext>
+            <Accordion type="multiple" defaultValue={[]} className="space-y-4 mt-6">
+              {industryGroups.map((group) => (
+                <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
+                  <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
+                    <div className="flex items-center gap-3 flex-1 justify-between pr-4">
+                      <div className="flex items-center gap-3">
+                        <h2 className="text-2xl font-bold">
+                          {group.industry}
+                        </h2>
+                        <Badge variant="secondary">
+                          {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {group.topIdea && (
+                          <Badge variant="default" className="bg-accent text-accent-foreground">
+                            <Award className="h-3 w-3 mr-1" />
+                            Top: {group.topIdea.idea.title.slice(0, 30)}...
+                          </Badge>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadIndustrySummary(group.industry);
+                          }}
+                          disabled={downloadingIndustrySummary === group.industry}
+                          data-testid={`button-download-summary-${group.industry}`}
+                        >
+                          {downloadingIndustrySummary === group.industry ? (
+                            <>
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                              Generating...
+                            </>
+                          ) : (
+                            <>
+                              <Download className="h-4 w-4 mr-2" />
+                              Download Portfolio Summary
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  </AccordionTrigger>
+                  
+                  <AccordionContent className="px-6 pb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
+                      {group.ideas.map((rankedItem) => {
                         const { idea, patent, rank, compositeScore } = rankedItem;
                         const marketValue = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, '')) || 0;
                         const isTopRanked = rank === 1;
