@@ -88,8 +88,8 @@ export default function PatentView() {
     
     try {
       toast({
-        title: "Generating USPTO Documents",
-        description: "Creating your provisional patent application package...",
+        title: "Generating USPTO Document",
+        description: "Creating your professional provisional patent application...",
       });
 
       const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/generate-uspto`, {
@@ -100,15 +100,19 @@ export default function PatentView() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `patent-${ideaId}-uspto.zip`;
+      // Get filename from Content-Disposition header if available
+      const contentDisposition = response.headers.get("Content-Disposition");
+      const filenameMatch = contentDisposition?.match(/filename="?(.+?)"?$/);
+      const filename = filenameMatch ? filenameMatch[1] : `patent-${ideaId}-uspto.pdf`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
 
       toast({
-        title: "USPTO Package Ready!",
-        description: "Your provisional patent application has been downloaded.",
+        title: "USPTO Document Ready!",
+        description: "Your provisional patent application PDF has been downloaded and is ready to file.",
       });
     } catch (error) {
       toast({
