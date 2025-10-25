@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
+import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -32,6 +33,8 @@ export default function Dashboard() {
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
+  const [showFormatModal, setShowFormatModal] = useState(false);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
   
@@ -146,57 +149,19 @@ export default function Dashboard() {
   };
 
   const handleInventorProfileComplete = async (profileId: string) => {
-    // After profile is selected, proceed with USPTO generation
+    // After profile is selected, show format selection modal
     if (!pendingUSPTOGeneration) return;
     
-    const { patentId, ideaId } = pendingUSPTOGeneration;
-    const key = `${patentId}-${ideaId}`;
-    setGeneratingUSPTO(key);
-    
-    try {
-      toast({
-        title: "Generating USPTO Documents",
-        description: "AI is creating your provisional patent application package...",
-      });
-
-      const response = await fetch(`/api/patents/${patentId}/ideas/${ideaId}/generate-uspto`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ profileId }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to generate USPTO documents");
-      }
-
-      // Download the ZIP file
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = response.headers.get("Content-Disposition")?.split("filename=")[1] || "USPTO_PACKAGE.zip";
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-
-      toast({
-        title: "USPTO Package Ready",
-        description: "Your provisional patent application has been downloaded",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to generate USPTO documents",
-        variant: "destructive",
-      });
-    } finally {
-      setGeneratingUSPTO(null);
-      setPendingUSPTOGeneration(null);
-    }
+    setSelectedProfileId(profileId);
+    setShowInventorProfileModal(false);
+    setShowFormatModal(true);
+  };
+  
+  const handleFormatModalClose = () => {
+    setShowFormatModal(false);
+    setSelectedProfileId(null);
+    setPendingUSPTOGeneration(null);
+    setGeneratingUSPTO(null);
   };
 
   // Helper function to parse market value with M/B/K suffixes
@@ -950,6 +915,16 @@ export default function Dashboard() {
         onOpenChange={setShowInventorProfileModal}
         onComplete={handleInventorProfileComplete}
       />
+      
+      {pendingUSPTOGeneration && selectedProfileId && (
+        <USPTOFormatModal
+          isOpen={showFormatModal}
+          onClose={handleFormatModalClose}
+          patentId={pendingUSPTOGeneration.patentId}
+          ideaId={pendingUSPTOGeneration.ideaId}
+          profileId={selectedProfileId}
+        />
+      )}
     </div>
   );
 }

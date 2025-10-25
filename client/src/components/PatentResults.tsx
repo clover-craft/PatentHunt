@@ -5,12 +5,14 @@ import { RefreshCw, FileText } from "lucide-react";
 
 interface PatentResultsProps {
   ideas: PatentIdea[];
+  patentId?: string | null;
   onDownloadPDF: (idea: PatentIdea) => void;
   onDownloadAll?: () => void;
   onReset?: () => void;
+  onGenerateUSPTO?: (patentId: string, ideaId: string) => void;
 }
 
-export function PatentResults({ ideas, onDownloadPDF, onDownloadAll, onReset }: PatentResultsProps) {
+export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, onReset, onGenerateUSPTO }: PatentResultsProps) {
   const totalMarketValue = ideas.reduce((sum, idea) => {
     const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
     return sum + (isNaN(value) ? 0 : value);
@@ -71,7 +73,9 @@ export function PatentResults({ ideas, onDownloadPDF, onDownloadAll, onReset }: 
             key={idea.id}
             idea={idea}
             index={index}
+            patentId={patentId || undefined}
             onDownloadPDF={onDownloadPDF}
+            onGenerateUSPTO={patentId && onGenerateUSPTO ? onGenerateUSPTO : undefined}
           />
         ))}
       </div>

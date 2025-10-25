@@ -397,9 +397,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Use default user ID for PasswordGate mode
       const userId = "default-user";
-      await storage.savePatent(savedPatent, userId);
+      const saved = await storage.savePatent(savedPatent, userId);
 
-      res.json({ ideas });
+      res.json({ ideas: saved.ideas, patentId: saved.id });
     } catch (error) {
       console.error("Error in /api/generate:", error);
       if (error instanceof Error) {

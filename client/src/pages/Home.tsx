@@ -8,6 +8,8 @@ import { LoadingState } from "@/components/LoadingState";
 import { EmptyState } from "@/components/EmptyState";
 import { AppHeader } from "@/components/AppHeader";
 import { CSVImport } from "@/components/CSVImport";
+import { InventorProfileModal } from "@/components/InventorProfileModal";
+import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
@@ -15,16 +17,22 @@ import { useLocation } from "wouter";
 
 export default function Home() {
   const [generatedIdeas, setGeneratedIdeas] = useState<PatentIdea[] | null>(null);
+  const [generatedPatentId, setGeneratedPatentId] = useState<string | null>(null);
+  const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
+  const [showFormatModal, setShowFormatModal] = useState(false);
+  const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const generateMutation = useMutation({
     mutationFn: async (data: PatentGenerationRequest) => {
       const result = await apiRequest("POST", "/api/generate", data);
-      return await result.json() as { ideas: PatentIdea[] };
+      return await result.json() as { ideas: PatentIdea[], patentId: string };
     },
     onSuccess: (data) => {
       setGeneratedIdeas(data.ideas);
+      setGeneratedPatentId(data.patentId);
       toast({
         title: "Patents Generated!",
         description: `Successfully generated ${data.ideas.length} patent ideas.`,
@@ -249,6 +257,26 @@ export default function Home() {
 
   const handleReset = () => {
     setGeneratedIdeas(null);
+    setGeneratedPatentId(null);
+  };
+
+  const handleGenerateUSPTO = async (patentId: string, ideaId: string) => {
+    setPendingUSPTOGeneration({ patentId, ideaId });
+    setShowInventorProfileModal(true);
+  };
+
+  const handleInventorProfileComplete = async (profileId: string) => {
+    if (!pendingUSPTOGeneration) return;
+    
+    setSelectedProfileId(profileId);
+    setShowInventorProfileModal(false);
+    setShowFormatModal(true);
+  };
+  
+  const handleFormatModalClose = () => {
+    setShowFormatModal(false);
+    setSelectedProfileId(null);
+    setPendingUSPTOGeneration(null);
   };
 
   return (
@@ -261,8 +289,10 @@ export default function Home() {
         ) : generatedIdeas ? (
           <PatentResults
             ideas={generatedIdeas}
+            patentId={generatedPatentId}
             onDownloadPDF={handleDownloadPDF}
             onReset={handleReset}
+            onGenerateUSPTO={handleGenerateUSPTO}
           />
         ) : (
           <div className="max-w-4xl mx-auto space-y-8">
@@ -309,6 +339,22 @@ export default function Home() {
           </p>
         </div>
       </footer>
+
+      <InventorProfileModal
+        open={showInventorProfileModal}
+        onOpenChange={setShowInventorProfileModal}
+        onComplete={handleInventorProfileComplete}
+      />
+      
+      {pendingUSPTOGeneration && selectedProfileId && (
+        <USPTOFormatModal
+          isOpen={showFormatModal}
+          onClose={handleFormatModalClose}
+          patentId={pendingUSPTOGeneration.patentId}
+          ideaId={pendingUSPTOGeneration.ideaId}
+          profileId={selectedProfileId}
+        />
+      )}
     </div>
   );
 }

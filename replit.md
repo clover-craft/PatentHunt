@@ -37,7 +37,15 @@ This system enables subject matter experts to review patent ideas and provide vi
 
 ### USPTO Document Generation
 
-The system can generate complete USPTO-compliant provisional patent application packages, comprising 6 PDFs in a downloadable ZIP file. This includes a Cover Sheet (SB-16), Application Data Sheet (ADS), Specification, Drawings, Declaration, and a Combined Packet. It supports a multi-profile inventor system, allowing users to select or create inventor profiles with varying entity statuses (Micro Entity, Small Entity, Individual Inventor) to ensure correct fee declarations.
+The system can generate complete USPTO-compliant provisional patent application packages in two formats:
+1. **PDF Package**: 6 PDFs in a downloadable ZIP file including Cover Sheet (SB-16), Application Data Sheet (ADS), Specification, Drawings, Declaration, and Combined Packet
+2. **Google Apps Script**: Generates a runnable script that creates USPTO-compliant Google Docs with proper formatting
+
+Features:
+- Multi-profile inventor system with entity status options (Micro Entity, Small Entity, Individual Inventor)
+- USPTO generation available immediately after patent creation on Home page
+- Dual format support (PDF or Google Apps Script) via USPTOFormatModal
+- Robust error handling for content formatting issues
 
 ### Backend Architecture
 

@@ -296,7 +296,16 @@ export function generateSpecification(
   addParagraph("BRIEF SUMMARY OF THE INVENTION");
   doc.setFont("times", "normal");
   
-  const summaryParagraphs = usptoContent.briefSummary?.split("\n\n") || [usptoContent.briefSummary || "Summary of the invention..."];
+  // Ensure briefSummary is a string before attempting to split
+  const briefSummaryText = typeof usptoContent.briefSummary === 'string' 
+    ? usptoContent.briefSummary 
+    : (usptoContent.briefSummary ? JSON.stringify(usptoContent.briefSummary) : "Summary of the invention...");
+  
+  const summaryParagraphs = briefSummaryText.split("\n\n").filter((para: string) => para.trim());
+  if (summaryParagraphs.length === 0) {
+    summaryParagraphs.push(briefSummaryText);
+  }
+  
   summaryParagraphs.forEach((para: string) => {
     addParagraph(para.trim());
   });
