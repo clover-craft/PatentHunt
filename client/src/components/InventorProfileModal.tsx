@@ -114,7 +114,10 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
     try {
       setIsSubmitting(true);
       
-      if (showNewProfileForm || selectedProfileId === "new") {
+      // Check if we're creating a new profile
+      const isCreatingNew = showNewProfileForm || selectedProfileId === "new" || profiles.length === 0;
+      
+      if (isCreatingNew) {
         // Create new profile
         const response = await apiRequest("POST", "/api/inventor-profiles", data);
         const newProfile = await response.json() as InventorProfile;
@@ -492,7 +495,7 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Saving...
                         </>
-                      ) : showNewProfileForm || selectedProfileId === "new" ? (
+                      ) : showNewProfileForm || selectedProfileId === "new" || profiles.length === 0 ? (
                         "Create Profile"
                       ) : (
                         "Use This Profile"
