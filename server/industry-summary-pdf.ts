@@ -42,6 +42,22 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     return lines.length * (fontSize * 0.35); // Approximate line height
   };
 
+  // Helper function to format market value for display
+  const formatMarketValue = (valueInMillions: number): string => {
+    if (valueInMillions >= 1000) {
+      // Convert to billions
+      const billions = valueInMillions / 1000;
+      return `$${billions.toFixed(1)} billion`;
+    } else if (valueInMillions >= 1) {
+      // Display in millions
+      return `$${valueInMillions.toFixed(1)}M`;
+    } else {
+      // Display in thousands
+      const thousands = valueInMillions * 1000;
+      return `$${thousands.toFixed(0)}K`;
+    }
+  };
+
   // === PAGE 1: EXECUTIVE SUMMARY ===
   
   // Header with branding
@@ -85,7 +101,7 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     { label: "Average Novelty Score", value: `${data.avgNovelty}/10` },
     { label: "Average Defensibility", value: `${data.avgDefensibility}/10` },
     { label: "Average Speed to Claim", value: `${data.avgSpeedToClaim}/10` },
-    { label: "Total Market Potential", value: `$${data.totalMarketValue.toLocaleString()}M+` },
+    { label: "Total Market Potential", value: formatMarketValue(data.totalMarketValue) },
   ];
 
   const gridCols = 2;
