@@ -1,4 +1,4 @@
-import { type ClipboardEvent } from "react";
+import { type ClipboardEvent, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { patentGenerationRequestSchema, type PatentGenerationRequest } from "@shared/schema";
@@ -49,8 +49,33 @@ function parseTabularData(text: string): { industry: string; subdomain: string; 
   return null;
 }
 
+// Common industries for dropdown
+const COMMON_INDUSTRIES = [
+  "Aerospace & Defense",
+  "Agriculture & Food",
+  "Artificial Intelligence & Machine Learning",
+  "Automotive & Transportation",
+  "Biotechnology & Life Sciences",
+  "Clean Energy & Sustainability",
+  "Consumer Electronics",
+  "Cybersecurity",
+  "E-commerce & Retail",
+  "Education Technology",
+  "Financial Technology (FinTech)",
+  "Healthcare & Medical Devices",
+  "Internet of Things (IoT)",
+  "Manufacturing & Industrial",
+  "Materials Science",
+  "Pharmaceuticals",
+  "Quantum Computing",
+  "Robotics & Automation",
+  "Software & Cloud Computing",
+  "Telecommunications",
+];
+
 export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGeneratorFormProps) {
   const { toast } = useToast();
+  const [showCustomIndustry, setShowCustomIndustry] = useState(false);
   
   const form = useForm<PatentGenerationRequest>({
     resolver: zodResolver(patentGenerationRequestSchema),
@@ -102,15 +127,61 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-base font-semibold">Industry</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    placeholder="e.g., Quantum Computing, Medical Devices, Renewable Energy"
+                {showCustomIndustry ? (
+                  <div className="space-y-2">
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="Enter custom industry name"
+                        disabled={isLoading}
+                        data-testid="input-industry-custom"
+                        className="text-base"
+                      />
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setShowCustomIndustry(false);
+                        field.onChange("");
+                      }}
+                      disabled={isLoading}
+                      className="text-xs"
+                    >
+                      ← Back to dropdown
+                    </Button>
+                  </div>
+                ) : (
+                  <Select
+                    onValueChange={(value) => {
+                      if (value === "CUSTOM") {
+                        setShowCustomIndustry(true);
+                        field.onChange("");
+                      } else {
+                        field.onChange(value);
+                      }
+                    }}
+                    value={field.value || undefined}
                     disabled={isLoading}
-                    data-testid="input-industry"
-                    className="text-base"
-                  />
-                </FormControl>
+                  >
+                    <FormControl>
+                      <SelectTrigger data-testid="select-industry" className="text-base">
+                        <SelectValue placeholder="Select an industry" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent className="max-h-[300px]">
+                      {COMMON_INDUSTRIES.map((industry) => (
+                        <SelectItem key={industry} value={industry}>
+                          {industry}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="CUSTOM" className="font-semibold text-accent">
+                        + Custom Industry...
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
                 <FormMessage />
               </FormItem>
             )}
