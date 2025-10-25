@@ -47,7 +47,7 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     if (valueInMillions >= 1000) {
       // Convert to billions
       const billions = valueInMillions / 1000;
-      return `$${billions.toFixed(1)} billion`;
+      return `$${billions.toFixed(1)}B`;
     } else if (valueInMillions >= 1) {
       // Display in millions
       return `$${valueInMillions.toFixed(1)}M`;
