@@ -384,7 +384,9 @@ export default function Dashboard() {
         description: "Creating industry portfolio summary...",
       });
 
-      const response = await fetch(`/api/industry-summary/${encodeURIComponent(industry)}`);
+      const response = await fetch(`/api/industry-summary/${encodeURIComponent(industry)}`, {
+        credentials: "include",
+      });
       
       if (!response.ok) {
         throw new Error("Failed to generate summary");
