@@ -225,7 +225,9 @@ export default function Dashboard() {
   }
 
   // Helper function to parse market value with M/B/K suffixes
-  const parseMarketValue = (marketValue: string): number => {
+  const parseMarketValue = (marketValue: string | null | undefined): number => {
+    if (!marketValue) return 0;
+    
     const cleanValue = marketValue.replace(/[$,]/g, '').trim();
     const match = cleanValue.match(/^([\d.]+)\s*([MBK])?/i);
     
@@ -293,6 +295,12 @@ export default function Dashboard() {
     const defensibilityWeight = 0.35;
     const speedToClaimWeight = 0.20;
     const marketValueWeight = 0.10;
+    
+    // Safety check for scores object (legacy data compatibility)
+    if (!idea.scores) {
+      console.warn('Patent idea missing scores object:', idea.id);
+      return 0;
+    }
     
     // Normalize scores to 0-10 scale
     const novelty = idea.scores.novelty || 0;
