@@ -199,6 +199,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(500).json({ error: "Failed to log out" });
         return;
       }
+      // Clear the session cookie
+      res.clearCookie("connect.sid");
       res.json({ message: "Logged out successfully" });
     });
   });

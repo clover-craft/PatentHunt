@@ -64,6 +64,8 @@ export const patents = pgTable("patents", {
   ideas: jsonb("ideas").notNull(),
   shareToken: varchar("share_token").unique(),
   batchJobId: varchar("batch_job_id").references(() => batchJobs.id),
+  linkedinUrl: text("linkedin_url"), // Legacy column - preserved to avoid data loss
+  linkedinProfileData: jsonb("linkedin_profile_data"), // Legacy column - preserved to avoid data loss
 }, (table) => [
   index("idx_patents_user_id").on(table.userId),
   index("idx_patents_generated_at").on(table.generatedAt),
