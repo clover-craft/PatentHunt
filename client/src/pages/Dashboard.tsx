@@ -616,7 +616,7 @@ export default function Dashboard() {
               );
             })()}
 
-            <Accordion type="multiple" defaultValue={industryGroups.map(g => g.industry)} className="space-y-4 mt-6">
+            <Accordion type="multiple" defaultValue={[]} className="space-y-4 mt-6">
               {industryGroups.map((group) => (
                 <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
                   <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
