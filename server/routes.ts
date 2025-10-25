@@ -615,6 +615,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate USPTO documents with modular 5-document system
+  app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto-docs", async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const { profileId, format = "individual", documents } = req.body;
+      const userId = (req.session as any).userId || "default-user";
+      
+      // Validate format
+      if (!["individual", "combined", "both"].includes(format)) {
+        res.status(400).json({ error: "Invalid format. Must be 'individual', 'combined', or 'both'" });
+        return;
+      }
+      
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Find the specific idea
+      const idea = patent.ideas.find(i => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+      
+      // Check if USPTO documents configuration exists
+      if (!idea.usptoDocuments) {
+        res.status(400).json({ 
+          error: "USPTO documents configuration not found. Please generate USPTO content first." 
+        });
+        return;
+      }
+
+      // Get inventor profile
+      let inventorProfile;
+      if (profileId) {
+        inventorProfile = await storage.getInventorProfileById(profileId, userId);
+      } else {
+        inventorProfile = await storage.getDefaultInventorProfile(userId);
+      }
+      
+      if (!inventorProfile) {
+        res.status(400).json({ error: "Inventor profile required. Please set up your profile first." });
+        return;
+      }
+
+      // Generate USPTO documents using the modular system
+      const { USPTODocumentsGenerator } = await import("./generators/uspto-documents-generator");
+      
+      const generator = new USPTODocumentsGenerator({
+        patentIdea: idea,
+        inventor: inventorProfile,
+        filingDate: new Date(),
+        format,
+        documents,
+      });
+      
+      const result = await generator.generate();
+      
+      // Handle different output formats
+      if (format === "combined" && result.combined) {
+        // Send single combined PDF
+        const filename = USPTODocumentsGenerator.generateFilename(idea.title, format, "pdf");
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.send(result.combined.buffer);
+      } else if (result.zip) {
+        // Send ZIP file (individual or both)
+        const filename = USPTODocumentsGenerator.generateFilename(idea.title, format, "zip");
+        res.setHeader("Content-Type", "application/zip");
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.send(result.zip);
+      } else {
+        res.status(500).json({ error: "Failed to generate documents" });
+      }
+
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ideas/:ideaId/generate-uspto-docs:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to generate USPTO documents" });
+      }
+    }
+  });
+
   // AI Chat Assistant endpoint
   app.post("/api/chat", async (req, res) => {
     try {
