@@ -743,13 +743,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Industry summary download endpoint
-  app.get("/api/industry-summary/:industry", isAuthenticated, async (req, res) => {
+  app.get("/api/industry-summary/:industry", async (req, res) => {
     try {
       const { industry } = req.params;
-      const userId = (req.session as any).userId;
+      // Use default user ID for PasswordGate mode (same as other endpoints)
+      const userId = (req.session as any).userId || "default-user";
       
-      // Get all patents for this user
-      const allPatents = await storage.getPatents(userId);
+      // Get all patents (userId may be undefined in PasswordGate mode)
+      const allPatents = await storage.getPatents();
       
       // Filter patents by industry
       const industryPatents = allPatents.filter(p => p.request.industry === industry);
