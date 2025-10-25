@@ -176,6 +176,76 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
 
         {isExpanded && (
           <>
+            {/* Prior Art Search Results (if available) */}
+            {idea.priorArt && (
+              <div className="border-t pt-4 space-y-4 bg-muted/50 -mx-6 px-6 py-4">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-accent" />
+                  <h4 className="text-sm font-semibold uppercase tracking-wide text-accent">Prior Art Search Results</h4>
+                  <Badge variant="outline" className="text-xs">
+                    {new Date(idea.priorArt.searchedAt).toLocaleDateString()}
+                  </Badge>
+                </div>
+                
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Summary</p>
+                    <p className="text-sm leading-relaxed">{idea.priorArt.summary}</p>
+                  </div>
+
+                  {idea.priorArt.similarPatents && idea.priorArt.similarPatents.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase mb-2">Similar Patents Found</p>
+                      <div className="space-y-3">
+                        {idea.priorArt.similarPatents.map((patent, idx) => (
+                          <div key={idx} className="bg-background rounded-lg p-3 space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                              <h5 className="text-sm font-semibold">{patent.title}</h5>
+                              {patent.number && (
+                                <Badge variant="secondary" className="text-xs shrink-0">
+                                  {patent.number}
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground italic">{patent.similarity}</p>
+                            {patent.differentiators && patent.differentiators.length > 0 && (
+                              <div>
+                                <p className="text-xs font-semibold text-secondary mb-1">Key Differences:</p>
+                                <ul className="space-y-1 pl-3">
+                                  {patent.differentiators.map((diff, i) => (
+                                    <li key={i} className="text-xs flex items-start gap-1">
+                                      <span className="text-secondary mt-0.5">•</span>
+                                      <span>{diff}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Patentability Assessment</p>
+                    <p className="text-sm leading-relaxed font-medium">{idea.priorArt.patentabilityAssessment}</p>
+                  </div>
+
+                  {idea.priorArt.recommendations && idea.priorArt.recommendations.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase mb-2">Recommendations</p>
+                      <ol className="space-y-1 pl-4 list-decimal list-inside">
+                        {idea.priorArt.recommendations.map((rec, idx) => (
+                          <li key={idx} className="text-sm leading-relaxed">{rec}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="border-t pt-4 space-y-3">
               <h4 className="text-sm font-semibold uppercase tracking-wide">Prior Art Gaps</h4>
               <ul className="space-y-2 pl-4">
