@@ -17,6 +17,12 @@ The frontend is built with **React 18** and **TypeScript**, utilizing **Wouter**
 
 **Dashboard Performance Optimization**: The Dashboard component uses React `useMemo` and `useCallback` hooks to memoize expensive calculations including composite score calculations, patent filtering by search query, and industry grouping/ranking. This prevents unnecessary recalculations on every render, significantly improving performance when displaying large numbers of patents.
 
+**Dashboard UX Enhancements (Latest)**:
+- **Batch Job Progress Tracking**: Enhanced import indicators with individual progress cards showing completion percentage, progress bars, and remaining job counts for active batch imports
+- **"New" Badge System**: Automatically displays a green "New" badge with sparkles icon on patents generated within the last 24 hours
+- **Sorting Controls**: Dropdown selector to sort patents by "Newest First" or "Oldest First" while maintaining industry grouping
+- **Industry Dropdown**: Patent creation form now uses a dropdown with 20 predefined industries (Aerospace, AI/ML, Healthcare, etc.) plus a custom industry option for flexibility
+
 ### AI Chat Assistant
 
 A floating chat interface powered by **OpenAI GPT-5** provides real-time assistance on patent questions, USPTO processes, and application guidance. It is globally accessible and offers explanations of patent concepts, filing procedures, patent evaluation metrics, and general IP strategy.
@@ -48,6 +54,8 @@ The project utilizes a **PostgreSQL Database** via Neon serverless, managed with
 - **feedback table**: patentId, status
 
 These indexes significantly speed up Dashboard queries and related API endpoints. Legacy columns (linkedinUrl, linkedinProfileData) are preserved in the schema to prevent data loss from existing records.
+
+**Null-Safety Improvements**: The parseMarketValue utility function includes null-safe guards to handle legacy patents with missing market value data, preventing Dashboard crashes when rendering older patent records.
 
 ## External Dependencies
 
