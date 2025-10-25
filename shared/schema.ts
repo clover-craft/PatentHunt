@@ -33,7 +33,9 @@ export const inventorProfiles = pgTable("inventor_profiles", {
   isDefault: boolean("is_default").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [
+  index("idx_inventor_profiles_user_id").on(table.userId),
+]);
 
 export const batchJobs = pgTable("batch_jobs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -45,7 +47,11 @@ export const batchJobs = pgTable("batch_jobs", {
   queries: jsonb("queries").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [
+  index("idx_batch_jobs_user_id").on(table.userId),
+  index("idx_batch_jobs_created_at").on(table.createdAt),
+  index("idx_batch_jobs_status").on(table.status),
+]);
 
 export const patents = pgTable("patents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -58,7 +64,12 @@ export const patents = pgTable("patents", {
   ideas: jsonb("ideas").notNull(),
   shareToken: varchar("share_token").unique(),
   batchJobId: varchar("batch_job_id").references(() => batchJobs.id),
-});
+}, (table) => [
+  index("idx_patents_user_id").on(table.userId),
+  index("idx_patents_generated_at").on(table.generatedAt),
+  index("idx_patents_industry").on(table.industry),
+  index("idx_patents_batch_job_id").on(table.batchJobId),
+]);
 
 export const feedback = pgTable("feedback", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -72,7 +83,10 @@ export const feedback = pgTable("feedback", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   reviewedAt: timestamp("reviewed_at"),
   adminNotes: text("admin_notes"),
-});
+}, (table) => [
+  index("idx_feedback_patent_id").on(table.patentId),
+  index("idx_feedback_status").on(table.status),
+]);
 
 export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
