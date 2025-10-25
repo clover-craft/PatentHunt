@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
@@ -15,12 +15,21 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 
 export default function Dashboard() {
   const { toast } = useToast();
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
@@ -354,12 +363,27 @@ export default function Dashboard() {
     topIdea: RankedIdea | null;
   };
 
+  // Helper function to check if a patent is new (last 24 hours)
+  const isNewPatent = (generatedAt: string): boolean => {
+    const patentDate = new Date(generatedAt);
+    const now = new Date();
+    const hoursDiff = (now.getTime() - patentDate.getTime()) / (1000 * 60 * 60);
+    return hoursDiff <= 24;
+  };
+
   // Memoize industry grouping and ranking - expensive calculation
   const industryGroups: IndustryGroup[] = useMemo(() => {
     if (!filteredPatents.length) return [];
     
+    // Sort patents by generatedAt based on sortOrder
+    const sortedPatents = [...filteredPatents].sort((a, b) => {
+      const dateA = new Date(a.generatedAt).getTime();
+      const dateB = new Date(b.generatedAt).getTime();
+      return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
+    });
+    
     return Array.from(
-      filteredPatents.reduce((map, patent) => {
+      sortedPatents.reduce((map, patent) => {
         const industry = patent.request.industry;
         if (!map.has(industry)) {
           map.set(industry, { industry, ideas: [], topIdea: null });
@@ -379,7 +403,7 @@ export default function Dashboard() {
       group.topIdea = group.ideas[0] || null;
       return group;
     });
-  }, [filteredPatents, calculateCompositeScore]);
+  }, [filteredPatents, calculateCompositeScore, sortOrder]);
 
   const getNoveltyColor = (score: number) => {
     if (score >= 7) return "text-green-600 dark:text-green-500";
@@ -473,18 +497,42 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="space-y-6">
-            {queueCount > 0 && (
-              <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-primary animate-pulse" />
-                  <div>
-                    <p className="text-sm text-muted-foreground font-medium">Queries in Queue</p>
-                    <p className="text-2xl font-bold text-primary">
-                      <span data-testid="text-queue-count">{queueCount}</span> processing
-                    </p>
-                    <p className="text-xs text-muted-foreground">Auto-refreshing every 5s...</p>
-                  </div>
-                </div>
+            {/* Enhanced Batch Job Progress Indicators */}
+            {batchJobs && batchJobs.filter(job => job.status === "pending" || job.status === "processing").length > 0 && (
+              <div className="space-y-3">
+                {batchJobs
+                  .filter(job => job.status === "pending" || job.status === "processing")
+                  .map((job) => {
+                    const progress = (job.completedJobs / job.totalJobs) * 100;
+                    const remaining = job.totalJobs - job.completedJobs;
+                    
+                    return (
+                      <Card key={job.id} className="border-primary/30 bg-primary/5">
+                        <CardContent className="pt-4">
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex items-center gap-3">
+                                <Loader2 className="h-5 w-5 text-primary animate-spin flex-shrink-0" />
+                                <div>
+                                  <p className="font-semibold">{job.name}</p>
+                                  <p className="text-sm text-muted-foreground">
+                                    {job.completedJobs} of {job.totalJobs} completed • {remaining} remaining
+                                  </p>
+                                </div>
+                              </div>
+                              <Badge variant="outline" className="border-primary/30 text-primary">
+                                {progress.toFixed(0)}%
+                              </Badge>
+                            </div>
+                            <Progress value={progress} className="h-2" />
+                            <p className="text-xs text-muted-foreground">
+                              Auto-refreshing every 5s...
+                            </p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
               </div>
             )}
             
@@ -530,6 +578,23 @@ export default function Dashboard() {
                   {uniqueIndustries}
                 </p>
               </Card>
+            </div>
+
+            {/* Sorting Controls */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Sort by:</span>
+                <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as "newest" | "oldest")}>
+                  <SelectTrigger className="w-[140px]" data-testid="select-sort-order">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="newest">Newest First</SelectItem>
+                    <SelectItem value="oldest">Oldest First</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             {/* Top 10 Ideas Overall - Across All Industries */}
@@ -686,7 +751,15 @@ export default function Dashboard() {
                             <CardHeader className="space-y-2">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1">
-                                  <CardTitle className="text-lg leading-tight">{idea.title}</CardTitle>
+                                  <div className="flex items-center gap-2">
+                                    <CardTitle className="text-lg leading-tight">{idea.title}</CardTitle>
+                                    {isNewPatent(patent.generatedAt) && (
+                                      <Badge variant="default" className="bg-green-500 text-white text-xs px-2 py-0 h-5 flex items-center gap-1">
+                                        <Sparkles className="h-3 w-3" />
+                                        New
+                                      </Badge>
+                                    )}
+                                  </div>
                                   <CardDescription className="text-sm mt-1">
                                     {patent.request.subdomain}
                                   </CardDescription>
