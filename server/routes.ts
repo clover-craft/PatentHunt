@@ -534,6 +534,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate Google Apps Script for USPTO documents
+  app.post("/api/patents/:patentId/ideas/:ideaId/generate-google-script", async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const { profileId } = req.body;
+      const userId = (req.session as any).userId || "default-user";
+      
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Find the specific idea
+      const idea = patent.ideas.find(i => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+
+      // Get inventor profile
+      let inventorProfile;
+      if (profileId) {
+        inventorProfile = await storage.getInventorProfileById(profileId, userId);
+      } else {
+        inventorProfile = await storage.getDefaultInventorProfile(userId);
+      }
+      
+      if (!inventorProfile) {
+        res.status(400).json({ error: "Inventor profile required. Please set up your profile first." });
+        return;
+      }
+
+      // Dynamic imports
+      const { generateUSPTOContent } = await import("./openai");
+      const { generateGoogleAppsScript } = await import("./google-apps-script-generator");
+
+      // Generate USPTO content with AI
+      const usptoContent = await generateUSPTOContent(
+        idea.title,
+        idea.problem,
+        idea.solution,
+        idea.marketOpportunity,
+        idea.claims,
+        idea.priorArtGaps,
+        patent.request.industry,
+        patent.request.subdomain
+      );
+
+      // Generate Google Apps Script
+      const script = generateGoogleAppsScript(idea, inventorProfile, usptoContent);
+
+      // Send the script as a downloadable file
+      res.setHeader("Content-Type", "text/javascript");
+      res.setHeader("Content-Disposition", `attachment; filename="uspto_patent_generator_${idea.id}.gs"`);
+      res.send(script);
+    } catch (error) {
+      console.error("Failed to generate Google Apps Script:", error);
+      res.status(500).json({ error: "Failed to generate Google Apps Script" });
+    }
+  });
+
   // Generate USPTO provisional patent documents
   app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto", async (req, res) => {
     try {
