@@ -246,8 +246,17 @@ Conduct a comprehensive prior art analysis and return a JSON object with this ex
     }
   ],
   "patentabilityAssessment": "Assessment of patentability given the prior art (2-3 sentences)",
+  "patentabilityScore": <number between 1-100>,
   "recommendations": ["Recommendation 1", "Recommendation 2", "Recommendation 3"]
 }
+
+IMPORTANT for patentabilityScore:
+- 100 = Perfect opportunity, no prior art conflicts, highly novel and defensible
+- 80-99 = Excellent opportunity, minimal prior art issues, strong patent potential
+- 60-79 = Good opportunity, some prior art but clear differentiators
+- 40-59 = Moderate opportunity, significant prior art but possible with modifications
+- 20-39 = Weak opportunity, heavy prior art overlap, major modifications needed
+- 1-19 = Do not file, too much prior art overlap or fundamental issues
 
 Focus on finding 3-5 most relevant similar patents or technologies. Be thorough but concise.`;
 
@@ -277,6 +286,8 @@ Focus on finding 3-5 most relevant similar patents or technologies. Be thorough 
     return {
       ...parsed,
       searchedAt: new Date().toISOString(),
+      // Ensure patentabilityScore is included and valid
+      patentabilityScore: parsed.patentabilityScore || 50, // Default to 50 if not provided
     };
   } catch (error) {
     console.error("Error searching prior art:", error);
