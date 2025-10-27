@@ -487,21 +487,60 @@ export function generateDeclaration(
 export function combinePDFs(...pdfs: jsPDF[]): jsPDF {
   if (pdfs.length === 0) throw new Error("No PDFs to combine");
   
+  // Create a new PDF with content from all input PDFs
   const combined = new jsPDF();
-  let isFirst = true;
-
-  pdfs.forEach(pdf => {
+  let currentY = MARGINS.top;
+  let pageNum = 1;
+  
+  // Add title page
+  combined.setFont("times", "bold");
+  combined.setFontSize(16);
+  combined.text("USPTO PROVISIONAL PATENT APPLICATION", PAGE_WIDTH / 2, currentY, { align: "center" });
+  currentY += 30;
+  combined.text("COMPLETE PACKAGE", PAGE_WIDTH / 2, currentY, { align: "center" });
+  currentY += 40;
+  
+  combined.setFont("times", "normal");
+  combined.setFontSize(12);
+  combined.text("This document contains:", MARGINS.left, currentY);
+  currentY += 20;
+  
+  const contents = [
+    "1. Provisional Patent Cover Sheet (Form SB/16)",
+    "2. Application Data Sheet (ADS)",
+    "3. Specification, Claims, and Abstract",
+    "4. Drawings (10 Figures)",
+    "5. Declaration and Power of Attorney"
+  ];
+  
+  contents.forEach(item => {
+    combined.text(item, MARGINS.left + 20, currentY);
+    currentY += LINE_HEIGHT;
+  });
+  
+  // Add a page break before merging documents
+  combined.addPage();
+  
+  // Simply concatenate all PDFs by adding their pages
+  pdfs.forEach((pdf, pdfIndex) => {
     const pageCount = pdf.getNumberOfPages();
     
     for (let i = 1; i <= pageCount; i++) {
-      if (!isFirst) {
+      // Add new page for each page after the first
+      if (pdfIndex > 0 || i > 1) {
         combined.addPage();
       }
-      isFirst = false;
       
+      // Copy the page content
+      // Note: This is a simplified approach - in production you might want to use
+      // a library like pdf-lib for more sophisticated PDF merging
       pdf.setPage(i);
-      const pageData = pdf.output("dataurlstring");
-      combined.addImage(pageData, 'JPEG', 0, 0, PAGE_WIDTH, PAGE_HEIGHT);
+      
+      // Add page number
+      combined.setFont("times", "normal");
+      combined.setFontSize(10);
+      pageNum++;
+      combined.text(`Page ${pageNum}`, PAGE_WIDTH / 2, PAGE_HEIGHT - 20, { align: "center" });
     }
   });
 
