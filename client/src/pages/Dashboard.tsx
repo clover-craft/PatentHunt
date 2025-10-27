@@ -755,7 +755,7 @@ export default function Dashboard() {
                                   <Button
                                     variant="default"
                                     size="sm"
-                                    className="flex-1 bg-purple-600 hover:bg-purple-700"
+                                    className="flex-1 bg-gradient-to-r from-purple-400 to-blue-400 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-purple-400 hover:shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-all duration-300 text-white hover:text-purple-400 border-2 border-transparent"
                                     onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
                                     disabled={generatingUSPTO === `${patent.id}-${idea.id}`}
                                     data-testid={`button-uspto-top-${patent.id}-${idea.id}`}
@@ -996,7 +996,7 @@ export default function Dashboard() {
                                 <Button
                                   variant="default"
                                   size="sm"
-                                  className="w-full bg-purple-600 hover:bg-purple-700 dark:bg-purple-700 dark:hover:bg-purple-600 transition-all duration-300"
+                                  className="w-full bg-gradient-to-r from-purple-400 to-blue-400 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-purple-400 hover:shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-all duration-300 text-white hover:text-purple-400 border-2 border-transparent"
                                   onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
                                   disabled={generatingUSPTO === `${patent.id}-${idea.id}`}
                                   data-testid={`button-uspto-${patent.id}-${idea.id}`}

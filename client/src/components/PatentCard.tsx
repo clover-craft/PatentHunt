@@ -325,6 +325,7 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
             <Button
               variant="default"
               size="sm"
+              className="bg-gradient-to-r from-purple-400 to-blue-400 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-purple-400 hover:shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-all duration-300 text-white hover:text-purple-400 border-2 border-transparent"
               onClick={() => onGenerateUSPTO(patentId, idea.id)}
               data-testid={`button-uspto-${idea.id}`}
             >
