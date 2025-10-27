@@ -48,8 +48,8 @@ export function PasswordGate({ children }: PasswordGateProps) {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <div className="p-4 bg-primary rounded-xl">
-              <Lightbulb className="h-12 w-12 text-primary-foreground" />
+            <div className="p-4 rounded-xl animate-color-cycle">
+              <Lightbulb className="h-12 w-12 text-white drop-shadow-lg" />
             </div>
           </div>
           <h1 className="text-4xl font-bold">patenthunt.ai</h1>

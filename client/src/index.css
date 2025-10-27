@@ -348,4 +348,43 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* Color cycle animation for the lightbulb */
+  @keyframes colorCycle {
+    0% {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    14% {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    28% {
+      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+    42% {
+      background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+    }
+    57% {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    }
+    71% {
+      background: linear-gradient(135deg, #8ed1fc 0%, #0693e3 100%);
+    }
+    85% {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    }
+    100% {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+  }
+
+  .animate-color-cycle {
+    animation: colorCycle 8s ease-in-out infinite;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1), 0 0 40px rgba(102, 126, 234, 0.3);
+    transition: transform 0.3s ease;
+  }
+  
+  .animate-color-cycle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.15), 0 0 60px rgba(102, 126, 234, 0.4);
+  }
 }
