@@ -614,55 +614,117 @@ export default function Dashboard() {
                             return (
                               <div 
                                 key={`top-${patent.id}-${idea.id}`}
-                                className="flex items-center gap-4 p-4 rounded-lg border hover-elevate transition-all"
+                                className="p-4 rounded-lg border hover-elevate transition-all"
                                 data-testid={`top-idea-${index + 1}`}
                               >
-                                {/* Rank Badge */}
-                                <div className="flex-shrink-0">
-                                  <div className={`flex items-center justify-center w-10 h-10 rounded-full font-bold ${
-                                    index === 0 ? 'bg-accent text-accent-foreground' :
-                                    index === 1 ? 'bg-secondary text-secondary-foreground' :
-                                    index === 2 ? 'bg-muted text-muted-foreground' :
-                                    'bg-muted text-muted-foreground'
-                                  }`}>
-                                    #{index + 1}
+                                <div className="flex items-center gap-4">
+                                  {/* Rank Badge */}
+                                  <div className="flex-shrink-0">
+                                    <div className={`flex items-center justify-center w-10 h-10 rounded-full font-bold ${
+                                      index === 0 ? 'bg-accent text-accent-foreground' :
+                                      index === 1 ? 'bg-secondary text-secondary-foreground' :
+                                      index === 2 ? 'bg-muted text-muted-foreground' :
+                                      'bg-muted text-muted-foreground'
+                                    }`}>
+                                      #{index + 1}
+                                    </div>
                                   </div>
-                                </div>
-                                
-                                {/* Content */}
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <div className="flex-1 min-w-0">
-                                      <h4 className="font-semibold text-base truncate">{idea.title}</h4>
-                                      <div className="flex items-center gap-2 mt-1">
-                                        <Badge variant="outline" className="text-xs">
-                                          {industry}
-                                        </Badge>
-                                        <span className="text-xs text-muted-foreground">•</span>
-                                        <span className="text-xs text-muted-foreground">{patent.request.subdomain}</span>
+                                  
+                                  {/* Content */}
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="flex-1 min-w-0">
+                                        <h4 className="font-semibold text-base truncate">{idea.title}</h4>
+                                        <div className="flex items-center gap-2 mt-1">
+                                          <Badge variant="outline" className="text-xs">
+                                            {industry}
+                                          </Badge>
+                                          <span className="text-xs text-muted-foreground">•</span>
+                                          <span className="text-xs text-muted-foreground">{patent.request.subdomain}</span>
+                                        </div>
                                       </div>
+                                    </div>
+                                  </div>
+                                  
+                                  {/* Scores */}
+                                  <div className="flex gap-4 flex-shrink-0">
+                                    <div className="text-center">
+                                      <p className="text-xs text-muted-foreground">Novelty</p>
+                                      <p className="text-sm font-semibold">{idea.scores.novelty}/10</p>
+                                    </div>
+                                    <div className="text-center">
+                                      <p className="text-xs text-muted-foreground">Defense</p>
+                                      <p className="text-sm font-semibold">{idea.scores.defensibility}/10</p>
+                                    </div>
+                                    <div className="text-center">
+                                      <p className="text-xs text-muted-foreground">Market</p>
+                                      <p className="text-sm font-semibold">{idea.scores.marketValue}</p>
+                                    </div>
+                                    <div className="text-center">
+                                      <p className="text-xs text-muted-foreground">Score</p>
+                                      <p className="text-sm font-bold text-accent">{compositeScore}</p>
                                     </div>
                                   </div>
                                 </div>
                                 
-                                {/* Scores */}
-                                <div className="flex gap-4 flex-shrink-0">
-                                  <div className="text-center">
-                                    <p className="text-xs text-muted-foreground">Novelty</p>
-                                    <p className="text-sm font-semibold">{idea.scores.novelty}/10</p>
-                                  </div>
-                                  <div className="text-center">
-                                    <p className="text-xs text-muted-foreground">Defense</p>
-                                    <p className="text-sm font-semibold">{idea.scores.defensibility}/10</p>
-                                  </div>
-                                  <div className="text-center">
-                                    <p className="text-xs text-muted-foreground">Market</p>
-                                    <p className="text-sm font-semibold">{idea.scores.marketValue}</p>
-                                  </div>
-                                  <div className="text-center">
-                                    <p className="text-xs text-muted-foreground">Score</p>
-                                    <p className="text-sm font-bold text-accent">{compositeScore}</p>
-                                  </div>
+                                {/* Action Buttons */}
+                                <div className="flex gap-2 mt-3">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex-1"
+                                    onClick={() => handlePriorArtSearch(patent.id, idea.id)}
+                                    disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
+                                    data-testid={`button-prior-art-top-${patent.id}-${idea.id}`}
+                                  >
+                                    {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
+                                      <>
+                                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                        Searching...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Search className="mr-2 h-3 w-3" />
+                                        Prior Art
+                                      </>
+                                    )}
+                                  </Button>
+                                  <Link href={`/patents/${patent.id}`} className="flex-1">
+                                    <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-top-${patent.id}-${idea.id}`}>
+                                      <ExternalLink className="mr-2 h-3 w-3" />
+                                      Details
+                                    </Button>
+                                  </Link>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex-1"
+                                    onClick={() => handleSharePatent(patent.id)}
+                                    data-testid={`button-share-top-${patent.id}-${idea.id}`}
+                                  >
+                                    <Share2 className="mr-2 h-3 w-3" />
+                                    Share
+                                  </Button>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    className="flex-1 bg-purple-600 hover:bg-purple-700"
+                                    onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
+                                    disabled={generatingUSPTO === `${patent.id}-${idea.id}`}
+                                    data-testid={`button-uspto-top-${patent.id}-${idea.id}`}
+                                  >
+                                    {generatingUSPTO === `${patent.id}-${idea.id}` ? (
+                                      <>
+                                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                        Generating...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Gavel className="mr-2 h-3 w-3" />
+                                        USPTO Docs
+                                      </>
+                                    )}
+                                  </Button>
                                 </div>
                               </div>
                             );
