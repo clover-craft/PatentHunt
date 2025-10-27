@@ -15,6 +15,7 @@ import { randomUUID } from "crypto";
 import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
 import type { BatchQuery } from "@shared/schema";
+import { seedProfiles } from "./seed-profiles";
 
 // Background batch job processing
 async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[], resuming: boolean = false) {
@@ -125,6 +126,9 @@ export async function resumeStuckBatchJobs() {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware
   app.use(getSession());
+  
+  // Seed test profiles on startup if none exist
+  seedProfiles().catch(err => console.error("Failed to seed profiles:", err));
 
   // Auth routes
   app.post("/api/auth/signup", async (req, res) => {
