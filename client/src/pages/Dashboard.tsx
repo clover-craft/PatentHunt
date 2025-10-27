@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/select";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { USPTOFormatModal } from "@/components/USPTOFormatModal";
+import { ProfileWelcomeModal } from "@/components/ProfileWelcomeModal";
+import { type InventorProfile } from "@shared/schema";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -37,6 +39,8 @@ export default function Dashboard() {
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
+  const [showProfileWelcome, setShowProfileWelcome] = useState(false);
+  const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -44,6 +48,11 @@ export default function Dashboard() {
 
   const { data: batchJobs, refetch: refetchBatchJobs } = useQuery<BatchJob[]>({
     queryKey: ["/api/batch-jobs"],
+  });
+
+  // Fetch inventor profiles to check if any exist
+  const { data: profiles = [] } = useQuery<InventorProfile[]>({
+    queryKey: ["/api/inventor-profiles"],
   });
 
   // Count pending/processing queries
@@ -69,6 +78,20 @@ export default function Dashboard() {
 
     return () => clearInterval(interval);
   }, [hasActiveJobs, refetchPatents, refetchBatchJobs]);
+
+  // Check for profiles on first load and show welcome modal if needed
+  useEffect(() => {
+    if (profiles && !hasCheckedProfiles) {
+      setHasCheckedProfiles(true);
+      // Show welcome modal for first-time users or if they have no profiles
+      if (profiles.length === 0) {
+        // Small delay to let the dashboard render first
+        setTimeout(() => {
+          setShowProfileWelcome(true);
+        }, 500);
+      }
+    }
+  }, [profiles, hasCheckedProfiles]);
 
   const getShareToken = async (patentId: string): Promise<string | null> => {
     try {
@@ -987,6 +1010,12 @@ export default function Dashboard() {
           </p>
         </div>
       </footer>
+
+      <ProfileWelcomeModal 
+        open={showProfileWelcome}
+        onOpenChange={setShowProfileWelcome}
+        profileCount={profiles.length}
+      />
 
       <InventorProfileModal
         open={showInventorProfileModal}

@@ -38,13 +38,14 @@ interface InventorProfileModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onComplete: (profileId: string) => void;
+  forceNewProfile?: boolean;
 }
 
-export function InventorProfileModal({ open, onOpenChange, onComplete }: InventorProfileModalProps) {
+export function InventorProfileModal({ open, onOpenChange, onComplete, forceNewProfile = false }: InventorProfileModalProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
-  const [showNewProfileForm, setShowNewProfileForm] = useState(false);
+  const [showNewProfileForm, setShowNewProfileForm] = useState(forceNewProfile);
 
   // Fetch all profiles
   const { data: profiles = [], isLoading } = useQuery<InventorProfile[]>({
@@ -97,7 +98,11 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
 
   // Auto-select default profile on open and reset state on close
   useEffect(() => {
-    if (open && profiles.length > 0 && !selectedProfileId) {
+    if (open && forceNewProfile) {
+      // When forced to create new profile, set to new
+      setSelectedProfileId("new");
+      setShowNewProfileForm(true);
+    } else if (open && profiles.length > 0 && !selectedProfileId && !forceNewProfile) {
       const defaultProfile = profiles.find(p => p.isDefault);
       if (defaultProfile) {
         setSelectedProfileId(defaultProfile.id);
@@ -105,10 +110,10 @@ export function InventorProfileModal({ open, onOpenChange, onComplete }: Invento
     } else if (!open) {
       // Reset state when modal closes
       setSelectedProfileId(null);
-      setShowNewProfileForm(false);
+      setShowNewProfileForm(forceNewProfile);
       form.reset();
     }
-  }, [open, profiles, selectedProfileId, form]);
+  }, [open, profiles, selectedProfileId, form, forceNewProfile]);
 
   const onSubmit = async (data: InsertInventorProfile) => {
     try {
