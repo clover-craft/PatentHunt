@@ -262,13 +262,37 @@ export default function Dashboard() {
     
     return patents.map(patent => ({
       ...patent,
-      ideas: patent.ideas.filter(idea => 
-        idea.title.toLowerCase().includes(query) ||
-        idea.problem.toLowerCase().includes(query) ||
-        idea.solution.toLowerCase().includes(query) ||
-        patent.request.industry.toLowerCase().includes(query) ||
-        patent.request.subdomain.toLowerCase().includes(query)
-      )
+      ideas: patent.ideas.filter(idea => {
+        // Search in all text fields
+        const searchableText = [
+          idea.title,
+          idea.problem,
+          idea.solution,
+          idea.marketOpportunity,
+          idea.claims?.method,
+          idea.claims?.device,
+          idea.claims?.system,
+          ...(idea.priorArtGaps || []),
+          ...(idea.risks || []),
+          ...(idea.nextSteps || []),
+          idea.roi,
+          idea.mvpCost,
+          idea.mvpTimeframe,
+          idea.provisionalPatentCost,
+          patent.request.industry,
+          patent.request.subdomain,
+          // Also search in prior art if available
+          idea.priorArt?.summary,
+          idea.priorArt?.patentabilityAssessment,
+          ...(idea.priorArt?.recommendations || []),
+          ...(idea.priorArt?.similarPatents?.map(p => p.title) || []),
+        ]
+          .filter(Boolean) // Remove null/undefined values
+          .join(' ')
+          .toLowerCase();
+        
+        return searchableText.includes(query);
+      })
     })).filter(patent => patent.ideas.length > 0);
   }, [patents, searchQuery]);
 
