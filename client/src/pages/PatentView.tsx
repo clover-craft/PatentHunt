@@ -444,13 +444,60 @@ export default function PatentView() {
                   {/* Prior Art Search Results */}
                   {idea.priorArt && (
                     <div className="border-t pt-4 space-y-4 bg-muted/50 -mx-6 px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-accent" />
-                        <h4 className="text-sm font-semibold uppercase tracking-wide text-accent">Prior Art Search Results</h4>
-                        <Badge variant="outline" className="text-xs">
-                          {new Date(idea.priorArt.searchedAt).toLocaleDateString()}
-                        </Badge>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-accent" />
+                          <h4 className="text-sm font-semibold uppercase tracking-wide text-accent">Prior Art Search Results</h4>
+                          <Badge variant="outline" className="text-xs">
+                            {new Date(idea.priorArt.searchedAt).toLocaleDateString()}
+                          </Badge>
+                        </div>
+                        {idea.priorArt.patentabilityScore !== undefined && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-muted-foreground uppercase">Score:</span>
+                            <div className={`
+                              px-3 py-1.5 rounded-full font-bold text-lg
+                              ${idea.priorArt.patentabilityScore >= 80 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
+                                idea.priorArt.patentabilityScore >= 60 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
+                                idea.priorArt.patentabilityScore >= 40 ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                                idea.priorArt.patentabilityScore >= 20 ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400' :
+                                'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'}
+                            `}>
+                              {idea.priorArt.patentabilityScore}/100
+                            </div>
+                          </div>
+                        )}
                       </div>
+                      
+                      {idea.priorArt.patentabilityScore !== undefined && (
+                        <div className="p-3 rounded-lg border bg-background/50">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-semibold text-muted-foreground uppercase">Filing Recommendation</span>
+                            <span className={`text-xs font-semibold ${
+                              idea.priorArt.patentabilityScore >= 60 ? 'text-green-600 dark:text-green-400' :
+                              idea.priorArt.patentabilityScore >= 40 ? 'text-yellow-600 dark:text-yellow-400' :
+                              'text-red-600 dark:text-red-400'
+                            }`}>
+                              {idea.priorArt.patentabilityScore >= 80 ? 'HIGHLY RECOMMENDED' :
+                               idea.priorArt.patentabilityScore >= 60 ? 'RECOMMENDED' :
+                               idea.priorArt.patentabilityScore >= 40 ? 'CONSIDER WITH MODIFICATIONS' :
+                               idea.priorArt.patentabilityScore >= 20 ? 'NOT RECOMMENDED' :
+                               'DO NOT FILE'}
+                            </span>
+                          </div>
+                          <p className="text-sm leading-relaxed">
+                            {idea.priorArt.patentabilityScore >= 80 ? 
+                              "✅ Excellent opportunity - Strong recommendation to file. Minimal prior art conflicts detected. This invention demonstrates high novelty and clear differentiators from existing patents." :
+                             idea.priorArt.patentabilityScore >= 60 ?
+                              "✅ Good opportunity - Recommended to file. Clear differentiators from existing prior art. The invention shows sufficient novelty to warrant patent protection." :
+                             idea.priorArt.patentabilityScore >= 40 ?
+                              "⚠️ Moderate opportunity - Consider filing with modifications. Some prior art overlap exists, but strategic claims could strengthen patentability." :
+                             idea.priorArt.patentabilityScore >= 20 ?
+                              "⚠️ Weak opportunity - Major revisions needed. Significant prior art challenges require substantial modifications to achieve patentability." :
+                              "❌ Do not file - Too much prior art overlap. The invention lacks sufficient novelty for patent protection. Consider a completely different approach."}
+                          </p>
+                        </div>
+                      )}
                       
                       <div className="space-y-3">
                         <div>
