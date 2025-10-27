@@ -493,11 +493,9 @@ export default function PatentView() {
                         )}
 
                         {idea.priorArt.patentabilityAssessment && (
-                          <div className="flex items-center justify-between p-3 bg-secondary/20 rounded-lg">
-                            <span className="text-sm font-semibold">Patentability Assessment:</span>
-                            <Badge className="bg-secondary text-secondary-foreground">
-                              {idea.priorArt.patentabilityAssessment}
-                            </Badge>
+                          <div className="p-3 bg-secondary/20 rounded-lg space-y-2">
+                            <p className="text-xs font-semibold text-muted-foreground uppercase">Patentability Assessment</p>
+                            <p className="text-sm leading-relaxed">{idea.priorArt.patentabilityAssessment}</p>
                           </div>
                         )}
 
