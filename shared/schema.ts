@@ -174,6 +174,7 @@ export const priorArtResultSchema = z.object({
     differentiators: z.array(z.string()),
   })),
   patentabilityAssessment: z.string(),
+  patentabilityScore: z.number().min(1).max(100), // 1 = do not file, 100 = perfect opportunity
   recommendations: z.array(z.string()),
 });
 
