@@ -8,6 +8,7 @@ PatenHunt.ai is an AI-powered patent discovery tool that generates comprehensive
 
 Preferred communication style: Simple, everyday language.
 Performance priority: Speed and responsiveness are key user concerns.
+Authentication password: AIVHPATENT!!
 
 ## System Architecture
 
