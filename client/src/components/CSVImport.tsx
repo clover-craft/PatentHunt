@@ -246,9 +246,13 @@ Quantum Computing       Encryption      Need quantum-resistant cryptography for 
 Healthcare      Diagnostics     Real-time AI analysis of medical imaging for early disease detection"
                     value={pastedText}
                     onChange={(e) => setPastedText(e.target.value)}
-                    rows={8}
-                    className="font-mono text-xs"
+                    rows={10}
+                    className="font-mono text-xs p-4 touch-manipulation min-h-[250px]"
                     data-testid="textarea-paste-data"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck="false"
                   />
                   <p className="text-xs text-muted-foreground mt-2">
                     Tip: Copy cells from Excel/Sheets and paste here. Both comma and tab separators work!
@@ -256,7 +260,7 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
                 </div>
                 <Button
                   onClick={handlePasteImport}
-                  className="w-full"
+                  className="w-full h-12 text-base touch-manipulation"
                   disabled={!pastedText.trim()}
                   data-testid="button-import-pasted"
                 >

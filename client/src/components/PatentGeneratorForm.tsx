@@ -135,7 +135,7 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                         placeholder="Enter custom industry name"
                         disabled={isLoading}
                         data-testid="input-industry-custom"
-                        className="text-base"
+                        className="text-base h-12 touch-manipulation"
                       />
                     </FormControl>
                     <Button
@@ -166,17 +166,24 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                     disabled={isLoading}
                   >
                     <FormControl>
-                      <SelectTrigger data-testid="select-industry" className="text-base">
+                      <SelectTrigger data-testid="select-industry" className="text-base h-12 touch-manipulation">
                         <SelectValue placeholder="Select an industry" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="max-h-[300px]">
+                    <SelectContent className="max-h-[60vh] overflow-y-auto">
                       {COMMON_INDUSTRIES.map((industry) => (
-                        <SelectItem key={industry} value={industry}>
+                        <SelectItem 
+                          key={industry} 
+                          value={industry}
+                          className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer"
+                        >
                           {industry}
                         </SelectItem>
                       ))}
-                      <SelectItem value="CUSTOM" className="font-semibold text-accent">
+                      <SelectItem 
+                        value="CUSTOM" 
+                        className="font-semibold text-accent min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer"
+                      >
                         + Custom Industry...
                       </SelectItem>
                     </SelectContent>
@@ -199,7 +206,7 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                     placeholder="e.g., Post-Quantum Cryptography, Wearable Sensors, Solar Panels"
                     disabled={isLoading}
                     data-testid="input-subdomain"
-                    className="text-base"
+                    className="text-base h-12 touch-manipulation"
                   />
                 </FormControl>
                 <FormMessage />
@@ -219,7 +226,7 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                     placeholder="Describe the problem you want to solve. Be specific about current limitations, pain points, or inefficiencies..."
                     disabled={isLoading}
                     data-testid="input-problem"
-                    className="min-h-32 text-base resize-none"
+                    className="min-h-32 text-base resize-none touch-manipulation p-4"
                   />
                 </FormControl>
                 <FormMessage />
@@ -239,16 +246,16 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                   disabled={isLoading}
                 >
                   <FormControl>
-                    <SelectTrigger data-testid="select-numideas" className="text-base">
+                    <SelectTrigger data-testid="select-numideas" className="text-base h-12 touch-manipulation">
                       <SelectValue placeholder="Select number of ideas" />
                     </SelectTrigger>
                   </FormControl>
-                  <SelectContent>
-                    <SelectItem value="1">1 idea</SelectItem>
-                    <SelectItem value="2">2 ideas</SelectItem>
-                    <SelectItem value="3">3 ideas</SelectItem>
-                    <SelectItem value="4">4 ideas</SelectItem>
-                    <SelectItem value="5">5 ideas</SelectItem>
+                  <SelectContent className="max-h-[60vh]">
+                    <SelectItem value="1" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">1 idea</SelectItem>
+                    <SelectItem value="2" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">2 ideas</SelectItem>
+                    <SelectItem value="3" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">3 ideas</SelectItem>
+                    <SelectItem value="4" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">4 ideas</SelectItem>
+                    <SelectItem value="5" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">5 ideas</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
