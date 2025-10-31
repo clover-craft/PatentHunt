@@ -319,17 +319,17 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
                         <Checkbox
                           checked={selectedIndices.has(index)}
                           onCheckedChange={() => handleToggleQuery(index)}
-                          className="mt-1"
+                          className="mt-1 flex-shrink-0"
                           data-testid={`checkbox-query-${index}`}
                         />
-                        <div className="flex-1 space-y-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium text-muted-foreground">#{index + 1}</span>
-                            <span className="text-sm font-semibold truncate">{query.industry}</span>
-                            <span className="text-muted-foreground">→</span>
-                            <span className="text-sm truncate">{query.subdomain}</span>
+                        <div className="flex-1 space-y-1 min-w-0 overflow-hidden">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="text-xs font-medium text-muted-foreground flex-shrink-0">#{index + 1}</span>
+                            <span className="text-sm font-semibold break-words">{query.industry}</span>
+                            <span className="text-muted-foreground flex-shrink-0">→</span>
+                            <span className="text-sm break-words">{query.subdomain}</span>
                           </div>
-                          <p className="text-xs text-muted-foreground line-clamp-2">
+                          <p className="text-xs text-muted-foreground break-words">
                             {query.problem}
                           </p>
                         </div>

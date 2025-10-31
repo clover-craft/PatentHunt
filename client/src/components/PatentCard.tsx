@@ -66,13 +66,13 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
         </h3>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 overflow-hidden">
         <div className="space-y-2">
           <div className="flex items-start gap-2">
             <AlertCircle className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Problem</p>
-              <p className="text-sm leading-relaxed">{idea.problem}</p>
+              <p className="text-sm leading-relaxed break-words">{idea.problem}</p>
             </div>
           </div>
         </div>
@@ -80,9 +80,9 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
         <div className="space-y-2">
           <div className="flex items-start gap-2">
             <Lightbulb className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Solution</p>
-              <p className="text-sm leading-relaxed font-medium">{idea.solution}</p>
+              <p className="text-sm leading-relaxed font-medium break-words">{idea.solution}</p>
             </div>
           </div>
         </div>
@@ -90,9 +90,9 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
         <div className="space-y-2">
           <div className="flex items-start gap-2">
             <TrendingUp className="h-4 w-4 mt-0.5 text-accent shrink-0" />
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Market Opportunity</p>
-              <p className="text-sm leading-relaxed">{idea.marketOpportunity}</p>
+              <p className="text-sm leading-relaxed break-words">{idea.marketOpportunity}</p>
             </div>
           </div>
         </div>
@@ -105,16 +105,16 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
           <div className="space-y-2 pl-6">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-muted-foreground">Method Claim:</p>
-              <p className="text-sm leading-relaxed">{idea.claims.method}</p>
+              <p className="text-sm leading-relaxed break-words">{idea.claims.method}</p>
             </div>
             <div className="space-y-1">
               <p className="text-xs font-semibold text-muted-foreground">Device Claim:</p>
-              <p className="text-sm leading-relaxed">{idea.claims.device}</p>
+              <p className="text-sm leading-relaxed break-words">{idea.claims.device}</p>
             </div>
             {idea.claims.system && (
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-muted-foreground">System Claim:</p>
-                <p className="text-sm leading-relaxed">{idea.claims.system}</p>
+                <p className="text-sm leading-relaxed break-words">{idea.claims.system}</p>
               </div>
             )}
           </div>
@@ -125,22 +125,22 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
             <Shield className="h-4 w-4 text-muted-foreground" />
             <h4 className="text-sm font-semibold uppercase tracking-wide">Scores</h4>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground font-medium">Novelty</p>
-              <p className="text-2xl font-bold" data-testid={`score-novelty-${idea.id}`}>
+              <p className="text-xl sm:text-2xl font-bold" data-testid={`score-novelty-${idea.id}`}>
                 {idea.scores.novelty}/10
               </p>
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground font-medium">Defensibility</p>
-              <p className="text-2xl font-bold" data-testid={`score-defensibility-${idea.id}`}>
+              <p className="text-xl sm:text-2xl font-bold" data-testid={`score-defensibility-${idea.id}`}>
                 {idea.scores.defensibility}/10
               </p>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 col-span-2 sm:col-span-1">
               <p className="text-xs text-muted-foreground font-medium">Market Value</p>
-              <p className="text-lg font-bold" data-testid={`score-marketvalue-${idea.id}`}>
+              <p className="text-base sm:text-lg font-bold break-all" data-testid={`score-marketvalue-${idea.id}`}>
                 {idea.scores.marketValue}
               </p>
             </div>
@@ -190,7 +190,7 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
                 <div className="space-y-3">
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Summary</p>
-                    <p className="text-sm leading-relaxed">{idea.priorArt.summary}</p>
+                    <p className="text-sm leading-relaxed break-words">{idea.priorArt.summary}</p>
                   </div>
 
                   {idea.priorArt.similarPatents && idea.priorArt.similarPatents.length > 0 && (
@@ -229,7 +229,7 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
 
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Patentability Assessment</p>
-                    <p className="text-sm leading-relaxed font-medium">{idea.priorArt.patentabilityAssessment}</p>
+                    <p className="text-sm leading-relaxed font-medium break-words">{idea.priorArt.patentabilityAssessment}</p>
                   </div>
 
                   {idea.priorArt.recommendations && idea.priorArt.recommendations.length > 0 && (
