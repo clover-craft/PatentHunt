@@ -595,10 +595,10 @@ export default function Dashboard() {
             </div>
 
             {/* Sorting Controls */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Sort by:</span>
+                <ArrowUpDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                <span className="text-sm font-medium whitespace-nowrap">Sort by:</span>
                 <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as "newest" | "oldest")}>
                   <SelectTrigger className="w-[140px]" data-testid="select-sort-order">
                     <SelectValue />
@@ -681,20 +681,20 @@ export default function Dashboard() {
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-start justify-between gap-2">
                                       <div className="flex-1 min-w-0">
-                                        <h4 className="font-semibold text-base truncate">{idea.title}</h4>
-                                        <div className="flex items-center gap-2 mt-1">
+                                        <h4 className="font-semibold text-base break-words">{idea.title}</h4>
+                                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                                           <Badge variant="outline" className="text-xs">
                                             {industry}
                                           </Badge>
                                           <span className="text-xs text-muted-foreground">•</span>
-                                          <span className="text-xs text-muted-foreground">{patent.request.subdomain}</span>
+                                          <span className="text-xs text-muted-foreground break-words">{patent.request.subdomain}</span>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
                                   
                                   {/* Scores */}
-                                  <div className="flex gap-4 flex-shrink-0">
+                                  <div className="hidden sm:flex gap-2 md:gap-4 flex-shrink-0">
                                     <div className="text-center">
                                       <p className="text-xs text-muted-foreground">Novelty</p>
                                       <p className="text-sm font-semibold">{idea.scores.novelty}/10</p>
@@ -705,7 +705,7 @@ export default function Dashboard() {
                                     </div>
                                     <div className="text-center">
                                       <p className="text-xs text-muted-foreground">Market</p>
-                                      <p className="text-sm font-semibold">{idea.scores.marketValue}</p>
+                                      <p className="text-sm font-semibold break-all">{idea.scores.marketValue}</p>
                                     </div>
                                     <div className="text-center">
                                       <p className="text-xs text-muted-foreground">Score</p>
@@ -715,11 +715,11 @@ export default function Dashboard() {
                                 </div>
                                 
                                 {/* Action Buttons */}
-                                <div className="flex gap-2 mt-3">
+                                <div className="flex flex-wrap gap-2 mt-3">
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="flex-1"
+                                    className="flex-1 min-w-[100px]"
                                     onClick={() => handlePriorArtSearch(patent.id, idea.id)}
                                     disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
                                     data-testid={`button-prior-art-top-${patent.id}-${idea.id}`}
@@ -736,7 +736,7 @@ export default function Dashboard() {
                                       </>
                                     )}
                                   </Button>
-                                  <Link href={`/patents/${patent.id}`} className="flex-1">
+                                  <Link href={`/patents/${patent.id}`} className="flex-1 min-w-[100px]">
                                     <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-top-${patent.id}-${idea.id}`}>
                                       <ExternalLink className="mr-2 h-3 w-3" />
                                       Details
@@ -745,7 +745,7 @@ export default function Dashboard() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="flex-1"
+                                    className="flex-1 min-w-[100px]"
                                     onClick={() => handleSharePatent(patent.id)}
                                     data-testid={`button-share-top-${patent.id}-${idea.id}`}
                                   >
