@@ -89,10 +89,10 @@ export default function FeedbackAdmin() {
     <div className="min-h-screen bg-background">
       <AppHeader />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
             <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">Expert Feedback Review</h1>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground break-words">
               Review and manage subject expert feedback on patent ideas
             </p>
           </div>

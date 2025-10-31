@@ -262,7 +262,7 @@ export default function PatentView() {
                   {patent.request.subdomain}
                 </Badge>
               </div>
-              <p className="text-sm text-muted-foreground">{patent.request.problem}</p>
+              <p className="text-sm text-muted-foreground break-words">{patent.request.problem}</p>
             </CardContent>
           </Card>
 
