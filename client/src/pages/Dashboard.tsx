@@ -550,45 +550,45 @@ export default function Dashboard() {
               </div>
             )}
             
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              <Card className="p-4">
-                <p className="text-sm text-muted-foreground font-medium">Total Patent Ideas</p>
-                <p className="text-3xl font-bold mt-2" data-testid="text-total-ideas">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
+              <Card className="p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Total Patent Ideas</p>
+                <p className="text-xl sm:text-3xl font-bold mt-1 sm:mt-2" data-testid="text-total-ideas">
                   {totalIdeas}
                 </p>
               </Card>
               
-              <Card className="p-4">
-                <p className="text-sm text-muted-foreground font-medium">Total Market Potential</p>
-                <p className="text-3xl font-bold text-accent mt-2" data-testid="text-total-market-value">
+              <Card className="p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Total Market Potential</p>
+                <p className="text-xl sm:text-3xl font-bold text-accent mt-1 sm:mt-2" data-testid="text-total-market-value">
                   {formatMarketValue(totalMarketValue)}
                 </p>
               </Card>
               
-              <Card className="p-4">
-                <p className="text-sm text-muted-foreground font-medium">Avg. Novelty Score</p>
-                <p className="text-3xl font-bold text-secondary mt-2" data-testid="text-avg-novelty-score">
+              <Card className="p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. Novelty Score</p>
+                <p className="text-xl sm:text-3xl font-bold text-secondary mt-1 sm:mt-2" data-testid="text-avg-novelty-score">
                   {avgNovelty}/10
                 </p>
               </Card>
               
-              <Card className="p-4">
-                <p className="text-sm text-muted-foreground font-medium">Avg. Defensibility</p>
-                <p className="text-3xl font-bold text-green-600 dark:text-green-500 mt-2" data-testid="text-avg-defensibility">
+              <Card className="p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. Defensibility</p>
+                <p className="text-xl sm:text-3xl font-bold text-green-600 dark:text-green-500 mt-1 sm:mt-2" data-testid="text-avg-defensibility">
                   {avgDefensibility}/10
                 </p>
               </Card>
               
-              <Card className="p-4">
-                <p className="text-sm text-muted-foreground font-medium">Capital to MVP</p>
-                <p className="text-3xl font-bold text-blue-600 dark:text-blue-500 mt-2" data-testid="text-capital-mvp">
+              <Card className="p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Capital to MVP</p>
+                <p className="text-xl sm:text-3xl font-bold text-blue-600 dark:text-blue-500 mt-1 sm:mt-2" data-testid="text-capital-mvp">
                   {formatMarketValue(estimatedCapital)}
                 </p>
               </Card>
               
-              <Card className="p-4">
-                <p className="text-sm text-muted-foreground font-medium">Industries</p>
-                <p className="text-3xl font-bold text-purple-600 dark:text-purple-500 mt-2" data-testid="text-industries-total">
+              <Card className="p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Industries</p>
+                <p className="text-xl sm:text-3xl font-bold text-purple-600 dark:text-purple-500 mt-1 sm:mt-2" data-testid="text-industries-total">
                   {uniqueIndustries}
                 </p>
               </Card>

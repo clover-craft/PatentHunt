@@ -96,6 +96,17 @@ These indexes significantly speed up Dashboard queries and related API endpoints
 - Logout endpoint properly clears session cookie (`connect.sid`) to ensure users are fully logged out
 - Session cookies are httpOnly for security and have appropriate expiration times
 
+### Mobile Responsiveness
+
+The application is fully responsive on mobile devices (tested at 390px viewport width) with:
+- **Header**: Responsive layout with smaller icons and shortened button labels on mobile
+- **Stat Cards**: 2-column grid on mobile vs 6-column on desktop, with smaller text and padding
+- **Accordion Triggers**: Vertical stacking of elements on mobile with responsive text sizes
+- **Button Labels**: Shortened text on mobile (e.g., "New" vs "Generate New", "PDF" vs "Download Portfolio Summary")
+- **Patent Cards**: Text wrapping with `break-words` to prevent overflow
+- **CSV Import**: Full text wrapping for long industry names and problem descriptions
+- No horizontal scrolling on any page when viewed on mobile devices
+
 ### Top 10 Cross-Industry Rankings
 
 The Dashboard now features a "Top 10 Ideas - All Industries" section that displays the strongest patent opportunities ranked across all categories. Ideas are ranked by a **composite score** (0-100) calculated from:

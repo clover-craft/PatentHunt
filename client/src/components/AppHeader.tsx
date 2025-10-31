@@ -45,37 +45,37 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
 
   return (
     <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl animate-color-cycle">
-              <Lightbulb className="h-8 w-8 text-white drop-shadow-lg" />
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl animate-color-cycle flex-shrink-0">
+              <Lightbulb className="h-6 sm:h-8 w-6 sm:w-8 text-white drop-shadow-lg" />
             </div>
-            <div>
-              <h1 className="text-2xl font-bold" data-testid="text-app-title">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold" data-testid="text-app-title">
                 patenthunt.ai
               </h1>
-              <p className="text-sm text-muted-foreground">
-                {isDashboardPage ? "Your Saved Patent Ideas" : "AI-Powered Patent Discovery"}
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                {isDashboardPage ? "Your Patents" : "AI Patents"}
               </p>
             </div>
           </div>
           
           {isDashboardPage && onSearchChange && (
-            <div className="relative flex-1 max-w-md">
+            <div className="relative w-full sm:flex-1 sm:max-w-md order-3 sm:order-2">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Search patents by title, problem, industry..."
+                placeholder="Search patents..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="pl-9"
+                className="pl-9 text-sm"
                 data-testid="input-search"
               />
             </div>
           )}
           
-          <div className="flex flex-wrap items-center gap-2 justify-end">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2 justify-end ml-auto sm:ml-0 order-2 sm:order-3">
             {user && (
               <span className="hidden sm:block text-sm text-muted-foreground" data-testid="text-username">
                 {user.username}
