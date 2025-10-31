@@ -596,11 +596,11 @@ export default function Dashboard() {
 
             {/* Sorting Controls */}
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <ArrowUpDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                <span className="text-sm font-medium whitespace-nowrap">Sort by:</span>
+                <span className="text-sm font-medium">Sort by:</span>
                 <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as "newest" | "oldest")}>
-                  <SelectTrigger className="w-[140px]" data-testid="select-sort-order">
+                  <SelectTrigger className="w-full sm:w-[140px] min-w-0" data-testid="select-sort-order">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -628,21 +628,22 @@ export default function Dashboard() {
                 
                 return (
                   <AccordionItem value="top-10-overall" className="border rounded-lg">
-                    <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid="industry-top-10">
-                      <div className="flex items-center gap-3 flex-1 justify-between pr-4">
-                        <div className="flex items-center gap-3">
+                    <AccordionTrigger className="px-3 sm:px-6 py-4 hover:no-underline hover-elevate" data-testid="industry-top-10">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                           <div className="flex items-center gap-2">
-                            <Trophy className="h-6 w-6 text-accent" />
-                            <h2 className="text-2xl font-bold">
-                              Top 10 Ideas - All Industries
+                            <Trophy className="h-5 sm:h-6 w-5 sm:w-6 text-accent flex-shrink-0" />
+                            <h2 className="text-lg sm:text-2xl font-bold">
+                              <span className="hidden sm:inline">Top 10 Ideas - All Industries</span>
+                              <span className="sm:hidden">Top 10 Overall</span>
                             </h2>
                           </div>
-                          <Badge variant="secondary">
-                            {top10Overall.length} strongest ideas
+                          <Badge variant="secondary" className="text-xs">
+                            {top10Overall.length} ideas
                           </Badge>
                         </div>
                         {top10Overall[0] && (
-                          <Badge variant="default" className="bg-accent text-accent-foreground">
+                          <Badge variant="default" className="hidden md:flex bg-accent text-accent-foreground">
                             <Award className="h-3 w-3 mr-1" />
                             #1: {top10Overall[0].idea.title.slice(0, 30)}...
                           </Badge>
@@ -719,7 +720,7 @@ export default function Dashboard() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="flex-1 min-w-[100px]"
+                                    className="flex-1 min-w-0"
                                     onClick={() => handlePriorArtSearch(patent.id, idea.id)}
                                     disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
                                     data-testid={`button-prior-art-top-${patent.id}-${idea.id}`}
@@ -736,7 +737,7 @@ export default function Dashboard() {
                                       </>
                                     )}
                                   </Button>
-                                  <Link href={`/patents/${patent.id}`} className="flex-1 min-w-[100px]">
+                                  <Link href={`/patents/${patent.id}`} className="flex-1 min-w-0">
                                     <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-top-${patent.id}-${idea.id}`}>
                                       <ExternalLink className="mr-2 h-3 w-3" />
                                       Details
@@ -745,7 +746,7 @@ export default function Dashboard() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="flex-1 min-w-[100px]"
+                                    className="flex-1 min-w-0"
                                     onClick={() => handleSharePatent(patent.id)}
                                     data-testid={`button-share-top-${patent.id}-${idea.id}`}
                                   >
@@ -784,21 +785,21 @@ export default function Dashboard() {
               })()} 
               {industryGroups.map((group) => (
                 <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
-                  <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
-                    <div className="flex items-center gap-3 flex-1 justify-between pr-4">
-                      <div className="flex items-center gap-3">
-                        <h2 className="text-2xl font-bold">
+                  <AccordionTrigger className="px-3 sm:px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg sm:text-2xl font-bold">
                           {group.industry}
                         </h2>
-                        <Badge variant="secondary">
+                        <Badge variant="secondary" className="text-xs">
                           {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
                         </Badge>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 ml-auto">
                         {group.topIdea && (
-                          <Badge variant="default" className="bg-accent text-accent-foreground">
+                          <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs">
                             <Award className="h-3 w-3 mr-1" />
-                            Top: {group.topIdea.idea.title.slice(0, 30)}...
+                            Top: {group.topIdea.idea.title.slice(0, 20)}...
                           </Badge>
                         )}
                         <Button
@@ -810,16 +811,19 @@ export default function Dashboard() {
                           }}
                           disabled={downloadingIndustrySummary === group.industry}
                           data-testid={`button-download-summary-${group.industry}`}
+                          className="text-xs sm:text-sm"
                         >
                           {downloadingIndustrySummary === group.industry ? (
                             <>
-                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                              Generating...
+                              <Loader2 className="h-4 w-4 mr-1 sm:mr-2 animate-spin" />
+                              <span className="hidden sm:inline">Generating...</span>
+                              <span className="sm:hidden">Gen...</span>
                             </>
                           ) : (
                             <>
-                              <Download className="h-4 w-4 mr-2" />
-                              Download Portfolio Summary
+                              <Download className="h-4 w-4 mr-1 sm:mr-2" />
+                              <span className="hidden sm:inline">Download Portfolio Summary</span>
+                              <span className="sm:hidden">PDF</span>
                             </>
                           )}
                         </Button>
@@ -955,11 +959,11 @@ export default function Dashboard() {
                               </div>
 
                               <div className="space-y-2 pt-2">
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
+                                    className="flex-1 min-w-0 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
                                     onClick={() => handlePriorArtSearch(patent.id, idea.id)}
                                     disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
                                     data-testid={`button-prior-art-${patent.id}-${idea.id}`}
@@ -967,16 +971,18 @@ export default function Dashboard() {
                                     {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
                                       <>
                                         <Loader2 className="mr-2 h-3 w-3 animate-spin" />
-                                        Searching...
+                                        <span className="hidden sm:inline">Searching...</span>
+                                        <span className="sm:hidden">Search</span>
                                       </>
                                     ) : (
                                       <>
                                         <Search className="mr-2 h-3 w-3" />
-                                        Prior Art
+                                        <span className="hidden sm:inline">Prior Art</span>
+                                        <span className="sm:hidden">Art</span>
                                       </>
                                     )}
                                   </Button>
-                                  <Link href={`/patents/${patent.id}`} className="flex-1 group hover:underline">
+                                  <Link href={`/patents/${patent.id}`} className="flex-1 min-w-0 group hover:underline">
                                     <Button variant="outline" size="sm" className="w-full transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid={`button-view-idea-${patent.id}-${idea.id}`}>
                                       <ExternalLink className="mr-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
                                       Details
@@ -985,7 +991,7 @@ export default function Dashboard() {
                                   <Button
                                     variant="default"
                                     size="sm"
-                                    className="flex-1 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
+                                    className="flex-1 min-w-0 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
                                     onClick={() => handleSharePatent(patent.id)}
                                     data-testid={`button-share-idea-${patent.id}-${idea.id}`}
                                   >
@@ -1004,12 +1010,14 @@ export default function Dashboard() {
                                   {generatingUSPTO === `${patent.id}-${idea.id}` ? (
                                     <>
                                       <Loader2 className="mr-2 h-3 w-3 animate-spin" />
-                                      Generating USPTO Docs...
+                                      <span className="hidden sm:inline">Generating USPTO Docs...</span>
+                                      <span className="sm:hidden">Generating...</span>
                                     </>
                                   ) : (
                                     <>
                                       <Gavel className="mr-2 h-3 w-3" />
-                                      Generate USPTO Docs
+                                      <span className="hidden sm:inline">Generate USPTO Docs</span>
+                                      <span className="sm:hidden">USPTO Docs</span>
                                     </>
                                   )}
                                 </Button>

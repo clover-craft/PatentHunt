@@ -75,53 +75,59 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
             </div>
           )}
           
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 justify-end">
             {user && (
-              <span className="text-sm text-muted-foreground mr-2" data-testid="text-username">
+              <span className="hidden sm:block text-sm text-muted-foreground" data-testid="text-username">
                 {user.username}
               </span>
             )}
             {isHomePage && (
               <Link href="/dashboard" className="group hover:underline">
-                <Button variant="outline" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-view-dashboard">
+                <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-view-dashboard">
                   <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  View Dashboard
+                  <span className="hidden sm:inline">View Dashboard</span>
+                  <span className="sm:hidden">Dashboard</span>
                 </Button>
               </Link>
             )}
             {isDashboardPage && (
               <>
                 <Link href="/admin/feedback" className="group hover:underline">
-                  <Button variant="outline" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-feedback-admin">
+                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-feedback-admin">
                     <MessageSquare className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    Expert Feedback
+                    <span className="hidden sm:inline">Expert Feedback</span>
+                    <span className="sm:hidden">Feedback</span>
                   </Button>
                 </Link>
                 <Link href="/" className="group hover:underline">
-                  <Button className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-new-patent">
+                  <Button size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-new-patent">
                     <Lightbulb className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    Generate New
+                    <span className="hidden sm:inline">Generate New</span>
+                    <span className="sm:hidden">New</span>
                   </Button>
                 </Link>
               </>
             )}
             {isFeedbackAdminPage && (
               <Link href="/dashboard" className="group hover:underline">
-                <Button variant="outline" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-back-dashboard">
+                <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-back-dashboard">
                   <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  Back to Dashboard
+                  <span className="hidden sm:inline">Back to Dashboard</span>
+                  <span className="sm:hidden">Back</span>
                 </Button>
               </Link>
             )}
             <Button
               variant="outline"
+              size="sm"
               className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
               data-testid="button-logout"
             >
               <LogOut className="mr-2 h-4 w-4" />
-              Logout
+              <span className="hidden sm:inline">Logout</span>
+              <span className="sm:hidden">Exit</span>
             </Button>
           </div>
         </div>
