@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, jsonb, timestamp, integer, index, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, jsonb, timestamp, integer, index, boolean, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -90,6 +90,69 @@ export const feedback = pgTable("feedback", {
   index("idx_feedback_status").on(table.status),
 ]);
 
+export const industries = pgTable("industries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+  description: text("description").notNull(),
+  basePayMin: integer("base_pay_min").notNull(),
+  basePayMax: integer("base_pay_max").notNull(),
+  keywords: jsonb("keywords").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_industries_slug").on(table.slug),
+]);
+
+export const jobPostings = pgTable("job_postings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobNumber: text("job_number").notNull().unique(),
+  patentId: varchar("patent_id").references(() => patents.id).notNull().unique(),
+  industryId: varchar("industry_id").references(() => industries.id).notNull(),
+  status: varchar("status", { enum: ["draft", "open", "closed", "filled"] }).notNull().default("open"),
+  title: text("title").notNull(),
+  htmlContent: text("html_content").notNull(),
+  payMin: integer("pay_min").notNull(),
+  payMax: integer("pay_max").notNull(),
+  yearsExperience: integer("years_experience").notNull(),
+  complexityScore: integer("complexity_score").notNull(),
+  complexityMultiplier: integer("complexity_multiplier").notNull(),
+  confidenceScore: integer("confidence_score").notNull(),
+  applicantCount: integer("applicant_count").notNull().default(0),
+  postedAt: timestamp("posted_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at").notNull(),
+  closedAt: timestamp("closed_at"),
+}, (table) => [
+  index("idx_job_postings_industry_id").on(table.industryId),
+  index("idx_job_postings_status").on(table.status),
+  index("idx_job_postings_posted_at").on(table.postedAt),
+]);
+
+export const expertApplications = pgTable("expert_applications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobPostingId: varchar("job_posting_id").references(() => jobPostings.id).notNull(),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  linkedinUrl: text("linkedin_url"),
+  location: text("location"),
+  highestDegree: text("highest_degree").notNull(),
+  yearsExperience: integer("years_experience").notNull(),
+  currentPosition: text("current_position"),
+  specializations: text("specializations").notNull(),
+  patentExperience: text("patent_experience").notNull(),
+  whyInterested: text("why_interested").notNull(),
+  resumeUrl: text("resume_url"),
+  status: varchar("status", { enum: ["submitted", "reviewing", "accepted", "rejected"] }).notNull().default("submitted"),
+  reviewedAt: timestamp("reviewed_at"),
+  adminNotes: text("admin_notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("idx_expert_applications_job_posting_email").on(table.jobPostingId, table.email),
+  index("idx_expert_applications_job_posting_id").on(table.jobPostingId),
+  index("idx_expert_applications_status").on(table.status),
+  index("idx_expert_applications_created_at").on(table.createdAt),
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
@@ -113,6 +176,7 @@ export const patentsRelations = relations(patents, ({ one, many }) => ({
     references: [batchJobs.id],
   }),
   feedback: many(feedback),
+  jobPostings: many(jobPostings),
 }));
 
 export const feedbackRelations = relations(feedback, ({ one }) => ({
@@ -128,6 +192,29 @@ export const batchJobsRelations = relations(batchJobs, ({ one, many }) => ({
     references: [users.id],
   }),
   patents: many(patents),
+}));
+
+export const industriesRelations = relations(industries, ({ many }) => ({
+  jobPostings: many(jobPostings),
+}));
+
+export const jobPostingsRelations = relations(jobPostings, ({ one, many }) => ({
+  patent: one(patents, {
+    fields: [jobPostings.patentId],
+    references: [patents.id],
+  }),
+  industry: one(industries, {
+    fields: [jobPostings.industryId],
+    references: [industries.id],
+  }),
+  applications: many(expertApplications),
+}));
+
+export const expertApplicationsRelations = relations(expertApplications, ({ one }) => ({
+  jobPosting: one(jobPostings, {
+    fields: [expertApplications.jobPostingId],
+    references: [jobPostings.id],
+  }),
 }));
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -267,3 +354,34 @@ export const updateFeedbackSchema = z.object({
 export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
 export type UpdateFeedback = z.infer<typeof updateFeedbackSchema>;
 export type Feedback = typeof feedback.$inferSelect;
+
+// Industries schemas
+export const insertIndustrySchema = createInsertSchema(industries).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertIndustry = z.infer<typeof insertIndustrySchema>;
+export type Industry = typeof industries.$inferSelect;
+
+// Job postings schemas
+export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({
+  id: true,
+  postedAt: true,
+  closedAt: true,
+  applicantCount: true,
+});
+
+export type InsertJobPosting = z.infer<typeof insertJobPostingSchema>;
+export type JobPosting = typeof jobPostings.$inferSelect;
+
+// Expert applications schemas
+export const insertExpertApplicationSchema = createInsertSchema(expertApplications).omit({
+  id: true,
+  createdAt: true,
+  reviewedAt: true,
+  adminNotes: true,
+});
+
+export type InsertExpertApplication = z.infer<typeof insertExpertApplicationSchema>;
+export type ExpertApplication = typeof expertApplications.$inferSelect;
