@@ -126,6 +126,8 @@ export const jobPostings = pgTable("job_postings", {
   index("idx_job_postings_industry_id").on(table.industryId),
   index("idx_job_postings_status").on(table.status),
   index("idx_job_postings_posted_at").on(table.postedAt),
+  index("idx_job_postings_view_count").on(table.viewCount),
+  index("idx_job_postings_applicant_count").on(table.applicantCount),
 ]);
 
 export const expertApplications = pgTable("expert_applications", {

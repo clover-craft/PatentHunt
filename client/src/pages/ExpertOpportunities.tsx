@@ -69,6 +69,7 @@ export default function ExpertOpportunities() {
       if (!response.ok) throw new Error("Failed to fetch jobs");
       return response.json();
     },
+    refetchOnWindowFocus: true,
   });
 
   // Create industry map for quick lookups

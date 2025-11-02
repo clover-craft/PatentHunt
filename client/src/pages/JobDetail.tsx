@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -37,6 +37,13 @@ export default function JobDetail() {
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   
   const jobId = params?.id;
+
+  // Invalidate job list when leaving this page (to show updated view count)
+  useEffect(() => {
+    return () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+    };
+  }, []);
 
   // Fetch job details
   const { data: job, isLoading, error } = useQuery<JobPosting>({
