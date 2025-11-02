@@ -118,6 +118,7 @@ export const jobPostings = pgTable("job_postings", {
   complexityMultiplier: integer("complexity_multiplier").notNull(),
   confidenceScore: integer("confidence_score").notNull(),
   applicantCount: integer("applicant_count").notNull().default(0),
+  viewCount: integer("view_count").notNull().default(0),
   postedAt: timestamp("posted_at").notNull().defaultNow(),
   expiresAt: timestamp("expires_at").notNull(),
   closedAt: timestamp("closed_at"),
