@@ -76,64 +76,63 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Register routes first (lightweight operation)
+  // Create HTTP server immediately
   const server = await registerRoutes(app);
 
-  // Error handler middleware
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    res.status(status).json({ message });
-    // Log error but don't throw - prevents server crash
-    console.error("Error:", err);
-  });
-
-  // Setup Vite/static file serving (register all routes)
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
-  }
-
-  // CRITICAL: Start listening BEFORE expensive operations
-  // This ensures health check endpoint responds immediately during deployment
+  // CRITICAL FOR DEPLOYMENT: Start listening IMMEDIATELY
+  // This ensures health check endpoint (registered at line 44) responds fast
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen({
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
+  }, async () => {
     log(`serving on port ${port}`);
     
-    // Run expensive startup operations AFTER server is listening
-    // This allows health checks to pass while initialization happens in background
-    Promise.all([
-      // Initialize database (ensure default user exists)
-      initializeDatabase().then(() => {
-        log("Database initialization complete");
-      }),
+    try {
+      // Now that server is listening and health checks work,
+      // set up remaining routes and expensive operations in background
       
-      // Resume any stuck batch jobs from server restarts
-      (async () => {
-        try {
-          log("Initializing batch job recovery system...");
-          await resumeStuckBatchJobs();
-          log("Batch job recovery complete");
-        } catch (error) {
-          console.error("Error resuming stuck batch jobs:", error);
-        }
-      })()
-    ]).catch((error) => {
+      // Setup Vite/static file serving
+      if (app.get("env") === "development") {
+        await setupVite(app, server);
+        log("Vite dev server ready");
+      } else {
+        serveStatic(app);
+        log("Static file serving ready");
+      }
+      
+      // Error handler middleware (register after routes)
+      app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+        const status = err.status || err.statusCode || 500;
+        const message = err.message || "Internal Server Error";
+        res.status(status).json({ message });
+        console.error("Error:", err);
+      });
+      
+      // Run expensive database operations in background
+      await Promise.all([
+        initializeDatabase().then(() => {
+          log("Database initialization complete");
+        }),
+        (async () => {
+          try {
+            log("Initializing batch job recovery system...");
+            await resumeStuckBatchJobs();
+            log("Batch job recovery complete");
+          } catch (error) {
+            console.error("Error resuming stuck batch jobs:", error);
+          }
+        })()
+      ]);
+      
+      log("Server fully initialized and ready");
+    } catch (error) {
       console.error("Error during background initialization:", error);
-      // Don't exit - server is already running
-    });
+      // Don't exit - server is already running and health checks work
+    }
   });
 })().catch((error) => {
-  // Catch any errors in the async initialization to prevent exit
   console.error("Fatal error during server initialization:", error);
   process.exit(1);
 });
