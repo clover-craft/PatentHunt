@@ -68,7 +68,20 @@ export function InventorProfileModal({ open, onOpenChange, onComplete, forceNewP
 
   // When a profile is selected from dropdown, populate the form
   useEffect(() => {
-    if (selectedProfileId && selectedProfileId !== "new") {
+    if (!selectedProfileId || isLoading) return;
+    
+    if (selectedProfileId === "new") {
+      form.reset({
+        profileName: "",
+        inventorName: "",
+        residence: "",
+        correspondenceAddress: "",
+        email: "",
+        phone: "",
+        entityStatus: "individual",
+      });
+      setShowNewProfileForm(true);
+    } else {
       const profile = profiles.find(p => p.id === selectedProfileId);
       if (profile) {
         form.reset({
@@ -82,39 +95,36 @@ export function InventorProfileModal({ open, onOpenChange, onComplete, forceNewP
         });
         setShowNewProfileForm(false);
       }
-    } else if (selectedProfileId === "new") {
-      form.reset({
-        profileName: "",
-        inventorName: "",
-        residence: "",
-        correspondenceAddress: "",
-        email: "",
-        phone: "",
-        entityStatus: "individual",
-      });
-      setShowNewProfileForm(true);
     }
-  }, [selectedProfileId, profiles]); // Removed 'form' to prevent infinite loops
+  }, [selectedProfileId, isLoading]); // Only depend on selectedProfileId and loading state
 
   // Auto-select default profile on open and reset state on close
   useEffect(() => {
-    if (open && forceNewProfile) {
-      // When forced to create new profile, set to new
-      setSelectedProfileId("new");
-      setShowNewProfileForm(true);
-    } else if (open && profiles.length > 0 && !forceNewProfile) {
-      // Only auto-select default profile if no profile is currently selected
-      const defaultProfile = profiles.find(p => p.isDefault);
-      if (defaultProfile) {
-        setSelectedProfileId(prev => prev || defaultProfile.id);
-      }
-    } else if (!open) {
+    if (!open) {
       // Reset state when modal closes
       setSelectedProfileId(null);
       setShowNewProfileForm(forceNewProfile);
       form.reset();
+      return;
     }
-  }, [open, profiles, forceNewProfile]); // Removed 'selectedProfileId' and 'form' to prevent infinite loops
+    
+    // Only run selection logic when modal opens and profiles are loaded
+    if (isLoading) return;
+    
+    if (forceNewProfile) {
+      // When forced to create new profile, set to new
+      if (selectedProfileId !== "new") {
+        setSelectedProfileId("new");
+        setShowNewProfileForm(true);
+      }
+    } else if (profiles.length > 0 && !selectedProfileId) {
+      // Auto-select default profile only once when modal opens
+      const defaultProfile = profiles.find(p => p.isDefault);
+      if (defaultProfile) {
+        setSelectedProfileId(defaultProfile.id);
+      }
+    }
+  }, [open, forceNewProfile, isLoading, profiles.length]); // Use profiles.length instead of profiles array
 
   const onSubmit = async (data: InsertInventorProfile) => {
     try {

@@ -1,0 +1,98 @@
+JOB POSTING TEMPLATE CONTENT:
+Create professional HTML template for job postings that includes:
+- Header with job title "[INDUSTRY] Patent Expert"
+- Company info: AI Venture Holdings LLC, PatentHunt.ai platform
+- Contract details: Remote, hourly contractor, $[MIN]-$[MAX]/hr + bonuses, 15-25 hrs/week
+- Key responsibilities section emphasizing patent review, prior art analysis, claim refinement, technical validation
+- Qualifications section with required (advanced degree, [YEARS] years experience, domain expertise) and preferred (patent experience, publications, USPTO knowledge)
+- Compensation details with performance bonuses
+- About section explaining this creates real USPTO patents, not typical AI rating work
+- Application process overview (submit resume, 30-min interview, optional paid assessment, onboarding)
+- FAQ section covering common questions
+- Professional styling with color scheme using blues (#2563eb) and grays, responsive design
+- Apply button that links to application form
+
+API ENDPOINTS TO BUILD:
+Public endpoints:
+- GET /api/jobs - list all open jobs with filters for industry and status, includes pagination, returns job summary data
+- GET /api/jobs/:id - get full job posting HTML and details for single job
+- POST /api/jobs/:id/apply - submit expert application, validate required fields, check for duplicate email+job combinations, store in database, send confirmation email, return success or error
+
+Admin endpoints (add simple authentication):
+- GET /api/admin/jobs - list all jobs with stats (application counts, status)
+- GET /api/admin/applications - list all applications with filters by status and job
+- PUT /api/admin/applications/:id - update application status (submitted, reviewing, accepted, rejected), send status notification email
+- POST /api/admin/jobs/manual - manually create job posting bypassing automation
+
+Internal automation endpoint:
+- POST /api/internal/process-patent - triggered when new patent submitted, runs full automation workflow, returns created job ID
+
+FRONTEND PAGES TO BUILD:
+Page 1 - Public Job Board at /experts/opportunities:
+- Grid/list view of all open job postings
+- Each job card shows: title, industry badge, pay range, posted date, applications count
+- Left sidebar with filters: industry dropdown (multi-select), pay range slider, keyword search
+- Clicking job card navigates to detail page
+- Mobile responsive with hamburger menu for filters
+- Modern clean design matching professional recruiting sites
+
+Page 2 - Job Detail & Application at /experts/job/:id:
+- Display full job posting HTML content
+- Prominent "Apply Now" section below job description
+- Application form with fields: full name, email, phone, LinkedIn URL, location, highest degree, years experience, current position, specializations (textarea), patent experience (textarea), why interested (textarea), resume upload
+- Client-side validation for required fields and email format
+- Submit button calls POST /api/jobs/:id/apply
+- Success message shown after submission with "Application received!" confirmation
+- Social share buttons for job posting
+
+Page 3 - Admin Dashboard at /admin:
+- Top stats cards: total jobs, open jobs, total applications, pending reviews
+- Jobs table with columns: Job ID, Title, Industry, Status, Applications, Posted Date, Actions
+- Actions dropdown per row: View Applications, Edit Job, Close Job, Delete
+- Clicking "View Applications" opens modal or new page showing all applicants for that job
+- Applications table with: Name, Email, Experience, Submitted Date, Status, Actions
+- Action buttons: Accept (turns green), Reject (turns red), Schedule Interview
+- Status change triggers immediate API call and updates UI
+- Search and filter controls for both tables
+
+INTEGRATION HOOK:
+If there's an existing patent submission form in the project:
+- Add call to POST /api/internal/process-patent after patent is saved
+- Pass patent data including title, summary, problem description, key features
+- Display success message to user: "Patent submitted! Expert review job automatically created."
+- Optionally show link to the generated job posting
+
+EMAIL NOTIFICATIONS:
+Set up email service (use SendGrid or similar) for:
+1. Application received confirmation to expert applicant
+2. New application alert to admin email
+3. Application status updates when admin accepts/rejects (include personalized message)
+Use simple HTML email templates with company branding
+
+TESTING DATA:
+Create seed script that generates sample test data:
+- 5 sample patent disclosures across different industries
+- 10 auto-generated job postings from those patents
+- 15 sample expert applications with mix of statuses
+This allows full workflow testing without real data
+
+BUILD REQUIREMENTS:
+- Use Node.js with Express for backend OR Python with FastAPI (your choice)
+- Use PostgreSQL for database (set up connection using DATABASE_URL environment variable)
+- Frontend can be React, Next.js, or vanilla HTML/JavaScript (your choice for best Replit compatibility)
+- Use Tailwind CSS for styling if possible
+- Make all pages mobile responsive
+- Include proper error handling and logging throughout
+- Use environment variables for sensitive data (email API keys, database credentials)
+- Create a README.md explaining how to run the system and test the workflow
+
+START BY:
+1. Setting up database schema and running migrations
+2. Seeding industries data
+3. Creating the core automation functions (classification, complexity, template population)
+4. Building API endpoints starting with public ones
+5. Creating frontend pages starting with job board list view
+6. Connecting everything together with the automation trigger
+7. Adding admin dashboard last
+
+Make this production-ready code that's clean, well-commented, and follows best practices. The system should work automatically once a patent is submitted - no manual intervention needed for job posting creation.

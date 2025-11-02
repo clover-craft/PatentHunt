@@ -1,0 +1,59 @@
+Build a complete dynamic Expert Job Board system for PatentHunt.ai that automatically generates and publishes expert recruitment listings when patent ideas are submitted.
+
+WHAT TO BUILD:
+An automated two-sided marketplace where:
+1. New patent submissions trigger automatic expert job posting creation
+2. System classifies patents by industry and complexity
+3. Job postings are customized using template with variable replacement
+4. Public job board displays all open positions
+5. Experts can apply through web forms
+6. Admin dashboard manages applications and postings
+
+DATABASE REQUIREMENTS:
+Create PostgreSQL database with these tables:
+- industries: stores 20 industries (AI, Aerospace, Biotech, etc.) with base pay ranges and keyword lists for classification
+- job_postings: stores generated job listings with status, pay rates, complexity scores, linked to patents
+- expert_applications: stores expert application submissions with all form data and status tracking
+- Include proper indexes, foreign keys, UUID primary keys where appropriate
+
+SEED THE DATABASE with 20 industries:
+Artificial Intelligence & Machine Learning (pay: $90-130/hr, keywords: neural networks, deep learning, LLM, computer vision)
+Aerospace Engineering (pay: $100-140/hr, keywords: aerodynamics, propulsion, avionics, spacecraft)
+Agricultural Technology (pay: $75-110/hr, keywords: precision agriculture, crop monitoring, irrigation)
+Automotive & Transportation (pay: $85-125/hr, keywords: autonomous vehicles, electric vehicles, ADAS)
+Biotechnology & Pharmaceuticals (pay: $95-135/hr, keywords: drug discovery, CRISPR, gene therapy, FDA)
+Chemical Engineering (pay: $80-115/hr, keywords: process engineering, catalysis, polymer chemistry)
+Computer Science & Software (pay: $85-120/hr, keywords: software architecture, algorithms, cloud computing)
+Electrical Engineering (pay: $85-120/hr, keywords: circuit design, power electronics, embedded systems)
+Environmental Technology (pay: $75-110/hr, keywords: waste management, water treatment, carbon capture)
+Financial Technology (pay: $90-130/hr, keywords: blockchain, cryptocurrency, payment processing)
+Food Science & Technology (pay: $70-105/hr, keywords: food processing, food safety, preservation)
+Healthcare & Medical Devices (pay: $95-140/hr, keywords: medical devices, diagnostics, FDA 510k)
+Industrial Manufacturing (pay: $75-110/hr, keywords: automation, CNC machining, 3D printing)
+Materials Science (pay: $85-120/hr, keywords: nanomaterials, composites, polymers, coatings)
+Mechanical Engineering (pay: $80-115/hr, keywords: mechanical design, CAD, FEA, thermodynamics)
+Nanotechnology (pay: $90-130/hr, keywords: nanoparticles, nanofabrication, quantum dots)
+Renewable Energy (pay: $85-120/hr, keywords: solar power, wind energy, batteries, energy storage)
+Robotics & Automation (pay: $90-125/hr, keywords: robot kinematics, motion planning, ROS, SLAM)
+Sports Technology (pay: $70-105/hr, keywords: wearable sensors, biomechanics, athletic performance)
+Telecommunications (pay: $85-120/hr, keywords: 5G, network architecture, wireless protocols)
+
+CORE AUTOMATION LOGIC:
+Create function that processes new patent submissions and:
+1. Extracts keywords from patent title, summary, and problem description
+2. Scores against all 20 industries by keyword matching to find best fit
+3. Returns matched industry with confidence score (0-1 range)
+4. If confidence below 0.7, flag as requiring manual review
+
+Create complexity assessment function that:
+1. Analyzes patent text length, technical terminology density, prior art count, feature count
+2. Returns complexity score 1-10, minimum years experience needed (3-7 years), and pay multiplier (1.0-1.5x)
+
+Create job posting generation function that:
+1. Takes patent disclosure data as input
+2. Calls classification and complexity functions
+3. Calculates adjusted pay rates (base rate × complexity multiplier)
+4. Generates unique job ID like "AIVH-AI-2025-11-001"
+5. Populates HTML template by replacing variables: [INDUSTRY], [MIN], [MAX], [YEARS], [JOB_ID], [POST_DATE]
+6. Saves to job_postings table with status 'open' if confident, 'draft' if needs review
+7. Sets expiration date 30 days from posting
