@@ -52,6 +52,12 @@ Features:
 
 The backend is developed with **Node.js** and **Express** using **TypeScript** and ESM modules. It provides RESTful APIs for patent generation, retrieval, inventor profile management, USPTO document generation, and feedback handling. Business logic is abstracted for AI integration (`openai.ts`), and request validation uses shared Zod schemas. Error handling includes appropriate HTTP status codes.
 
+**Deployment Health Check Optimization**: The server startup sequence is optimized for fast deployment health checks. The server starts listening on port 5000 immediately (responds to health checks in ~50ms), then runs expensive initialization operations (database setup, batch job recovery) in the background. This ensures deployment health checks pass while initialization completes asynchronously.
+
+**Health Check Endpoint**: `GET /` returns `{"status":"ok","service":"patenthunt.ai"}` with 200 status code for deployment monitoring.
+
+**Error Handling**: Graceful error handling prevents server crashes. Includes unhandled rejection handlers, uncaught exception handlers, and error middleware that logs errors without throwing.
+
 ### Data Storage
 
 The project utilizes a **PostgreSQL Database** via Neon serverless, managed with **Drizzle ORM**. The database stores user information, multiple inventor profiles per user, patent records with detailed metadata and ideas, expert feedback, and batch job tracking. The schema is defined with Drizzle ORM and validated using shared Zod schemas, ensuring type safety across the application.

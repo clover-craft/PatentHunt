@@ -76,19 +76,10 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Initialize database (ensure default user exists)
-  await initializeDatabase();
-  
+  // Register routes first (lightweight operation)
   const server = await registerRoutes(app);
-  
-  // Resume any stuck batch jobs from server restarts
-  try {
-    log("Initializing batch job recovery system...");
-    await resumeStuckBatchJobs();
-  } catch (error) {
-    console.error("Error resuming stuck batch jobs:", error);
-  }
 
+  // Error handler middleware
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
@@ -98,6 +89,7 @@ app.use((req, res, next) => {
     console.error("Error:", err);
   });
 
+  // Setup Vite/static file serving (register all routes)
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
@@ -107,10 +99,8 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
+  // CRITICAL: Start listening BEFORE expensive operations
+  // This ensures health check endpoint responds immediately during deployment
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen({
     port,
@@ -118,6 +108,29 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Run expensive startup operations AFTER server is listening
+    // This allows health checks to pass while initialization happens in background
+    Promise.all([
+      // Initialize database (ensure default user exists)
+      initializeDatabase().then(() => {
+        log("Database initialization complete");
+      }),
+      
+      // Resume any stuck batch jobs from server restarts
+      (async () => {
+        try {
+          log("Initializing batch job recovery system...");
+          await resumeStuckBatchJobs();
+          log("Batch job recovery complete");
+        } catch (error) {
+          console.error("Error resuming stuck batch jobs:", error);
+        }
+      })()
+    ]).catch((error) => {
+      console.error("Error during background initialization:", error);
+      // Don't exit - server is already running
+    });
   });
 })().catch((error) => {
   // Catch any errors in the async initialization to prevent exit
