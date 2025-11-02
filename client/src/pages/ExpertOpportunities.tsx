@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocation } from "wouter";
-import { Briefcase, Clock, Users, DollarSign, X } from "lucide-react";
+import { Briefcase, Clock, Users, DollarSign, X, Eye } from "lucide-react";
 import { format } from "date-fns";
 import type { Industry } from "@shared/schema";
 
@@ -22,6 +22,7 @@ interface JobSummary {
   payMax: number;
   postedAt: Date;
   applicantCount: number;
+  viewCount: number;
   status: string;
 }
 
@@ -348,8 +349,8 @@ export default function ExpertOpportunities() {
                       </CardHeader>
 
                       <CardContent className="flex-1 space-y-3">
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          <DollarSign className="h-4 w-4 mr-2 flex-shrink-0" />
+                        <div className="flex items-center text-sm font-semibold text-foreground">
+                          <DollarSign className="h-4 w-4 mr-2 flex-shrink-0 text-green-600 dark:text-green-400" />
                           <span>{formatPayRange(job.payMin, job.payMax)}</span>
                         </div>
 
@@ -358,11 +359,17 @@ export default function ExpertOpportunities() {
                           <span>Posted {format(new Date(job.postedAt), "MMM d, yyyy")}</span>
                         </div>
 
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          <Users className="h-4 w-4 mr-2 flex-shrink-0" />
-                          <span>
-                            {job.applicantCount} {job.applicantCount === 1 ? 'applicant' : 'applicants'}
-                          </span>
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center text-muted-foreground">
+                            <Users className="h-4 w-4 mr-2 flex-shrink-0" />
+                            <span>
+                              {job.applicantCount} {job.applicantCount === 1 ? 'applicant' : 'applicants'}
+                            </span>
+                          </div>
+                          <div className="flex items-center text-muted-foreground">
+                            <Eye className="h-4 w-4 mr-1 flex-shrink-0" />
+                            <span>{job.viewCount || 0} views</span>
+                          </div>
                         </div>
                       </CardContent>
 
