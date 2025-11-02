@@ -959,6 +959,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
+      // Increment view count
+      await storage.incrementJobViewCount(req.params.id);
+
       res.json(job);
     } catch (error) {
       console.error("Error in GET /api/jobs/:id:", error);

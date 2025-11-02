@@ -76,6 +76,7 @@ export interface IStorage {
   }): Promise<JobPosting[]>;
   updateJobPostingStatus(id: string, status: "draft" | "open" | "closed" | "filled"): Promise<void>;
   incrementApplicantCount(jobPostingId: string): Promise<void>;
+  incrementJobViewCount(jobPostingId: string): Promise<void>;
   
   // Expert Applications
   createExpertApplication(data: Omit<InsertExpertApplication, "id" | "createdAt">): Promise<ExpertApplication>;
@@ -601,6 +602,25 @@ export class DatabaseStorage implements IStorage {
       }
     } catch (error) {
       console.error("Error incrementing applicant count:", error);
+      throw error;
+    }
+  }
+
+  async incrementJobViewCount(jobPostingId: string): Promise<void> {
+    try {
+      const [currentPosting] = await db
+        .select()
+        .from(jobPostings)
+        .where(eq(jobPostings.id, jobPostingId));
+      
+      if (currentPosting) {
+        await db
+          .update(jobPostings)
+          .set({ viewCount: currentPosting.viewCount + 1 })
+          .where(eq(jobPostings.id, jobPostingId));
+      }
+    } catch (error) {
+      console.error("Error incrementing view count:", error);
       throw error;
     }
   }
