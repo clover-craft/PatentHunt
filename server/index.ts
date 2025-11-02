@@ -40,6 +40,11 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Health check endpoint for deployment - must be first
+app.get("/", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "patenthunt.ai" });
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -89,7 +94,8 @@ app.use((req, res, next) => {
     const message = err.message || "Internal Server Error";
 
     res.status(status).json({ message });
-    throw err;
+    // Log error but don't throw - prevents server crash
+    console.error("Error:", err);
   });
 
   // importantly only setup vite in development and after
@@ -113,4 +119,19 @@ app.use((req, res, next) => {
   }, () => {
     log(`serving on port ${port}`);
   });
-})();
+})().catch((error) => {
+  // Catch any errors in the async initialization to prevent exit
+  console.error("Fatal error during server initialization:", error);
+  process.exit(1);
+});
+
+// Keep the process alive and handle errors gracefully
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  // Don't exit - keep server running
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught Exception:', error);
+  // Don't exit - keep server running
+});
