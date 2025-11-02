@@ -785,51 +785,55 @@ export default function Dashboard() {
               })()} 
               {industryGroups.map((group) => (
                 <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
-                  <AccordionTrigger className="px-3 sm:px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg sm:text-2xl font-bold">
-                          {group.industry}
-                        </h2>
-                        <Badge variant="secondary" className="text-xs">
-                          {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
-                        </Badge>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 ml-auto">
-                        {group.topIdea && (
-                          <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs">
-                            <Award className="h-3 w-3 mr-1" />
-                            Top: {group.topIdea.idea.title.slice(0, 20)}...
+                  <div className="relative">
+                    <AccordionTrigger className="px-3 sm:px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-lg sm:text-2xl font-bold">
+                            {group.industry}
+                          </h2>
+                          <Badge variant="secondary" className="text-xs">
+                            {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
                           </Badge>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDownloadIndustrySummary(group.industry);
-                          }}
-                          disabled={downloadingIndustrySummary === group.industry}
-                          data-testid={`button-download-summary-${group.industry}`}
-                          className="text-xs sm:text-sm"
-                        >
-                          {downloadingIndustrySummary === group.industry ? (
-                            <>
-                              <Loader2 className="h-4 w-4 mr-1 sm:mr-2 animate-spin" />
-                              <span className="hidden sm:inline">Generating...</span>
-                              <span className="sm:hidden">Gen...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Download className="h-4 w-4 mr-1 sm:mr-2" />
-                              <span className="hidden sm:inline">Download Portfolio Summary</span>
-                              <span className="sm:hidden">PDF</span>
-                            </>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 ml-auto pr-28 sm:pr-32">
+                          {group.topIdea && (
+                            <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs">
+                              <Award className="h-3 w-3 mr-1" />
+                              Top: {group.topIdea.idea.title.slice(0, 20)}...
+                            </Badge>
                           )}
-                        </Button>
+                        </div>
                       </div>
+                    </AccordionTrigger>
+                    <div className="absolute right-3 sm:right-6 top-4 z-10">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownloadIndustrySummary(group.industry);
+                        }}
+                        disabled={downloadingIndustrySummary === group.industry}
+                        data-testid={`button-download-summary-${group.industry}`}
+                        className="text-xs sm:text-sm"
+                      >
+                        {downloadingIndustrySummary === group.industry ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-1 sm:mr-2 animate-spin" />
+                            <span className="hidden sm:inline">Generating...</span>
+                            <span className="sm:hidden">Gen...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Download className="h-4 w-4 mr-1 sm:mr-2" />
+                            <span className="hidden sm:inline">Download Portfolio Summary</span>
+                            <span className="sm:hidden">PDF</span>
+                          </>
+                        )}
+                      </Button>
                     </div>
-                  </AccordionTrigger>
+                  </div>
                   
                   <AccordionContent className="px-6 pb-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
