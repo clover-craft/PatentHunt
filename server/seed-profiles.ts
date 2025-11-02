@@ -30,13 +30,13 @@ const testProfiles: InsertInventorProfile[] = [
     entityStatus: "micro"
   },
   {
-    profileName: "Sarah Johnson (Large Entity - MegaCorp)",
+    profileName: "Sarah Johnson (Small Entity - MegaCorp)",
     inventorName: "Sarah Johnson",
     residence: "3456 Corporate Plaza, New York, NY 10001",
     correspondenceAddress: "MegaCorp Legal Department, 3456 Corporate Plaza, Floor 42, New York, NY 10001",
     email: "sjohnson@megacorp.com",
     phone: "(212) 555-0400",
-    entityStatus: "large"
+    entityStatus: "small"
   },
   {
     profileName: "Test Inventor (For Testing)",

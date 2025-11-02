@@ -126,9 +126,6 @@ export async function resumeStuckBatchJobs() {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware
   app.use(getSession());
-  
-  // Seed test profiles on startup if none exist
-  seedProfiles().catch(err => console.error("Failed to seed profiles:", err));
 
   // Auth routes
   app.post("/api/auth/signup", async (req, res) => {

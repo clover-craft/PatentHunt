@@ -5,6 +5,7 @@ import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { hashPassword } from "./auth";
+import { seedProfiles } from "./seed-profiles";
 
 async function initializeDatabase() {
   try {
@@ -123,6 +124,11 @@ app.use((req, res, next) => {
     Promise.all([
       initializeDatabase().then(() => {
         log("Database initialization complete");
+      }),
+      seedProfiles().then(() => {
+        log("Profile seeding complete");
+      }).catch((error) => {
+        console.error("Error seeding profiles:", error);
       }),
       (async () => {
         try {
