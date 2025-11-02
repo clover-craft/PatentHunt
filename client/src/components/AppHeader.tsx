@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Lightbulb, LayoutDashboard, LogOut, Search as SearchIcon, MessageSquare } from "lucide-react";
+import { Lightbulb, LayoutDashboard, LogOut, Search as SearchIcon, MessageSquare, Briefcase } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -42,6 +42,8 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
   const isHomePage = location === "/";
   const isDashboardPage = location === "/dashboard";
   const isFeedbackAdminPage = location === "/admin/feedback";
+  const isExpertJobsPage = location.startsWith("/experts/");
+  const isAdminJobsPage = location === "/admin/jobs";
 
   return (
     <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
@@ -82,16 +84,32 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
               </span>
             )}
             {isHomePage && (
-              <Link href="/dashboard" className="group hover:underline">
-                <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-view-dashboard">
-                  <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  <span className="hidden sm:inline">View Dashboard</span>
-                  <span className="sm:hidden">Dashboard</span>
-                </Button>
-              </Link>
+              <>
+                <Link href="/dashboard" className="group hover:underline">
+                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-view-dashboard">
+                    <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <span className="hidden sm:inline">View Dashboard</span>
+                    <span className="sm:hidden">Dashboard</span>
+                  </Button>
+                </Link>
+                <Link href="/experts/opportunities" className="group hover:underline">
+                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-expert-jobs">
+                    <Briefcase className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <span className="hidden sm:inline">Expert Jobs</span>
+                    <span className="sm:hidden">Jobs</span>
+                  </Button>
+                </Link>
+              </>
             )}
             {isDashboardPage && (
               <>
+                <Link href="/experts/opportunities" className="group hover:underline">
+                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-expert-jobs">
+                    <Briefcase className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <span className="hidden sm:inline">Expert Jobs</span>
+                    <span className="sm:hidden">Jobs</span>
+                  </Button>
+                </Link>
                 <Link href="/admin/feedback" className="group hover:underline">
                   <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-feedback-admin">
                     <MessageSquare className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -108,7 +126,7 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
                 </Link>
               </>
             )}
-            {isFeedbackAdminPage && (
+            {(isFeedbackAdminPage || isAdminJobsPage) && (
               <Link href="/dashboard" className="group hover:underline">
                 <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-back-dashboard">
                   <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -116,6 +134,24 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
                   <span className="sm:hidden">Back</span>
                 </Button>
               </Link>
+            )}
+            {isExpertJobsPage && (
+              <>
+                <Link href="/dashboard" className="group hover:underline">
+                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-back-dashboard">
+                    <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <span className="hidden sm:inline">Dashboard</span>
+                    <span className="sm:hidden">Dashboard</span>
+                  </Button>
+                </Link>
+                <Link href="/admin/jobs" className="group hover:underline">
+                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-admin-jobs">
+                    <MessageSquare className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <span className="hidden sm:inline">Admin Jobs</span>
+                    <span className="sm:hidden">Admin</span>
+                  </Button>
+                </Link>
+              </>
             )}
             <Button
               variant="outline"
