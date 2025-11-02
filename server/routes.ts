@@ -932,6 +932,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         payMax: job.payMax,
         postedAt: job.postedAt,
         applicantCount: job.applicantCount,
+        viewCount: job.viewCount,
         status: job.status,
       }));
 
