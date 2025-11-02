@@ -174,9 +174,13 @@ export async function seedIndustries(): Promise<number> {
   try {
     log("Starting industries seed...");
     
-    // Clear existing industries data
-    await db.delete(industries);
-    log("Cleared existing industries data");
+    // Check if industries already exist
+    const existingIndustries = await db.select().from(industries);
+    
+    if (existingIndustries.length > 0) {
+      log(`Industries already seeded (${existingIndustries.length} industries exist), skipping seed`);
+      return existingIndustries.length;
+    }
     
     // Insert all industries
     await db.insert(industries).values(industriesData);

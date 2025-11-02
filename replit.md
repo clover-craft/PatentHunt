@@ -122,3 +122,69 @@ The Dashboard now features a "Top 10 Ideas - All Industries" section that displa
 - **10% Market Value** - Size of the market opportunity
 
 The top 3 ideas receive special highlighting (#1 gold, #2 silver, #3 bronze badges).
+
+### Expert Job Board System
+
+**NEW: Automatic Expert Recruitment Marketplace** - A dynamic two-sided marketplace that automatically generates expert recruitment listings when patent ideas are submitted. This system connects patent submissions with subject matter experts for technical validation and refinement.
+
+**Key Features:**
+1. **Automatic Job Creation**: When a patent is generated, the system automatically:
+   - Classifies the patent to one of 20 industries using keyword matching (AI/ML, Aerospace, Biotech, etc.)
+   - Assesses complexity by analyzing solution depth, claims structure, novelty/defensibility scores, and prior art gaps
+   - Calculates adjusted pay rates ($70-150/hr base × 1.0-1.5x complexity multiplier)
+   - Generates professional HTML job posting with unique job ID (AIVH-{INDUSTRY}-YYYY-MM-NNN)
+   - Sets 30-day expiration and status (open if confidence ≥ 0.7, draft if lower)
+
+2. **Industry Classification**: Uses keyword scoring algorithm to match patents to 20 pre-seeded industries with base pay ranges and classification keywords. Returns confidence score (0-1) to flag low-confidence matches for manual review.
+
+3. **Complexity Assessment**: Analyzes patent features to determine:
+   - Complexity score (1-10 scale)
+   - Required years of experience (3-7 years)
+   - Pay multiplier (1.0x-1.5x based on technical depth)
+
+4. **Public Job Board** (`/experts/opportunities`):
+   - Responsive grid layout (1 column mobile, 2 tablet, 3 desktop)
+   - Filter by industry, status, and search by keywords
+   - Job cards display title, industry badge, pay range, posted date, applicant count
+   - Clean, professional UI matching site design
+
+5. **Job Detail & Application** (`/experts/job/:id`):
+   - Full job posting with rendered HTML content
+   - Comprehensive application form with 11 fields including name, email, credentials, experience, specializations
+   - Form validation using Zod schemas
+   - Prevents duplicate applications (same email + job combination)
+   - Email confirmation on successful submission (logged to console)
+   - Success state with thank you message
+
+6. **Admin Dashboard** (`/admin/jobs`):
+   - Requires authentication via existing session system
+   - Top stats cards: Total Jobs, Open Jobs, Total Applications, Pending Reviews
+   - Jobs management table with status control (Open/Close/Reopen)
+   - Applications review interface with Accept/Reject workflow
+   - Detailed application viewer with admin notes
+   - Email notifications on status changes (logged to console)
+   - Optimistic UI updates with cache invalidation
+
+**Database Schema:**
+- `industries` - 20 industries with pay ranges and classification keywords
+- `job_postings` - Auto-generated jobs linked to patents (18 fields including complexity, pay, expiration)
+- `expert_applications` - Application submissions with full expert details (17 fields)
+- Unique constraints prevent duplicate jobs (patentId) and applications (jobPostingId + email)
+- Comprehensive indexes on industryId, status, postedAt, createdAt for performance
+
+**API Endpoints:**
+- Public: `GET /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/apply`
+- Admin: `GET /api/admin/jobs`, `GET /api/admin/applications`, `PUT /api/admin/applications/:id`, `PUT /api/admin/jobs/:id`
+- Internal: `POST /api/internal/process-patent` (automation trigger)
+
+**Automation Workflow:**
+Patent Generation → Background Job Creation → Classification & Complexity Analysis → Job Posting Generation → Database Save → Email Notifications. The system includes idempotency checks to prevent duplicate jobs and graceful error handling to ensure patent generation is never blocked by job board issues.
+
+**Email Notifications:**
+Placeholder service logs emails instead of sending (ready for SendGrid/AWS SES integration):
+- Application confirmation to expert applicants
+- Status update notifications when admins accept/reject applications
+- Non-blocking design ensures failures don't disrupt application workflows
+
+**Test Data:**
+Seed script (`server/seedTestData.ts`) creates realistic test data: 3 sample patents, 3 auto-generated jobs, 12 expert applications with mixed statuses. Run manually with `tsx server/seedTestData.ts` for testing.
