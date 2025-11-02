@@ -39,6 +39,7 @@ export default function ExpertOpportunities() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState("open");
+  const [sortBy, setSortBy] = useState<"newest" | "trending" | "pay">("newest");
 
   // Fetch industries
   const { data: industries = [], isLoading: industriesLoading } = useQuery<Industry[]>({
@@ -76,11 +77,11 @@ export default function ExpertOpportunities() {
     return map;
   }, [industries]);
 
-  // Filter jobs by search query and multiple selected industries (client-side)
+  // Filter and sort jobs by search query, industries, and sort order (client-side)
   const filteredJobs = useMemo(() => {
     if (!jobsData?.jobs) return [];
     
-    let jobs = jobsData.jobs;
+    let jobs = [...jobsData.jobs];
 
     // Filter by selected industries (if multiple selected)
     if (selectedIndustries.length > 1) {
@@ -100,13 +101,23 @@ export default function ExpertOpportunities() {
       });
     }
 
+    // Sort jobs
+    if (sortBy === "newest") {
+      jobs.sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
+    } else if (sortBy === "trending") {
+      jobs.sort((a, b) => b.applicantCount - a.applicantCount);
+    } else if (sortBy === "pay") {
+      jobs.sort((a, b) => b.payMax - a.payMax);
+    }
+
     return jobs;
-  }, [jobsData, searchQuery, selectedIndustries, industryMap]);
+  }, [jobsData, searchQuery, selectedIndustries, industryMap, sortBy]);
 
   const handleClearFilters = () => {
     setSearchQuery("");
     setSelectedIndustries([]);
     setStatusFilter("open");
+    setSortBy("newest");
   };
 
   const handleApplyNow = (jobId: string) => {
@@ -228,15 +239,42 @@ export default function ExpertOpportunities() {
 
           {/* Main Content - Job Listings */}
           <main className="flex-1">
-            {/* Results Count */}
-            <div className="mb-6 flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
+            {/* Sort Buttons Row - Mercor Style */}
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              <Button
+                variant={sortBy === "trending" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSortBy("trending")}
+                data-testid="button-sort-trending"
+                className={sortBy === "trending" ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
+              >
+                Trending
+              </Button>
+              <Button
+                variant={sortBy === "newest" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSortBy("newest")}
+                data-testid="button-sort-newest"
+                className={sortBy === "newest" ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
+              >
+                Newest
+              </Button>
+              <Button
+                variant={sortBy === "pay" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSortBy("pay")}
+                data-testid="button-sort-pay"
+                className={sortBy === "pay" ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
+              >
+                Most Pay
+              </Button>
+              <div className="ml-auto text-sm text-muted-foreground">
                 {isLoading ? (
                   <Skeleton className="h-5 w-32" />
                 ) : (
-                  `${filteredJobs.length} ${filteredJobs.length === 1 ? 'opportunity' : 'opportunities'} found`
+                  `${filteredJobs.length} ${filteredJobs.length === 1 ? 'opportunity' : 'opportunities'}`
                 )}
-              </p>
+              </div>
             </div>
 
             {/* Loading State */}
