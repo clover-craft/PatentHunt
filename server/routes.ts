@@ -402,6 +402,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = "default-user";
       const saved = await storage.savePatent(savedPatent, userId);
 
+      // Trigger job board automation (non-blocking)
+      processPatentForJobBoard(saved.id, saved, storage).then(result => {
+        if (result.success) {
+          console.log(`[JobBoard] Job posting created for patent ${saved.id}: ${result.jobId}`);
+        } else {
+          console.log(`[JobBoard] Failed to create job posting for patent ${saved.id}: ${result.error}`);
+        }
+      }).catch(err => {
+        console.error(`[JobBoard] Error in job board automation for patent ${saved.id}:`, err);
+      });
+
       res.json({ ideas: saved.ideas, patentId: saved.id });
     } catch (error) {
       console.error("Error in /api/generate:", error);
