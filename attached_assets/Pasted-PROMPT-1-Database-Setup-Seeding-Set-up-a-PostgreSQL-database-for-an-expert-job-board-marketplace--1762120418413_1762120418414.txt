@@ -1,0 +1,39 @@
+PROMPT 1: Database Setup & Seeding
+Set up a PostgreSQL database for an expert job board marketplace similar to Mercor. Create these tables:
+
+1. industries table with: id, name, slug, base_pay_min, base_pay_max, expertise_keywords (text array)
+
+2. job_postings table with: id (UUID), patent_id (UUID), industry_id, job_id_display (unique string like "AIVH-AI-2025-001"), title, content_html, status (open/draft/filled/closed), min_rate, max_rate, estimated_hours, required_experience_years, complexity_score (1-10), posted_date, expiration_date, views count, applications_count
+
+3. expert_applications table with: id (UUID), job_posting_id (foreign key), full_name, email, phone, linkedin_url, location, highest_degree, years_experience, current_position, specializations, patent_experience, why_interested, resume_url, status (submitted/reviewing/interview/accepted/rejected), submitted_at, unique constraint on (email, job_posting_id)
+
+4. expert_profiles table with: id (UUID), email (unique), full_name, industries (integer array), verified (boolean), rating (decimal), completed_projects count, notification_preferences (JSONB), created_at
+
+5. referrals table with: id (UUID), referrer_expert_id, referral_code (unique 50 char), referee_application_id, status (pending/qualified/paid), bonus_amount (default 750.00), paid_at, created_at
+
+Add appropriate indexes on frequently queried fields (status, email, industry_id, posted_date).
+
+Then seed the industries table with these 20 industries with their pay ranges and keywords:
+- Artificial Intelligence & Machine Learning ($90-130/hr): neural networks, deep learning, LLM, computer vision, NLP
+- Aerospace Engineering ($100-140/hr): aerodynamics, propulsion, avionics, spacecraft, UAV
+- Agricultural Technology ($75-110/hr): precision agriculture, crop monitoring, irrigation, farm automation
+- Automotive & Transportation ($85-125/hr): autonomous vehicles, electric vehicles, ADAS, battery systems
+- Biotechnology & Pharmaceuticals ($95-135/hr): drug discovery, CRISPR, gene therapy, clinical trials, FDA
+- Chemical Engineering ($80-115/hr): process engineering, catalysis, polymer chemistry, synthesis
+- Computer Science & Software ($85-120/hr): software architecture, algorithms, distributed systems, cloud
+- Electrical Engineering ($85-120/hr): circuit design, power electronics, signal processing, embedded systems
+- Environmental Technology ($75-110/hr): waste management, water treatment, carbon capture, sustainability
+- Financial Technology ($90-130/hr): blockchain, cryptocurrency, payment processing, fraud detection
+- Food Science & Technology ($70-105/hr): food processing, food safety, preservation, packaging
+- Healthcare & Medical Devices ($95-140/hr): medical devices, diagnostics, FDA 510k, biomedical engineering
+- Industrial Manufacturing ($75-110/hr): automation, CNC machining, 3D printing, lean manufacturing
+- Materials Science ($85-120/hr): nanomaterials, composites, polymers, coating technology
+- Mechanical Engineering ($80-115/hr): mechanical design, CAD, FEA, thermodynamics, robotics
+- Nanotechnology ($90-130/hr): nanoparticles, nanofabrication, quantum dots, graphene
+- Renewable Energy ($85-120/hr): solar power, wind energy, batteries, energy storage
+- Robotics & Automation ($90-125/hr): robot kinematics, motion planning, ROS, SLAM, manipulation
+- Sports Technology ($70-105/hr): wearable sensors, biomechanics, athletic performance, motion capture
+- Telecommunications ($85-120/hr): 5G, network architecture, wireless protocols, fiber optics
+
+Create a database initialization script that sets up all tables and seeds the industries data.
+```
