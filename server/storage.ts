@@ -4,6 +4,9 @@ import {
   inventorProfiles,
   batchJobs,
   feedback,
+  industries,
+  jobPostings,
+  expertApplications,
   type User, 
   type InsertUser, 
   type SavedPatent, 
@@ -15,6 +18,11 @@ import {
   type InsertBatchJob,
   type Feedback,
   type InsertFeedback,
+  type Industry,
+  type JobPosting,
+  type ExpertApplication,
+  type InsertJobPosting,
+  type InsertExpertApplication,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -50,6 +58,36 @@ export interface IStorage {
   getAllFeedback(): Promise<Feedback[]>;
   getFeedbackByPatentIdea(patentId: string, ideaId: string): Promise<Feedback[]>;
   updateFeedbackStatus(id: string, reviewed: boolean): Promise<void>;
+  
+  // Industries
+  getIndustries(): Promise<Industry[]>;
+  getIndustryById(id: string): Promise<Industry | null>;
+  getIndustryBySlug(slug: string): Promise<Industry | null>;
+  
+  // Job Postings
+  createJobPosting(data: Omit<InsertJobPosting, "id" | "postedAt" | "applicantCount">): Promise<JobPosting>;
+  getJobPostingById(id: string): Promise<JobPosting | null>;
+  getJobPostingByPatentId(patentId: string): Promise<JobPosting | null>;
+  listJobPostings(filters: {
+    industryId?: string;
+    status?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<JobPosting[]>;
+  updateJobPostingStatus(id: string, status: "draft" | "open" | "closed" | "filled"): Promise<void>;
+  incrementApplicantCount(jobPostingId: string): Promise<void>;
+  
+  // Expert Applications
+  createExpertApplication(data: Omit<InsertExpertApplication, "id" | "createdAt">): Promise<ExpertApplication>;
+  getExpertApplicationById(id: string): Promise<ExpertApplication | null>;
+  getExpertApplicationByJobAndEmail(jobPostingId: string, email: string): Promise<ExpertApplication | null>;
+  listExpertApplications(filters: {
+    jobPostingId?: string;
+    status?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<ExpertApplication[]>;
+  updateExpertApplicationStatus(id: string, status: "submitted" | "reviewing" | "accepted" | "rejected", adminNotes?: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -406,6 +444,277 @@ export class DatabaseStorage implements IStorage {
         reviewedAt: reviewed ? new Date() : null,
       })
       .where(eq(feedback.id, id));
+  }
+
+  async getIndustries(): Promise<Industry[]> {
+    try {
+      const industryList = await db
+        .select()
+        .from(industries)
+        .orderBy(industries.name);
+      
+      return industryList;
+    } catch (error) {
+      console.error("Error fetching industries:", error);
+      throw error;
+    }
+  }
+
+  async getIndustryById(id: string): Promise<Industry | null> {
+    try {
+      const [industry] = await db
+        .select()
+        .from(industries)
+        .where(eq(industries.id, id));
+      
+      return industry || null;
+    } catch (error) {
+      console.error("Error fetching industry by ID:", error);
+      throw error;
+    }
+  }
+
+  async getIndustryBySlug(slug: string): Promise<Industry | null> {
+    try {
+      const [industry] = await db
+        .select()
+        .from(industries)
+        .where(eq(industries.slug, slug));
+      
+      return industry || null;
+    } catch (error) {
+      console.error("Error fetching industry by slug:", error);
+      throw error;
+    }
+  }
+
+  async createJobPosting(data: Omit<InsertJobPosting, "id" | "postedAt" | "applicantCount">): Promise<JobPosting> {
+    try {
+      const [created] = await db
+        .insert(jobPostings)
+        .values(data)
+        .returning();
+      
+      return created;
+    } catch (error) {
+      console.error("Error creating job posting:", error);
+      throw error;
+    }
+  }
+
+  async getJobPostingById(id: string): Promise<JobPosting | null> {
+    try {
+      const [jobPosting] = await db
+        .select()
+        .from(jobPostings)
+        .where(eq(jobPostings.id, id));
+      
+      return jobPosting || null;
+    } catch (error) {
+      console.error("Error fetching job posting by ID:", error);
+      throw error;
+    }
+  }
+
+  async getJobPostingByPatentId(patentId: string): Promise<JobPosting | null> {
+    try {
+      const [jobPosting] = await db
+        .select()
+        .from(jobPostings)
+        .where(eq(jobPostings.patentId, patentId));
+      
+      return jobPosting || null;
+    } catch (error) {
+      console.error("Error fetching job posting by patent ID:", error);
+      throw error;
+    }
+  }
+
+  async listJobPostings(filters: {
+    industryId?: string;
+    status?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<JobPosting[]> {
+    try {
+      let query = db.select().from(jobPostings);
+      
+      const conditions = [];
+      if (filters.industryId) {
+        conditions.push(eq(jobPostings.industryId, filters.industryId));
+      }
+      if (filters.status) {
+        conditions.push(eq(jobPostings.status, filters.status as any));
+      }
+      
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions)) as any;
+      }
+      
+      query = query.orderBy(desc(jobPostings.postedAt)) as any;
+      
+      if (filters.limit) {
+        query = query.limit(filters.limit) as any;
+      }
+      if (filters.offset) {
+        query = query.offset(filters.offset) as any;
+      }
+      
+      const results = await query;
+      return results;
+    } catch (error) {
+      console.error("Error listing job postings:", error);
+      throw error;
+    }
+  }
+
+  async updateJobPostingStatus(id: string, status: "draft" | "open" | "closed" | "filled"): Promise<void> {
+    try {
+      const updates: any = { status };
+      
+      if (status === "closed" || status === "filled") {
+        updates.closedAt = new Date();
+      }
+      
+      await db
+        .update(jobPostings)
+        .set(updates)
+        .where(eq(jobPostings.id, id));
+    } catch (error) {
+      console.error("Error updating job posting status:", error);
+      throw error;
+    }
+  }
+
+  async incrementApplicantCount(jobPostingId: string): Promise<void> {
+    try {
+      const [currentPosting] = await db
+        .select()
+        .from(jobPostings)
+        .where(eq(jobPostings.id, jobPostingId));
+      
+      if (currentPosting) {
+        await db
+          .update(jobPostings)
+          .set({ applicantCount: currentPosting.applicantCount + 1 })
+          .where(eq(jobPostings.id, jobPostingId));
+      }
+    } catch (error) {
+      console.error("Error incrementing applicant count:", error);
+      throw error;
+    }
+  }
+
+  async createExpertApplication(data: Omit<InsertExpertApplication, "id" | "createdAt">): Promise<ExpertApplication> {
+    try {
+      const [created] = await db
+        .insert(expertApplications)
+        .values(data)
+        .returning();
+      
+      await this.incrementApplicantCount(data.jobPostingId);
+      
+      return created;
+    } catch (error) {
+      console.error("Error creating expert application:", error);
+      throw error;
+    }
+  }
+
+  async getExpertApplicationById(id: string): Promise<ExpertApplication | null> {
+    try {
+      const [application] = await db
+        .select()
+        .from(expertApplications)
+        .where(eq(expertApplications.id, id));
+      
+      return application || null;
+    } catch (error) {
+      console.error("Error fetching expert application by ID:", error);
+      throw error;
+    }
+  }
+
+  async getExpertApplicationByJobAndEmail(jobPostingId: string, email: string): Promise<ExpertApplication | null> {
+    try {
+      const [application] = await db
+        .select()
+        .from(expertApplications)
+        .where(
+          and(
+            eq(expertApplications.jobPostingId, jobPostingId),
+            eq(expertApplications.email, email)
+          )
+        );
+      
+      return application || null;
+    } catch (error) {
+      console.error("Error checking for duplicate application:", error);
+      throw error;
+    }
+  }
+
+  async listExpertApplications(filters: {
+    jobPostingId?: string;
+    status?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<ExpertApplication[]> {
+    try {
+      let query = db.select().from(expertApplications);
+      
+      const conditions = [];
+      if (filters.jobPostingId) {
+        conditions.push(eq(expertApplications.jobPostingId, filters.jobPostingId));
+      }
+      if (filters.status) {
+        conditions.push(eq(expertApplications.status, filters.status as any));
+      }
+      
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions)) as any;
+      }
+      
+      query = query.orderBy(desc(expertApplications.createdAt)) as any;
+      
+      if (filters.limit) {
+        query = query.limit(filters.limit) as any;
+      }
+      if (filters.offset) {
+        query = query.offset(filters.offset) as any;
+      }
+      
+      const results = await query;
+      return results;
+    } catch (error) {
+      console.error("Error listing expert applications:", error);
+      throw error;
+    }
+  }
+
+  async updateExpertApplicationStatus(
+    id: string, 
+    status: "submitted" | "reviewing" | "accepted" | "rejected", 
+    adminNotes?: string
+  ): Promise<void> {
+    try {
+      const updates: any = { 
+        status,
+        reviewedAt: new Date()
+      };
+      
+      if (adminNotes !== undefined) {
+        updates.adminNotes = adminNotes;
+      }
+      
+      await db
+        .update(expertApplications)
+        .set(updates)
+        .where(eq(expertApplications.id, id));
+    } catch (error) {
+      console.error("Error updating expert application status:", error);
+      throw error;
+    }
   }
 }
 

@@ -9,6 +9,7 @@ import {
   updateInventorProfileSchema,
   insertBatchJobSchema,
   insertFeedbackSchema,
+  insertExpertApplicationSchema,
 } from "@shared/schema";
 import { generatePatentIdeas, searchPriorArt } from "./openai";
 import { randomUUID } from "crypto";
@@ -16,6 +17,7 @@ import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./aut
 import { z } from "zod";
 import type { BatchQuery } from "@shared/schema";
 import { seedProfiles } from "./seed-profiles";
+import { processPatentForJobBoard } from "./jobBoardAutomation";
 
 // Background batch job processing
 async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[], resuming: boolean = false) {
@@ -874,6 +876,223 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in /api/industry-summary/:industry:", error);
       res.status(500).json({ error: "Failed to generate industry summary" });
+    }
+  });
+
+  // ============================================================================
+  // EXPERT JOB BOARD API ENDPOINTS
+  // ============================================================================
+
+  // PUBLIC ENDPOINTS
+
+  // 1. GET /api/jobs - List all open jobs with filters
+  app.get("/api/jobs", async (req, res) => {
+    try {
+      const { industryId, status, limit, offset } = req.query;
+      
+      const filters = {
+        industryId: industryId as string | undefined,
+        status: status as string | undefined,
+        limit: limit ? parseInt(limit as string) : 20,
+        offset: offset ? parseInt(offset as string) : 0,
+      };
+
+      const jobs = await storage.listJobPostings(filters);
+      
+      // Return job summaries with pagination metadata
+      const jobSummaries = jobs.map(job => ({
+        id: job.id,
+        jobNumber: job.jobNumber,
+        title: job.title,
+        industryId: job.industryId,
+        payMin: job.payMin,
+        payMax: job.payMax,
+        postedAt: job.postedAt,
+        applicantCount: job.applicantCount,
+        status: job.status,
+      }));
+
+      res.json({
+        jobs: jobSummaries,
+        pagination: {
+          total: jobSummaries.length,
+          limit: filters.limit,
+          offset: filters.offset,
+        },
+      });
+    } catch (error) {
+      console.error("Error in GET /api/jobs:", error);
+      res.status(500).json({ error: "Failed to fetch jobs" });
+    }
+  });
+
+  // 2. GET /api/jobs/:id - Get full job posting details
+  app.get("/api/jobs/:id", async (req, res) => {
+    try {
+      const job = await storage.getJobPostingById(req.params.id);
+      
+      if (!job) {
+        res.status(404).json({ error: "Job posting not found" });
+        return;
+      }
+
+      res.json(job);
+    } catch (error) {
+      console.error("Error in GET /api/jobs/:id:", error);
+      res.status(500).json({ error: "Failed to fetch job posting" });
+    }
+  });
+
+  // 3. POST /api/jobs/:id/apply - Submit expert application
+  app.post("/api/jobs/:id/apply", async (req, res) => {
+    try {
+      const jobPostingId = req.params.id;
+
+      // Validate request body
+      const validatedData = insertExpertApplicationSchema.parse({
+        ...req.body,
+        jobPostingId,
+      });
+
+      // Check if job exists
+      const job = await storage.getJobPostingById(jobPostingId);
+      if (!job) {
+        res.status(404).json({ error: "Job posting not found" });
+        return;
+      }
+
+      // Check for duplicate application
+      const existingApplication = await storage.getExpertApplicationByJobAndEmail(
+        jobPostingId,
+        validatedData.email
+      );
+
+      if (existingApplication) {
+        res.status(400).json({ error: "You have already applied to this job" });
+        return;
+      }
+
+      // Create application
+      const application = await storage.createExpertApplication(validatedData);
+
+      // Increment job's applicant count
+      await storage.incrementApplicantCount(jobPostingId);
+
+      res.status(201).json({
+        success: true,
+        applicationId: application.id,
+        message: "Application submitted successfully",
+      });
+    } catch (error) {
+      console.error("Error in POST /api/jobs/:id/apply:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid application data", details: error.errors });
+      } else if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to submit application" });
+      }
+    }
+  });
+
+  // ADMIN ENDPOINTS (with authentication middleware)
+
+  // 4. GET /api/admin/jobs - List all jobs with stats
+  app.get("/api/admin/jobs", isAuthenticated, async (req, res) => {
+    try {
+      // Get all jobs with no filters
+      const jobs = await storage.listJobPostings({});
+
+      res.json(jobs);
+    } catch (error) {
+      console.error("Error in GET /api/admin/jobs:", error);
+      res.status(500).json({ error: "Failed to fetch jobs" });
+    }
+  });
+
+  // 5. GET /api/admin/applications - List all applications
+  app.get("/api/admin/applications", isAuthenticated, async (req, res) => {
+    try {
+      const { jobPostingId, status, limit, offset } = req.query;
+
+      const filters = {
+        jobPostingId: jobPostingId as string | undefined,
+        status: status as string | undefined,
+        limit: limit ? parseInt(limit as string) : undefined,
+        offset: offset ? parseInt(offset as string) : undefined,
+      };
+
+      const applications = await storage.listExpertApplications(filters);
+
+      res.json(applications);
+    } catch (error) {
+      console.error("Error in GET /api/admin/applications:", error);
+      res.status(500).json({ error: "Failed to fetch applications" });
+    }
+  });
+
+  // 6. PUT /api/admin/applications/:id - Update application status
+  app.put("/api/admin/applications/:id", isAuthenticated, async (req, res) => {
+    try {
+      const applicationId = req.params.id;
+      const { status, adminNotes } = req.body;
+
+      // Validate status enum
+      const validStatuses = ["submitted", "reviewing", "accepted", "rejected"];
+      if (status && !validStatuses.includes(status)) {
+        res.status(400).json({ 
+          error: `Invalid status. Must be one of: ${validStatuses.join(", ")}` 
+        });
+        return;
+      }
+
+      // Update application status
+      await storage.updateExpertApplicationStatus(
+        applicationId,
+        status,
+        adminNotes
+      );
+
+      res.json({ success: true, message: "Application updated successfully" });
+    } catch (error) {
+      console.error("Error in PUT /api/admin/applications/:id:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to update application" });
+      }
+    }
+  });
+
+  // INTERNAL ENDPOINT
+
+  // 7. POST /api/internal/process-patent - Trigger job creation automation
+  app.post("/api/internal/process-patent", async (req, res) => {
+    try {
+      const { patentId } = req.body;
+
+      if (!patentId) {
+        res.status(400).json({ error: "patentId is required" });
+        return;
+      }
+
+      // Validate patentId exists
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Call processPatentForJobBoard from jobBoardAutomation
+      const result = await processPatentForJobBoard(patentId, patent, storage);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/internal/process-patent:", error);
+      res.status(500).json({ 
+        success: false, 
+        error: error instanceof Error ? error.message : "Failed to process patent" 
+      });
     }
   });
 
