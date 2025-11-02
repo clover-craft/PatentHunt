@@ -42,25 +42,25 @@ export function ProfileWelcomeModal({ open, onOpenChange, profileCount }: Profil
             <DialogDescription className="pt-4 space-y-3">
               {profileCount === 0 ? (
                 <>
-                  <p>
+                  <div>
                     To generate USPTO provisional patent documents, you'll need to set up an inventor profile 
                     with your contact information.
-                  </p>
-                  <p className="text-sm">
+                  </div>
+                  <div className="text-sm">
                     You can create multiple profiles for different inventors or entities, making it easy to 
                     manage patents for various projects or clients.
-                  </p>
+                  </div>
                 </>
               ) : (
                 <>
-                  <p>
+                  <div>
                     You currently have {profileCount} inventor {profileCount === 1 ? 'profile' : 'profiles'}. 
                     Would you like to create another profile?
-                  </p>
-                  <p className="text-sm">
+                  </div>
+                  <div className="text-sm">
                     Having multiple profiles allows you to easily switch between different inventors or 
                     entity statuses when generating USPTO documents.
-                  </p>
+                  </div>
                 </>
               )}
             </DialogDescription>
