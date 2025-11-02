@@ -18,6 +18,7 @@ import { z } from "zod";
 import type { BatchQuery } from "@shared/schema";
 import { seedProfiles } from "./seed-profiles";
 import { processPatentForJobBoard } from "./jobBoardAutomation";
+import { sendEmail, createApplicationReceivedEmail, createApplicationStatusEmail } from "./emailService";
 
 // Background batch job processing
 async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[], resuming: boolean = false) {
@@ -896,6 +897,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // PUBLIC ENDPOINTS
 
+  // 0. GET /api/industries - List all industries
+  app.get("/api/industries", async (req, res) => {
+    try {
+      const industries = await storage.getIndustries();
+      res.json(industries);
+    } catch (error) {
+      console.error("Error in GET /api/industries:", error);
+      res.status(500).json({ error: "Failed to fetch industries" });
+    }
+  });
+
   // 1. GET /api/jobs - List all open jobs with filters
   app.get("/api/jobs", async (req, res) => {
     try {
@@ -989,6 +1001,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Increment job's applicant count
       await storage.incrementApplicantCount(jobPostingId);
 
+      // Send confirmation email
+      try {
+        const emailTemplate = createApplicationReceivedEmail(
+          application.fullName,
+          application.email,
+          job.title
+        );
+        await sendEmail(emailTemplate);
+      } catch (emailError) {
+        console.error("Failed to send confirmation email:", emailError);
+        // Don't fail the request if email fails - application was already created
+      }
+
       res.status(201).json({
         success: true,
         applicationId: application.id,
@@ -1064,6 +1089,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         adminNotes
       );
 
+      // Send status update email
+      if (status) {
+        try {
+          // Get application details for email
+          const application = await storage.getExpertApplicationById(applicationId);
+          if (application) {
+            const job = await storage.getJobPostingById(application.jobPostingId);
+            if (job) {
+              const emailTemplate = createApplicationStatusEmail(
+                application.fullName,
+                application.email,
+                job.title,
+                status,
+                adminNotes
+              );
+              await sendEmail(emailTemplate);
+            }
+          }
+        } catch (emailError) {
+          console.error("Failed to send status update email:", emailError);
+          // Don't fail the request if email fails - status was already updated
+        }
+      }
+
       res.json({ success: true, message: "Application updated successfully" });
     } catch (error) {
       console.error("Error in PUT /api/admin/applications/:id:", error);
@@ -1071,6 +1120,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(400).json({ error: error.message });
       } else {
         res.status(500).json({ error: "Failed to update application" });
+      }
+    }
+  });
+
+  // 7. PUT /api/admin/jobs/:id - Update job posting status
+  app.put("/api/admin/jobs/:id", isAuthenticated, async (req, res) => {
+    try {
+      const jobId = req.params.id;
+      const { status } = req.body;
+
+      // Validate status enum
+      const validStatuses = ["draft", "open", "closed", "filled"];
+      if (!status || !validStatuses.includes(status)) {
+        res.status(400).json({ 
+          error: `Invalid status. Must be one of: ${validStatuses.join(", ")}` 
+        });
+        return;
+      }
+
+      // Update job posting status
+      await storage.updateJobPostingStatus(jobId, status);
+
+      res.json({ success: true, message: "Job status updated successfully" });
+    } catch (error) {
+      console.error("Error in PUT /api/admin/jobs/:id:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to update job status" });
       }
     }
   });

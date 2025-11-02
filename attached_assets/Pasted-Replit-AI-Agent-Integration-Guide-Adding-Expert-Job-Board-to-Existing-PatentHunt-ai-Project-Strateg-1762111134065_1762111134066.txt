@@ -1,0 +1,989 @@
+Replit AI Agent Integration Guide
+Adding Expert Job Board to Existing PatentHunt.ai Project
+
+Strategic Approach: Modular Integration
+Since you already have a working USPTO patent generation system on Replit, we'll add the expert job board as a new module that integrates with your existing codebase rather than rebuilding everything.
+
+Step 1: Prepare Documentation for Replit AI Agent
+Replit AI Agent works best when you give it clear, structured instructions with context about your existing project. Here's how to feed it the specifications:
+
+FILE: PROJECT_CONTEXT.md
+Create this file in your Replit project root to give AI Agent full context:
+markdown# PatentHunt.ai Project Context
+
+## Current System Overview
+This is a USPTO patent document generation system that:
+- Uses GPT-4-Turbo to generate patent content
+- Uses jsPDF to create six separate USPTO-compliant documents
+- Bundles documents into downloadable ZIP files
+- Supports multiple inventor profiles with different entity statuses
+- Hosted on Replit with [describe your current tech stack]
+
+## Current File Structure
+[Paste your current directory structure here]
+
+## Current Tech Stack
+- Frontend: [HTML/React/etc]
+- Backend: [Node.js/Python/etc]
+- Database: [None/SQLite/PostgreSQL/etc]
+- APIs: GPT-4-Turbo, jsPDF
+- Hosting: Replit
+
+## What We're Adding
+A dynamic Expert Job Board system that:
+1. Auto-generates expert recruitment listings when new patent ideas are submitted
+2. Allows experts to apply for patent review work
+3. Provides admin dashboard for managing applications
+4. Automates expert matching and notifications
+
+## Integration Points
+- New patent submissions should trigger job posting creation
+- Job board should be accessible at /experts route
+- Admin dashboard should be at /admin route
+- Use existing authentication system (if any)
+- Share database with existing patent data
+
+FILE: IMPLEMENTATION_PLAN.md
+Break down the full specification into AI Agent-friendly tasks:
+markdown# Expert Job Board - Implementation Plan for Replit AI Agent
+
+## Phase 1: Database Setup (Do This First)
+
+### Task 1.1: Create Database Schema
+**Instruction for AI Agent:**
+"Set up PostgreSQL database with the following tables. Use the database schema from database_schema.sql. Create migration file that can be run to initialize all tables."
+
+**Files to reference:**
+- database_schema.sql (will provide below)
+
+**Output expected:**
+- migrations/001_create_expert_job_board.sql
+- Database connection configuration in project
+
+---
+
+### Task 1.2: Seed Industry Data
+**Instruction for AI Agent:**
+"Populate the industries table with 20 industries using the data from industry_seed_data.json. Create a seed script that can be run independently."
+
+**Files to reference:**
+- industry_seed_data.json (will provide below)
+
+**Output expected:**
+- seeds/industries.sql or seeds/industries.js
+- Script adds all industries with base pay ranges and keywords
+
+---
+
+### Task 1.3: Store Master Template
+**Instruction for AI Agent:**
+"Create a template_versions table record with the master job posting template. The template should be stored as markdown with variable placeholders like [INDUSTRY], [MIN], [MAX], etc."
+
+**Files to reference:**
+- template_master.md (will provide below)
+
+**Output expected:**
+- seeds/template_version.sql
+- Template stored in database and retrievable via API
+
+---
+
+## Phase 2: Core Automation Logic
+
+### Task 2.1: Industry Classification Function
+**Instruction for AI Agent:**
+"Create a function classifyIndustry() that takes a patent disclosure object and returns the best matching industry from the database. Use keyword matching algorithm described in the specification. Return industry object with confidence score."
+
+**Input:** 
+```javascript
+{
+  title: "AI-Powered Drone Navigation System",
+  summary: "Uses computer vision and machine learning...",
+  problemSolved: "Current drone systems cannot navigate autonomously..."
+}
+```
+
+**Output expected:**
+- utils/classifyIndustry.js
+- Function returns: { industry: {...}, confidence: 0.85 }
+- If confidence < 0.7, flag for manual review
+
+---
+
+### Task 2.2: Complexity Assessment Function
+**Instruction for AI Agent:**
+"Create assessComplexity() function that analyzes patent disclosure and returns complexity score (1-10), minimum years experience required, and pay multiplier. Use the algorithm described in the specification."
+
+**Output expected:**
+- utils/assessComplexity.js
+- Returns: { score: 7, minYears: 5, payMultiplier: 1.25 }
+
+---
+
+### Task 2.3: Template Population Function
+**Instruction for AI Agent:**
+"Create populateTemplate() function that takes the master template from database, replaces all [VARIABLE] placeholders with actual values from industry data and patent disclosure, and returns rendered HTML and markdown versions."
+
+**Variables to replace:**
+- [INDUSTRY] → industry name
+- [MIN] → calculated min pay rate
+- [MAX] → calculated max pay rate  
+- [X] → years experience required
+- [Job ID] → auto-generated unique ID
+
+**Output expected:**
+- utils/populateTemplate.js
+- Returns: { html: "...", markdown: "...", variables_used: {...} }
+
+---
+
+### Task 2.4: Job Posting Creation Workflow
+**Instruction for AI Agent:**
+"Create automated workflow processNewPatentIdea() that orchestrates the full job posting creation. It should:
+1. Call classifyIndustry()
+2. Call assessComplexity()  
+3. Calculate pay range
+4. Call populateTemplate()
+5. Create job_postings database record
+6. Return job posting ID
+
+This function will be called whenever a new patent is submitted."
+
+**Output expected:**
+- services/jobPostingAutomation.js
+- Main function: processNewPatentIdea(patentDisclosure)
+- Error handling for each step
+- Logging for debugging
+
+---
+
+## Phase 3: API Endpoints
+
+### Task 3.1: Public Job Board API
+**Instruction for AI Agent:**
+"Create REST API endpoints for the public job board:
+
+GET /api/jobs
+- Returns list of all open job postings
+- Supports filters: ?industry=ai-ml&status=open
+- Includes pagination
+- Returns: job title, industry, pay range, posted date, application count
+
+GET /api/jobs/:id  
+- Returns full job posting details
+- Includes rendered HTML content
+- Returns 404 if not found or status != 'open'
+
+GET /api/industries
+- Returns list of all available industries
+- Used for filter dropdown on job board"
+
+**Output expected:**
+- routes/jobs.js
+- Three endpoints with proper error handling
+- JSON responses following REST conventions
+
+---
+
+### Task 3.2: Application Submission API
+**Instruction for AI Agent:**
+"Create POST /api/jobs/:id/apply endpoint that:
+- Accepts form data from expert application
+- Validates all required fields
+- Checks for duplicate applications (same email + job_id)
+- Stores application in database with status='submitted'
+- Sends confirmation email to applicant
+- Notifies admin of new application
+- Returns: { success: true, applicationId: '...' } or error"
+
+**Form fields to accept:**
+- full_name, email, phone, linkedin_url, location
+- highest_degree, years_experience, current_position
+- specializations, patent_experience, why_interested
+- resume file upload (store in /uploads or S3)
+
+**Output expected:**
+- routes/applications.js  
+- POST endpoint with full validation
+- Email notification functions
+- File upload handling
+
+---
+
+### Task 3.3: Admin Dashboard API
+**Instruction for AI Agent:**
+"Create admin API endpoints (require authentication):
+
+GET /api/admin/jobs
+- Returns all job postings with full details
+- Includes application counts
+- Supports filters and sorting
+
+GET /api/admin/applications  
+- Returns all applications across all jobs
+- Supports filtering by status, date, job_id
+- Includes expert details
+
+PUT /api/admin/applications/:id
+- Updates application status
+- Accepts: { status: 'accepted' | 'rejected' | 'interview' }
+- Sends status update email to applicant
+
+POST /api/admin/jobs (optional - manual job creation)
+- Allows admin to manually create job posting
+- Bypasses automation, directly populates template"
+
+**Output expected:**
+- routes/admin.js
+- Authentication middleware
+- Four endpoints with proper authorization
+
+---
+
+## Phase 4: Frontend Pages
+
+### Task 4.1: Job Board List Page
+**Instruction for AI Agent:**
+"Create public job board page at /experts/opportunities that:
+- Fetches jobs from GET /api/jobs
+- Displays job cards with: title, industry badge, pay range, posted date
+- Has filter sidebar: industry dropdown, pay range slider
+- Has search box for keyword filtering
+- Each job card links to /experts/job/:id
+- Mobile responsive design"
+
+**Output expected:**
+- pages/experts/opportunities.html (or .jsx if React)
+- CSS styling (use Tailwind if available)
+- JavaScript for API calls and filtering
+
+---
+
+### Task 4.2: Job Detail & Application Page
+**Instruction for AI Agent:**
+"Create job detail page at /experts/job/:id that:
+- Fetches single job from GET /api/jobs/:id
+- Displays full job posting content (HTML from template)
+- Shows application form at bottom
+- Form submits to POST /api/jobs/:id/apply
+- Shows success message after submission
+- Has 'Share' button and referral link input"
+
+**Output expected:**
+- pages/experts/job-detail.html
+- Application form with all required fields
+- Client-side validation
+- Success/error message handling
+
+---
+
+### Task 4.3: Admin Dashboard
+**Instruction for AI Agent:**
+"Create admin dashboard at /admin that:
+- Shows summary stats: total jobs, open jobs, total applications, pending applications
+- Lists all job postings in table with columns: Title, Industry, Status, Applications, Posted Date, Actions
+- Actions: View Applications, Edit, Close Job
+- Clicking 'View Applications' shows list of applicants for that job
+- Each applicant row has: Name, Email, Experience, Status, Actions (Accept/Reject/Interview)
+- Status change buttons call PUT /api/admin/applications/:id"
+
+**Output expected:**
+- pages/admin/dashboard.html
+- Tables with sorting capability
+- Action buttons with confirmation modals
+- Real-time status updates
+
+---
+
+## Phase 5: Integration with Existing Patent Form
+
+### Task 5.1: Hook into Patent Submission
+**Instruction for AI Agent:**
+"Modify the existing patent submission form handler to trigger job posting creation. After a patent disclosure is successfully submitted and stored:
+
+1. Call processNewPatentIdea(patentDisclosure)  
+2. Store returned job_posting_id with the patent record
+3. Show confirmation to user: 'Patent submitted! Expert review job posted automatically.'
+4. Optionally show link to the created job posting
+
+Do not break existing patent generation workflow."
+
+**Output expected:**
+- Modified patent form handler
+- Link between patents table and job_postings table
+- User-facing confirmation message
+
+---
+
+### Task 5.2: Admin View of Linked Jobs
+**Instruction for AI Agent:**
+"In the existing patent management area (if it exists), add a column or section showing the linked job posting for each patent. Display:
+- Job posting status (open/filled/closed)
+- Number of applications received
+- Link to view applications for that patent's job
+
+This helps admin track which patents have expert review in progress."
+
+**Output expected:**
+- Modified admin patent list view
+- Quick navigation between patent and its job posting
+
+---
+
+## Phase 6: Email Notifications (Optional but Recommended)
+
+### Task 6.1: Email Templates
+**Instruction for AI Agent:**
+"Create email notification system using SendGrid/AWS SES (whichever is easier to integrate in Replit):
+
+Templates needed:
+1. Application Received (to applicant)
+2. New Application Alert (to admin)
+3. Application Status Update (to applicant - accepted/rejected/interview)
+4. New Job Match (to registered experts in matching industry)
+
+Use simple HTML email templates with company branding."
+
+**Output expected:**
+- utils/emailService.js
+- Four email template functions
+- Configuration for email service API keys
+
+---
+
+## Phase 7: Testing & Validation
+
+### Task 7.1: Create Test Data
+**Instruction for AI Agent:**
+"Create a seed script that generates test data:
+- 5 sample patent disclosures across different industries
+- 10 sample job postings (auto-generated from patents)
+- 20 sample expert applications with varying statuses
+- 3 sample admin users
+
+This allows testing the full workflow without real data."
+
+**Output expected:**
+- seeds/test_data.sql or seeds/test_data.js
+- Script can be run to populate development database
+
+---
+
+### Task 7.2: Validation Checklist
+**Instruction for AI Agent:**
+"Create automated tests or a manual validation checklist covering:
+1. Patent submission triggers job creation ✓
+2. Job appears on public job board ✓
+3. Expert can submit application ✓
+4. Admin receives notification ✓
+5. Admin can accept/reject application ✓
+6. Applicant receives status email ✓
+7. Industry classification works for all 20 industries ✓
+8. Template variables all populate correctly ✓
+9. No duplicate applications allowed ✓
+10. Database constraints prevent invalid data ✓"
+
+**Output expected:**
+- tests/integration.test.js OR checklist.md
+- Documentation of test results
+
+---
+
+## End of Implementation Plan
+
+**Total Estimated Tasks:** 21 discrete tasks
+**Recommended Approach:** Complete Phase 1 fully before moving to Phase 2
+**Each task should be given to Replit AI Agent one at a time with clear context**
+
+Step 2: Create Supporting Files for Replit
+Create these files in your project to provide complete context:
+
+FILE: database_schema.sql
+sql-- Expert Job Board Database Schema for PatentHunt.ai
+-- PostgreSQL compatible
+
+-- Table 1: Industries
+CREATE TABLE IF NOT EXISTS industries (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  slug VARCHAR(100) UNIQUE NOT NULL,
+  parent_category VARCHAR(100),
+  base_pay_min DECIMAL(10,2) NOT NULL,
+  base_pay_max DECIMAL(10,2) NOT NULL,
+  expertise_keywords TEXT[], -- Array of technical terms
+  template_customizations JSONB, -- Industry-specific modifications
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table 2: Template Versions
+CREATE TABLE IF NOT EXISTS template_versions (
+  id SERIAL PRIMARY KEY,
+  template_name VARCHAR(100) NOT NULL,
+  version INTEGER NOT NULL,
+  content_markdown TEXT NOT NULL,
+  content_html TEXT,
+  variable_schema JSONB, -- Defines all replaceable variables
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table 3: Job Postings
+CREATE TABLE IF NOT EXISTS job_postings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  patent_id UUID, -- Links to your existing patents table (if exists)
+  industry_id INTEGER REFERENCES industries(id),
+  job_id_display VARCHAR(100) UNIQUE NOT NULL, -- Human-readable ID like AIVH-AI-2025-001
+  title VARCHAR(200) NOT NULL,
+  content_html TEXT NOT NULL,
+  content_markdown TEXT NOT NULL,
+  status VARCHAR(20) DEFAULT 'open' CHECK (status IN ('draft','open','in_review','filled','closed')),
+  min_rate DECIMAL(10,2) NOT NULL,
+  max_rate DECIMAL(10,2) NOT NULL,
+  estimated_hours INTEGER,
+  required_experience_years INTEGER,
+  complexity_score INTEGER CHECK (complexity_score BETWEEN 1 AND 10),
+  posted_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  expiration_date TIMESTAMP,
+  views INTEGER DEFAULT 0,
+  applications_count INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table 4: Expert Profiles (for registered experts)
+CREATE TABLE IF NOT EXISTS expert_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID, -- Links to auth system if you have one
+  email VARCHAR(200) UNIQUE NOT NULL,
+  full_name VARCHAR(200) NOT NULL,
+  phone VARCHAR(50),
+  linkedin_url TEXT,
+  location VARCHAR(200),
+  industries INTEGER[] DEFAULT '{}', -- Array of industry IDs
+  expertise_keywords TEXT[] DEFAULT '{}',
+  highest_degree VARCHAR(200),
+  years_experience INTEGER,
+  min_hourly_rate DECIMAL(10,2),
+  max_hours_weekly INTEGER,
+  notification_preferences JSONB DEFAULT '{"job_alerts": true, "application_updates": true}',
+  resume_url TEXT,
+  portfolio_url TEXT,
+  verified BOOLEAN DEFAULT FALSE,
+  rating DECIMAL(3,2),
+  completed_projects INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table 5: Expert Applications
+CREATE TABLE IF NOT EXISTS expert_applications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_posting_id UUID REFERENCES job_postings(id) ON DELETE CASCADE,
+  expert_id UUID REFERENCES expert_profiles(id) ON DELETE SET NULL, -- If returning expert
+  full_name VARCHAR(200) NOT NULL,
+  email VARCHAR(200) NOT NULL,
+  phone VARCHAR(50),
+  linkedin_url TEXT,
+  location VARCHAR(200),
+  highest_degree VARCHAR(200),
+  years_experience INTEGER,
+  current_position VARCHAR(300),
+  specializations TEXT,
+  patent_experience TEXT,
+  prior_art_experience TEXT,
+  availability_date DATE,
+  preferred_hours_weekly INTEGER,
+  why_interested TEXT,
+  technical_advancement_response TEXT,
+  staying_current_response TEXT,
+  resume_url TEXT,
+  portfolio_url TEXT,
+  referral_code VARCHAR(50),
+  status VARCHAR(20) DEFAULT 'submitted' CHECK (status IN ('submitted','reviewing','interview','accepted','rejected','withdrawn')),
+  admin_notes TEXT,
+  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  reviewed_at TIMESTAMP,
+  UNIQUE(email, job_posting_id) -- Prevent duplicate applications
+);
+
+-- Table 6: Referrals
+CREATE TABLE IF NOT EXISTS referrals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  referrer_expert_id UUID REFERENCES expert_profiles(id),
+  referral_code VARCHAR(50) UNIQUE NOT NULL,
+  referee_application_id UUID REFERENCES expert_applications(id),
+  status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','qualified','paid','expired')),
+  bonus_amount DECIMAL(10,2) DEFAULT 750.00,
+  qualified_at TIMESTAMP,
+  paid_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table 7: Expert Assignments (tracks actual work)
+CREATE TABLE IF NOT EXISTS expert_assignments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_posting_id UUID REFERENCES job_postings(id),
+  expert_id UUID REFERENCES expert_profiles(id),
+  patent_id UUID, -- Links to patent being reviewed
+  status VARCHAR(20) DEFAULT 'assigned' CHECK (status IN ('assigned','in_progress','completed','cancelled')),
+  assigned_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  due_date TIMESTAMP,
+  completed_date TIMESTAMP,
+  hours_worked DECIMAL(5,2),
+  hourly_rate DECIMAL(10,2),
+  total_payment DECIMAL(10,2),
+  quality_rating DECIMAL(3,2), -- 1-5 stars from inventor
+  feedback_from_inventor TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table 8: Notifications Log (audit trail)
+CREATE TABLE IF NOT EXISTS notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  notification_type VARCHAR(50) NOT NULL,
+  recipient_email VARCHAR(200),
+  recipient_expert_id UUID REFERENCES expert_profiles(id),
+  job_posting_id UUID REFERENCES job_postings(id),
+  application_id UUID REFERENCES expert_applications(id),
+  subject VARCHAR(200),
+  status VARCHAR(20) DEFAULT 'sent' CHECK (status IN ('pending','sent','failed','bounced')),
+  sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  error_message TEXT
+);
+
+-- Indexes for performance
+CREATE INDEX idx_job_postings_status ON job_postings(status);
+CREATE INDEX idx_job_postings_industry ON job_postings(industry_id);
+CREATE INDEX idx_job_postings_posted_date ON job_postings(posted_date DESC);
+CREATE INDEX idx_applications_job ON expert_applications(job_posting_id);
+CREATE INDEX idx_applications_status ON expert_applications(status);
+CREATE INDEX idx_applications_email ON expert_applications(email);
+CREATE INDEX idx_expert_profiles_email ON expert_profiles(email);
+CREATE INDEX idx_expert_profiles_industries ON expert_profiles USING GIN(industries);
+
+-- Trigger to update updated_at timestamp
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+CREATE TRIGGER update_job_postings_updated_at BEFORE UPDATE ON job_postings
+FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_expert_profiles_updated_at BEFORE UPDATE ON expert_profiles
+FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+FILE: industry_seed_data.json
+json[
+  {
+    "name": "Artificial Intelligence & Machine Learning",
+    "slug": "ai-ml",
+    "parent_category": "Computer Science",
+    "base_pay_min": 90.00,
+    "base_pay_max": 130.00,
+    "expertise_keywords": ["neural networks", "deep learning", "transformer", "LLM", "computer vision", "NLP", "reinforcement learning", "pytorch", "tensorflow", "model training", "inference optimization"],
+    "template_customizations": {
+      "additional_qualifications": "Experience with production ML systems and model deployment",
+      "bonus_qualifications": "Published papers in top-tier AI conferences (NeurIPS, ICML, CVPR)"
+    }
+  },
+  {
+    "name": "Aerospace Engineering",
+    "slug": "aerospace",
+    "parent_category": "Engineering",
+    "base_pay_min": 100.00,
+    "base_pay_max": 140.00,
+    "expertise_keywords": ["aerodynamics", "propulsion", "avionics", "flight dynamics", "spacecraft", "UAV", "satellite", "orbital mechanics", "flight control systems", "composite materials"],
+    "template_customizations": {
+      "additional_qualifications": "Security clearance or clearance-eligible strongly preferred",
+      "bonus_qualifications": "Experience with FAA or international aviation authority certification processes"
+    }
+  },
+  {
+    "name": "Agricultural Technology",
+    "slug": "agtech",
+    "parent_category": "Agriculture",
+    "base_pay_min": 75.00,
+    "base_pay_max": 110.00,
+    "expertise_keywords": ["precision agriculture", "crop monitoring", "soil science", "irrigation systems", "farm automation", "agronomy", "hydroponics", "vertical farming", "agricultural robotics", "yield optimization"],
+    "template_customizations": {
+      "additional_qualifications": "Field experience with commercial farming operations preferred",
+      "bonus_qualifications": "Knowledge of USDA regulations and agricultural compliance"
+    }
+  },
+  {
+    "name": "Automotive & Transportation",
+    "slug": "automotive",
+    "parent_category": "Engineering",
+    "base_pay_min": 85.00,
+    "base_pay_max": 125.00,
+    "expertise_keywords": ["autonomous vehicles", "electric vehicles", "powertrain", "ADAS", "vehicle dynamics", "battery systems", "charging infrastructure", "automotive sensors", "V2X communication"],
+    "template_customizations": {
+      "additional_qualifications": "Experience with automotive safety standards (ISO 26262, FMVSS)",
+      "bonus_qualifications": "Background in OEM or Tier 1 supplier development"
+    }
+  },
+  {
+    "name": "Biotechnology & Pharmaceuticals",
+    "slug": "biotech-pharma",
+    "parent_category": "Life Sciences",
+    "base_pay_min": 95.00,
+    "base_pay_max": 135.00,
+    "expertise_keywords": ["drug discovery", "protein engineering", "CRISPR", "gene therapy", "clinical trials", "pharmacology", "bioprocessing", "monoclonal antibodies", "cell culture", "FDA approval"],
+    "template_customizations": {
+      "additional_qualifications": "Ph.D. in relevant biological science strongly preferred",
+      "bonus_qualifications": "Experience with FDA regulatory submissions (IND, NDA, BLA)"
+    }
+  },
+  {
+    "name": "Chemical Engineering",
+    "slug": "chemical-eng",
+    "parent_category": "Engineering",
+    "base_pay_min": 80.00,
+    "base_pay_max": 115.00,
+    "expertise_keywords": ["process engineering", "catalysis", "polymer chemistry", "reaction kinetics", "separation processes", "chemical synthesis", "process safety", "scale-up", "pilot plant"],
+    "template_customizations": {
+      "additional_qualifications": "Industrial process design experience preferred",
+      "bonus_qualifications": "Professional Engineer (PE) license in Chemical Engineering"
+    }
+  },
+  {
+    "name": "Computer Science & Software",
+    "slug": "computer-science",
+    "parent_category": "Computer Science",
+    "base_pay_min": 85.00,
+    "base_pay_max": 120.00,
+    "expertise_keywords": ["software architecture", "algorithms", "distributed systems", "cloud computing", "cybersecurity", "databases", "API design", "microservices", "devops", "scalability"],
+    "template_customizations": {
+      "additional_qualifications": "Extensive production system development experience required",
+      "bonus_qualifications": "Contributions to major open-source projects or published security research"
+    }
+  },
+  {
+    "name": "Electrical Engineering",
+    "slug": "electrical-eng",
+    "parent_category": "Engineering",
+    "base_pay_min": 85.00,
+    "base_pay_max": 120.00,
+    "expertise_keywords": ["circuit design", "power electronics", "signal processing", "embedded systems", "PCB design", "FPGA", "RF engineering", "analog circuits", "power systems", "control systems"],
+    "template_customizations": {
+      "additional_qualifications": "Experience with EMC/EMI compliance testing preferred",
+      "bonus_qualifications": "Professional Engineer (PE) license in Electrical Engineering"
+    }
+  },
+  {
+    "name": "Environmental Technology",
+    "slug": "enviro-tech",
+    "parent_category": "Environmental Science",
+    "base_pay_min": 75.00,
+    "base_pay_max": 110.00,
+    "expertise_keywords": ["waste management", "water treatment", "air quality", "carbon capture", "environmental monitoring", "remediation", "sustainability", "pollution control", "recycling technology"],
+    "template_customizations": {
+      "additional_qualifications": "Knowledge of EPA regulations and environmental compliance",
+      "bonus_qualifications": "Professional Engineer (PE) or Certified Environmental Professional (CEP)"
+    }
+  },
+  {
+    "name": "Financial Technology (FinTech)",
+    "slug": "fintech",
+    "parent_category": "Finance",
+    "base_pay_min": 90.00,
+    "base_pay_max": 130.00,
+    "expertise_keywords": ["blockchain", "cryptocurrency", "payment processing", "trading algorithms", "risk management", "fraud detection", "financial modeling", "compliance", "banking systems", "digital wallets"],
+    "template_customizations": {
+      "additional_qualifications": "Understanding of financial regulations (SEC, FINRA, PCI-DSS) required",
+      "bonus_qualifications": "CFA, FRM, or similar financial certification"
+    }
+  },
+  {
+    "name": "Food Science & Technology",
+    "slug": "food-tech",
+    "parent_category": "Food Science",
+    "base_pay_min": 70.00,
+    "base_pay_max": 105.00,
+    "expertise_keywords": ["food processing", "food safety", "preservation", "packaging", "nutrition", "flavor chemistry", "fermentation", "quality control", "shelf life", "HACCP"],
+    "template_customizations": {
+      "additional_qualifications": "Food safety certification (HACCP, SQF, or equivalent) preferred",
+      "bonus_qualifications": "Experience with FDA food facility compliance"
+    }
+  },
+  {
+    "name": "Healthcare & Medical Devices",
+    "slug": "medtech",
+    "parent_category": "Healthcare",
+    "base_pay_min": 95.00,
+    "base_pay_max": 140.00,
+    "expertise_keywords": ["medical devices", "diagnostics", "implantable devices", "surgical instruments", "biomedical engineering", "clinical validation", "FDA 510k", "ISO 13485", "biocompatibility"],
+    "template_customizations": {
+      "additional_qualifications": "M.D., Ph.D., or advanced clinical/engineering degree required",
+      "bonus_qualifications": "Direct experience with FDA regulatory submissions and clinical trials"
+    }
+  },
+  {
+    "name": "Industrial Manufacturing",
+    "slug": "manufacturing",
+    "parent_category": "Engineering",
+    "base_pay_min": 75.00,
+    "base_pay_max": 110.00,
+    "expertise_keywords": ["automation", "CNC machining", "additive manufacturing", "3D printing", "lean manufacturing", "six sigma", "quality control", "supply chain", "process optimization", "Industry 4.0"],
+    "template_customizations": {
+      "additional_qualifications": "Hands-on manufacturing floor experience required",
+      "bonus_qualifications": "Six Sigma Black Belt or Lean Manufacturing certification"
+    }
+  },
+  {
+    "name": "Materials Science",
+    "slug": "materials",
+    "parent_category": "Materials Science",
+    "base_pay_min": 85.00,
+    "base_pay_max": 120.00,
+    "expertise_keywords": ["nanomaterials", "composites", "polymers", "ceramics", "metallurgy", "thin films", "material characterization", "coating technology", "biomaterials", "smart materials"],
+    "template_customizations": {
+      "additional_qualifications": "Ph.D. in Materials Science or related field strongly preferred",
+      "bonus_qualifications": "Experience with material testing standards (ASTM, ISO)"
+    }
+  },
+  {
+    "name": "Mechanical Engineering",
+    "slug": "mechanical-eng",
+    "parent_category": "Engineering",
+    "base_pay_min": 80.00,
+    "base_pay_max": 115.00,
+    "expertise_keywords": ["mechanical design", "CAD", "FEA", "thermodynamics", "fluid mechanics", "HVAC", "robotics", "manufacturing processes", "product development", "stress analysis"],
+    "template_customizations": {
+      "additional_qualifications": "Proficiency with SolidWorks, ANSYS, or equivalent CAD/FEA tools",
+      "bonus_qualifications": "Professional Engineer (PE) license in Mechanical Engineering"
+    }
+  },
+  {
+    "name": "Nanotechnology",
+    "slug": "nanotech",
+    "parent_category": "Materials Science",
+    "base_pay_min": 90.00,
+    "base_pay_max": 130.00,
+    "expertise_keywords": ["nanoparticles", "nanofabrication", "quantum dots", "nanoelectronics", "nanomedicine", "self-assembly", "scanning probe microscopy", "nanocomposites", "graphene"],
+    "template_customizations": {
+      "additional_qualifications": "Ph.D. with nanoscale research experience required",
+      "bonus_qualifications": "Access to nanofabrication facilities or characterization equipment"
+    }
+  },
+  {
+    "name": "Renewable Energy",
+    "slug": "renewable-energy",
+    "parent_category": "Energy",
+    "base_pay_min": 85.00,
+    "base_pay_max": 120.00,
+    "expertise_keywords": ["solar power", "wind energy", "energy storage", "batteries", "grid integration", "power conversion", "photovoltaics", "fuel cells", "hydrogen", "energy management"],
+    "template_customizations": {
+      "additional_qualifications": "Experience with renewable energy project development or grid integration",
+      "bonus_qualifications": "Professional Engineer (PE) or NABCEP certification"
+    }
+  },
+  {
+    "name": "Robotics & Automation",
+    "slug": "robotics",
+    "parent_category": "Engineering",
+    "base_pay_min": 90.00,
+    "base_pay_max": 125.00,
+    "expertise_keywords": ["robot kinematics", "motion planning", "computer vision", "sensor fusion", "ROS", "SLAM", "manipulation", "mobile robots", "collaborative robots", "industrial automation"],
+    "template_customizations": {
+      "additional_qualifications": "Hands-on experience building and deploying robotic systems",
+      "bonus_qualifications": "Experience with safety standards for collaborative robots (ISO/TS 15066)"
+    }
+  },
+  {
+    "name": "Sports Technology & Equipment",
+    "slug": "sports-tech",
+    "parent_category": "Consumer Products",
+    "base_pay_min": 70.00,
+    "base_pay_max": 105.00,
+    "expertise_keywords": ["wearable sensors", "biomechanics", "athletic performance", "sports analytics", "equipment design", "motion capture", "training systems", "injury prevention", "smart textiles"],
+    "template_customizations": {
+      "additional_qualifications": "Background in sports science, kinesiology, or biomechanics",
+      "bonus_qualifications": "Experience working with professional athletes or sports teams"
+    }
+  },
+  {
+    "name": "Telecommunications",
+    "slug": "telecom",
+    "parent_category": "Telecommunications",
+    "base_pay_min": 85.00,
+    "base_pay_max": 120.00,
+    "expertise_keywords": ["5G", "network architecture", "wireless protocols", "fiber optics", "antenna design", "signal processing", "network security", "IoT connectivity", "edge computing", "SDN"],
+    "template_customizations": {
+      "additional_qualifications": "Experience with telecommunications standards (3GPP, IEEE 802.11)",
+      "bonus_qualifications": "Professional certifications (CCNP, CCIE, or equivalent)"
+    }
+  }
+]
+```
+
+---
+
+## **Step 3: How to Work with Replit AI Agent**
+
+### **Best Practices for AI Agent Instructions:**
+
+1. **One task at a time** - Don't paste the entire spec. Break it into the discrete tasks from IMPLEMENTATION_PLAN.md
+
+2. **Provide context files** - Always reference which files the AI should look at
+
+3. **Be specific about outputs** - Tell AI exactly what file names and structure you expect
+
+4. **Use this prompt template:**
+```
+I need you to complete Task [X.X] from IMPLEMENTATION_PLAN.md.
+
+**Context:**
+- Read PROJECT_CONTEXT.md for overall system understanding
+- Reference [specific file.sql/.json] for data structures
+- This integrates with existing [describe current system component]
+
+**Task Description:**
+[Paste the specific task from IMPLEMENTATION_PLAN.md]
+
+**Expected Output:**
+- File: [exact filename]
+- Function/API: [what it should export/expose]
+- Success criteria: [how to verify it works]
+
+**Additional Requirements:**
+- Use [your preferred framework/library]
+- Follow [your coding standards]
+- Include error handling and logging
+
+Please create the complete, production-ready code for this task.
+```
+
+---
+
+### **Example First Prompt to Replit AI:**
+```
+I need you to complete Task 1.1: Create Database Schema from IMPLEMENTATION_PLAN.md.
+
+**Context:**
+- Read PROJECT_CONTEXT.md for overall system understanding
+- Reference database_schema.sql for complete schema
+- This is a new addition to an existing USPTO patent generation system
+
+**Task Description:**
+Set up PostgreSQL database with tables for the expert job board system. Use the schema from database_schema.sql. Create migration file that can be run to initialize all tables.
+
+**Expected Output:**
+- File: migrations/001_create_expert_job_board.sql
+- Must be idempotent (safe to run multiple times)
+- Includes all 8 tables: industries, template_versions, job_postings, expert_profiles, expert_applications, referrals, expert_assignments, notifications
+
+**Additional Requirements:**
+- Use PostgreSQL-specific features (arrays, JSONB, UUID)
+- Include indexes for performance
+- Add comments explaining each table's purpose
+- Create triggers for auto-updating timestamps
+
+Please create the complete migration file.
+
+Step 4: Recommended Task Sequence
+Complete tasks in this exact order to avoid dependencies breaking:
+Week 1: Foundation
+
+Task 1.1 - Database schema ✓
+Task 1.2 - Seed industries ✓
+Task 1.3 - Store master template ✓
+Task 2.1 - Industry classification function ✓
+Task 2.2 - Complexity assessment function ✓
+
+Validation: Run test queries to confirm data is seeded correctly
+
+Week 2: Automation Core
+
+Task 2.3 - Template population function ✓
+Task 2.4 - Job posting workflow orchestration ✓
+Task 3.1 - Public job board API (GET endpoints) ✓
+
+Validation: Manually trigger job creation and verify it appears in database
+
+Week 3: Applications & Admin
+
+Task 3.2 - Application submission API ✓
+Task 3.3 - Admin dashboard API ✓
+Task 6.1 - Email notification system ✓
+
+Validation: Submit test application and verify emails are sent
+
+Week 4: Frontend
+
+Task 4.1 - Job board list page ✓
+Task 4.2 - Job detail & application page ✓
+Task 4.3 - Admin dashboard page ✓
+
+Validation: Complete full user flow from browsing jobs to submitting application
+
+Week 5: Integration & Polish
+
+Task 5.1 - Hook into existing patent form ✓
+Task 5.2 - Admin view of linked jobs ✓
+Task 7.1 - Create test data ✓
+Task 7.2 - Validation checklist ✓
+
+Validation: Submit real patent and verify end-to-end workflow
+
+Step 5: Testing Strategy in Replit
+After each task completion, verify with these quick tests:
+Database Tasks:
+sql-- Verify table exists
+SELECT * FROM industries LIMIT 5;
+
+-- Check row counts
+SELECT 
+  'industries' as table_name, COUNT(*) as rows FROM industries
+UNION ALL
+SELECT 'job_postings', COUNT(*) FROM job_postings;
+API Tasks:
+bash# Test GET endpoint
+curl http://localhost:3000/api/jobs
+
+# Test POST endpoint
+curl -X POST http://localhost:3000/api/jobs/123/apply \
+  -H "Content-Type: application/json" \
+  -d '{"full_name":"Test Expert","email":"test@example.com",...}'
+Frontend Tasks:
+
+Open page in Replit webview
+Check browser console for errors
+Verify API calls succeed (Network tab)
+Test responsive design (mobile view)
+
+
+Step 6: Deployment Checklist
+Before going live with expert job board:
+✅ Pre-Launch:
+
+ All database tables created and indexed
+ 20 industries seeded with accurate pay ranges
+ Master template stored and tested
+ Automation workflow tested with 10+ sample patents
+ Email notifications working (test with your own email)
+ Admin dashboard accessible and functional
+ Public job board loads in <2 seconds
+ Mobile responsive design verified
+ SSL certificate active (HTTPS)
+
+✅ Soft Launch:
+
+ Post 3-5 real jobs manually to test
+ Recruit 10 beta expert testers
+ Monitor applications for 1 week
+ Fix any bugs reported by beta users
+ Verify payment processing works (if implemented)
+
+✅ Full Launch:
+
+ Enable automation for all new patent submissions
+ Announce expert job board to existing inventor base
+ Set up monitoring/alerting for errors
+ Document admin procedures for managing applications
+
+

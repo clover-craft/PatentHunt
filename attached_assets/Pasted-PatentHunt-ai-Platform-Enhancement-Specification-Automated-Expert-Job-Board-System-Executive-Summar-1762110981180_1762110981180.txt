@@ -1,0 +1,886 @@
+PatentHunt.ai Platform Enhancement Specification
+Automated Expert Job Board System
+
+Executive Summary
+Transform PatentHunt.ai from a patent generation tool into a two-sided marketplace that automatically matches invention disclosures with qualified domain experts. When new patent ideas enter the system, the platform dynamically generates and posts expert recruitment listings, creating a self-sustaining pipeline of quality patent development.
+Business Impact:
+
+Automated expert sourcing eliminates manual recruitment bottleneck
+Quality control through expert validation before USPTO filing
+Scalable patent production across all industries
+Revenue model: Platform fee on expert compensation OR subscription tiers
+
+
+System Architecture Overview
+Patent Idea Intake → Industry Classification → Template Population → 
+Job Board Publication → Expert Applications → Assignment Matching → 
+Patent Review Workflow → USPTO Filing
+
+Core Components to Build
+1. Expert Job Board Module
+Frontend Components:
+
+Public job board page (/experts/opportunities)
+Individual job listing pages (/experts/job/[ID])
+Expert application portal
+Expert dashboard (for accepted contractors)
+Admin dashboard for job management
+
+Key Features:
+
+Filterable by industry, compensation range, commitment level
+Search functionality
+Save/bookmark opportunities (for logged-in experts)
+Application tracking
+Referral link generation per expert
+Status indicators (Open, In Review, Filled, Closed)
+
+
+2. Automated Job Posting Engine
+Trigger Events:
+
+New invention disclosure submitted via existing patent form
+Admin manually creates job posting from dashboard
+Scheduled batch processing (e.g., daily aggregation of similar patents)
+
+Automation Workflow:
+javascript// Pseudo-code workflow
+function processNewPatentIdea(patentDisclosure) {
+  
+  // STEP 1: Extract & classify
+  const industry = classifyIndustry(patentDisclosure);
+  const complexity = assessComplexity(patentDisclosure);
+  const urgency = determineTimeline(patentDisclosure);
+  
+  // STEP 2: Calculate compensation
+  const payRate = calculatePayRange(industry, complexity);
+  const estimatedHours = estimateReviewHours(complexity);
+  
+  // STEP 3: Populate template
+  const jobPosting = populateTemplate({
+    masterTemplate: EXPERT_JOB_TEMPLATE,
+    industry: industry,
+    minRate: payRate.min,
+    maxRate: payRate.max,
+    experienceYears: complexity.minYears,
+    customBullets: generateIndustrySpecifics(industry),
+    patentID: patentDisclosure.id
+  });
+  
+  // STEP 4: Create database record
+  const jobListing = createJobListing({
+    title: `${industry} Patent Expert`,
+    content: jobPosting,
+    status: 'open',
+    linkedPatentID: patentDisclosure.id,
+    postedDate: Date.now(),
+    expirationDate: Date.now() + (30 * 24 * 60 * 60 * 1000) // 30 days
+  });
+  
+  // STEP 5: Publish & notify
+  publishToJobBoard(jobListing);
+  notifyMatchedExperts(jobListing, industry);
+  
+  return jobListing.id;
+}
+
+3. Industry Classification System
+Database Table: industries
+sqlCREATE TABLE industries (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  slug VARCHAR(100),
+  parent_category VARCHAR(100),
+  base_pay_min DECIMAL(10,2),
+  base_pay_max DECIMAL(10,2),
+  expertise_keywords TEXT[], -- Array of technical terms
+  template_customizations JSON -- Industry-specific template modifications
+);
+Pre-loaded Industries:
+
+Artificial Intelligence & Machine Learning
+Agricultural Technology
+Aerospace Engineering
+Automotive & Transportation
+Biotechnology & Pharmaceuticals
+Chemical Engineering
+Computer Science & Software
+Electrical Engineering
+Environmental Technology
+Financial Technology (FinTech)
+Food Science & Technology
+Healthcare & Medical Devices
+Industrial Manufacturing
+Materials Science
+Mechanical Engineering
+Nanotechnology
+Renewable Energy
+Robotics & Automation
+Sports Technology & Equipment
+Telecommunications
+
+Auto-Classification Logic:
+javascriptfunction classifyIndustry(patentDisclosure) {
+  // Extract keywords from disclosure
+  const text = `${patentDisclosure.title} ${patentDisclosure.summary} ${patentDisclosure.problemSolved}`;
+  const keywords = extractKeywords(text);
+  
+  // Score against each industry
+  const industryScores = industries.map(industry => ({
+    industry: industry,
+    score: calculateMatchScore(keywords, industry.expertise_keywords)
+  }));
+  
+  // Return top match above confidence threshold
+  const topMatch = industryScores.sort((a,b) => b.score - a.score)[0];
+  
+  if (topMatch.score > 0.7) {
+    return topMatch.industry;
+  } else {
+    // Flag for manual review
+    return flagForManualClassification(patentDisclosure);
+  }
+}
+
+4. Template Population Engine
+Database Table: job_postings
+sqlCREATE TABLE job_postings (
+  id UUID PRIMARY KEY,
+  patent_id UUID REFERENCES patents(id),
+  industry_id INT REFERENCES industries(id),
+  title VARCHAR(200),
+  content_html TEXT, -- Rendered template
+  content_markdown TEXT, -- Raw template
+  status VARCHAR(20), -- 'draft','open','in_review','filled','closed'
+  min_rate DECIMAL(10,2),
+  max_rate DECIMAL(10,2),
+  estimated_hours INT,
+  required_experience_years INT,
+  posted_date TIMESTAMP,
+  expiration_date TIMESTAMP,
+  views INT DEFAULT 0,
+  applications INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+Template Variables to Replace:
+VariableSourceLogic[INDUSTRY]Auto-classificationDirect industry name[MIN]–[MAX]Industry base rates + complexity multiplierbaseRate * complexityFactor[X] yearsComplexity assessment3-5 years (simple), 5-7 years (moderate), 7-10+ years (complex)[Specialized bullets]Industry template_customizations JSONPull from pre-configured industry specifics[Technical examples]Patent disclosure contentExtract 1-2 key technical terms from disclosure[Job ID]Auto-generatedAIVH-[INDUSTRY_SLUG]-[YYYY-MM-DD]-[SEQUENCE]
+Complexity Assessment Algorithm:
+javascriptfunction assessComplexity(patentDisclosure) {
+  let complexityScore = 0;
+  
+  // Factor 1: Technical depth
+  const technicalTerms = countTechnicalTerms(patentDisclosure);
+  complexityScore += Math.min(technicalTerms / 50, 30); // Max 30 points
+  
+  // Factor 2: Novelty level
+  const priorArtCount = patentDisclosure.knownPriorArt?.length || 0;
+  complexityScore += (priorArtCount > 5) ? 20 : 10;
+  
+  // Factor 3: Number of components
+  const componentCount = patentDisclosure.systemComponents?.length || 0;
+  complexityScore += Math.min(componentCount * 5, 25);
+  
+  // Factor 4: Industry specialization
+  const industryRarity = getIndustryRarityScore(patentDisclosure.industry);
+  complexityScore += industryRarity; // 0-25 points
+  
+  // Normalize to 1-10 scale
+  return {
+    score: Math.ceil(complexityScore / 10),
+    minYears: complexityScore < 40 ? 3 : complexityScore < 70 ? 5 : 7,
+    payMultiplier: 1 + (complexityScore / 200) // 1.0x to 1.5x
+  };
+}
+
+5. Expert Application System
+Database Table: expert_applications
+sqlCREATE TABLE expert_applications (
+  id UUID PRIMARY KEY,
+  job_posting_id UUID REFERENCES job_postings(id),
+  expert_id UUID REFERENCES experts(id), -- If returning expert
+  full_name VARCHAR(200),
+  email VARCHAR(200),
+  phone VARCHAR(50),
+  linkedin_url TEXT,
+  location VARCHAR(200),
+  highest_degree VARCHAR(200),
+  years_experience INT,
+  current_position VARCHAR(300),
+  specializations TEXT,
+  patent_experience TEXT,
+  availability_date DATE,
+  preferred_hours_weekly INT,
+  why_interested TEXT,
+  technical_advancement_response TEXT,
+  staying_current_response TEXT,
+  resume_url TEXT,
+  portfolio_url TEXT,
+  referral_code VARCHAR(50),
+  status VARCHAR(20), -- 'submitted','reviewing','interview','accepted','rejected'
+  submitted_at TIMESTAMP DEFAULT NOW()
+);
+Application Form Handler:
+javascriptasync function submitExpertApplication(formData, jobPostingId) {
+  
+  // Validate required fields
+  const validation = validateApplicationData(formData);
+  if (!validation.valid) {
+    return { error: validation.errors };
+  }
+  
+  // Check for duplicate applications
+  const existingApp = await checkDuplicateApplication(
+    formData.email, 
+    jobPostingId
+  );
+  if (existingApp) {
+    return { error: "You've already applied to this position" };
+  }
+  
+  // Store application
+  const application = await db.expert_applications.create({
+    job_posting_id: jobPostingId,
+    ...formData,
+    status: 'submitted'
+  });
+  
+  // Update job posting application count
+  await db.job_postings.increment('applications', jobPostingId);
+  
+  // Send confirmation email to applicant
+  await sendEmail({
+    to: formData.email,
+    template: 'application_received',
+    data: { applicantName: formData.full_name, jobTitle: jobPosting.title }
+  });
+  
+  // Notify admin of new application
+  await notifyAdmin('new_application', { application, jobPosting });
+  
+  // Process referral bonus if applicable
+  if (formData.referral_code) {
+    await processReferral(formData.referral_code, application.id);
+  }
+  
+  return { success: true, applicationId: application.id };
+}
+
+6. Admin Dashboard for Job Management
+Features Required:
+Job Listings Management:
+
+View all job postings (table view with filters)
+Edit/update job postings manually
+Change status (open → filled → closed)
+View application count and applicant details
+Manual job posting creation (bypass automation)
+
+Application Review Interface:
+
+List all applications per job posting
+Filter by status, date, qualifications
+Side-by-side comparison of candidates
+Quick actions: Accept, Reject, Request Interview
+Notes/comments system for each application
+
+Analytics Dashboard:
+
+Jobs posted by industry (chart)
+Application conversion rates
+Average time-to-fill
+Expert engagement metrics
+Revenue tracking (if taking platform fees)
+
+Expert Management:
+
+Approved expert directory
+Expert performance ratings
+Assignment history
+Payment tracking
+
+
+7. Expert Matching & Notification System
+Database Table: expert_profiles
+sqlCREATE TABLE expert_profiles (
+  id UUID PRIMARY KEY,
+  user_id UUID REFERENCES users(id),
+  industries INT[] REFERENCES industries(id), -- Array of industry IDs
+  expertise_keywords TEXT[],
+  min_hourly_rate DECIMAL(10,2),
+  max_hours_weekly INT,
+  notification_preferences JSON,
+  verified BOOLEAN DEFAULT FALSE,
+  rating DECIMAL(3,2),
+  completed_projects INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+Auto-Notification Logic:
+javascriptasync function notifyMatchedExperts(jobListing, industry) {
+  
+  // Find experts matching industry and availability
+  const matchedExperts = await db.expert_profiles.findMany({
+    where: {
+      industries: { contains: industry.id },
+      verified: true,
+      max_hours_weekly: { gte: jobListing.estimated_hours },
+      notification_preferences: { job_alerts: true }
+    }
+  });
+  
+  // Send personalized email notifications
+  for (const expert of matchedExperts) {
+    await sendEmail({
+      to: expert.email,
+      template: 'new_job_match',
+      data: {
+        expertName: expert.full_name,
+        jobTitle: jobListing.title,
+        industry: industry.name,
+        payRange: `$${jobListing.min_rate}-$${jobListing.max_rate}`,
+        jobUrl: `https://patenthunt.ai/experts/job/${jobListing.id}`
+      }
+    });
+  }
+  
+  // Log notification batch
+  await db.notifications.create({
+    job_posting_id: jobListing.id,
+    expert_count: matchedExperts.length,
+    sent_at: Date.now()
+  });
+}
+
+8. Expert Referral Program
+Database Table: referrals
+sqlCREATE TABLE referrals (
+  id UUID PRIMARY KEY,
+  referrer_expert_id UUID REFERENCES expert_profiles(id),
+  referral_code VARCHAR(50) UNIQUE,
+  referee_application_id UUID REFERENCES expert_applications(id),
+  status VARCHAR(20), -- 'pending','qualified','paid'
+  bonus_amount DECIMAL(10,2) DEFAULT 750.00,
+  paid_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+Referral Code Generation:
+javascriptfunction generateReferralLink(expertId) {
+  const referralCode = `${expertId.slice(0,8)}-${randomString(6)}`.toUpperCase();
+  
+  db.referrals.create({
+    referrer_expert_id: expertId,
+    referral_code: referralCode,
+    status: 'pending'
+  });
+  
+  return `https://patenthunt.ai/experts/opportunities?ref=${referralCode}`;
+}
+Referral Qualification Logic:
+javascriptasync function processReferral(referralCode, applicationId) {
+  const referral = await db.referrals.findOne({ 
+    where: { referral_code: referralCode } 
+  });
+  
+  if (!referral) return;
+  
+  // Update referral with referee application
+  await db.referrals.update(referral.id, {
+    referee_application_id: applicationId,
+    status: 'pending'
+  });
+  
+  // Check qualification criteria when expert is hired
+  // (This happens in separate workflow when admin accepts application)
+}
+
+async function qualifyReferralBonus(hiredExpertApplicationId) {
+  const referral = await db.referrals.findOne({
+    where: { 
+      referee_application_id: hiredExpertApplicationId,
+      status: 'pending'
+    }
+  });
+  
+  if (!referral) return;
+  
+  // Check if referred expert completed first project successfully
+  const completedProject = await db.expert_assignments.findOne({
+    where: {
+      expert_id: hiredExpertApplicationId,
+      status: 'completed',
+      quality_rating: { gte: 4.0 } // Minimum 4/5 stars
+    }
+  });
+  
+  if (completedProject) {
+    await db.referrals.update(referral.id, {
+      status: 'qualified',
+      bonus_amount: 750.00
+    });
+    
+    await notifyReferrer(referral.referrer_expert_id, 750.00);
+    await processBonusPayment(referral);
+  }
+}
+```
+
+---
+
+## **Data Flow Diagram**
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  PATENT IDEA SUBMITTED                                          │
+│  (via existing PatentHunt.ai form)                              │
+└────────────────┬────────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  AUTO-CLASSIFICATION ENGINE                                     │
+│  • Extract keywords from disclosure                             │
+│  • Score against industry database                              │
+│  • Assess complexity (1-10 scale)                              │
+│  • Calculate pay range                                          │
+└────────────────┬────────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  TEMPLATE POPULATION ENGINE                                     │
+│  • Load master template                                         │
+│  • Replace [INDUSTRY], [MIN-MAX], [X years], etc.             │
+│  • Add industry-specific customizations                         │
+│  • Generate unique Job ID                                       │
+└────────────────┬────────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  JOB POSTING CREATION                                           │
+│  • Create database record                                       │
+│  • Set status to 'open'                                         │
+│  • Link to source patent_id                                     │
+│  • Set 30-day expiration                                        │
+└────────────────┬────────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  PUBLICATION & NOTIFICATION                                     │
+│  • Publish to public job board                                  │
+│  • Query matched expert profiles                               │
+│  • Send email notifications                                     │
+│  • Update dashboard analytics                                   │
+└────────────────┬────────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  EXPERT APPLICATIONS RECEIVED                                   │
+│  • Experts complete application form                            │
+│  • Applications stored with 'submitted' status                  │
+│  • Confirmation emails sent                                     │
+│  • Admin notified of new applications                           │
+└────────────────┬────────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  ADMIN REVIEW & SELECTION                                       │
+│  • Admin reviews applications                                   │
+│  • Conducts interviews                                          │
+│  • Accepts qualified expert(s)                                  │
+│  • Updates job status to 'filled'                               │
+└────────────────┬────────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  EXPERT ASSIGNMENT & WORK                                       │
+│  • Expert receives patent disclosure                            │
+│  • Expert reviews and provides feedback                         │
+│  • Patent refined and prepared for USPTO filing                 │
+│  • Expert compensated via Stripe                                │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## **Implementation Phases**
+
+### **Phase 1: Foundation (Week 1-2)**
+**Deliverables:**
+- Database schema implementation
+- Master template storage system
+- Industry classification database populated
+- Basic job board frontend (list view)
+
+**Success Criteria:**
+- 20 industries loaded with base pay ranges
+- Template renders correctly with manual variable replacement
+- Job board displays static test listings
+
+---
+
+### **Phase 2: Automation Core (Week 3-4)**
+**Deliverables:**
+- Auto-classification engine (keyword matching)
+- Template population engine
+- Automated job posting creation from patent intake
+- Admin dashboard for job management
+
+**Success Criteria:**
+- New patent submission triggers job posting creation
+- Classification accuracy >80% (manual review for <80% confidence)
+- Admin can edit/approve auto-generated postings
+
+---
+
+### **Phase 3: Application System (Week 5-6)**
+**Deliverables:**
+- Expert application form
+- Application database and storage
+- Email notification system
+- Application review interface for admin
+
+**Success Criteria:**
+- Experts can apply with full data capture
+- Admin receives instant notifications
+- Application data properly linked to job postings
+
+---
+
+### **Phase 4: Expert Matching & Notifications (Week 7-8)**
+**Deliverables:**
+- Expert profile system
+- Preference-based matching algorithm
+- Automated expert notifications
+- Expert dashboard (saved jobs, application tracking)
+
+**Success Criteria:**
+- Verified experts receive relevant job alerts
+- <5% irrelevant notifications (measured by open rates)
+- Experts can manage preferences and view application status
+
+---
+
+### **Phase 5: Referral & Payments (Week 9-10)**
+**Deliverables:**
+- Referral code generation system
+- Referral tracking and qualification logic
+- Stripe integration for expert payments
+- Bonus payout automation
+
+**Success Criteria:**
+- Referral links trackable end-to-end
+- Payments process weekly without manual intervention
+- Bonus eligibility automatically determined
+
+---
+
+## **Technical Stack Recommendations**
+
+### **Backend:**
+- **Framework:** Node.js + Express OR Python + FastAPI
+- **Database:** PostgreSQL (relational data, JSON support)
+- **Queue System:** Bull (Node.js) or Celery (Python) for async job processing
+- **Email Service:** SendGrid or AWS SES
+- **Payment Processing:** Stripe Connect (for expert payouts)
+
+### **Frontend:**
+- **Framework:** Next.js (React) for SEO-friendly job board
+- **Styling:** Tailwind CSS
+- **State Management:** React Context or Zustand
+- **Forms:** React Hook Form with Zod validation
+
+### **Infrastructure:**
+- **Hosting:** Vercel (frontend) + Railway/Render (backend)
+- **Storage:** AWS S3 for resumes/documents
+- **CDN:** Cloudflare
+- **Monitoring:** Sentry (error tracking) + Plausible (analytics)
+
+---
+
+## **Key API Endpoints to Build**
+
+### **Public Endpoints**
+```
+GET  /api/jobs                    # List all open job postings (with filters)
+GET  /api/jobs/:id                # Get specific job posting details
+POST /api/jobs/:id/apply          # Submit expert application
+GET  /api/industries              # List all industries
+```
+
+### **Expert Portal Endpoints** (Auth required)
+```
+GET  /api/expert/profile          # Get expert profile
+PUT  /api/expert/profile          # Update profile/preferences
+GET  /api/expert/applications     # List expert's applications
+GET  /api/expert/referral-link    # Generate/retrieve referral link
+GET  /api/expert/earnings         # View payment history
+```
+
+### **Admin Endpoints** (Auth required)
+```
+POST /api/admin/jobs              # Manually create job posting
+PUT  /api/admin/jobs/:id          # Update job posting
+GET  /api/admin/applications      # List all applications (with filters)
+PUT  /api/admin/applications/:id  # Update application status
+GET  /api/admin/analytics         # Dashboard analytics data
+```
+
+### **Automation Endpoints** (Internal)
+```
+POST /api/internal/process-patent        # Triggered on patent submission
+POST /api/internal/classify-industry     # Classification engine
+POST /api/internal/populate-template     # Template population
+POST /api/internal/notify-experts        # Send matched notifications
+
+Master Template Storage Structure
+Database Table: template_versions
+sqlCREATE TABLE template_versions (
+  id UUID PRIMARY KEY,
+  template_name VARCHAR(100), -- 'expert_job_posting'
+  version INT,
+  content_markdown TEXT, -- Full template with [VARIABLES]
+  variable_schema JSON, -- Defines all replaceable variables
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+Variable Schema Example:
+json{
+  "variables": [
+    {
+      "name": "INDUSTRY",
+      "type": "string",
+      "source": "industry.name",
+      "required": true
+    },
+    {
+      "name": "MIN",
+      "type": "decimal",
+      "source": "calculated.min_rate",
+      "format": "currency",
+      "required": true
+    },
+    {
+      "name": "MAX",
+      "type": "decimal",
+      "source": "calculated.max_rate",
+      "format": "currency",
+      "required": true
+    },
+    {
+      "name": "X",
+      "type": "integer",
+      "source": "complexity.min_years",
+      "required": true
+    }
+  ]
+}
+
+Quality Control & Validation
+Pre-Publication Checklist:
+Before a job posting goes live, system validates:
+
+ Industry classification confidence >70%
+ Pay range within acceptable bounds ($50-$200/hr)
+ All required template variables populated
+ Job ID is unique
+ Patent disclosure has minimum required fields
+ Expiration date set correctly (30 days from posting)
+
+Admin Review Triggers:
+Auto-flag for manual review when:
+
+Classification confidence <70%
+Estimated complexity score >8 (highly complex)
+Patent disclosure contains <500 words (insufficient detail)
+Unusual industry combination detected
+
+
+Success Metrics & KPIs
+Platform Performance:
+
+Job Posting Automation Rate: Target >90% (minimal manual intervention)
+Time-to-Post: <5 minutes from patent submission to live job posting
+Classification Accuracy: >85% correct industry on first pass
+
+Expert Engagement:
+
+Application Rate: Target 3-5 applications per job posting
+Time-to-Fill: <14 days from posting to expert assignment
+Expert Quality Score: Average rating >4.0/5.0 from inventors
+Expert Retention: >60% complete multiple projects
+
+Business Outcomes:
+
+Patents Filed: Track correlation between expert review and USPTO acceptance
+Revenue per Patent: (Inventor fee) + (Platform fee on expert compensation)
+Expert Marketplace GMV: Total expert compensation facilitated
+
+
+Revenue Model Options
+Option 1: Platform Fee Model
+
+Inventors pay base patent generation fee (e.g., $2,000)
+Experts compensated at posted hourly rate
+Platform takes 15-20% fee on expert compensation
+Example: Expert earns $1,000 → Platform charges inventor $1,200
+
+Option 2: Subscription + Credits Model
+
+Inventors subscribe monthly ($499-$999/month)
+Includes X patent generations + Y expert review hours
+Additional expert hours purchased as credits
+Predictable revenue, higher LTV
+
+Option 3: Hybrid Model
+
+Base patent generation with AI-only: $1,500
+Expert review add-on: +$800-$1,500 (depending on complexity)
+Experts paid 70-80% of add-on fee
+Clear value differentiation
+
+Recommended: Start with Option 3 for clear value proposition and transparent pricing.
+
+Risk Mitigation
+Legal Considerations:
+
+Expert Classification: Ensure 1099 contractor status (no employee benefits, control over schedule)
+IP Ownership: Contracts must clarify inventor retains all IP; expert is consultant only
+NDA Requirements: All experts sign NDA before accessing patent disclosures
+Payment Compliance: Stripe Connect handles 1099 reporting automatically
+
+Quality Control:
+
+Expert Vetting: Require credential verification (degree, LinkedIn, publications)
+Trial Assignments: First job is paid but closely monitored
+Rating System: Inventors rate expert work; low ratings trigger review
+Dispute Resolution: Clear process for quality disputes and payment holds
+
+Operational Risks:
+
+Low Application Volume: Mitigation: Pre-recruit experts before launching, referral incentives
+Classification Errors: Mitigation: Manual review queue for low-confidence classifications
+Expert Capacity: Mitigation: Build bench of 3-5 experts per major industry
+
+
+Next Steps for Development
+Immediate Actions (This Week):
+
+Finalize database schema and create migration scripts
+Populate industries table with 20 initial industries + pay ranges
+Store master template in database with variable schema
+Design job board UI mockups (list view + detail view)
+
+Development Sprint 1 (Next 2 Weeks):
+
+Build job posting creation flow (manual trigger from admin dashboard)
+Implement template population engine
+Create public job board frontend (read-only)
+Build expert application form
+
+Development Sprint 2 (Weeks 3-4):
+
+Implement auto-classification engine
+Connect patent intake form to job posting automation
+Build admin application review interface
+Set up email notification system
+
+
+Validation Checkpoint
+Before full development begins, validate these assumptions:
+✅ Market Validation:
+
+ Confirmed demand from inventors for expert-reviewed patents
+ Pricing research: What will inventors pay for expert review?
+ Competitive analysis: Other platforms offering similar services?
+
+✅ Expert Supply:
+
+ Sourced 10+ potential experts across 5 industries willing to test platform
+ Validated pay ranges are competitive for expert time
+
+✅ Technical Feasibility:
+
+ Current patent intake form captures sufficient data for classification
+ Existing infrastructure can support new database tables and APIs
+ Stripe account can be configured for Connect (expert payouts)
+
+✅ Business Model:
+
+ Decided on revenue model (Option 1, 2, or 3)
+ Calculated unit economics: Cost to generate patent + expert cost vs. inventor fee
+ Legal review of expert contractor agreements and IP clauses
+
+
+Files to Create
+FILE: database_schema.sql
+sql-- Complete database schema for expert job board system
+-- (Full schema provided above in sections - compile into single file)
+
+-- Tables to create:
+-- 1. industries
+-- 2. job_postings
+-- 3. expert_profiles
+-- 4. expert_applications
+-- 5. referrals
+-- 6. template_versions
+-- 7. expert_assignments (for tracking work)
+-- 8. notifications (for audit trail)
+FILE: template_master.md
+markdown# Master Template: Expert Recruitment Landing Page
+## AI Venture Holdings LLC via PatentHunt.ai
+
+[Full template content from first response above]
+FILE: industry_seed_data.json
+json[
+  {
+    "name": "Artificial Intelligence & Machine Learning",
+    "slug": "ai-ml",
+    "base_pay_min": 90,
+    "base_pay_max": 130,
+    "expertise_keywords": ["neural networks", "deep learning", "transformer", "LLM", "computer vision", "NLP", "reinforcement learning"],
+    "template_customizations": {
+      "additional_qualifications": "Experience with production ML systems and model deployment"
+    }
+  },
+  {
+    "name": "Aerospace Engineering",
+    "slug": "aerospace",
+    "base_pay_min": 100,
+    "base_pay_max": 140,
+    "expertise_keywords": ["aerodynamics", "propulsion", "avionics", "flight dynamics", "spacecraft", "UAV", "satellite"],
+    "template_customizations": {
+      "additional_qualifications": "Security clearance or clearance-eligible strongly preferred"
+    }
+  }
+  // ... (18 more industries)
+]
+FILE: automation_workflow.js
+javascript// Complete automation workflow code
+// (Pseudo-code provided above - needs full implementation)
+
+const processNewPatentIdea = async (patentDisclosure) => {
+  // [Full implementation of automation logic]
+};
+
+module.exports = { processNewPatentIdea };
+
+Final Summary
+This specification provides a complete blueprint for transforming PatentHunt.ai into a dynamic two-sided marketplace that automatically connects patent ideas with qualified experts. The system:
+
+Eliminates manual bottlenecks through intelligent automation
+Scales across all industries using template-driven approach
+Ensures quality through expert vetting and review workflows
+Generates revenue via platform fees or subscription models
+Self-sustains through expert referral network effects
+
+Estimated Development Timeline: 10-12 weeks to MVP with all core features operational.
+Estimated Budget: $40,000-$60,000 for full-stack developer (or dev team) executing this specification.
+
+✅ Ready for development team handoff or technical implementation planning.
+Next Decision Point: Which development approach?
+
+A) Hire full-stack developer to build custom (highest control, 10-12 weeks)
+B) Use no-code platform (Bubble, Webflow + Airtable) for faster MVP (6-8 weeks, limited customization)
+C) Offshore dev team (lower cost, 12-16 weeks, requires close management)
+
+What would you like to tackle next, Mike?RetryMMhow do you suggest I post all this to replit ai existing projectReplit AI Agent Integration Guide
+Adding Expert Job Board to Existing PatentHunt.ai Project
+
+Strategic Approach: Modular Integration
+Since you already have a working USPTO patent generation system on Replit, we'll add the expert job board as a new module that integrates with your existing codebase rather than rebuilding everything.
