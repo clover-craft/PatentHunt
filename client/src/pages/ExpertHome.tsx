@@ -7,15 +7,12 @@ import { AlertCircle, CheckCircle2, FileText, Briefcase, MessageSquare, Calendar
 import { Link } from "wouter";
 
 export default function ExpertHome() {
-  // For MVP, use hardcoded email
-  const userEmail = "expert@example.com";
-
   // Fetch expert profile
   const { data: profile, isLoading } = useQuery({
-    queryKey: ["/api/expert/profile", userEmail],
+    queryKey: ["/api/expert/profile"],
     queryFn: async () => {
       try {
-        const res = await fetch(`/api/expert/profile?email=${encodeURIComponent(userEmail)}`);
+        const res = await fetch("/api/expert/profile");
         if (res.status === 404) return null;
         if (!res.ok) throw new Error("Failed to fetch profile");
         return res.json();

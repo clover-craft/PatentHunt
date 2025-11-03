@@ -1058,18 +1058,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // EXPERT PROFILE ENDPOINTS
   
-  // GET /api/expert/profile - Get expert profile by email
-  app.get("/api/expert/profile", async (req, res) => {
+  // GET /api/expert/profile - Get expert profile for authenticated user
+  app.get("/api/expert/profile", isAuthenticated, async (req, res) => {
     try {
-      // For MVP, use email from query params. In production, get from session
-      const email = req.query.email as string;
+      const userId = (req.session as any).userId;
       
-      if (!email) {
-        res.status(400).json({ error: "Email is required" });
-        return;
-      }
-      
-      const profile = await storage.getExpertProfileByEmail(email);
+      const profile = await storage.getExpertProfileByUserId(userId);
       
       if (!profile) {
         res.status(404).json({ error: "Expert profile not found" });
@@ -1083,19 +1077,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // POST /api/expert/profile - Create expert profile
-  app.post("/api/expert/profile", async (req, res) => {
+  // POST /api/expert/profile - Create expert profile for authenticated user
+  app.post("/api/expert/profile", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.session as any).userId;
       const validatedData = insertExpertProfileSchema.parse(req.body);
       
-      // Check if profile already exists
-      const existingProfile = await storage.getExpertProfileByEmail(validatedData.email);
+      // Check if profile already exists for this user
+      const existingProfile = await storage.getExpertProfileByUserId(userId);
       if (existingProfile) {
-        res.status(400).json({ error: "Expert profile already exists for this email" });
+        res.status(400).json({ error: "Expert profile already exists for this user" });
         return;
       }
       
-      const profile = await storage.createExpertProfile(validatedData);
+      const profile = await storage.createExpertProfile(validatedData, userId);
       
       res.status(201).json(profile);
     } catch (error) {
@@ -1110,26 +1105,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // PUT /api/expert/profile - Update expert profile
-  app.put("/api/expert/profile", async (req, res) => {
+  // PUT /api/expert/profile - Update expert profile for authenticated user
+  app.put("/api/expert/profile", isAuthenticated, async (req, res) => {
     try {
-      const email = req.query.email as string;
-      
-      if (!email) {
-        res.status(400).json({ error: "Email is required" });
-        return;
-      }
-      
+      const userId = (req.session as any).userId;
       const validatedData = updateExpertProfileSchema.parse(req.body);
       
       // Check if profile exists
-      const existingProfile = await storage.getExpertProfileByEmail(email);
+      const existingProfile = await storage.getExpertProfileByUserId(userId);
       if (!existingProfile) {
         res.status(404).json({ error: "Expert profile not found" });
         return;
       }
       
-      const updatedProfile = await storage.updateExpertProfile(email, validatedData);
+      const updatedProfile = await storage.updateExpertProfile(userId, validatedData);
       
       res.json(updatedProfile);
     } catch (error) {

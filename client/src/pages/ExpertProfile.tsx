@@ -81,16 +81,13 @@ export default function ExpertProfile() {
   const [activeTab, setActiveTab] = useState("resume");
   const [selectedDomains, setSelectedDomains] = useState<string[]>([]);
   const [workingHours, setWorkingHours] = useState<Record<string, { enabled: boolean; start: string; end: string }>>({});
-  
-  // For MVP, use a hardcoded email. In production, get from session
-  const userEmail = "expert@example.com";
 
   // Fetch expert profile
   const { data: profile, isLoading, error } = useQuery({
-    queryKey: ["/api/expert/profile", userEmail],
+    queryKey: ["/api/expert/profile"],
     queryFn: async () => {
       try {
-        const res = await fetch(`/api/expert/profile?email=${encodeURIComponent(userEmail)}`);
+        const res = await fetch("/api/expert/profile");
         if (res.status === 404) {
           return null;
         }
@@ -108,7 +105,7 @@ export default function ExpertProfile() {
     resolver: zodResolver(resumeTabSchema),
     defaultValues: {
       fullName: profile?.fullName || "",
-      email: profile?.email || userEmail,
+      email: profile?.email || "",
       phone: profile?.phone || "",
       city: profile?.city || "",
       country: profile?.country || "",
@@ -118,7 +115,7 @@ export default function ExpertProfile() {
     },
     values: profile ? {
       fullName: profile.fullName || "",
-      email: profile.email || userEmail,
+      email: profile.email || "",
       phone: profile.phone || "",
       city: profile.city || "",
       country: profile.country || "",
@@ -217,13 +214,10 @@ export default function ExpertProfile() {
     mutationFn: async (data: any) => {
       if (!profile) {
         // Create profile
-        return apiRequest("POST", "/api/expert/profile", {
-          ...data,
-          email: userEmail,
-        });
+        return apiRequest("POST", "/api/expert/profile", data);
       } else {
         // Update profile
-        return apiRequest("PUT", `/api/expert/profile?email=${encodeURIComponent(userEmail)}`, data);
+        return apiRequest("PUT", "/api/expert/profile", data);
       }
     },
     onSuccess: () => {

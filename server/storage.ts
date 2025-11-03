@@ -97,9 +97,9 @@ export interface IStorage {
   updateExpertApplicationStatus(id: string, status: "submitted" | "reviewing" | "accepted" | "rejected", adminNotes?: string): Promise<void>;
   
   // Expert Profiles
-  getExpertProfileByEmail(email: string): Promise<ExpertProfile | null>;
-  createExpertProfile(data: InsertExpertProfile): Promise<ExpertProfile>;
-  updateExpertProfile(email: string, data: UpdateExpertProfile): Promise<ExpertProfile>;
+  getExpertProfileByUserId(userId: string): Promise<ExpertProfile | null>;
+  createExpertProfile(data: InsertExpertProfile, userId: string): Promise<ExpertProfile>;
+  updateExpertProfile(userId: string, data: UpdateExpertProfile): Promise<ExpertProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -786,25 +786,28 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getExpertProfileByEmail(email: string): Promise<ExpertProfile | null> {
+  async getExpertProfileByUserId(userId: string): Promise<ExpertProfile | null> {
     try {
       const [profile] = await db
         .select()
         .from(expertProfiles)
-        .where(eq(expertProfiles.email, email));
+        .where(eq(expertProfiles.userId, userId));
       
       return profile || null;
     } catch (error) {
-      console.error("Error fetching expert profile by email:", error);
+      console.error("Error fetching expert profile by userId:", error);
       throw error;
     }
   }
 
-  async createExpertProfile(data: InsertExpertProfile): Promise<ExpertProfile> {
+  async createExpertProfile(data: InsertExpertProfile, userId: string): Promise<ExpertProfile> {
     try {
       const [created] = await db
         .insert(expertProfiles)
-        .values(data)
+        .values({
+          ...data,
+          userId,
+        })
         .returning();
       
       return created;
@@ -814,7 +817,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async updateExpertProfile(email: string, data: UpdateExpertProfile): Promise<ExpertProfile> {
+  async updateExpertProfile(userId: string, data: UpdateExpertProfile): Promise<ExpertProfile> {
     try {
       const updates = {
         ...data,
@@ -824,11 +827,11 @@ export class DatabaseStorage implements IStorage {
       const [updated] = await db
         .update(expertProfiles)
         .set(updates)
-        .where(eq(expertProfiles.email, email))
+        .where(eq(expertProfiles.userId, userId))
         .returning();
       
       if (!updated) {
-        throw new Error(`Expert profile not found for email: ${email}`);
+        throw new Error(`Expert profile not found for userId: ${userId}`);
       }
       
       return updated;

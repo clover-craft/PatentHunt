@@ -159,6 +159,7 @@ export const expertApplications = pgTable("expert_applications", {
 
 export const expertProfiles = pgTable("expert_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).unique(),
   email: text("email").notNull().unique(),
   fullName: text("full_name").notNull(),
   industries: integer("industries").array(),
@@ -206,6 +207,7 @@ export const expertProfiles = pgTable("expert_profiles", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (table) => [
+  index("idx_expert_profiles_user_id").on(table.userId),
   index("idx_expert_profiles_email").on(table.email),
   index("idx_expert_profiles_verified").on(table.verified),
 ]);
@@ -476,12 +478,14 @@ export type ExpertApplication = typeof expertApplications.$inferSelect;
 // Expert profiles schemas
 export const insertExpertProfileSchema = createInsertSchema(expertProfiles).omit({
   id: true,
+  userId: true,
   createdAt: true,
   updatedAt: true,
 });
 
 export const updateExpertProfileSchema = createInsertSchema(expertProfiles).omit({
   id: true,
+  userId: true,
   email: true,
   createdAt: true,
   updatedAt: true,
