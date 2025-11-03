@@ -9,7 +9,7 @@ const industriesData = [
     description: "Neural networks, deep learning, LLMs, computer vision, and AI systems",
     basePayMin: 90,
     basePayMax: 130,
-    keywords: ["neural networks", "deep learning", "LLM", "computer vision", "machine learning", "AI", "artificial intelligence", "GPT", "transformers", "reinforcement learning"]
+    keywords: ["neural networks", "deep learning", "LLM", "computer vision", "NLP", "machine learning", "AI", "artificial intelligence", "GPT", "transformers"]
   },
   {
     name: "Aerospace Engineering",
@@ -17,151 +17,151 @@ const industriesData = [
     description: "Aerodynamics, propulsion systems, avionics, and spacecraft engineering",
     basePayMin: 100,
     basePayMax: 140,
-    keywords: ["aerodynamics", "propulsion", "avionics", "spacecraft", "aerospace", "aircraft", "rocket", "satellite", "flight control", "turbine"]
+    keywords: ["aerodynamics", "propulsion", "avionics", "spacecraft", "UAV", "aerospace", "aircraft", "rocket", "satellite", "flight control"]
   },
   {
-    name: "Agriculture & Food",
-    slug: "agriculture-food",
-    description: "Agricultural technology, food processing, sustainable farming, and food safety",
+    name: "Agricultural Technology",
+    slug: "agricultural-tech",
+    description: "Precision agriculture, crop monitoring, irrigation, and farm automation",
     basePayMin: 75,
     basePayMax: 110,
-    keywords: ["agtech", "precision farming", "food processing", "sustainable agriculture", "crop science", "food safety", "vertical farming", "agricultural automation", "soil science", "food technology"]
+    keywords: ["precision agriculture", "crop monitoring", "irrigation", "farm automation", "agtech", "sustainable farming", "vertical farming", "agricultural sensors", "soil science", "crop science"]
   },
   {
     name: "Automotive & Transportation",
     slug: "automotive-transportation",
-    description: "Vehicle engineering, autonomous systems, electric vehicles, and transportation infrastructure",
+    description: "Autonomous vehicles, electric vehicles, ADAS, and battery systems",
     basePayMin: 85,
     basePayMax: 125,
-    keywords: ["automotive", "electric vehicles", "autonomous driving", "transportation", "EV", "ADAS", "vehicle dynamics", "powertrain", "automotive sensors", "mobility"]
+    keywords: ["autonomous vehicles", "electric vehicles", "ADAS", "battery systems", "automotive", "EV", "vehicle dynamics", "powertrain", "automotive sensors", "mobility"]
   },
   {
-    name: "Biotechnology & Life Sciences",
-    slug: "biotech-life-sciences",
-    description: "Genetic engineering, molecular biology, bioprocessing, and therapeutic development",
+    name: "Biotechnology & Pharmaceuticals",
+    slug: "biotech-pharma",
+    description: "Drug discovery, CRISPR, gene therapy, clinical trials, and FDA compliance",
     basePayMin: 95,
     basePayMax: 135,
-    keywords: ["biotechnology", "genetic engineering", "CRISPR", "molecular biology", "bioprocessing", "cell therapy", "gene therapy", "synthetic biology", "bioinformatics", "protein engineering"]
+    keywords: ["drug discovery", "CRISPR", "gene therapy", "clinical trials", "FDA", "biotechnology", "pharmaceuticals", "molecular biology", "bioprocessing", "synthetic biology"]
   },
   {
-    name: "Clean Energy & Sustainability",
-    slug: "clean-energy",
-    description: "Renewable energy, energy storage, carbon capture, and environmental technology",
-    basePayMin: 80,
-    basePayMax: 120,
-    keywords: ["renewable energy", "solar", "wind energy", "energy storage", "batteries", "carbon capture", "sustainability", "green technology", "hydrogen fuel", "clean tech"]
-  },
-  {
-    name: "Consumer Electronics",
-    slug: "consumer-electronics",
-    description: "Smart devices, wearables, displays, and consumer hardware innovation",
+    name: "Chemical Engineering",
+    slug: "chemical-engineering",
+    description: "Process engineering, catalysis, polymer chemistry, and chemical synthesis",
     basePayMin: 80,
     basePayMax: 115,
-    keywords: ["consumer electronics", "wearables", "smart devices", "displays", "audio technology", "haptics", "sensors", "user interfaces", "product design", "mobile devices"]
+    keywords: ["process engineering", "catalysis", "polymer chemistry", "synthesis", "chemical engineering", "reaction engineering", "separation processes", "process control", "chemical reactor", "distillation"]
   },
   {
-    name: "Cybersecurity",
-    slug: "cybersecurity",
-    description: "Network security, encryption, threat detection, and data protection systems",
-    basePayMin: 95,
-    basePayMax: 140,
-    keywords: ["cybersecurity", "encryption", "network security", "threat detection", "data protection", "zero trust", "authentication", "malware", "penetration testing", "security protocols"]
+    name: "Computer Science & Software",
+    slug: "computer-science-software",
+    description: "Software architecture, algorithms, distributed systems, and cloud computing",
+    basePayMin: 85,
+    basePayMax: 120,
+    keywords: ["software architecture", "algorithms", "distributed systems", "cloud", "software engineering", "data structures", "APIs", "microservices", "DevOps", "backend"]
   },
   {
-    name: "E-commerce & Retail",
-    slug: "ecommerce-retail",
-    description: "Online commerce platforms, payment systems, supply chain, and retail technology",
+    name: "Electrical Engineering",
+    slug: "electrical-engineering",
+    description: "Circuit design, power electronics, signal processing, and embedded systems",
+    basePayMin: 85,
+    basePayMax: 120,
+    keywords: ["circuit design", "power electronics", "signal processing", "embedded systems", "electrical engineering", "PCB design", "microcontrollers", "FPGA", "analog circuits", "digital circuits"]
+  },
+  {
+    name: "Environmental Technology",
+    slug: "environmental-tech",
+    description: "Waste management, water treatment, carbon capture, and sustainability",
+    basePayMin: 75,
+    basePayMax: 110,
+    keywords: ["waste management", "water treatment", "carbon capture", "sustainability", "environmental technology", "pollution control", "recycling", "environmental monitoring", "green technology", "remediation"]
+  },
+  {
+    name: "Financial Technology",
+    slug: "fintech",
+    description: "Blockchain, cryptocurrency, payment processing, and fraud detection",
+    basePayMin: 90,
+    basePayMax: 130,
+    keywords: ["blockchain", "cryptocurrency", "payment processing", "fraud detection", "fintech", "digital banking", "financial services", "trading systems", "risk management", "DeFi"]
+  },
+  {
+    name: "Food Science & Technology",
+    slug: "food-science-tech",
+    description: "Food processing, food safety, preservation, and packaging technology",
     basePayMin: 70,
     basePayMax: 105,
-    keywords: ["ecommerce", "retail technology", "payment systems", "supply chain", "logistics", "inventory management", "point of sale", "shopping cart", "fulfillment", "marketplace"]
-  },
-  {
-    name: "Education Technology",
-    slug: "edtech",
-    description: "Learning platforms, educational software, adaptive learning, and assessment tools",
-    basePayMin: 70,
-    basePayMax: 100,
-    keywords: ["edtech", "learning management", "adaptive learning", "educational software", "online education", "assessment", "student engagement", "curriculum", "learning analytics", "gamification"]
-  },
-  {
-    name: "Financial Technology (FinTech)",
-    slug: "fintech",
-    description: "Digital banking, payment processing, blockchain, and financial software",
-    basePayMin: 90,
-    basePayMax: 135,
-    keywords: ["fintech", "blockchain", "cryptocurrency", "digital payments", "banking", "financial services", "trading systems", "risk management", "regulatory compliance", "DeFi"]
+    keywords: ["food processing", "food safety", "preservation", "packaging", "food science", "food technology", "quality control", "food chemistry", "shelf life", "food manufacturing"]
   },
   {
     name: "Healthcare & Medical Devices",
     slug: "healthcare-medical-devices",
-    description: "Medical equipment, diagnostic tools, patient monitoring, and healthcare IT",
+    description: "Medical devices, diagnostics, FDA 510k, and biomedical engineering",
     basePayMin: 95,
     basePayMax: 140,
-    keywords: ["medical devices", "diagnostics", "patient monitoring", "healthcare IT", "medical imaging", "surgical instruments", "telemedicine", "health informatics", "clinical trials", "FDA compliance"]
+    keywords: ["medical devices", "diagnostics", "FDA 510k", "biomedical engineering", "healthcare IT", "medical imaging", "patient monitoring", "surgical instruments", "telemedicine", "clinical trials"]
   },
   {
-    name: "Internet of Things (IoT)",
-    slug: "iot",
-    description: "Connected devices, sensor networks, edge computing, and IoT platforms",
-    basePayMin: 85,
-    basePayMax: 120,
-    keywords: ["IoT", "connected devices", "sensor networks", "edge computing", "smart home", "industrial IoT", "M2M", "wireless protocols", "IoT platforms", "device management"]
-  },
-  {
-    name: "Manufacturing & Industrial",
-    slug: "manufacturing-industrial",
-    description: "Process automation, quality control, additive manufacturing, and industrial systems",
-    basePayMin: 80,
-    basePayMax: 115,
-    keywords: ["manufacturing", "industrial automation", "quality control", "3D printing", "additive manufacturing", "process control", "industrial robotics", "lean manufacturing", "Six Sigma", "supply chain"]
+    name: "Industrial Manufacturing",
+    slug: "industrial-manufacturing",
+    description: "Automation, CNC machining, 3D printing, and lean manufacturing",
+    basePayMin: 75,
+    basePayMax: 110,
+    keywords: ["automation", "CNC machining", "3D printing", "lean manufacturing", "industrial automation", "quality control", "additive manufacturing", "process control", "Six Sigma", "manufacturing"]
   },
   {
     name: "Materials Science",
     slug: "materials-science",
-    description: "Advanced materials, nanomaterials, composites, and material characterization",
+    description: "Nanomaterials, composites, polymers, and coating technology",
     basePayMin: 85,
-    basePayMax: 125,
-    keywords: ["materials science", "nanomaterials", "composites", "polymers", "ceramics", "metallurgy", "material characterization", "smart materials", "biomaterials", "semiconductor materials"]
+    basePayMax: 120,
+    keywords: ["nanomaterials", "composites", "polymers", "coating technology", "materials science", "ceramics", "metallurgy", "material characterization", "smart materials", "biomaterials"]
   },
   {
-    name: "Pharmaceuticals",
-    slug: "pharmaceuticals",
-    description: "Drug discovery, formulation, clinical development, and pharmaceutical manufacturing",
-    basePayMin: 95,
-    basePayMax: 140,
-    keywords: ["pharmaceuticals", "drug discovery", "drug formulation", "clinical trials", "pharmacology", "medicinal chemistry", "pharmaceutical manufacturing", "regulatory affairs", "biologics", "small molecules"]
+    name: "Mechanical Engineering",
+    slug: "mechanical-engineering",
+    description: "Mechanical design, CAD, FEA, thermodynamics, and robotics",
+    basePayMin: 80,
+    basePayMax: 115,
+    keywords: ["mechanical design", "CAD", "FEA", "thermodynamics", "robotics", "mechanical engineering", "HVAC", "fluid dynamics", "machine design", "manufacturing"]
   },
   {
-    name: "Quantum Computing",
-    slug: "quantum-computing",
-    description: "Quantum algorithms, quantum hardware, quantum cryptography, and quantum applications",
-    basePayMin: 110,
-    basePayMax: 150,
-    keywords: ["quantum computing", "quantum algorithms", "quantum hardware", "quantum cryptography", "qubits", "quantum entanglement", "quantum simulation", "quantum error correction", "quantum annealing", "quantum supremacy"]
+    name: "Nanotechnology",
+    slug: "nanotechnology",
+    description: "Nanoparticles, nanofabrication, quantum dots, and graphene technology",
+    basePayMin: 90,
+    basePayMax: 130,
+    keywords: ["nanoparticles", "nanofabrication", "quantum dots", "graphene", "nanotechnology", "nanomaterials", "nanoelectronics", "nanomedicine", "scanning probe microscopy", "self-assembly"]
+  },
+  {
+    name: "Renewable Energy",
+    slug: "renewable-energy",
+    description: "Solar power, wind energy, batteries, and energy storage systems",
+    basePayMin: 85,
+    basePayMax: 120,
+    keywords: ["solar power", "wind energy", "batteries", "energy storage", "renewable energy", "photovoltaics", "hydrogen fuel", "clean energy", "grid integration", "energy efficiency"]
   },
   {
     name: "Robotics & Automation",
     slug: "robotics-automation",
-    description: "Autonomous robots, industrial automation, manipulation systems, and robotic vision",
+    description: "Robot kinematics, motion planning, ROS, SLAM, and manipulation systems",
     basePayMin: 90,
-    basePayMax: 130,
-    keywords: ["robotics", "automation", "autonomous systems", "robot manipulation", "computer vision", "motion planning", "control systems", "collaborative robots", "industrial robotics", "ROS"]
+    basePayMax: 125,
+    keywords: ["robot kinematics", "motion planning", "ROS", "SLAM", "manipulation", "robotics", "autonomous systems", "computer vision", "control systems", "collaborative robots"]
   },
   {
-    name: "Software & Cloud Computing",
-    slug: "software-cloud",
-    description: "Cloud infrastructure, distributed systems, software architecture, and SaaS platforms",
-    basePayMin: 85,
-    basePayMax: 125,
-    keywords: ["software engineering", "cloud computing", "distributed systems", "microservices", "SaaS", "APIs", "DevOps", "containerization", "serverless", "cloud infrastructure"]
+    name: "Sports Technology",
+    slug: "sports-tech",
+    description: "Wearable sensors, biomechanics, athletic performance, and motion capture",
+    basePayMin: 70,
+    basePayMax: 105,
+    keywords: ["wearable sensors", "biomechanics", "athletic performance", "motion capture", "sports technology", "fitness tracking", "performance analysis", "sports analytics", "injury prevention", "training technology"]
   },
   {
     name: "Telecommunications",
     slug: "telecommunications",
-    description: "Wireless networks, 5G/6G technology, network infrastructure, and communication protocols",
-    basePayMin: 90,
-    basePayMax: 130,
-    keywords: ["telecommunications", "5G", "6G", "wireless networks", "network infrastructure", "fiber optics", "mobile networks", "network protocols", "antenna design", "signal processing"]
+    description: "5G technology, network architecture, wireless protocols, and fiber optics",
+    basePayMin: 85,
+    basePayMax: 120,
+    keywords: ["5G", "network architecture", "wireless protocols", "fiber optics", "telecommunications", "mobile networks", "antenna design", "signal processing", "network infrastructure", "communication systems"]
   }
 ];
 

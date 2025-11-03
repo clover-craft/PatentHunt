@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, jsonb, timestamp, integer, index, boolean, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, jsonb, timestamp, integer, index, boolean, uniqueIndex, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -113,6 +113,7 @@ export const jobPostings = pgTable("job_postings", {
   htmlContent: text("html_content").notNull(),
   payMin: integer("pay_min").notNull(),
   payMax: integer("pay_max").notNull(),
+  estimatedHours: integer("estimated_hours"),
   yearsExperience: integer("years_experience").notNull(),
   complexityScore: integer("complexity_score").notNull(),
   complexityMultiplier: integer("complexity_multiplier").notNull(),
@@ -145,7 +146,7 @@ export const expertApplications = pgTable("expert_applications", {
   patentExperience: text("patent_experience").notNull(),
   whyInterested: text("why_interested").notNull(),
   resumeUrl: text("resume_url"),
-  status: varchar("status", { enum: ["submitted", "reviewing", "accepted", "rejected"] }).notNull().default("submitted"),
+  status: varchar("status", { enum: ["submitted", "reviewing", "interview", "accepted", "rejected"] }).notNull().default("submitted"),
   reviewedAt: timestamp("reviewed_at"),
   adminNotes: text("admin_notes"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -154,6 +155,36 @@ export const expertApplications = pgTable("expert_applications", {
   index("idx_expert_applications_job_posting_id").on(table.jobPostingId),
   index("idx_expert_applications_status").on(table.status),
   index("idx_expert_applications_created_at").on(table.createdAt),
+]);
+
+export const expertProfiles = pgTable("expert_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  fullName: text("full_name").notNull(),
+  industries: integer("industries").array(),
+  verified: boolean("verified").notNull().default(false),
+  rating: decimal("rating", { precision: 3, scale: 2 }),
+  completedProjects: integer("completed_projects").notNull().default(0),
+  notificationPreferences: jsonb("notification_preferences"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_expert_profiles_email").on(table.email),
+  index("idx_expert_profiles_verified").on(table.verified),
+]);
+
+export const referrals = pgTable("referrals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  referrerExpertId: varchar("referrer_expert_id").references(() => expertProfiles.id).notNull(),
+  referralCode: varchar("referral_code", { length: 50 }).notNull().unique(),
+  refereeApplicationId: varchar("referee_application_id").references(() => expertApplications.id),
+  status: varchar("status", { enum: ["pending", "qualified", "paid"] }).notNull().default("pending"),
+  bonusAmount: decimal("bonus_amount", { precision: 10, scale: 2 }).notNull().default("750.00"),
+  paidAt: timestamp("paid_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_referrals_referral_code").on(table.referralCode),
+  index("idx_referrals_status").on(table.status),
+  index("idx_referrals_referrer_expert_id").on(table.referrerExpertId),
 ]);
 
 export const usersRelations = relations(users, ({ many }) => ({
@@ -217,6 +248,21 @@ export const expertApplicationsRelations = relations(expertApplications, ({ one 
   jobPosting: one(jobPostings, {
     fields: [expertApplications.jobPostingId],
     references: [jobPostings.id],
+  }),
+}));
+
+export const expertProfilesRelations = relations(expertProfiles, ({ many }) => ({
+  referrals: many(referrals),
+}));
+
+export const referralsRelations = relations(referrals, ({ one }) => ({
+  referrerExpert: one(expertProfiles, {
+    fields: [referrals.referrerExpertId],
+    references: [expertProfiles.id],
+  }),
+  refereeApplication: one(expertApplications, {
+    fields: [referrals.refereeApplicationId],
+    references: [expertApplications.id],
   }),
 }));
 
@@ -388,3 +434,22 @@ export const insertExpertApplicationSchema = createInsertSchema(expertApplicatio
 
 export type InsertExpertApplication = z.infer<typeof insertExpertApplicationSchema>;
 export type ExpertApplication = typeof expertApplications.$inferSelect;
+
+// Expert profiles schemas
+export const insertExpertProfileSchema = createInsertSchema(expertProfiles).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertExpertProfile = z.infer<typeof insertExpertProfileSchema>;
+export type ExpertProfile = typeof expertProfiles.$inferSelect;
+
+// Referrals schemas
+export const insertReferralSchema = createInsertSchema(referrals).omit({
+  id: true,
+  createdAt: true,
+  paidAt: true,
+});
+
+export type InsertReferral = z.infer<typeof insertReferralSchema>;
+export type Referral = typeof referrals.$inferSelect;

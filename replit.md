@@ -41,7 +41,15 @@ The backend is developed with Node.js and Express using TypeScript and ESM modul
 
 ### Data Storage
 
-The project uses a PostgreSQL Database via Neon serverless, managed with Drizzle ORM. It stores user information, inventor profiles, patent records, expert feedback, and batch job tracking. The schema includes comprehensive indexes for performance, particularly on frequently queried columns. Null-safety improvements are implemented for handling legacy data.
+The project uses a PostgreSQL Database via Neon serverless, managed with Drizzle ORM. It stores user information, inventor profiles, patent records, expert feedback, batch job tracking, and expert marketplace data. The schema includes comprehensive indexes for performance, particularly on frequently queried columns. Null-safety improvements are implemented for handling legacy data.
+
+**PROMPT 1 Database Enhancements (Completed):**
+-   **expert_profiles** table: Tracks verified subject matter experts with fields for email (unique), fullName, industries (integer array), verified status, rating (decimal 3,2), completedProjects count, and notificationPreferences (JSONB)
+-   **referrals** table: Manages expert referral program with $750 bonus tracking, including referralCode (unique 50 char), status (pending/qualified/paid), and FK references to expertProfiles and expertApplications
+-   **expert_applications** status enum expanded to include 'interview' state (submitted/reviewing/interview/accepted/rejected)
+-   **job_postings** enhanced with estimatedHours field for project scoping
+-   **industries** seeding updated to match PROMPT 1's exact 20 industries with correct pay ranges and keywords (applies to fresh installations)
+-   Comprehensive indexes added on all frequently queried fields (email, referralCode, status, verified) for optimal query performance
 
 ### Expert Job Board System
 
