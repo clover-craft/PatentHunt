@@ -8,7 +8,7 @@ PatenHunt.ai is an AI-powered tool that transforms industry problems into compre
 
 Preferred communication style: Simple, everyday language.
 Performance priority: Speed and responsiveness are key user concerns.
-Authentication password: AIVHPATENT!!
+Authentication password: AIVHPATENT2025
 
 ## System Architecture
 

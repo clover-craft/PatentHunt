@@ -4,8 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lock, Lightbulb } from "lucide-react";
 
-const CORRECT_PASSWORD = "AIVHPATENT!!";
-const STORAGE_KEY = "patenthunt_access_v2"; // Changed to force re-authentication
+const CORRECT_PASSWORD = "AIVHPATENT2025";
+const STORAGE_KEY = "patenthunt_access_v3"; // Changed to force re-authentication
 
 interface PasswordGateProps {
   children: React.ReactNode;
@@ -17,8 +17,9 @@ export function PasswordGate({ children }: PasswordGateProps) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // Clear old localStorage key to force re-authentication
+    // Clear old localStorage keys to force re-authentication
     localStorage.removeItem("patenthunt_access");
+    localStorage.removeItem("patenthunt_access_v2");
     
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "granted") {

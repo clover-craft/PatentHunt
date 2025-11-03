@@ -433,7 +433,7 @@ Composite = (Novelty × 0.35) + (Defensibility × 0.35) +
 ### Security & Authentication
 
 **Authentication Method:** Password Gate (single shared password)  
-**Password:** AIVHPATENT!!
+**Password:** AIVHPATENT2025
 
 **Session Management:**
 - Express sessions with connect-pg-simple
