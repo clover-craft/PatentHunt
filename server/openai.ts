@@ -304,11 +304,20 @@ export async function generateVagueJobDescription(
 ): Promise<{ title: string; description: string; requiredExpertise: string[] }> {
   const prompt = `You are creating a VAGUE but COMPELLING expert recruitment listing for a patent development project. 
 
-CRITICAL RULES:
-1. DO NOT reveal the specific invention, solution, or patent claims
-2. DO hint at the problem domain and market opportunity
-3. DO create intrigue and excitement about the project's potential
-4. DO emphasize the expertise needed without revealing why
+CRITICAL RULES - IP PROTECTION:
+1. NEVER use the words "claim", "claims", "we claim", or "Claim X" anywhere in the description
+2. NEVER reveal specific invention details, technical solutions, or patent claims
+3. NEVER describe the actual innovation or how it works
+4. DO hint at the general problem domain and market opportunity
+5. DO create intrigue and excitement about the project's potential
+6. DO emphasize the TYPE of expertise needed without revealing specific applications
+7. Keep description under 600 characters for brevity and confidentiality
+
+FORBIDDEN CONTENT:
+- Patent claim language (e.g., "A method comprising", "A system for", "wherein")
+- Specific technical solutions or implementations
+- Detailed feature descriptions or capabilities
+- Any language that could reveal the invention's core concept
 
 Project Context (CONFIDENTIAL - use only for tone/positioning):
 - Industry: ${industry}
@@ -317,23 +326,26 @@ Project Context (CONFIDENTIAL - use only for tone/positioning):
 - Market value: ${marketValue}
 - Technical complexity: ${complexityScore}/10
 
-Generate a job listing with this EXACT structure:
+Generate a job listing JSON object with this EXACT structure:
 {
-  "title": "Patent Expert - [Intriguing domain without specifics]",
-  "description": "Multi-paragraph HTML description that:\n- Opens with 'We're developing groundbreaking IP in [domain]...'\n- Hints at market opportunity (e.g., 'massive $XXM market')\n- Describes the TYPE of expertise needed (not the specific work)\n- Creates urgency and exclusivity\n- Mentions compensation tied to success\n- NEVER reveals the actual invention",
+  "title": "Subject Matter Expert - [Intriguing domain without specifics]",
+  "description": "Brief 2-3 paragraph HTML description (max 600 chars) that:\n- Opens with excitement about breakthrough innovation in [domain]\n- Hints at market size/opportunity\n- Describes WHAT KIND of expert is needed (not what they'll do)\n- Creates urgency without revealing details\n- Mentions competitive compensation\n- Maintains complete confidentiality about the invention",
   "requiredExpertise": ["Expertise area 1", "Expertise area 2", "Expertise area 3", "Expertise area 4"]
 }
 
 EXAMPLES OF GOOD vs BAD:
-❌ BAD (too specific): "Expert needed to develop AI-powered medical imaging system using convolutional neural networks for cancer detection"
-✅ GOOD (vague but compelling): "Expert needed to validate breakthrough diagnostic technology with potential to transform healthcare outcomes. Deep expertise in medical imaging and ML required."
+❌ BAD (reveals too much): "We claim a method for AI-powered cancer detection using convolutional neural networks analyzing medical images"
+✅ GOOD (properly vague): "Seeking medical imaging expert to validate breakthrough diagnostic innovation with massive healthcare market potential."
 
-❌ BAD: "Help us patent a blockchain-based supply chain tracking system"
-✅ GOOD: "Seeking supply chain innovation expert to validate IP with $50M+ market potential. Blockchain architecture experience essential."
+❌ BAD (too specific): "Help us patent a blockchain system for supply chain tracking with smart contract automation"
+✅ GOOD (appropriately vague): "Looking for supply chain innovation expert to assess IP with $50M+ market opportunity. Distributed systems expertise required."
 
-Make the title professional and intriguing (e.g., "Patent Expert - Next-Gen Healthcare Diagnostics" or "Innovation Validator - Industrial Automation").
+❌ BAD (claim language): "A system comprising sensors and processors for real-time monitoring wherein data is analyzed using machine learning"
+✅ GOOD (safe language): "Seeking IoT and ML expert to validate groundbreaking monitoring technology. Experience with sensor systems and data analytics essential."
 
-Keep the description 3-4 paragraphs, professional yet exciting. Focus on WHAT KIND of expert is needed, not WHAT they'll build.`;
+Make the title professional (e.g., "Subject Matter Expert - Healthcare Innovation" or "Technical Validator - Industrial Automation").
+
+Keep the description brief (under 600 characters), professional, and completely confidential. Focus ONLY on expertise type needed, market opportunity, and compensation - NEVER on what the invention does or how it works.`;
 
   try {
     const response = await openai.chat.completions.create({

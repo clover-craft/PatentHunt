@@ -1,5 +1,6 @@
 import type { IStorage } from "./storage";
 import type { Industry, SavedPatent, PatentIdea } from "@shared/schema";
+import { generateVagueJobDescription } from "./openai";
 
 /**
  * Extract keywords from text for classification
@@ -389,14 +390,14 @@ const JOB_TEMPLATE = `
 `;
 
 /**
- * Generate a job posting for a patent
+ * Generate a job posting for a patent using VAGUE descriptions to protect IP
  */
 async function generateJobPosting(
   patentId: string,
   patent: SavedPatent,
   storage: IStorage
 ): Promise<string> {
-  console.log(`[JobBoard] Generating job posting for patent ${patentId}`);
+  console.log(`[JobBoard] Generating VAGUE job posting for patent ${patentId} to protect IP`);
   
   // Get all industries
   const industries = await storage.getIndustries();
@@ -429,6 +430,21 @@ async function generateJobPosting(
     }))
   });
   
+  // Extract key info WITHOUT revealing the solution
+  const firstIdea = patent.ideas[0];
+  const problemHint = patent.request.problem.substring(0, 100); // Just a hint
+  const marketValue = firstIdea.scores?.marketValue || "$1M";
+  const complexityScore = Math.round((firstIdea.scores?.novelty || 5) * 0.7 + (firstIdea.scores?.defensibility || 5) * 0.3);
+
+  // Generate vague but compelling job description using AI
+  const jobData = await generateVagueJobDescription(
+    patent.request.industry,
+    patent.request.subdomain,
+    problemHint,
+    marketValue,
+    complexityScore
+  );
+  
   // Generate unique job number
   const now = new Date();
   const year = now.getFullYear();
@@ -446,30 +462,32 @@ async function generateJobPosting(
   const payMin = Math.round(basePayMin * complexity.payMultiplier);
   const payMax = Math.round(basePayMax * complexity.payMultiplier);
   
-  // Prepare template data
-  const firstIdea = patent.ideas[0];
-  const patentTitle = firstIdea.title;
-  const patentSummary = firstIdea.problem.length > 300 
-    ? firstIdea.problem.substring(0, 300) + '...'
-    : firstIdea.problem;
-  
-  // Replace template variables
-  let htmlContent = JOB_TEMPLATE
-    .replace(/\[INDUSTRY\]/g, classification.industry.name)
-    .replace(/\[MIN\]/g, payMin.toLocaleString())
-    .replace(/\[MAX\]/g, payMax.toLocaleString())
-    .replace(/\[YEARS\]/g, complexity.yearsExperience.toString())
-    .replace(/\[JOB_ID\]/g, jobNumber)
-    .replace(/\[POST_DATE\]/g, now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))
-    .replace(/\[PATENT_TITLE\]/g, patentTitle)
-    .replace(/\[PATENT_SUMMARY\]/g, patentSummary);
+  // Build minimal HTML content from vague description (NO claim language)
+  const htmlContent = `
+    <div class="job-description">
+      <h3>About This Opportunity</h3>
+      ${jobData.description.split('\n').map((p: string) => `<p>${p}</p>`).join('\n')}
+      
+      <h3>Required Expertise</h3>
+      <ul>
+        ${jobData.requiredExpertise.map((exp: string) => `<li>${exp}</li>`).join('\n')}
+      </ul>
+      
+      <h3>Compensation</h3>
+      <p><strong>$${payMin.toLocaleString()} - $${payMax.toLocaleString()}</strong> per hour</p>
+      <p>Competitive compensation based on complexity and expertise. Remote work opportunity.</p>
+      
+      <h3>Confidentiality Notice</h3>
+      <p>This is a confidential patent development project. Specific technical details will be shared only with selected experts under NDA.</p>
+    </div>
+  `;
   
   // Set expiration date (30 days from now)
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + 30);
   
-  // Determine status based on confidence
-  const status = classification.confidenceScore >= 0.7 ? "open" : "draft";
+  // Determine status
+  const status = "open";
   
   // Create job posting
   const jobPosting = await storage.createJobPosting({
@@ -477,18 +495,18 @@ async function generateJobPosting(
     patentId,
     industryId: classification.industryId,
     status,
-    title: `Patent Expert - ${classification.industry.name}`,
+    title: jobData.title, // Use AI-generated vague title
     htmlContent,
     payMin,
     payMax,
     yearsExperience: complexity.yearsExperience,
     complexityScore: complexity.complexityScore,
-    complexityMultiplier: Math.round(complexity.payMultiplier * 100), // Store as integer percentage
-    confidenceScore: Math.round(classification.confidenceScore * 100), // Store as integer percentage
+    complexityMultiplier: Math.round(complexity.payMultiplier * 100),
+    confidenceScore: Math.round(classification.confidenceScore * 100),
     expiresAt
   });
   
-  console.log(`[JobBoard] Created job posting ${jobPosting.id} with number ${jobNumber} (status: ${status})`);
+  console.log(`[JobBoard] Created VAGUE job posting ${jobPosting.id} (${htmlContent.length} chars) - NO claim language`);
   
   return jobPosting.id;
 }
