@@ -1,0 +1,92 @@
+## **PROMPT 6: Core Automation Logic**
+```
+Create the backend automation system that generates job postings from patent submissions. This is the core intelligence of the platform.
+
+MAIN FUNCTION: processNewPatentIdea(patentData)
+
+INPUT: Patent disclosure object with fields:
+- id (UUID)
+- title (string)
+- summary (string, 500-2000 chars)
+- problemSolved (string)
+- keyFeatures (array of strings)
+- knownPriorArt (array of strings, optional)
+
+STEP 1: INDUSTRY CLASSIFICATION
+Create function classifyIndustry(patentData):
+- Extract all text from title + summary + problemSolved
+- Convert to lowercase and split into words
+- For each industry in database:
+  - Count how many of its expertise_keywords appear in the patent text
+  - Calculate match score = (matched keywords / total keywords for that industry)
+- Return industry with highest score and confidence value (0-1)
+- If confidence < 0.7, flag as needing manual review
+
+STEP 2: COMPLEXITY ASSESSMENT
+Create function assessComplexity(patentData):
+Calculate complexity score (1-10) based on:
+- Text length: longer/more detailed = more complex (max 30 points)
+- Technical terms: count acronyms and technical vocabulary (max 20 points)
+- Prior art count: more prior art = more complex (10-20 points)
+- Feature count: more novel features = more complex (max 30 points)
+Normalize total to 1-10 scale
+
+Return object:
+- score (1-10)
+- minYears (3-7 based on score: <4=3 years, 4-6=5 years, 7+=7 years)
+- payMultiplier (1.0 to 1.5x based on score)
+
+STEP 3: PAY RATE CALCULATION
+- Get base rates from matched industry (base_pay_min, base_pay_max)
+- Apply complexity multiplier: 
+  - minRate = Math.round(base_pay_min × payMultiplier)
+  - maxRate = Math.round(base_pay_max × payMultiplier)
+
+STEP 4: JOB ID GENERATION
+Create unique job ID format: AIVH-{INDUSTRY_SLUG}-{YYYY}-{MM}-{SEQUENCE}
+Example: AIVH-AI-ML-2025-11-001
+- Use current date for year and month
+- SEQUENCE is a 3-digit number (001-999), increment for each job in that month/industry
+
+STEP 5: TEMPLATE POPULATION
+Load master HTML template from database or constant
+Replace these variables:
+- [INDUSTRY] → industry.name (all occurrences)
+- [MIN] → calculated minRate
+- [MAX] → calculated maxRate
+- [YEARS] → complexity.minYears
+- [JOB_ID] → generated job ID
+- [POST_DATE] → current date formatted as "November 2, 2025"
+
+STEP 6: DATABASE INSERTION
+Insert into job_postings table:
+- patent_id: patentData.id
+- industry_id: matched industry.id
+- job_id_display: generated job ID
+- title: "{industry.name} Patent Expert"
+- content_html: populated template
+- status: 'open' if confidence > 0.7, else 'draft'
+- min_rate, max_rate: calculated values
+- estimated_hours: 20 (default)
+- required_experience_years: complexity.minYears
+- complexity_score: complexity.score
+- posted_date: now
+- expiration_date: now + 30 days
+
+STEP 7: RETURN RESULT
+Return object with:
+- success: true/false
+- jobPostingId: created job UUID
+- jobIdDisplay: human-readable job ID
+- status: 'published' or 'draft_review_needed'
+- confidence: classification confidence score
+- message: success or error description
+
+ERROR HANDLING:
+- Try/catch around each step
+- Log errors with context
+- If step fails, return graceful error without crashing
+- Flag jobs that need manual review
+
+Create complete Node.js code for this automation system. Include all helper functions, proper error handling, and database queries using PostgreSQL. Make it production-ready and well-commented.
+```
