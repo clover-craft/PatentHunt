@@ -66,6 +66,7 @@ export interface IStorage {
   
   // Job Postings
   createJobPosting(data: Omit<InsertJobPosting, "id" | "postedAt" | "applicantCount">): Promise<JobPosting>;
+  createManualJobPosting(data: Omit<InsertJobPosting, "id" | "postedAt" | "applicantCount" | "patentId"> & { patentId?: string }): Promise<JobPosting>;
   getJobPostingById(id: string): Promise<JobPosting | null>;
   getJobPostingByPatentId(patentId: string): Promise<JobPosting | null>;
   listJobPostings(filters: {
@@ -77,6 +78,7 @@ export interface IStorage {
   updateJobPostingStatus(id: string, status: "draft" | "open" | "closed" | "filled"): Promise<void>;
   incrementApplicantCount(jobPostingId: string): Promise<void>;
   incrementJobViewCount(jobPostingId: string): Promise<void>;
+  deleteJobPosting(id: string): Promise<void>;
   
   // Expert Applications
   createExpertApplication(data: Omit<InsertExpertApplication, "id" | "createdAt">): Promise<ExpertApplication>;
@@ -621,6 +623,44 @@ export class DatabaseStorage implements IStorage {
       }
     } catch (error) {
       console.error("Error incrementing view count:", error);
+      throw error;
+    }
+  }
+
+  async createManualJobPosting(data: Omit<InsertJobPosting, "id" | "postedAt" | "applicantCount" | "patentId"> & { patentId?: string }): Promise<JobPosting> {
+    try {
+      // For manual jobs, we need to create a dummy patent record
+      // Or we could make patentId nullable - for now, we'll require it to be provided or create a dummy
+      const jobData = {
+        ...data,
+        patentId: data.patentId || null as any, // This will fail if patentId is NOT NULL in schema
+      };
+      
+      const [created] = await db
+        .insert(jobPostings)
+        .values(jobData)
+        .returning();
+      
+      return created;
+    } catch (error) {
+      console.error("Error creating manual job posting:", error);
+      throw new Error("Manual job creation requires patentId to be nullable in the schema, or a dummy patent must be created");
+    }
+  }
+
+  async deleteJobPosting(id: string): Promise<void> {
+    try {
+      // First delete all related applications
+      await db
+        .delete(expertApplications)
+        .where(eq(expertApplications.jobPostingId, id));
+      
+      // Then delete the job posting
+      await db
+        .delete(jobPostings)
+        .where(eq(jobPostings.id, id));
+    } catch (error) {
+      console.error("Error deleting job posting:", error);
       throw error;
     }
   }

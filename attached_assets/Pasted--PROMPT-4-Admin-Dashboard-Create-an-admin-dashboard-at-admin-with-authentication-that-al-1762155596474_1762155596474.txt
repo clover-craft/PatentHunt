@@ -1,0 +1,75 @@
+## **PROMPT 4: Admin Dashboard**
+```
+Create an admin dashboard at /admin with authentication that allows managing job postings and expert applications. Match the Mercor admin style:
+
+DASHBOARD LAYOUT:
+- Left sidebar navigation with sections: Home, Explore, Referrals, Earnings, Profile
+- Main content area with tabs: Contracts, Offers, Applications, Interviews
+- Top bar with "Welcome back, Michael" and important tasks cards
+
+MAIN FEATURES:
+
+1. JOBS MANAGEMENT TABLE:
+Show all job postings in a data table with columns:
+- Job ID (clickable to view details)
+- Title
+- Industry (badge with color)
+- Status (badge: open=green, draft=yellow, filled=blue, closed=gray)
+- Applications count (clickable number)
+- Posted date
+- Actions dropdown (View Applications, Edit, Close Job, Delete)
+
+Filters:
+- Status dropdown (All, Open, Draft, Filled, Closed)
+- Industry dropdown (All + 20 industries)
+- Date range picker
+- Search box for job title
+
+2. APPLICATIONS MANAGEMENT:
+When clicking application count or "View Applications":
+- Show modal or new page with applications table
+- Columns: Name, Email, Years Exp, Submitted Date, Status, Actions
+- Each row has action buttons: Accept (green), Reject (red), Interview (blue)
+- Clicking action button opens confirmation modal
+- On confirm, PUT /api/admin/applications/:id with new status
+- Shows status change immediately in UI
+- Sends email notification to applicant
+
+3. SUMMARY STATS (top of page):
+Four stat cards showing:
+- Total Jobs Posted (number)
+- Open Jobs (number with green indicator)
+- Total Applications (number)
+- Pending Reviews (number with yellow indicator)
+
+4. CREATE MANUAL JOB BUTTON:
+- Blue button in top right: "+ Create Job Posting"
+- Opens modal/form to manually create job (bypasses automation)
+- Form has: Industry dropdown, Title, Pay range, Experience years, Custom description
+- Submits to POST /api/admin/jobs/manual
+
+AUTHENTICATION:
+- Simple login page at /admin/login
+- Username/password form (hardcode credentials for now: admin / patenthunt2025)
+- Store auth token in localStorage
+- Protect /admin routes - redirect to login if not authenticated
+- All admin API calls include Authorization header
+
+API ENDPOINTS TO USE:
+- GET /api/admin/jobs - fetch all job postings with stats
+- GET /api/admin/applications?job_id={id} - fetch applications for a job
+- PUT /api/admin/applications/:id - update application status
+- POST /api/admin/jobs/manual - create manual job posting
+- DELETE /api/admin/jobs/:id - delete job posting
+
+STYLING:
+- Match Mercor's dashboard style
+- Left sidebar with purple/blue accent (#6366f1)
+- White content cards with subtle shadows
+- Data tables with alternating row colors
+- Status badges with appropriate colors
+- Hover effects on table rows
+- Responsive design (collapsible sidebar on mobile)
+
+Create complete admin dashboard code including authentication, job management table, application review interface, and all interactive features.
+```

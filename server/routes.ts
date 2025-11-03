@@ -1176,9 +1176,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 8. POST /api/admin/login - Admin login
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+
+      // Hardcoded admin credentials
+      const ADMIN_USERNAME = "admin";
+      const ADMIN_PASSWORD = "patenthunt2025";
+
+      if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        // Generate a simple token (in production, use JWT or similar)
+        const token = randomUUID();
+        
+        res.json({ 
+          success: true, 
+          token,
+          username: ADMIN_USERNAME 
+        });
+      } else {
+        res.status(401).json({ error: "Invalid credentials" });
+      }
+    } catch (error) {
+      console.error("Error in POST /api/admin/login:", error);
+      res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  // 9. POST /api/admin/jobs/manual - Create manual job posting
+  app.post("/api/admin/jobs/manual", isAuthenticated, async (req, res) => {
+    try {
+      const { industryId, title, payMin, payMax, yearsExperience, description } = req.body;
+
+      // Validate required fields
+      if (!industryId || !title || !payMin || !payMax || !yearsExperience || !description) {
+        res.status(400).json({ 
+          error: "Missing required fields: industryId, title, payMin, payMax, yearsExperience, description" 
+        });
+        return;
+      }
+
+      // Create job posting manually
+      const jobNumber = `JOB-${Date.now()}`;
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30); // Expires in 30 days
+      
+      const jobPosting = await storage.createManualJobPosting({
+        jobNumber,
+        industryId,
+        title,
+        payMin: parseInt(payMin),
+        payMax: parseInt(payMax),
+        yearsExperience: parseInt(yearsExperience),
+        htmlContent: description,
+        estimatedHours: 40, // Default
+        complexityScore: 50, // Default
+        complexityMultiplier: 100, // Default
+        confidenceScore: 75, // Default
+        expiresAt,
+        status: "open",
+      });
+
+      res.status(201).json({ 
+        success: true, 
+        job: jobPosting,
+        message: "Manual job posting created successfully" 
+      });
+    } catch (error) {
+      console.error("Error in POST /api/admin/jobs/manual:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to create manual job posting" });
+      }
+    }
+  });
+
+  // 10. DELETE /api/admin/jobs/:id - Delete job posting
+  app.delete("/api/admin/jobs/:id", isAuthenticated, async (req, res) => {
+    try {
+      const jobId = req.params.id;
+
+      // Check if job exists
+      const job = await storage.getJobPostingById(jobId);
+      if (!job) {
+        res.status(404).json({ error: "Job posting not found" });
+        return;
+      }
+
+      // Delete the job posting
+      await storage.deleteJobPosting(jobId);
+
+      res.json({ success: true, message: "Job posting deleted successfully" });
+    } catch (error) {
+      console.error("Error in DELETE /api/admin/jobs/:id:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to delete job posting" });
+      }
+    }
+  });
+
   // INTERNAL ENDPOINT
 
-  // 7. POST /api/internal/process-patent - Trigger job creation automation
+  // 11. POST /api/internal/process-patent - Trigger job creation automation
   app.post("/api/internal/process-patent", async (req, res) => {
     try {
       const { patentId } = req.body;
