@@ -55,7 +55,7 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
             </div>
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold" data-testid="text-app-title">
-                patenthunt.ai
+                PatentHunt.AI
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground truncate">
                 {isDashboardPage ? "Your Patents" : "AI Patents"}
