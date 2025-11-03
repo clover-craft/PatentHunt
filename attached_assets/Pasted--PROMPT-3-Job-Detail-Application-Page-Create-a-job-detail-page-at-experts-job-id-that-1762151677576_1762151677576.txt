@@ -1,0 +1,71 @@
+## **PROMPT 3: Job Detail & Application Page**
+```
+Create a job detail page at /experts/job/:id that displays the full job posting and application form. The page should match Mercor's detail page design:
+
+PAGE STRUCTURE:
+LEFT SIDE (60% width):
+- Job title as large heading with industry badge
+- Company info: "Posted by Mercor" with logo
+- Compensation showing pay range prominently: "$80-$120 per hour"
+- Tabbed sections: "Application" (default), "Resume", "Domain Expert Interview", "Work Authorization"
+- Application tab shows: progress indicator "3 of 7 steps complete", form fields, status messages
+- About the Role section with full job description HTML
+- Key Responsibilities bulleted list
+- Ideal Qualifications (Required and Preferred)
+- Compensation & Benefits details
+- About the Company section
+- Application Process steps
+- FAQ accordion
+- "Earn $200 by referring" section with referral info
+- Testimonial videos at bottom
+
+RIGHT SIDE (40% width, sticky):
+- Pay range card at top: "$80-$120 per hour"
+- Key details: Hourly contract, Remote, Posted X days ago
+- Big blue "Start Application" button
+- Or show application form if clicked
+
+APPLICATION FORM (when Start Application clicked):
+Show multi-step form with these fields:
+- Full Name (required)
+- Email (required, validate format)
+- Phone (optional)
+- LinkedIn URL (required, validate URL format)
+- Location (City, Country dropdowns)
+- Highest Degree (dropdown: Bachelor's, Master's, Ph.D., Other)
+- Years of Experience (number input, required)
+- Current Position (text input)
+- Specializations (textarea, 500 char limit)
+- Patent Experience (textarea: "Have you been named on any patents? Describe your patent-related experience")
+- Why Interested (textarea, required: "Why are you interested in patent development work in [INDUSTRY]?")
+- Resume Upload (drag-drop zone: "Drop your resume here or browse files", accept PDF up to 5MB)
+- Submit button (large, blue, full-width)
+
+FORM BEHAVIOR:
+- Client-side validation for required fields
+- Email format validation
+- LinkedIn URL validation
+- File size check for resume
+- Show validation errors in red below fields
+- On submit, POST to /api/jobs/:id/apply with all form data
+- Show success message: "Application received! We'll review your application and respond within 48-72 hours."
+- Send confirmation email to applicant
+
+FETCH JOB DATA:
+- On page load, GET /api/jobs/:id to fetch job posting
+- Display content_html in the job description area
+- Show 404 page if job not found or status != 'open'
+- Increment views count when page loads
+
+STYLING:
+- Match Mercor's clean, professional design
+- Blue primary color (#6366f1)
+- White cards with subtle shadows
+- Proper spacing and typography
+- Mobile responsive (stack left/right columns on mobile)
+- Smooth scrolling and transitions
+
+Create complete code for this page including HTML structure, CSS styling, and JavaScript functionality for form handling and API calls.
+```
+
+---

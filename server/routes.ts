@@ -960,9 +960,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      // Increment view count
-      await storage.incrementJobViewCount(req.params.id);
-
       res.json(job);
     } catch (error) {
       console.error("Error in GET /api/jobs/:id:", error);
@@ -970,7 +967,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // 3. POST /api/jobs/:id/apply - Submit expert application
+  // 3. POST /api/jobs/:id/view - Increment view count
+  app.post("/api/jobs/:id/view", async (req, res) => {
+    try {
+      const jobId = req.params.id;
+      
+      // Check if job exists
+      const job = await storage.getJobPostingById(jobId);
+      if (!job) {
+        res.status(404).json({ error: "Job posting not found" });
+        return;
+      }
+
+      // Increment view count
+      await storage.incrementJobViewCount(jobId);
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error in POST /api/jobs/:id/view:", error);
+      res.status(500).json({ error: "Failed to increment view count" });
+    }
+  });
+
+  // 4. POST /api/jobs/:id/apply - Submit expert application
   app.post("/api/jobs/:id/apply", async (req, res) => {
     try {
       const jobPostingId = req.params.id;
