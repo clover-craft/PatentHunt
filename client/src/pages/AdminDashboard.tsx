@@ -1,0 +1,651 @@
+import { useEffect, useState } from "react";
+import { useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  Sparkles, 
+  Briefcase, 
+  FileText, 
+  Users, 
+  AlertCircle,
+  MoreVertical,
+  Plus,
+  Search,
+  Eye,
+  Check,
+  X,
+  UserCheck,
+  LogOut,
+  Home,
+  Settings,
+  TrendingUp,
+  DollarSign
+} from "lucide-react";
+import { format } from "date-fns";
+import type { JobPosting, ExpertApplication, Industry } from "@shared/schema";
+
+export default function AdminDashboard() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  
+  // Auth check
+  const [adminUsername, setAdminUsername] = useState("");
+  
+  useEffect(() => {
+    const token = localStorage.getItem("adminToken");
+    const username = localStorage.getItem("adminUsername");
+    
+    if (!token || !username) {
+      setLocation("/admin/login");
+      return;
+    }
+    
+    setAdminUsername(username);
+  }, [setLocation]);
+
+  // State
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [industryFilter, setIndustryFilter] = useState<string>("all");
+  const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
+  const [viewingApplications, setViewingApplications] = useState(false);
+  const [deleteConfirmJob, setDeleteConfirmJob] = useState<string | null>(null);
+  const [statusUpdateApp, setStatusUpdateApp] = useState<{ id: string; newStatus: string } | null>(null);
+  const [createJobModalOpen, setCreateJobModalOpen] = useState(false);
+
+  // Fetch data
+  const { data: jobs = [], isLoading: loadingJobs } = useQuery<JobPosting[]>({
+    queryKey: ["/api/admin/jobs"],
+  });
+
+  const { data: industries = [] } = useQuery<Industry[]>({
+    queryKey: ["/api/industries"],
+  });
+
+  const { data: applications = [], isLoading: loadingApplications } = useQuery<ExpertApplication[]>({
+    queryKey: ["/api/admin/applications", selectedJob?.id],
+    enabled: viewingApplications && !!selectedJob,
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (selectedJob?.id) params.append("jobPostingId", selectedJob.id);
+      const response = await fetch(`/api/admin/applications?${params}`);
+      if (!response.ok) throw new Error("Failed to fetch applications");
+      return response.json();
+    },
+  });
+
+  // Mutations
+  const updateApplicationStatus = useMutation({
+    mutationFn: async ({ id, status, notes }: { id: string; status: string; notes?: string }) => {
+      return apiRequest("PUT", `/api/admin/applications/${id}`, { status, adminNotes: notes });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/applications"] });
+      toast({ title: "Application status updated successfully" });
+      setStatusUpdateApp(null);
+    },
+    onError: () => {
+      toast({ title: "Failed to update application status", variant: "destructive" });
+    },
+  });
+
+  const updateJobStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return apiRequest("PUT", `/api/admin/jobs/${id}`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/jobs"] });
+      toast({ title: "Job status updated successfully" });
+    },
+    onError: () => {
+      toast({ title: "Failed to update job status", variant: "destructive" });
+    },
+  });
+
+  const deleteJob = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/admin/jobs/${id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/jobs"] });
+      toast({ title: "Job deleted successfully" });
+      setDeleteConfirmJob(null);
+    },
+    onError: () => {
+      toast({ title: "Failed to delete job", variant: "destructive" });
+    },
+  });
+
+  const createManualJob = useMutation({
+    mutationFn: async (data: any) => {
+      return apiRequest("POST", "/api/admin/jobs/manual", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/jobs"] });
+      toast({ title: "Manual job created successfully" });
+      setCreateJobModalOpen(false);
+    },
+    onError: (error) => {
+      toast({ title: "Failed to create job", description: error.message, variant: "destructive" });
+    },
+  });
+
+  // Filter jobs
+  const filteredJobs = jobs.filter(job => {
+    const matchesSearch = !searchQuery || job.title.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = statusFilter === "all" || job.status === statusFilter;
+    const matchesIndustry = industryFilter === "all" || job.industryId === industryFilter;
+    return matchesSearch && matchesStatus && matchesIndustry;
+  });
+
+  // Calculate stats
+  const stats = {
+    totalJobs: jobs.length,
+    openJobs: jobs.filter(j => j.status === "open").length,
+    totalApplications: jobs.reduce((sum, j) => sum + (j.applicantCount || 0), 0),
+    pendingReviews: 0, // Would need to calculate from applications
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminUsername");
+    setLocation("/admin/login");
+  };
+
+  const getStatusBadge = (status: string) => {
+    const variants: Record<string, { className: string; label: string }> = {
+      open: { className: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", label: "Open" },
+      draft: { className: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", label: "Draft" },
+      filled: { className: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", label: "Filled" },
+      closed: { className: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", label: "Closed" },
+    };
+    const variant = variants[status] || variants.open;
+    return <Badge className={`${variant.className} no-default-hover-elevate no-default-active-elevate`}>{variant.label}</Badge>;
+  };
+
+  const getIndustryName = (industryId: string) => {
+    return industries.find(i => i.id === industryId)?.name || "Unknown";
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
+        <div className="flex h-16 items-center justify-between px-6">
+          <div className="flex items-center gap-3">
+            <Sparkles className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+            <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
+              PatenHunt Admin
+            </h1>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-muted-foreground">
+              Welcome back, <span className="font-semibold">{adminUsername}</span>
+            </span>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={handleLogout}
+              data-testid="button-admin-logout"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="container mx-auto p-6 space-y-6">
+        {/* Summary Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Jobs</CardTitle>
+              <Briefcase className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalJobs}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Open Jobs</CardTitle>
+              <TrendingUp className="h-4 w-4 text-green-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-green-600">{stats.openJobs}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Applications</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalApplications}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Reviews</CardTitle>
+              <AlertCircle className="h-4 w-4 text-yellow-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-yellow-600">{stats.pendingReviews}</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Jobs Management */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Job Postings</CardTitle>
+                <CardDescription>Manage and monitor all expert recruitment jobs</CardDescription>
+              </div>
+              <Dialog open={createJobModalOpen} onOpenChange={setCreateJobModalOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700" data-testid="button-create-job">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Job
+                  </Button>
+                </DialogTrigger>
+                <CreateJobModal 
+                  industries={industries}
+                  onSubmit={(data) => createManualJob.mutate(data)}
+                  isLoading={createManualJob.isPending}
+                />
+              </Dialog>
+            </div>
+
+            {/* Filters */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search jobs..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9"
+                  data-testid="input-search-jobs"
+                />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger data-testid="select-status-filter">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="open">Open</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="filled">Filled</SelectItem>
+                  <SelectItem value="closed">Closed</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={industryFilter} onValueChange={setIndustryFilter}>
+                <SelectTrigger data-testid="select-industry-filter">
+                  <SelectValue placeholder="All Industries" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Industries</SelectItem>
+                  {industries.map(ind => (
+                    <SelectItem key={ind.id} value={ind.id}>{ind.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Job ID</TableHead>
+                    <TableHead>Title</TableHead>
+                    <TableHead>Industry</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-center">Applications</TableHead>
+                    <TableHead>Posted Date</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loadingJobs ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                        Loading jobs...
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredJobs.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                        No jobs found
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredJobs.map((job) => (
+                      <TableRow key={job.id} className="hover-elevate" data-testid={`row-job-${job.id}`}>
+                        <TableCell className="font-mono text-xs">{job.jobNumber}</TableCell>
+                        <TableCell className="font-medium max-w-xs truncate">{job.title}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="no-default-hover-elevate no-default-active-elevate">
+                            {getIndustryName(job.industryId)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{getStatusBadge(job.status)}</TableCell>
+                        <TableCell className="text-center">
+                          <button
+                            className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
+                            onClick={() => {
+                              setSelectedJob(job);
+                              setViewingApplications(true);
+                            }}
+                            data-testid={`button-view-applications-${job.id}`}
+                          >
+                            {job.applicantCount || 0}
+                          </button>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {format(new Date(job.postedAt), "MMM d, yyyy")}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm" data-testid={`button-actions-${job.id}`}>
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedJob(job);
+                                  setViewingApplications(true);
+                                }}
+                              >
+                                <Eye className="h-4 w-4 mr-2" />
+                                View Applications
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => updateJobStatus.mutate({ id: job.id, status: job.status === "open" ? "closed" : "open" })}
+                              >
+                                {job.status === "open" ? "Close Job" : "Reopen Job"}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive"
+                                onClick={() => setDeleteConfirmJob(job.id)}
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Applications Modal */}
+      <Dialog open={viewingApplications} onOpenChange={setViewingApplications}>
+        <DialogContent className="max-w-5xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Applications for {selectedJob?.title}</DialogTitle>
+            <DialogDescription>
+              Review and manage applicant submissions
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Years Exp</TableHead>
+                  <TableHead>Submitted</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loadingApplications ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      Loading applications...
+                    </TableCell>
+                  </TableRow>
+                ) : applications.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      No applications yet
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  applications.map((app) => (
+                    <TableRow key={app.id} data-testid={`row-application-${app.id}`}>
+                      <TableCell className="font-medium">{app.fullName}</TableCell>
+                      <TableCell className="text-sm">{app.email}</TableCell>
+                      <TableCell>{app.yearsExperience} years</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {format(new Date(app.createdAt), "MMM d, yyyy")}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{app.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-green-600 border-green-600 hover:bg-green-50"
+                          onClick={() => setStatusUpdateApp({ id: app.id, newStatus: "accepted" })}
+                          data-testid={`button-accept-${app.id}`}
+                        >
+                          <Check className="h-4 w-4 mr-1" />
+                          Accept
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-blue-600 border-blue-600 hover:bg-blue-50"
+                          onClick={() => setStatusUpdateApp({ id: app.id, newStatus: "interview" })}
+                          data-testid={`button-interview-${app.id}`}
+                        >
+                          <UserCheck className="h-4 w-4 mr-1" />
+                          Interview
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-red-600 border-red-600 hover:bg-red-50"
+                          onClick={() => setStatusUpdateApp({ id: app.id, newStatus: "rejected" })}
+                          data-testid={`button-reject-${app.id}`}
+                        >
+                          <X className="h-4 w-4 mr-1" />
+                          Reject
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteConfirmJob} onOpenChange={() => setDeleteConfirmJob(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the job posting and all associated applications. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteConfirmJob && deleteJob.mutate(deleteConfirmJob)}
+              className="bg-destructive hover:bg-destructive/90"
+              data-testid="button-confirm-delete"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Status Update Confirmation */}
+      <AlertDialog open={!!statusUpdateApp} onOpenChange={() => setStatusUpdateApp(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Update Application Status</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to update this application to "{statusUpdateApp?.newStatus}"? The applicant will be notified via email.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (statusUpdateApp) {
+                  updateApplicationStatus.mutate({
+                    id: statusUpdateApp.id,
+                    status: statusUpdateApp.newStatus,
+                  });
+                }
+              }}
+              data-testid="button-confirm-status-update"
+            >
+              Confirm
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+// Create Job Modal Component
+function CreateJobModal({ 
+  industries, 
+  onSubmit, 
+  isLoading 
+}: { 
+  industries: Industry[]; 
+  onSubmit: (data: any) => void; 
+  isLoading: boolean;
+}) {
+  const [formData, setFormData] = useState({
+    industryId: "",
+    title: "",
+    payMin: "",
+    payMax: "",
+    yearsExperience: "",
+    description: "",
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="industry">Industry*</Label>
+        <Select value={formData.industryId} onValueChange={(value) => setFormData({ ...formData, industryId: value })}>
+          <SelectTrigger id="industry" data-testid="select-create-industry">
+            <SelectValue placeholder="Select industry" />
+          </SelectTrigger>
+          <SelectContent>
+            {industries.map(ind => (
+              <SelectItem key={ind.id} value={ind.id}>{ind.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="title">Job Title*</Label>
+        <Input
+          id="title"
+          value={formData.title}
+          onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+          placeholder="Senior AI Patent Validator"
+          required
+          data-testid="input-create-title"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="payMin">Min Pay ($)*</Label>
+          <Input
+            id="payMin"
+            type="number"
+            value={formData.payMin}
+            onChange={(e) => setFormData({ ...formData, payMin: e.target.value })}
+            placeholder="50"
+            required
+            data-testid="input-create-paymin"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="payMax">Max Pay ($)*</Label>
+          <Input
+            id="payMax"
+            type="number"
+            value={formData.payMax}
+            onChange={(e) => setFormData({ ...formData, payMax: e.target.value })}
+            placeholder="120"
+            required
+            data-testid="input-create-paymax"
+          />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="yearsExperience">Years Experience Required*</Label>
+        <Input
+          id="yearsExperience"
+          type="number"
+          value={formData.yearsExperience}
+          onChange={(e) => setFormData({ ...formData, yearsExperience: e.target.value })}
+          placeholder="5"
+          required
+          data-testid="input-create-years"
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="description">Job Description*</Label>
+        <textarea
+          id="description"
+          value={formData.description}
+          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+          placeholder="Detailed job description..."
+          required
+          className="w-full min-h-[100px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          data-testid="textarea-create-description"
+        />
+      </div>
+      <div className="flex justify-end gap-2 pt-4">
+        <Button type="submit" disabled={isLoading} data-testid="button-submit-create-job">
+          {isLoading ? "Creating..." : "Create Job Posting"}
+        </Button>
+      </div>
+    </form>
+  );
+}

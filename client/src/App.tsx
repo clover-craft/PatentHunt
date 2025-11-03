@@ -9,6 +9,8 @@ import Dashboard from "@/pages/Dashboard";
 import PatentView from "@/pages/PatentView";
 import FeedbackAdmin from "@/pages/FeedbackAdmin";
 import AdminJobs from "@/pages/AdminJobs";
+import AdminLogin from "@/pages/AdminLogin";
+import AdminDashboard from "@/pages/AdminDashboard";
 import Login from "@/pages/Login";
 import ExpertOpportunities from "@/pages/ExpertOpportunities";
 import JobDetail from "@/pages/JobDetail";
@@ -25,6 +27,8 @@ function Router() {
       <Route path="/patents/shared/:shareToken" component={PatentView} />
       <Route path="/admin/feedback" component={FeedbackAdmin} />
       <Route path="/admin/jobs" component={AdminJobs} />
+      <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route path="/experts/opportunities" component={ExpertOpportunities} />
       <Route path="/experts/job/:id" component={JobDetail} />
       <Route component={NotFound} />
