@@ -59,6 +59,7 @@ async function processBatchJob(batchJobId: string, userId: string, queries: Batc
         // Save patent
         const savedPatent = {
           id: randomUUID(),
+          userId,
           generatedAt: new Date().toISOString(),
           request: query,
           ideas,
@@ -128,19 +129,34 @@ export async function resumeStuckBatchJobs() {
   }
 }
 
+// Validation schemas for auth
+const registerSchema = z.object({
+  username: z.string()
+    .min(3, "Username must be at least 3 characters")
+    .max(20, "Username must be at most 20 characters")
+    .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  email: z.string().email().optional(),
+});
+
+const loginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware
   app.use(getSession());
 
   // Auth routes
-  app.post("/api/auth/signup", async (req, res) => {
+  app.post("/api/auth/register", async (req, res) => {
     try {
-      const { username, password } = insertUserSchema.parse(req.body);
+      const { username, password, email } = registerSchema.parse(req.body);
       
       // Check if user already exists
       const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
-        res.status(400).json({ error: "Username already exists" });
+        res.status(409).json({ error: "Username already exists" });
         return;
       }
 
@@ -151,9 +167,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Set session
       (req.session as any).userId = user.id;
 
-      res.json({ id: user.id, username: user.username });
+      res.status(201).json({ id: user.id, username: user.username });
     } catch (error) {
-      console.error("Error in /api/auth/signup:", error);
+      console.error("Error in /api/auth/register:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ error: error.errors[0].message });
       } else if (error instanceof Error) {
@@ -166,7 +182,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { username, password } = insertUserSchema.parse(req.body);
+      const { username, password } = loginSchema.parse(req.body);
       
       // Find user
       const user = await storage.getUserByUsername(username);
@@ -207,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       // Clear the session cookie
       res.clearCookie("connect.sid");
-      res.json({ message: "Logged out successfully" });
+      res.json({ success: true });
     });
   });
 
@@ -344,10 +360,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Batch jobs routes
-  app.get("/api/batch-jobs", async (req, res) => {
+  app.get("/api/batch-jobs", isAuthenticated, async (req, res) => {
     try {
-      // Use default user ID for PasswordGate mode
-      const userId = "default-user";
+      const userId = (req.session as any).userId;
       const jobs = await storage.getBatchJobs(userId);
       res.json(jobs);
     } catch (error) {
@@ -356,12 +371,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batch-jobs", async (req, res) => {
+  app.post("/api/batch-jobs", isAuthenticated, async (req, res) => {
     try {
       const validatedData = insertBatchJobSchema.parse(req.body);
       
-      // Use default user ID for PasswordGate mode
-      const userId = "default-user";
+      const userId = (req.session as any).userId;
       const batchJob = await storage.createBatchJob(validatedData, userId);
       
       // Start processing in background
@@ -383,7 +397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Protected patent routes
-  app.post("/api/generate", async (req, res) => {
+  app.post("/api/generate", isAuthenticated, async (req, res) => {
     try {
       const validatedData = patentGenerationRequestSchema.parse(req.body);
       
@@ -394,15 +408,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validatedData.numIdeas
       );
 
+      const userId = (req.session as any).userId;
       const savedPatent = {
         id: randomUUID(),
+        userId,
         generatedAt: new Date().toISOString(),
         request: validatedData,
         ideas,
       };
-
-      // Use default user ID for PasswordGate mode
-      const userId = "default-user";
       const saved = await storage.savePatent(savedPatent, userId);
 
       // Trigger job board automation (non-blocking)
@@ -431,10 +444,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/patents", async (req, res) => {
+  app.get("/api/patents", isAuthenticated, async (req, res) => {
     try {
-      // Get all patents (no user filtering since auth is disabled)
-      const patents = await storage.getPatents();
+      const userId = (req.session as any).userId;
+      
+      // Get only the user's own patents
+      const patents = await storage.getPatents(userId);
       res.json(patents);
     } catch (error) {
       console.error("Error in /api/patents:", error);
@@ -443,12 +458,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate share token for a patent
-  app.post("/api/patents/:id/share", async (req, res) => {
+  app.post("/api/patents/:id/share", isAuthenticated, async (req, res) => {
     try {
-      const patent = await storage.getPatentById(req.params.id);
+      const userId = (req.session as any).userId;
+      const { id } = req.params;
+      
+      const patent = await storage.getPatentById(id);
       
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
         return;
       }
 
@@ -459,7 +483,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Generate new share token
-      const shareToken = await storage.generateShareToken(req.params.id);
+      const shareToken = await storage.generateShareToken(id);
       res.json({ shareToken });
     } catch (error) {
       console.error("Error in /api/patents/:id/share:", error);
@@ -483,12 +507,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get patent by ID
-  app.get("/api/patents/:id", async (req, res) => {
+  app.get("/api/patents/:id", isAuthenticated, async (req, res) => {
     try {
-      const patent = await storage.getPatentById(req.params.id);
+      const userId = (req.session as any).userId;
+      const { id } = req.params;
+      
+      const patent = await storage.getPatentById(id);
       
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user (unless accessing via share token)
+      // Note: patents table has userId column that may be null for legacy patents
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
         return;
       }
 
@@ -516,14 +550,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Search prior art for a specific patent idea
-  app.post("/api/patents/:patentId/ideas/:ideaId/prior-art", async (req, res) => {
+  app.post("/api/patents/:patentId/ideas/:ideaId/prior-art", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.session as any).userId;
       const { patentId, ideaId } = req.params;
       
       // Get the patent
       const patent = await storage.getPatentById(patentId);
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
         return;
       }
 
@@ -552,16 +593,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate Google Apps Script for USPTO documents
-  app.post("/api/patents/:patentId/ideas/:ideaId/generate-google-script", async (req, res) => {
+  app.post("/api/patents/:patentId/ideas/:ideaId/generate-google-script", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.session as any).userId;
       const { patentId, ideaId } = req.params;
       const { profileId } = req.body;
-      const userId = (req.session as any).userId || "default-user";
       
       // Get the patent
       const patent = await storage.getPatentById(patentId);
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
         return;
       }
 
@@ -615,16 +662,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate USPTO provisional patent documents
-  app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto", async (req, res) => {
+  app.post("/api/patents/:patentId/ideas/:ideaId/generate-uspto", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.session as any).userId;
       const { patentId, ideaId } = req.params;
       const { profileId } = req.body; // Get selected profile ID from request body
-      const userId = (req.session as any).userId || "default-user";
       
       // Get the patent
       const patent = await storage.getPatentById(patentId);
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
         return;
       }
 
@@ -823,14 +876,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Industry summary download endpoint
-  app.get("/api/industry-summary/:industry", async (req, res) => {
+  app.get("/api/industry-summary/:industry", isAuthenticated, async (req, res) => {
     try {
+      const userId = (req.session as any).userId;
       const { industry } = req.params;
-      // Use default user ID for PasswordGate mode (same as other endpoints)
-      const userId = (req.session as any).userId || "default-user";
       
-      // Get all patents (userId may be undefined in PasswordGate mode)
-      const allPatents = await storage.getPatents();
+      // Get only the user's own patents
+      const allPatents = await storage.getPatents(userId);
       
       // Filter patents by industry
       const industryPatents = allPatents.filter(p => p.request.industry === industry);

@@ -381,6 +381,7 @@ export const patentGenerationRequestSchema = z.object({
 
 export const savedPatentSchema = z.object({
   id: z.string(),
+  userId: z.string().nullable(),
   generatedAt: z.string(),
   request: patentGenerationRequestSchema,
   ideas: z.array(patentIdeaSchema),

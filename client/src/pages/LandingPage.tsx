@@ -122,26 +122,55 @@ export default function LandingPage() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-              <Link href="/experts/opportunities">
-                <Button 
-                  size="lg" 
-                  className="bg-white text-[#6366f1] hover:bg-white/90 shadow-2xl text-lg px-8 py-6 h-auto border-white"
-                  data-testid="button-find-opportunities"
-                >
-                  Find Expert Opportunities
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/generate">
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-white/20 text-lg px-8 py-6 h-auto"
-                  data-testid="button-generate-patent"
-                >
-                  Generate Patent
-                </Button>
-              </Link>
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="relative inline-block"
+              >
+                <Link href="/experts/opportunities">
+                  <Button 
+                    size="lg" 
+                    className="relative bg-white text-[#6366f1] hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-600 hover:text-white shadow-2xl text-lg px-8 py-6 h-auto border-white overflow-hidden group transition-all duration-300"
+                    data-testid="button-find-opportunities"
+                  >
+                    <span 
+                      className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
+                      style={{
+                        boxShadow: '0 0 20px 5px rgba(99, 102, 241, 0.6), 0 0 40px 10px rgba(139, 92, 246, 0.4)'
+                      }} 
+                    />
+                    <span className="relative z-10 flex items-center">
+                      Find Expert Opportunities
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </span>
+                  </Button>
+                </Link>
+              </motion.div>
+
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="relative inline-block"
+              >
+                <Link href="/generate">
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="relative bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-cyan-600 hover:backdrop-blur-xl text-lg px-8 py-6 h-auto overflow-hidden group transition-all duration-300"
+                    data-testid="button-generate-patent"
+                  >
+                    <span 
+                      className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
+                      style={{
+                        boxShadow: '0 0 20px 5px rgba(16, 185, 129, 0.6), 0 0 40px 10px rgba(6, 182, 212, 0.4)'
+                      }} 
+                    />
+                    <span className="relative z-10 flex items-center">
+                      Generate Patent
+                    </span>
+                  </Button>
+                </Link>
+              </motion.div>
             </div>
 
             <p className="text-white/80 text-sm md:text-base">
@@ -642,26 +671,55 @@ export default function LandingPage() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/experts/opportunities">
-                <Button 
-                  size="lg" 
-                  className="bg-white text-[#6366f1] hover:bg-white/90 text-lg px-8 py-6 h-auto border-white"
-                  data-testid="button-browse-opportunities-cta"
-                >
-                  Browse Expert Opportunities
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/generate">
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-white/20 text-lg px-8 py-6 h-auto"
-                  data-testid="button-generate-patent-cta"
-                >
-                  Generate Patent
-                </Button>
-              </Link>
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="relative inline-block"
+              >
+                <Link href="/experts/opportunities">
+                  <Button 
+                    size="lg" 
+                    className="relative bg-white text-[#6366f1] hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-600 hover:text-white shadow-2xl text-lg px-8 py-6 h-auto border-white overflow-hidden group transition-all duration-300"
+                    data-testid="button-browse-opportunities-cta"
+                  >
+                    <span 
+                      className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
+                      style={{
+                        boxShadow: '0 0 20px 5px rgba(99, 102, 241, 0.6), 0 0 40px 10px rgba(139, 92, 246, 0.4)'
+                      }} 
+                    />
+                    <span className="relative z-10 flex items-center">
+                      Browse Expert Opportunities
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </span>
+                  </Button>
+                </Link>
+              </motion.div>
+
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="relative inline-block"
+              >
+                <Link href="/generate">
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="relative bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-cyan-600 hover:backdrop-blur-xl text-lg px-8 py-6 h-auto overflow-hidden group transition-all duration-300"
+                    data-testid="button-generate-patent-cta"
+                  >
+                    <span 
+                      className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
+                      style={{
+                        boxShadow: '0 0 20px 5px rgba(16, 185, 129, 0.6), 0 0 40px 10px rgba(6, 182, 212, 0.4)'
+                      }} 
+                    />
+                    <span className="relative z-10 flex items-center">
+                      Generate Patent
+                    </span>
+                  </Button>
+                </Link>
+              </motion.div>
             </div>
           </motion.div>
         </div>

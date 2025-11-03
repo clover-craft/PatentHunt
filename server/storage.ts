@@ -139,6 +139,7 @@ export class DatabaseStorage implements IStorage {
 
     return {
       id: savedPatent.id,
+      userId: savedPatent.userId,
       generatedAt: savedPatent.generatedAt.toISOString(),
       request: {
         industry: savedPatent.industry,
@@ -159,6 +160,7 @@ export class DatabaseStorage implements IStorage {
     
     return patentRecords.map(p => ({
       id: p.id,
+      userId: p.userId,
       generatedAt: p.generatedAt.toISOString(),
       request: {
         industry: p.industry,
@@ -179,6 +181,7 @@ export class DatabaseStorage implements IStorage {
 
     return {
       id: patent.id,
+      userId: patent.userId,
       generatedAt: patent.generatedAt.toISOString(),
       request: {
         industry: patent.industry,
@@ -213,6 +216,7 @@ export class DatabaseStorage implements IStorage {
 
     return {
       id: patent.id,
+      userId: patent.userId,
       generatedAt: patent.generatedAt.toISOString(),
       request: {
         industry: patent.industry,
@@ -408,6 +412,7 @@ export class DatabaseStorage implements IStorage {
     
     return batchPatents.map(patent => ({
       id: patent.id,
+      userId: patent.userId,
       generatedAt: patent.generatedAt.toISOString(),
       request: {
         industry: patent.industry,
