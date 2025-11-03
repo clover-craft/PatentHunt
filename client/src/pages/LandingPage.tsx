@@ -85,24 +85,14 @@ function AnimatedCounter({ value, suffix = "" }: { value: number; suffix?: strin
 }
 
 export default function LandingPage() {
-  // Fetch jobs for marketplace preview
-  const { data: jobsData } = useQuery({
+  // Fetch jobs for marketplace preview (using default shared fetcher)
+  const { data: jobsData, isLoading: jobsLoading, isError: jobsError } = useQuery<{ jobs: any[] }>({
     queryKey: ['/api/jobs'],
-    queryFn: async () => {
-      const response = await fetch('/api/jobs?limit=6');
-      if (!response.ok) throw new Error('Failed to fetch jobs');
-      return response.json();
-    }
   });
 
-  // Fetch industries
-  const { data: industries } = useQuery({
+  // Fetch industries (using default shared fetcher)
+  const { data: industries, isLoading: industriesLoading, isError: industriesError } = useQuery<any[]>({
     queryKey: ['/api/industries'],
-    queryFn: async () => {
-      const response = await fetch('/api/industries');
-      if (!response.ok) throw new Error('Failed to fetch industries');
-      return response.json();
-    }
   });
 
   const jobs = jobsData?.jobs || [];
@@ -334,8 +324,34 @@ export default function LandingPage() {
             <p className="text-xl text-muted-foreground">Join hundreds of experts working on cutting-edge innovations</p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {jobs?.slice(0, 6).map((job: any, index: number) => (
+          {jobsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <Card key={index} className="h-full animate-pulse" data-testid={`skeleton-job-${index}`}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div className="h-6 w-24 bg-muted rounded" />
+                      <div className="h-6 w-16 bg-muted rounded" />
+                    </div>
+                    <div className="h-7 bg-muted rounded w-3/4" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-8 bg-muted rounded w-32 mb-3" />
+                    <div className="space-y-2">
+                      <div className="h-4 bg-muted rounded w-full" />
+                      <div className="h-4 bg-muted rounded w-5/6" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : jobsError ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">Unable to load opportunities. Please try again later.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              {jobs?.slice(0, 6).map((job: any, index: number) => (
               <motion.div
                 key={job.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -368,8 +384,9 @@ export default function LandingPage() {
                   </Card>
                 </Link>
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <div className="text-center">
             <Link href="/experts/opportunities">
@@ -395,8 +412,19 @@ export default function LandingPage() {
             <p className="text-xl text-slate-300">Connect with specialists in your field</p>
           </motion.div>
 
-          <div className="flex flex-wrap gap-3 justify-center">
-            {industries?.map((industry: any, index: number) => (
+          {industriesLoading ? (
+            <div className="flex flex-wrap gap-3 justify-center">
+              {Array.from({ length: 20 }).map((_, index) => (
+                <div key={index} className="h-10 w-32 bg-white/10 rounded animate-pulse" data-testid={`skeleton-industry-${index}`} />
+              ))}
+            </div>
+          ) : industriesError ? (
+            <div className="text-center py-12">
+              <p className="text-slate-300">Unable to load industries. Please try again later.</p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-3 justify-center">
+              {industries?.map((industry: any, index: number) => (
               <motion.div
                 key={industry.id}
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -413,8 +441,9 @@ export default function LandingPage() {
                   </Badge>
                 </Link>
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
