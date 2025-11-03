@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,10 +19,16 @@ interface ReferralModalProps {
 
 export default function ReferralModal({ open, onOpenChange }: ReferralModalProps) {
   const [copied, setCopied] = useState(false);
+  const [referralLink, setReferralLink] = useState("");
   const { toast } = useToast();
   
   const referralCode = "PATENT2025";
-  const referralLink = `${window.location.origin}/experts/opportunities?ref=${referralCode}`;
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setReferralLink(`${window.location.origin}/experts/opportunities?ref=${referralCode}`);
+    }
+  }, []);
 
   const handleCopyLink = async () => {
     try {
@@ -47,7 +53,9 @@ export default function ReferralModal({ open, onOpenChange }: ReferralModalProps
     const body = encodeURIComponent(
       `I'm inviting you to join PatentHunt.ai's expert marketplace! Use my referral link to get started:\n\n${referralLink}\n\nYou'll get access to high-paying patent expert opportunities, and I'll earn a referral bonus when you complete your first project.`
     );
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    if (typeof window !== "undefined") {
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
   };
 
   return (
@@ -58,7 +66,7 @@ export default function ReferralModal({ open, onOpenChange }: ReferralModalProps
             <Share2 className="h-5 w-5 text-purple-600" />
             Refer & Earn $750
           </DialogTitle>
-          <DialogDescription className="text-base pt-2">
+          <DialogDescription>
             Invite fellow experts to join PatentHunt.ai and earn $750 for each qualified referral
           </DialogDescription>
         </DialogHeader>
