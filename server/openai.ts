@@ -295,6 +295,76 @@ Focus on finding 3-5 most relevant similar patents or technologies. Be thorough 
   }
 }
 
+export async function generateVagueJobDescription(
+  industry: string,
+  subdomain: string,
+  problemHint: string,
+  marketValue: string,
+  complexityScore: number
+): Promise<{ title: string; description: string; requiredExpertise: string[] }> {
+  const prompt = `You are creating a VAGUE but COMPELLING expert recruitment listing for a patent development project. 
+
+CRITICAL RULES:
+1. DO NOT reveal the specific invention, solution, or patent claims
+2. DO hint at the problem domain and market opportunity
+3. DO create intrigue and excitement about the project's potential
+4. DO emphasize the expertise needed without revealing why
+
+Project Context (CONFIDENTIAL - use only for tone/positioning):
+- Industry: ${industry}
+- Subdomain: ${subdomain}
+- Problem hint: ${problemHint}
+- Market value: ${marketValue}
+- Technical complexity: ${complexityScore}/10
+
+Generate a job listing with this EXACT structure:
+{
+  "title": "Patent Expert - [Intriguing domain without specifics]",
+  "description": "Multi-paragraph HTML description that:\n- Opens with 'We're developing groundbreaking IP in [domain]...'\n- Hints at market opportunity (e.g., 'massive $XXM market')\n- Describes the TYPE of expertise needed (not the specific work)\n- Creates urgency and exclusivity\n- Mentions compensation tied to success\n- NEVER reveals the actual invention",
+  "requiredExpertise": ["Expertise area 1", "Expertise area 2", "Expertise area 3", "Expertise area 4"]
+}
+
+EXAMPLES OF GOOD vs BAD:
+❌ BAD (too specific): "Expert needed to develop AI-powered medical imaging system using convolutional neural networks for cancer detection"
+✅ GOOD (vague but compelling): "Expert needed to validate breakthrough diagnostic technology with potential to transform healthcare outcomes. Deep expertise in medical imaging and ML required."
+
+❌ BAD: "Help us patent a blockchain-based supply chain tracking system"
+✅ GOOD: "Seeking supply chain innovation expert to validate IP with $50M+ market potential. Blockchain architecture experience essential."
+
+Make the title professional and intriguing (e.g., "Patent Expert - Next-Gen Healthcare Diagnostics" or "Innovation Validator - Industrial Automation").
+
+Keep the description 3-4 paragraphs, professional yet exciting. Focus on WHAT KIND of expert is needed, not WHAT they'll build.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: "You are an expert recruiter creating confidential patent project listings. Be vague about specifics but compelling about opportunity."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_completion_tokens: 1024,
+      temperature: 0.8,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response from AI");
+    }
+
+    return JSON.parse(content);
+  } catch (error) {
+    console.error("Error generating vague job description:", error);
+    throw new Error("Failed to generate job description");
+  }
+}
+
 export async function chatWithAssistant(messages: Array<{ role: string; content: string }>): Promise<string> {
   const systemPrompt = `You are a helpful AI assistant for PatentHunt.ai, an AI-powered patent idea generator. You help users with:
 

@@ -13,7 +13,7 @@ import {
   insertExpertProfileSchema,
   updateExpertProfileSchema,
 } from "@shared/schema";
-import { generatePatentIdeas, searchPriorArt } from "./openai";
+import { generatePatentIdeas, searchPriorArt, generateVagueJobDescription } from "./openai";
 import { randomUUID } from "crypto";
 import { getSession, isAuthenticated, isAdmin, storeAdminToken, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
@@ -1412,9 +1412,156 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // USER JOB GENERATION ENDPOINT
+
+  // 11. POST /api/jobs/generate-from-patents - Generate expert opportunities from user's patents
+  app.post("/api/jobs/generate-from-patents", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      
+      // Get all user's patents
+      const patents = await storage.getPatents(userId);
+      
+      if (patents.length === 0) {
+        res.status(400).json({ 
+          error: "No patents found. Please create some patent ideas first." 
+        });
+        return;
+      }
+
+      // Get all industries for mapping
+      const industries = await storage.listIndustries();
+      const industryMap = new Map(industries.map(i => [i.name, i.id]));
+
+      const createdJobs = [];
+      const errors = [];
+
+      // Process each patent that doesn't already have a job
+      for (const patent of patents) {
+        try {
+          // Check if job already exists for this patent
+          const existingJob = await storage.getJobPostingByPatentId(patent.id);
+          if (existingJob) {
+            console.log(`[Job Generation] Patent ${patent.id} already has job posting`);
+            continue;
+          }
+
+          // Parse patent ideas to get the first one
+          const ideas = typeof patent.ideas === 'string' 
+            ? JSON.parse(patent.ideas) 
+            : patent.ideas;
+          
+          if (!Array.isArray(ideas) || ideas.length === 0) {
+            errors.push({ patentId: patent.id, error: "No ideas found in patent" });
+            continue;
+          }
+
+          const idea = ideas[0]; // Use first idea for job generation
+
+          // Extract key info WITHOUT revealing the solution
+          const problemHint = patent.problem.substring(0, 100); // Just a hint
+          const marketValue = idea.scores?.marketValue || "$1M";
+          const complexityScore = Math.round((idea.scores?.novelty || 5) * 0.7 + (idea.scores?.defensibility || 5) * 0.3);
+
+          // Generate vague but compelling job description using AI
+          const jobData = await generateVagueJobDescription(
+            patent.industry,
+            patent.subdomain,
+            problemHint,
+            marketValue,
+            complexityScore
+          );
+
+          // Find industry ID
+          const industryId = industryMap.get(patent.industry);
+          if (!industryId) {
+            errors.push({ patentId: patent.id, error: `Industry not found: ${patent.industry}` });
+            continue;
+          }
+
+          // Calculate pay based on complexity and market value
+          const basePayMin = 100 + (complexityScore * 5); // $100-$150/hr base
+          const basePayMax = basePayMin + 50;
+          
+          // Market value multiplier
+          const marketMultiplier = marketValue.includes('M') 
+            ? parseInt(marketValue.replace(/[^0-9]/g, '')) / 10 
+            : 1;
+          
+          const payMin = Math.round(basePayMin * Math.min(marketMultiplier, 2)); // Cap at 2x
+          const payMax = Math.round(basePayMax * Math.min(marketMultiplier, 2));
+
+          // Create job posting
+          const jobNumber = `JOB-PAT-${Date.now()}-${patent.id.substring(0, 8)}`;
+          const expiresAt = new Date();
+          expiresAt.setDate(expiresAt.getDate() + 30); // 30 days
+
+          // Build HTML content from description
+          const htmlContent = `
+            <div class="job-description">
+              <h3>About This Opportunity</h3>
+              ${jobData.description.split('\n').map(p => `<p>${p}</p>`).join('\n')}
+              
+              <h3>Required Expertise</h3>
+              <ul>
+                ${jobData.requiredExpertise.map(exp => `<li>${exp}</li>`).join('\n')}
+              </ul>
+              
+              <h3>Confidentiality Notice</h3>
+              <p>This is a confidential patent development project. Specific technical details will be shared only with selected experts under NDA.</p>
+            </div>
+          `;
+
+          const job = await storage.createJobPosting({
+            jobNumber,
+            patentId: patent.id,
+            industryId,
+            title: jobData.title,
+            htmlContent,
+            payMin,
+            payMax,
+            estimatedHours: 15 + (complexityScore * 2), // 15-35 hours
+            yearsExperience: Math.min(Math.floor(complexityScore / 2), 10), // 0-10 years
+            complexityScore,
+            complexityMultiplier: 100,
+            confidenceScore: Math.min(idea.scores?.novelty || 70, 90),
+            expiresAt,
+            status: "open",
+            viewCount: 0,
+          });
+
+          createdJobs.push(job);
+          console.log(`[Job Generation] Created job ${job.id} for patent ${patent.id}`);
+
+        } catch (error) {
+          console.error(`[Job Generation] Error processing patent ${patent.id}:`, error);
+          errors.push({ 
+            patentId: patent.id, 
+            error: error instanceof Error ? error.message : "Unknown error" 
+          });
+        }
+      }
+
+      res.json({
+        success: true,
+        created: createdJobs.length,
+        skipped: patents.length - createdJobs.length - errors.length,
+        errors: errors.length,
+        jobs: createdJobs,
+        errorDetails: errors.length > 0 ? errors : undefined
+      });
+
+    } catch (error) {
+      console.error("Error in POST /api/jobs/generate-from-patents:", error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : "Failed to generate job opportunities" 
+      });
+    }
+  });
+
   // INTERNAL ENDPOINT
 
-  // 11. POST /api/internal/process-patent - Trigger job creation automation
+  // 12. POST /api/internal/process-patent - Trigger job creation automation
   app.post("/api/internal/process-patent", async (req, res) => {
     try {
       const { patentId } = req.body;
