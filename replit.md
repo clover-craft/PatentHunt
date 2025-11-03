@@ -19,6 +19,7 @@ The frontend utilizes React 18, TypeScript, and Tailwind CSS with Radix UI and s
 ### Technical Implementations
 
 The system includes:
+-   **World-Class Marketing Homepage**: A production-ready landing page at `/` featuring 10 premium sections: Hero (full viewport with animated gradient), Stats Bar (animated counters), How It Works (3 cards), Expert Marketplace Preview (real-time job cards), Industries (20 interactive pills), Testimonials (3 expert reviews), For Companies (3 benefits), Security & Trust (5 badges), Final CTA (gradient section), and Professional Footer. Built with Framer Motion animations, glass-morphism effects, TanStack Query for data fetching, premium skeleton loading states, and comprehensive error handling. All sections are fully responsive and feature scroll-triggered animations using `useInView`.
 -   **AI Chat Assistant**: A global, floating chat powered by OpenAI GPT-5 for real-time patent, USPTO, and IP strategy assistance.
 -   **Industry Summary Download**: Authenticated users can download comprehensive PDF reports of patent ideas within industries, generated via `jsPDF`.
 -   **Expert Feedback System**: Allows subject matter experts to review and rate patent ideas, with an admin panel for management.
@@ -30,11 +31,21 @@ The system includes:
 
 The backend is built with Node.js and Express, using TypeScript and ESM modules, providing RESTful APIs for all core functionalities. Business logic is abstracted for AI integration, and request validation uses shared Zod schemas. Error handling is robust, and server startup is optimized. Data is stored in a PostgreSQL Database via Neon serverless, managed with Drizzle ORM, with a schema designed for performance, including comprehensive indexing and null-safety improvements. Authentication is token-based for admins and session-based for experts, utilizing `connect-pg-simple` for secure session management.
 
+## Routing Structure
+
+-   **`/`** - World-class marketing landing page (LandingPage.tsx)
+-   **`/generate`** - Patent generation tool (PatentGenerator.tsx)
+-   **`/experts/opportunities`** - Expert job board marketplace
+-   **`/experts/job/:id`** - Individual job detail pages
+-   **`/dashboard`** - User dashboard for patent history
+-   **`/admin`** - Admin dashboard for job/application management
+
 ## External Dependencies
 
 -   **OpenAI API**: Used for AI services, including patent generation (GPT-4-Turbo) and the AI chat assistant (GPT-5).
 -   **Neon Serverless PostgreSQL**: The primary database service for persistent data storage.
 -   **jsPDF**: Client-side library for generating PDF reports and USPTO documents.
+-   **Framer Motion**: Animation library for scroll-triggered animations and motion effects on the marketing homepage.
 -   **date-fns**: Library for date formatting and manipulation.
 -   **nanoid**: Used for generating unique identifiers.
 -   **lucide-react**: Icon library for the user interface.
