@@ -13,7 +13,7 @@ import {
 } from "@shared/schema";
 import { generatePatentIdeas, searchPriorArt } from "./openai";
 import { randomUUID } from "crypto";
-import { getSession, isAuthenticated, hashPassword, verifyPassword } from "./auth";
+import { getSession, isAuthenticated, isAdmin, storeAdminToken, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
 import type { BatchQuery } from "@shared/schema";
 import { seedProfiles } from "./seed-profiles";
@@ -1057,7 +1057,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ADMIN ENDPOINTS (with authentication middleware)
 
   // 4. GET /api/admin/jobs - List all jobs with stats
-  app.get("/api/admin/jobs", isAuthenticated, async (req, res) => {
+  app.get("/api/admin/jobs", isAdmin, async (req, res) => {
     try {
       // Get all jobs with no filters
       const jobs = await storage.listJobPostings({});
@@ -1070,7 +1070,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 5. GET /api/admin/applications - List all applications
-  app.get("/api/admin/applications", isAuthenticated, async (req, res) => {
+  app.get("/api/admin/applications", isAdmin, async (req, res) => {
     try {
       const { jobPostingId, status, limit, offset } = req.query;
 
@@ -1091,7 +1091,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 6. PUT /api/admin/applications/:id - Update application status
-  app.put("/api/admin/applications/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/admin/applications/:id", isAdmin, async (req, res) => {
     try {
       const applicationId = req.params.id;
       const { status, adminNotes } = req.body;
@@ -1148,7 +1148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 7. PUT /api/admin/jobs/:id - Update job posting status
-  app.put("/api/admin/jobs/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/admin/jobs/:id", isAdmin, async (req, res) => {
     try {
       const jobId = req.params.id;
       const { status } = req.body;
@@ -1189,6 +1189,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Generate a simple token (in production, use JWT or similar)
         const token = randomUUID();
         
+        // Store the token in memory
+        storeAdminToken(token);
+        
         res.json({ 
           success: true, 
           token,
@@ -1204,7 +1207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 9. POST /api/admin/jobs/manual - Create manual job posting
-  app.post("/api/admin/jobs/manual", isAuthenticated, async (req, res) => {
+  app.post("/api/admin/jobs/manual", isAdmin, async (req, res) => {
     try {
       const { industryId, title, payMin, payMax, yearsExperience, description } = req.body;
 
@@ -1253,7 +1256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 10. DELETE /api/admin/jobs/:id - Delete job posting
-  app.delete("/api/admin/jobs/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/admin/jobs/:id", isAdmin, async (req, res) => {
     try {
       const jobId = req.params.id;
 

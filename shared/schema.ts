@@ -106,7 +106,7 @@ export const industries = pgTable("industries", {
 export const jobPostings = pgTable("job_postings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   jobNumber: text("job_number").notNull().unique(),
-  patentId: varchar("patent_id").references(() => patents.id).notNull().unique(),
+  patentId: varchar("patent_id").references(() => patents.id).unique(),
   industryId: varchar("industry_id").references(() => industries.id).notNull(),
   status: varchar("status", { enum: ["draft", "open", "closed", "filled"] }).notNull().default("open"),
   title: text("title").notNull(),

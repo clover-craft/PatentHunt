@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient, apiRequest, getAdminHeaders } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +79,11 @@ export default function AdminDashboard() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedJob?.id) params.append("jobPostingId", selectedJob.id);
-      const response = await fetch(`/api/admin/applications?${params}`);
+      
+      // Use centralized admin headers helper for consistent authorization
+      const headers = getAdminHeaders();
+      
+      const response = await fetch(`/api/admin/applications?${params}`, { headers });
       if (!response.ok) throw new Error("Failed to fetch applications");
       return response.json();
     },

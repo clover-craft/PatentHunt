@@ -1,0 +1,106 @@
+
+## **PROMPT 5: Expert Profile & Settings Pages**
+```
+Create expert profile and settings pages matching the Mercor profile UI shown in the images:
+
+PAGE 1: EXPERT PROFILE (/profile)
+Top navigation tabs: Resume, Availability, Work Preferences, Communications, Account
+
+RESUME TAB:
+- Full Name input (required)
+- Email input (required, disabled/readonly)
+- Phone input with country code dropdown
+- City input
+- Country dropdown
+- LinkedIn URL input with checkbox "I don't have a LinkedIn"
+- Resume upload section: "Drop your resume here or browse files" (PDF up to 5MB)
+- Summary textarea (profile summary)
+- Save button at bottom (blue, full-width)
+
+AVAILABILITY TAB:
+- "Availability to start" dropdown: Immediately, Within 1 week, Within 2 weeks, Within 1 month
+- "Preferred time commitment" input (hours per week)
+- "Timezone" dropdown (all major timezones)
+- "Working hours" section with weekday toggles (M/T/W/T/F) and time range pickers (9:00am - 5:00pm format)
+- "Date-specific hours" section with "+ Add exceptions" button
+- "Unavailable" toggle for Saturday/Sunday
+
+WORK PREFERENCES TAB:
+- "Domain Interests" section with pill buttons: Software Engineering, Legal, Design, Creative, Hobby, Medical, Science, Finance, Generalist
+- Allow multi-select with visual feedback (selected pills highlighted)
+- "Others (please specify)" text input
+- "Minimum expected compensation" section:
+  - Full-time input ($/year)
+  - Part-time input ($/hour)
+  - Note: "We won't reach out about roles below this. This stays private and won't impact your offers."
+
+COMMUNICATIONS TAB:
+- "Communication channels" section:
+  - Email toggle (on/off)
+  - Text message (SMS) toggle
+- "Opportunity types" section:
+  - Full-time opportunities toggle
+  - Part-time opportunities toggle
+  - Referral opportunities toggle
+- "General" section:
+  - Job opportunities toggle
+  - Work-related updates toggle
+  - Unsubscribe from all toggle
+
+ACCOUNT TAB:
+- Profile picture with "Change avatar" button
+- "Generate profile pictures" toggle (AI-generated profile photo option)
+- "Payout preferences" section with warning: "Payment method setup required"
+- "Change email" button
+- "Delete account" button (red)
+
+FUNCTIONALITY:
+- Auto-save on field blur or use explicit Save button
+- Form validation for required fields
+- PUT /api/expert/profile endpoint to update profile
+- GET /api/expert/profile to load current data
+- Show success toast on save
+- File upload for resume stores to /uploads or cloud storage
+
+PAGE 2: EXPERT HOME DASHBOARD (/home)
+- Welcome message: "Welcome back, Michael"
+- Important tasks cards:
+  - "Setup Your Payments" card with "Setup Now" button
+  - "Complete Your Profile" card showing "52% complete" with "Complete now" button
+- Tabs: Contracts, Offers, Applications, Interviews
+- Applications tab (default) shows: "You don't have any applications yet. All your applications will be visible here"
+- Empty state with icon
+
+PAGE 3: EARNINGS PAGE (/earnings)
+- Header: "Your total earnings to date are $0.00" with "Explore open roles" link
+- "Earnings Over Time" chart (line graph with date range picker)
+- "Payments" table with columns: Payout date, Type, Description, Status, Hours, Earned
+- Empty state: "No payment history yet. Once you receive your first payout, it will appear here"
+- "Connect provider" button in top right
+
+PAGE 4: REFERRALS PAGE (/referrals)
+- Header: "My referrals - Track your referral earnings and progress"
+- Share and Invite buttons in top right
+- Time period filters: 1D, 3D, 7D, ALL
+- Status tabs: All Applicants, Signed Up, Applying, Under Review, Offer, Hired (with counts)
+- Empty state: "You don't have any referrals yet. All your referrals will be visible here"
+- "Share Your Referral Link" button (blue)
+- When clicked, shows modal with:
+  - Unique referral link
+  - Copy button
+  - Social share buttons
+  - "Earn $750 for each successful referral" message
+
+STYLING:
+- Match exact Mercor design with purple/blue primary color (#6366f1)
+- Tab navigation with underline on active tab
+- Form fields with subtle borders and focus states
+- Toggle switches styled like iOS
+- Professional spacing and typography
+- Mobile responsive layouts
+- Loading states and success/error messages
+
+Create all 4 pages with complete HTML, CSS, and JavaScript. Include API integration and proper state management.
+```
+
+---
