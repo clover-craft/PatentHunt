@@ -1,0 +1,144 @@
+Build a stunning, modern, world-class frontend website for PatentHunt.ai - an AI-powered expert marketplace for patent development. This needs to be EXCEPTIONAL - designed to impress Fortune 500 AI companies, attract top-tier experts from every technical field, and convert visitors into users. Think Stripe-level polish, Apple-level aesthetics, and Airbnb-level UX.
+
+BRAND IDENTITY:
+Company: AI Venture Holdings LLC
+Product: PatentHunt.ai
+Mission: Connecting breakthrough inventions with world-class domain experts to create defensible USPTO patents
+Audience: (1) Domain experts (PhDs, engineers, scientists), (2) AI/tech companies seeking expert talent, (3) Inventors needing patent help
+Tone: Professional, cutting-edge, trustworthy, intelligent, premium
+
+COLOR PALETTE:
+Primary: Deep Blue/Purple gradient (#6366f1 to #8b5cf6) - represents intelligence, trust, innovation
+Secondary: Electric Cyan (#06b6d4) - represents cutting-edge technology
+Accent: Emerald Green (#10b981) - represents success, growth, money
+Neutrals: Slate grays (#0f172a, #1e293b, #334155) for text, pure white backgrounds
+Use gradients liberally - this is a premium AI product
+
+TYPOGRAPHY:
+Headings: Inter or SF Pro Display (bold, modern, clean)
+Body: Inter or SF Pro Text (highly readable)
+Code/Technical: JetBrains Mono (for any technical content)
+Font sizes: Large, confident headlines (48-72px), readable body (16-18px)
+
+DESIGN PRINCIPLES:
+1. PREMIUM QUALITY: Every pixel matters - this should look like a $10M funded startup
+2. MOTION & DELIGHT: Smooth animations, hover effects, scroll-triggered reveals
+3. TRUST SIGNALS: Show credibility - numbers, testimonials, security badges
+4. CLARITY: Crystal clear value proposition, zero confusion about what we do
+5. CONVERSION-FOCUSED: Clear CTAs, minimal friction, guide users to apply/post jobs
+
+SITE STRUCTURE:
+
+═══════════════════════════════════════════════════════════════
+PAGE 1: HOMEPAGE (/) - THE SHOWSTOPPER
+═══════════════════════════════════════════════════════════════
+
+HERO SECTION (full viewport height, centered):
+Background: Subtle animated gradient (blue to purple) with floating geometric shapes or abstract AI-inspired patterns
+Headline (huge, bold): "Transform Inventions Into Protected IP"
+Subheadline: "World-class domain experts. AI-powered automation. USPTO-ready patents."
+Two prominent CTAs side-by-side:
+- "Find Expert Opportunities" (primary button, glowing effect)
+- "Post a Patent Project" (secondary button, outlined)
+Below CTAs: Trust line with subtle animation: "Trusted by experts from MIT, Stanford, NASA, Google Research" with small logos
+Animated scroll indicator at bottom
+
+STATS BAR (full-width, dark background with glow effects):
+Four impressive stats in a row:
+- "500+ Expert Applications" (with upward trending arrow icon)
+- "20 Industry Specializations" (with grid/network icon)
+- "$80-140/hour Expert Rates" (with dollar icon)
+- "48hr Average Response Time" (with clock icon)
+Each stat should count up on page load (animated numbers)
+
+HOW IT WORKS SECTION (light background):
+Headline: "Patent Development, Reimagined"
+Three columns with large icons and smooth hover effects:
+
+Column 1 - "Submit Your Invention"
+Icon: Lightbulb with circuit pattern
+Description: "Share your breakthrough idea through our AI-guided disclosure form. Takes 15 minutes."
+Visual: Mockup screenshot of patent form with blur/glow effect
+
+Column 2 - "Expert Matching"
+Icon: Network/connection nodes
+Description: "Our AI classifies your invention and automatically matches top-tier domain experts. 20+ industries covered."
+Visual: Animated diagram showing invention → AI → expert matching
+
+Column 3 - "USPTO-Ready Patents"
+Icon: Shield with checkmark
+Description: "Receive professionally reviewed, defensible patent applications ready for filing. From $2,000."
+Visual: Stack of official-looking documents with USPTO seal
+
+Each column has "Learn more →" link that expands detail on click
+
+EXPERT MARKETPLACE PREVIEW (gradient background):
+Headline: "Featured Expert Opportunities"
+Subheadline: "Join elite professionals creating the next generation of protected innovations"
+Show 6 job cards in a grid (2 rows × 3 columns) pulled from real job_postings data:
+- Each card: Job title, industry badge (colored), pay range prominently, "X applications" counter, avatars of hired experts
+- Cards have glass-morphism effect (semi-transparent with blur)
+- Smooth hover effect: lift up with shadow
+- Click navigates to /experts/opportunities
+Big CTA button below: "Explore All Opportunities" (glowing blue)
+
+INDUSTRIES SECTION (dark background with subtle grid pattern):
+Headline: "Expertise Across Every Domain"
+20 industry pills/tags in a flowing layout (flexbox wrap):
+- Artificial Intelligence & Machine Learning
+- Aerospace Engineering
+- Biotechnology & Pharmaceuticals
+- Robotics & Automation
+- (etc., all 20 industries)
+Each pill: Icon + industry name, hover effect changes color and grows slightly
+Clicking a pill filters /experts/opportunities to that industry
+
+TESTIMONIALS SECTION (light background):
+Headline: "One Interview, Real Results"
+Subheadline: "Domain experts share how PatentHunt made patent work faster, fairer, and more rewarding"
+Three testimonial cards in a row, each with:
+- Large circular photo of expert (use placeholder professional photos)
+- Quote: "PatentHunt connected me with cutting-edge AI inventions that perfectly matched my computer vision expertise. The quality is exceptional."
+- Name, title, and credentials: "Dr. Sarah Chen, Ph.D. Computer Vision | MIT | 12 patents"
+- Rating: 5 stars
+Cards have subtle shadow and border, with gradient accent on top edge
+
+VIDEO SECTION (optional, if you want polish):
+Two side-by-side video player mockups with play buttons
+Left video: "Expert explaining their experience" (use placeholder thumbnail)
+Right video: "Inventor explaining their patent success"
+Professional video player styling with custom controls
+
+FOR COMPANIES SECTION (gradient background):
+Headline: "Hire World-Class Technical Experts"
+Subheadline: "AI labs, research teams, and Fortune 500s trust PatentHunt for specialized talent"
+Three benefits in columns:
+- "Pre-Vetted Specialists": Only experts with advanced degrees and proven experience
+- "AI-Powered Matching": Find perfect-fit candidates in hours, not weeks
+- "Flexible Engagement": Hourly contracts, project-based, or full-time placements
+Large CTA: "Partner With Us" button linking to contact form
+
+SECURITY & TRUST SECTION (light background):
+Small headline: "Enterprise-Grade Security & Compliance"
+Row of badges/icons:
+- "USPTO Compliant" badge
+- "SOC 2 Certified" badge (aspirational)
+- "GDPR Compliant" badge
+- "256-bit Encryption" badge
+- "Daily Backups" badge
+Clean, minimal design - just icons and short text below each
+
+FINAL CTA SECTION (full-width, bold gradient background):
+Large headline: "Ready to Protect Your Innovation?"
+Two big buttons side-by-side:
+- "Browse Expert Opportunities" (for experts)
+- "Submit Your Patent Idea" (for inventors)
+Subtext: "Join 500+ experts building the future of intellectual property"
+
+FOOTER (dark background):
+Four columns:
+Column 1 - Logo + tagline: "PatentHunt.ai - Powered by AI Venture Holdings LLC"
+Column 2 - Product links: Explore Opportunities, For Experts, For Inventors, How It Works, Pricing
+Column 3 - Company links: About Us, Blog, Careers, Contact, Support
+Column 4 - Legal: Privacy Policy, Terms of Service, Patent Policy, Cookie Settings
+Bottom row: Copyright, social media icons (LinkedIn, Twitter, GitHub), "Made with ❤️ in USA"
