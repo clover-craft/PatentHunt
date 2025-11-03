@@ -1,18 +1,15 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocation } from "wouter";
-import { Briefcase, Clock, Users, DollarSign, X, Eye } from "lucide-react";
-import { format } from "date-fns";
+import { Search, TrendingUp, Clock, DollarSign, Users, Eye, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { format, formatDistanceToNow } from "date-fns";
 import type { Industry } from "@shared/schema";
+import ReferralModal from "@/components/ReferralModal";
 
-// Job summary interface matching API response
 interface JobSummary {
   id: string;
   jobNumber: string;
@@ -35,33 +32,27 @@ interface JobsResponse {
   };
 }
 
+const ITEMS_PER_PAGE = 12;
+
 export default function ExpertOpportunities() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
-  const [statusFilter, setStatusFilter] = useState("open");
-  const [sortBy, setSortBy] = useState<"newest" | "trending" | "pay">("newest");
+  const [sortBy, setSortBy] = useState<"trending" | "newest" | "pay">("trending");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showReferralModal, setShowReferralModal] = useState(false);
 
-  // Fetch industries
   const { data: industries = [], isLoading: industriesLoading } = useQuery<Industry[]>({
     queryKey: ["/api/industries"],
   });
 
-  // Build query params for jobs
   const jobQueryParams = useMemo(() => {
     const params = new URLSearchParams();
-    if (statusFilter) {
-      params.append("status", statusFilter);
-    }
-    if (selectedIndustries.length === 1) {
-      params.append("industryId", selectedIndustries[0]);
-    }
-    params.append("limit", "50");
+    params.append("status", "open");
+    params.append("limit", "100");
     params.append("offset", "0");
     return params.toString();
-  }, [statusFilter, selectedIndustries]);
+  }, []);
 
-  // Fetch jobs
   const { data: jobsData, isLoading: jobsLoading } = useQuery<JobsResponse>({
     queryKey: ["/api/jobs", jobQueryParams],
     queryFn: async () => {
@@ -72,25 +63,17 @@ export default function ExpertOpportunities() {
     refetchOnWindowFocus: true,
   });
 
-  // Create industry map for quick lookups
   const industryMap = useMemo(() => {
     const map = new Map<string, Industry>();
     industries.forEach(industry => map.set(industry.id, industry));
     return map;
   }, [industries]);
 
-  // Filter and sort jobs by search query, industries, and sort order (client-side)
-  const filteredJobs = useMemo(() => {
+  const filteredAndSortedJobs = useMemo(() => {
     if (!jobsData?.jobs) return [];
     
     let jobs = [...jobsData.jobs];
 
-    // Filter by selected industries (if multiple selected)
-    if (selectedIndustries.length > 1) {
-      jobs = jobs.filter(job => selectedIndustries.includes(job.industryId));
-    }
-
-    // Filter by search query
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       jobs = jobs.filter(job => {
@@ -103,294 +86,390 @@ export default function ExpertOpportunities() {
       });
     }
 
-    // Sort jobs
     if (sortBy === "newest") {
       jobs.sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
     } else if (sortBy === "trending") {
-      jobs.sort((a, b) => b.applicantCount - a.applicantCount);
+      jobs.sort((a, b) => (b.applicantCount + b.viewCount) - (a.applicantCount + a.viewCount));
     } else if (sortBy === "pay") {
       jobs.sort((a, b) => b.payMax - a.payMax);
     }
 
     return jobs;
-  }, [jobsData, searchQuery, selectedIndustries, industryMap, sortBy]);
+  }, [jobsData, searchQuery, industryMap, sortBy]);
 
-  const handleClearFilters = () => {
-    setSearchQuery("");
-    setSelectedIndustries([]);
-    setStatusFilter("open");
-    setSortBy("newest");
+  const totalPages = Math.ceil(filteredAndSortedJobs.length / ITEMS_PER_PAGE);
+  const paginatedJobs = useMemo(() => {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredAndSortedJobs.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [filteredAndSortedJobs, currentPage]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleApplyNow = (jobId: string) => {
-    setLocation(`/experts/job/${jobId}`);
-  };
-
-  const getIndustryColor = (industryName: string): string => {
-    // Generate consistent colors based on industry name
-    const colors = [
-      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-      "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-      "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200",
-      "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200",
-    ];
-    const hash = industryName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return colors[hash % colors.length];
-  };
-
-  const formatPayRange = (min: number, max: number): string => {
-    return `$${min}-$${max}/hr`;
+  const getPageNumbers = () => {
+    const pages: (number | string)[] = [];
+    const maxVisible = 7;
+    
+    if (totalPages <= maxVisible) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      if (currentPage <= 4) {
+        for (let i = 1; i <= 5; i++) pages.push(i);
+        pages.push('...');
+        pages.push(totalPages);
+      } else if (currentPage >= totalPages - 3) {
+        pages.push(1);
+        pages.push('...');
+        for (let i = totalPages - 4; i <= totalPages; i++) pages.push(i);
+      } else {
+        pages.push(1);
+        pages.push('...');
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i);
+        pages.push('...');
+        pages.push(totalPages);
+      }
+    }
+    return pages;
   };
 
   const isLoading = industriesLoading || jobsLoading;
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b bg-card">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
-          <h1 className="text-3xl font-semibold text-foreground">Expert Opportunities</h1>
-          <p className="text-muted-foreground mt-2">
-            Browse open patent expert positions across various industries
-          </p>
+      {/* Superior Top Navigation */}
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <div className="flex items-center justify-between gap-4 py-4">
+            {/* Logo */}
+            <button
+              onClick={() => setLocation("/")}
+              className="flex items-center gap-2 group"
+              data-testid="button-logo"
+            >
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
+                <Sparkles className="h-5 w-5 text-white" />
+              </div>
+              <span className="font-bold text-xl bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                PatentHunt.ai
+              </span>
+            </button>
+
+            {/* Center Search */}
+            <div className="flex-1 max-w-2xl mx-8 hidden md:block">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search by job title, industry, or keywords..."
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  data-testid="input-search"
+                  className="pl-10 bg-muted/50 border-0 h-11 focus-visible:ring-1"
+                />
+              </div>
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={() => setShowReferralModal(true)}
+                data-testid="button-refer-earn"
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold"
+              >
+                <Sparkles className="h-4 w-4 mr-2" />
+                Refer & Earn
+              </Button>
+            </div>
+          </div>
+
+          {/* Mobile Search */}
+          <div className="md:hidden pb-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search jobs..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                data-testid="input-search-mobile"
+                className="pl-10 bg-muted/50 border-0"
+              />
+            </div>
+          </div>
         </div>
       </header>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Filters Sidebar - Left on desktop, Top on mobile */}
-          <aside className="lg:w-64 flex-shrink-0">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Filters</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Search Input */}
-                <div className="space-y-2">
-                  <Label htmlFor="search">Search</Label>
-                  <Input
-                    id="search"
-                    data-testid="input-search"
-                    placeholder="Search jobs..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
+        {/* Filter Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={sortBy === "trending" ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setSortBy("trending");
+                setCurrentPage(1);
+              }}
+              data-testid="button-sort-trending"
+              className={sortBy === "trending" 
+                ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0" 
+                : "hover-elevate"
+              }
+            >
+              <TrendingUp className="h-4 w-4 mr-2" />
+              Trending
+            </Button>
+            <Button
+              variant={sortBy === "newest" ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setSortBy("newest");
+                setCurrentPage(1);
+              }}
+              data-testid="button-sort-newest"
+              className={sortBy === "newest" 
+                ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0" 
+                : "hover-elevate"
+              }
+            >
+              <Clock className="h-4 w-4 mr-2" />
+              Newest
+            </Button>
+            <Button
+              variant={sortBy === "pay" ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setSortBy("pay");
+                setCurrentPage(1);
+              }}
+              data-testid="button-sort-pay"
+              className={sortBy === "pay" 
+                ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0" 
+                : "hover-elevate"
+              }
+            >
+              <DollarSign className="h-4 w-4 mr-2" />
+              Most Pay
+            </Button>
+          </div>
+          
+          <div className="text-sm text-muted-foreground font-medium">
+            {isLoading ? (
+              <Skeleton className="h-5 w-32" />
+            ) : (
+              <span>
+                {filteredAndSortedJobs.length} {filteredAndSortedJobs.length === 1 ? 'opportunity' : 'opportunities'}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Loading State */}
+        {isLoading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="bg-card rounded-xl border p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-6 w-24" />
+                  <Skeleton className="h-4 w-16" />
                 </div>
-
-                {/* Industry Filter */}
+                <Skeleton className="h-6 w-full" />
+                <Skeleton className="h-4 w-2/3" />
                 <div className="space-y-2">
-                  <Label htmlFor="industry">Industry</Label>
-                  {industriesLoading ? (
-                    <Skeleton className="h-10 w-full" />
-                  ) : (
-                    <Select
-                      value={selectedIndustries.length === 1 ? selectedIndustries[0] : "all"}
-                      onValueChange={(value) => {
-                        if (value === "all") {
-                          setSelectedIndustries([]);
-                        } else {
-                          setSelectedIndustries([value]);
-                        }
-                      }}
-                    >
-                      <SelectTrigger id="industry" data-testid="select-industry">
-                        <SelectValue placeholder="All Industries" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Industries</SelectItem>
-                        {industries.map((industry) => (
-                          <SelectItem key={industry.id} value={industry.id}>
-                            {industry.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
                 </div>
-
-                {/* Status Filter */}
-                <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger id="status">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="open">Open</SelectItem>
-                      <SelectItem value="draft">Draft</SelectItem>
-                      <SelectItem value="closed">Closed</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="flex items-center justify-between pt-4">
+                  <Skeleton className="h-8 w-20" />
+                  <Skeleton className="h-6 w-16" />
                 </div>
-
-                {/* Clear Filters Button */}
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={handleClearFilters}
-                  data-testid="button-clear-filters"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Clear Filters
-                </Button>
-              </CardContent>
-            </Card>
-          </aside>
-
-          {/* Main Content - Job Listings */}
-          <main className="flex-1">
-            {/* Sort Buttons Row - Mercor Style */}
-            <div className="mb-6 flex flex-wrap items-center gap-2">
-              <Button
-                variant={sortBy === "trending" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSortBy("trending")}
-                data-testid="button-sort-trending"
-                className={sortBy === "trending" ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
-              >
-                Trending
-              </Button>
-              <Button
-                variant={sortBy === "newest" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSortBy("newest")}
-                data-testid="button-sort-newest"
-                className={sortBy === "newest" ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
-              >
-                Newest
-              </Button>
-              <Button
-                variant={sortBy === "pay" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSortBy("pay")}
-                data-testid="button-sort-pay"
-                className={sortBy === "pay" ? "bg-purple-600 hover:bg-purple-700 text-white" : ""}
-              >
-                Most Pay
-              </Button>
-              <div className="ml-auto text-sm text-muted-foreground">
-                {isLoading ? (
-                  <Skeleton className="h-5 w-32" />
-                ) : (
-                  `${filteredJobs.length} ${filteredJobs.length === 1 ? 'opportunity' : 'opportunities'}`
-                )}
               </div>
+            ))}
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!isLoading && filteredAndSortedJobs.length === 0 && (
+          <div className="text-center py-16">
+            <div className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-muted mb-4">
+              <Search className="h-10 w-10 text-muted-foreground" />
             </div>
-
-            {/* Loading State */}
-            {isLoading && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, i) => (
-                  <Card key={i}>
-                    <CardHeader>
-                      <Skeleton className="h-6 w-3/4 mb-2" />
-                      <Skeleton className="h-4 w-1/2" />
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-2/3" />
-                    </CardContent>
-                    <CardFooter>
-                      <Skeleton className="h-10 w-full" />
-                    </CardFooter>
-                  </Card>
-                ))}
-              </div>
+            <h3 className="text-2xl font-semibold mb-2">No opportunities found</h3>
+            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+              {searchQuery ? "Try adjusting your search query" : "Check back soon for new expert opportunities"}
+            </p>
+            {searchQuery && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearchQuery("");
+                  setCurrentPage(1);
+                }}
+                data-testid="button-clear-search"
+              >
+                Clear Search
+              </Button>
             )}
+          </div>
+        )}
 
-            {/* Empty State */}
-            {!isLoading && filteredJobs.length === 0 && (
-              <Card className="p-12">
-                <div className="text-center">
-                  <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">No opportunities found</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Try adjusting your filters to see more results
-                  </p>
-                  <Button variant="outline" onClick={handleClearFilters}>
-                    Clear Filters
-                  </Button>
-                </div>
-              </Card>
-            )}
+        {/* Superior Job Cards Grid */}
+        {!isLoading && paginatedJobs.length > 0 && (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {paginatedJobs.map((job) => {
+                const industry = industryMap.get(job.industryId);
+                const daysAgo = Math.floor(
+                  (Date.now() - new Date(job.postedAt).getTime()) / (1000 * 60 * 60 * 24)
+                );
+                
+                return (
+                  <div
+                    key={job.id}
+                    onClick={() => setLocation(`/experts/job/${job.id}`)}
+                    data-testid={`card-job-${job.id}`}
+                    className="group bg-card rounded-xl border hover-elevate active-elevate-2 cursor-pointer transition-all duration-200"
+                  >
+                    <div className="p-6 space-y-4">
+                      {/* Header */}
+                      <div className="flex items-start justify-between gap-2">
+                        <Badge 
+                          variant="secondary"
+                          className="bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 border-0"
+                          data-testid={`badge-industry-${job.id}`}
+                        >
+                          {industry?.name || "Unknown"}
+                        </Badge>
+                        <span className="text-xs text-muted-foreground font-mono">
+                          #{job.jobNumber}
+                        </span>
+                      </div>
 
-            {/* Job Cards Grid */}
-            {!isLoading && filteredJobs.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredJobs.map((job) => {
-                  const industry = industryMap.get(job.industryId);
-                  
-                  return (
-                    <Card
-                      key={job.id}
-                      data-testid={`card-job-${job.id}`}
-                      className="hover-elevate flex flex-col"
-                    >
-                      <CardHeader>
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <Badge
-                            data-testid={`badge-industry-${job.id}`}
-                            className={getIndustryColor(industry?.name || "Unknown")}
-                          >
-                            {industry?.name || "Unknown Industry"}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            #{job.jobNumber}
+                      {/* Title */}
+                      <h3 className="font-semibold text-lg line-clamp-2 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                        {job.title}
+                      </h3>
+
+                      {/* Pay */}
+                      <div className="flex items-center gap-2">
+                        <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center flex-shrink-0">
+                          <DollarSign className="h-5 w-5 text-white" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-lg text-foreground">
+                            ${job.payMin} - ${job.payMax}
+                          </p>
+                          <p className="text-xs text-muted-foreground">per hour</p>
+                        </div>
+                      </div>
+
+                      {/* Meta Info */}
+                      <div className="space-y-2 pt-2">
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Clock className="h-4 w-4 flex-shrink-0" />
+                          <span>
+                            {daysAgo === 0 
+                              ? "Posted today" 
+                              : daysAgo === 1 
+                              ? "Posted yesterday" 
+                              : `Posted ${daysAgo} days ago`
+                            }
                           </span>
                         </div>
-                        <CardTitle className="text-lg line-clamp-2">
-                          {job.title}
-                        </CardTitle>
-                        <CardDescription className="line-clamp-1">
-                          {industry?.name || "Unknown Industry"} Patent Expert
-                        </CardDescription>
-                      </CardHeader>
-
-                      <CardContent className="flex-1 space-y-3">
-                        <div className="flex items-center text-sm font-semibold text-foreground">
-                          <DollarSign className="h-4 w-4 mr-2 flex-shrink-0 text-green-600 dark:text-green-400" />
-                          <span>{formatPayRange(job.payMin, job.payMax)}</span>
-                        </div>
-
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          <Clock className="h-4 w-4 mr-2 flex-shrink-0" />
-                          <span>Posted {format(new Date(job.postedAt), "MMM d, yyyy")}</span>
-                        </div>
-
+                        
                         <div className="flex items-center justify-between text-sm">
-                          <div className="flex items-center text-muted-foreground">
-                            <Users className="h-4 w-4 mr-2 flex-shrink-0" />
-                            <span>
-                              {job.applicantCount} {job.applicantCount === 1 ? 'applicant' : 'applicants'}
-                            </span>
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Users className="h-4 w-4 flex-shrink-0" />
+                            <span>{job.applicantCount} applied</span>
                           </div>
-                          <div className="flex items-center text-muted-foreground">
-                            <Eye className="h-4 w-4 mr-1 flex-shrink-0" />
-                            <span>{job.viewCount || 0} views</span>
+                          <div className="flex items-center gap-1 text-muted-foreground">
+                            <Eye className="h-4 w-4 flex-shrink-0" />
+                            <span>{job.viewCount}</span>
                           </div>
                         </div>
-                      </CardContent>
+                      </div>
 
-                      <CardFooter>
+                      {/* Action */}
+                      <div className="pt-2">
                         <Button
-                          className="w-full"
-                          onClick={() => handleApplyNow(job.id)}
+                          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0"
                           data-testid={`button-apply-${job.id}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLocation(`/experts/job/${job.id}`);
+                          }}
                         >
                           Apply Now
                         </Button>
-                      </CardFooter>
-                    </Card>
-                  );
-                })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Elegant Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 mt-12 flex-wrap">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  data-testid="button-prev-page"
+                  className="hover-elevate"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+
+                {getPageNumbers().map((page, idx) => (
+                  page === '...' ? (
+                    <span key={`ellipsis-${idx}`} className="px-2 text-muted-foreground">
+                      ...
+                    </span>
+                  ) : (
+                    <Button
+                      key={page}
+                      variant={currentPage === page ? "default" : "outline"}
+                      size="icon"
+                      onClick={() => handlePageChange(page as number)}
+                      data-testid={`button-page-${page}`}
+                      className={currentPage === page 
+                        ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white border-0" 
+                        : "hover-elevate"
+                      }
+                    >
+                      {page}
+                    </Button>
+                  )
+                ))}
+
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  data-testid="button-next-page"
+                  className="hover-elevate"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
             )}
-          </main>
-        </div>
+          </>
+        )}
       </div>
+
+      <ReferralModal 
+        open={showReferralModal} 
+        onOpenChange={setShowReferralModal}
+      />
     </div>
   );
 }
