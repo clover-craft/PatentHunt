@@ -1,0 +1,118 @@
+
+## **PROMPT 7: API Endpoints**
+```
+Create all REST API endpoints for the job board system using Express.js (Node) or FastAPI (Python).
+
+PUBLIC ENDPOINTS:
+
+GET /api/jobs
+Purpose: List all open job postings with filtering and pagination
+Query parameters:
+- status (optional): filter by status (default: 'open')
+- industry (optional): filter by industry slug
+- min_pay (optional): minimum pay rate
+- max_pay (optional): maximum pay rate
+- search (optional): search in title or industry name
+- page (default: 1): page number
+- limit (default: 20): results per page
+Response: {jobs: [...], total: number, page: number, pages: number}
+
+GET /api/jobs/:id
+Purpose: Get single job posting details
+Response: {id, title, content_html, min_rate, max_rate, posted_date, applications_count, industry: {name, slug}}
+Increment views count by 1 when called
+Return 404 if job not found or status != 'open'
+
+POST /api/jobs/:id/apply
+Purpose: Submit expert application
+Body: {full_name, email, phone, linkedin_url, location, highest_degree, years_experience, current_position, specializations, patent_experience, why_interested, resume_file}
+Validation:
+- Required fields: full_name, email, linkedin_url, highest_degree, years_experience, why_interested
+- Email format validation
+- LinkedIn URL format validation
+- Check for duplicate: same email + job_posting_id combination
+- Resume file must be PDF, max 5MB
+Steps:
+1. Validate all fields
+2. Check for existing application
+3. Upload resume file to /uploads/{uuid}.pdf
+4. Insert into expert_applications table with status='submitted'
+5. Increment applications_count on job_postings
+6. Send confirmation email to applicant
+7. Send notification email to admin
+Response: {success: true, applicationId: UUID} or {error: "message"}
+
+GET /api/industries
+Purpose: List all available industries
+Response: [{id, name, slug, base_pay_min, base_pay_max}, ...]
+
+ADMIN ENDPOINTS (require authentication):
+
+POST /api/admin/login
+Body: {username, password}
+Check credentials (hardcode: admin / patenthunt2025 for now)
+Generate JWT token with 24hr expiration
+Response: {token: "jwt...", user: {username: "admin"}}
+
+Middleware: authenticateAdmin(req, res, next)
+- Check Authorization header for "Bearer {token}"
+- Verify JWT token
+- If valid, continue; if not, return 401 Unauthorized
+
+GET /api/admin/jobs
+Purpose: Get all job postings for admin dashboard
+Query: status, industry filters
+Response: {jobs: [{id, job_id_display, title, industry: {name}, status, applications_count, posted_date, views}, ...], stats: {total_jobs, open_jobs, total_applications, pending_applications}}
+
+GET /api/admin/applications
+Purpose: Get all applications, optionally filtered by job_id
+Query: job_id, status
+Response: {applications: [{id, job_posting_id, full_name, email, years_experience, submitted_at, status, resume_url}, ...]}
+
+PUT /api/admin/applications/:id
+Purpose: Update application status
+Body: {status: 'accepted' | 'rejected' | 'interview', admin_notes: "..."}
+Steps:
+1. Update status in database
+2. Send email to applicant with status update
+3. If accepted, update job_postings status to 'filled'
+Response: {success: true, application: {...}}
+
+POST /api/admin/jobs/manual
+Purpose: Manually create job posting (bypass automation)
+Body: {industry_id, title, min_rate, max_rate, required_experience_years, custom_description}
+Steps:
+1. Validate industry exists
+2. Generate job_id_display
+3. Use custom_description or populate template
+4. Insert into job_postings with status='open'
+Response: {success: true, jobId: UUID}
+
+DELETE /api/admin/jobs/:id
+Purpose: Delete job posting
+Check if job has applications - if yes, set status to 'closed' instead of deleting
+Response: {success: true, message: "Job closed/deleted"}
+
+INTERNAL ENDPOINTS:
+
+POST /api/internal/process-patent
+Purpose: Automation trigger when new patent submitted
+Body: {patent: {id, title, summary, problemSolved, keyFeatures, knownPriorArt}}
+Steps:
+1. Call processNewPatentIdea() automation function
+2. Return created job posting details
+Response: {success: true, jobPosting: {...}}
+This endpoint should only be callable from internal services (check source IP or require internal API key)
+
+ERROR HANDLING:
+- All endpoints return proper HTTP status codes (200, 201, 400, 401, 404, 500)
+- Validation errors return 400 with {error: "field: message"} format
+- Database errors return 500 with generic message (log details server-side)
+- Include request logging middleware for debugging
+
+CORS CONFIGURATION:
+- Allow requests from your frontend domain
+- Include credentials for auth cookies/tokens
+
+Create complete Express.js router code with all endpoints, middleware, validation, error handling, and database queries. Use async/await and proper promise handling. Include comments explaining each endpoint's purpose.
+```
