@@ -166,7 +166,45 @@ export const expertProfiles = pgTable("expert_profiles", {
   rating: decimal("rating", { precision: 3, scale: 2 }),
   completedProjects: integer("completed_projects").notNull().default(0),
   notificationPreferences: jsonb("notification_preferences"),
+  
+  // Resume tab fields
+  phone: text("phone"),
+  city: text("city"),
+  country: text("country"),
+  linkedinUrl: text("linkedin_url"),
+  resumeUrl: text("resume_url"),
+  summary: text("summary"),
+  
+  // Availability tab fields
+  availabilityToStart: varchar("availability_to_start", { enum: ["immediately", "1-week", "2-weeks", "1-month"] }),
+  preferredTimeCommitment: integer("preferred_time_commitment"), // hours per week
+  timezone: text("timezone"),
+  workingHours: jsonb("working_hours"), // { monday: { enabled: true, start: "09:00", end: "17:00" }, ... }
+  dateSpecificHours: jsonb("date_specific_hours"), // array of { date: "2024-01-01", start: "09:00", end: "17:00" }
+  
+  // Work preferences tab fields
+  domainInterests: text("domain_interests").array(), // ["Software Engineering", "Legal", ...]
+  otherInterests: text("other_interests"),
+  minCompensationFullTime: integer("min_compensation_full_time"), // $/year
+  minCompensationPartTime: integer("min_compensation_part_time"), // $/hour
+  
+  // Communications tab fields
+  emailNotifications: boolean("email_notifications").notNull().default(true),
+  smsNotifications: boolean("sms_notifications").notNull().default(false),
+  fullTimeOpportunities: boolean("full_time_opportunities").notNull().default(true),
+  partTimeOpportunities: boolean("part_time_opportunities").notNull().default(true),
+  referralOpportunities: boolean("referral_opportunities").notNull().default(true),
+  jobOpportunities: boolean("job_opportunities").notNull().default(true),
+  workUpdates: boolean("work_updates").notNull().default(true),
+  unsubscribeAll: boolean("unsubscribe_all").notNull().default(false),
+  
+  // Account tab fields
+  profilePictureUrl: text("profile_picture_url"),
+  generateProfilePicture: boolean("generate_profile_picture").notNull().default(false),
+  payoutPreferencesSetup: boolean("payout_preferences_setup").notNull().default(false),
+  
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (table) => [
   index("idx_expert_profiles_email").on(table.email),
   index("idx_expert_profiles_verified").on(table.verified),
@@ -439,9 +477,21 @@ export type ExpertApplication = typeof expertApplications.$inferSelect;
 export const insertExpertProfileSchema = createInsertSchema(expertProfiles).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
 });
 
+export const updateExpertProfileSchema = createInsertSchema(expertProfiles).omit({
+  id: true,
+  email: true,
+  createdAt: true,
+  updatedAt: true,
+  verified: true,
+  rating: true,
+  completedProjects: true,
+}).partial();
+
 export type InsertExpertProfile = z.infer<typeof insertExpertProfileSchema>;
+export type UpdateExpertProfile = z.infer<typeof updateExpertProfileSchema>;
 export type ExpertProfile = typeof expertProfiles.$inferSelect;
 
 // Referrals schemas

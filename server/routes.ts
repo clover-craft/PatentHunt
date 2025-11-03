@@ -10,6 +10,8 @@ import {
   insertBatchJobSchema,
   insertFeedbackSchema,
   insertExpertApplicationSchema,
+  insertExpertProfileSchema,
+  updateExpertProfileSchema,
 } from "@shared/schema";
 import { generatePatentIdeas, searchPriorArt } from "./openai";
 import { randomUUID } from "crypto";
@@ -1050,6 +1052,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(400).json({ error: error.message });
       } else {
         res.status(500).json({ error: "Failed to submit application" });
+      }
+    }
+  });
+
+  // EXPERT PROFILE ENDPOINTS
+  
+  // GET /api/expert/profile - Get expert profile by email
+  app.get("/api/expert/profile", async (req, res) => {
+    try {
+      // For MVP, use email from query params. In production, get from session
+      const email = req.query.email as string;
+      
+      if (!email) {
+        res.status(400).json({ error: "Email is required" });
+        return;
+      }
+      
+      const profile = await storage.getExpertProfileByEmail(email);
+      
+      if (!profile) {
+        res.status(404).json({ error: "Expert profile not found" });
+        return;
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error in GET /api/expert/profile:", error);
+      res.status(500).json({ error: "Failed to fetch expert profile" });
+    }
+  });
+
+  // POST /api/expert/profile - Create expert profile
+  app.post("/api/expert/profile", async (req, res) => {
+    try {
+      const validatedData = insertExpertProfileSchema.parse(req.body);
+      
+      // Check if profile already exists
+      const existingProfile = await storage.getExpertProfileByEmail(validatedData.email);
+      if (existingProfile) {
+        res.status(400).json({ error: "Expert profile already exists for this email" });
+        return;
+      }
+      
+      const profile = await storage.createExpertProfile(validatedData);
+      
+      res.status(201).json(profile);
+    } catch (error) {
+      console.error("Error in POST /api/expert/profile:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid profile data", details: error.errors });
+      } else if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to create expert profile" });
+      }
+    }
+  });
+
+  // PUT /api/expert/profile - Update expert profile
+  app.put("/api/expert/profile", async (req, res) => {
+    try {
+      const email = req.query.email as string;
+      
+      if (!email) {
+        res.status(400).json({ error: "Email is required" });
+        return;
+      }
+      
+      const validatedData = updateExpertProfileSchema.parse(req.body);
+      
+      // Check if profile exists
+      const existingProfile = await storage.getExpertProfileByEmail(email);
+      if (!existingProfile) {
+        res.status(404).json({ error: "Expert profile not found" });
+        return;
+      }
+      
+      const updatedProfile = await storage.updateExpertProfile(email, validatedData);
+      
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error("Error in PUT /api/expert/profile:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid profile data", details: error.errors });
+      } else if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to update expert profile" });
       }
     }
   });

@@ -14,6 +14,10 @@ import AdminDashboard from "@/pages/AdminDashboard";
 import Login from "@/pages/Login";
 import ExpertOpportunities from "@/pages/ExpertOpportunities";
 import JobDetail from "@/pages/JobDetail";
+import ExpertProfile from "@/pages/ExpertProfile";
+import ExpertHome from "@/pages/ExpertHome";
+import ExpertEarnings from "@/pages/ExpertEarnings";
+import ExpertReferrals from "@/pages/ExpertReferrals";
 import NotFound from "@/pages/not-found";
 import { AIChatAssistant } from "@/components/AIChatAssistant";
 
@@ -22,6 +26,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/login" component={Login} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/patents/:id" component={PatentView} />
       <Route path="/patents/shared/:shareToken" component={PatentView} />
@@ -31,6 +36,10 @@ function Router() {
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/experts/opportunities" component={ExpertOpportunities} />
       <Route path="/experts/job/:id" component={JobDetail} />
+      <Route path="/profile" component={ExpertProfile} />
+      <Route path="/home" component={ExpertHome} />
+      <Route path="/earnings" component={ExpertEarnings} />
+      <Route path="/referrals" component={ExpertReferrals} />
       <Route component={NotFound} />
     </Switch>
   );

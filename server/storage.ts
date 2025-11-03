@@ -7,6 +7,7 @@ import {
   industries,
   jobPostings,
   expertApplications,
+  expertProfiles,
   type User, 
   type InsertUser, 
   type SavedPatent, 
@@ -23,6 +24,9 @@ import {
   type ExpertApplication,
   type InsertJobPosting,
   type InsertExpertApplication,
+  type ExpertProfile,
+  type InsertExpertProfile,
+  type UpdateExpertProfile,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -91,6 +95,11 @@ export interface IStorage {
     offset?: number;
   }): Promise<ExpertApplication[]>;
   updateExpertApplicationStatus(id: string, status: "submitted" | "reviewing" | "accepted" | "rejected", adminNotes?: string): Promise<void>;
+  
+  // Expert Profiles
+  getExpertProfileByEmail(email: string): Promise<ExpertProfile | null>;
+  createExpertProfile(data: InsertExpertProfile): Promise<ExpertProfile>;
+  updateExpertProfile(email: string, data: UpdateExpertProfile): Promise<ExpertProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -773,6 +782,58 @@ export class DatabaseStorage implements IStorage {
         .where(eq(expertApplications.id, id));
     } catch (error) {
       console.error("Error updating expert application status:", error);
+      throw error;
+    }
+  }
+
+  async getExpertProfileByEmail(email: string): Promise<ExpertProfile | null> {
+    try {
+      const [profile] = await db
+        .select()
+        .from(expertProfiles)
+        .where(eq(expertProfiles.email, email));
+      
+      return profile || null;
+    } catch (error) {
+      console.error("Error fetching expert profile by email:", error);
+      throw error;
+    }
+  }
+
+  async createExpertProfile(data: InsertExpertProfile): Promise<ExpertProfile> {
+    try {
+      const [created] = await db
+        .insert(expertProfiles)
+        .values(data)
+        .returning();
+      
+      return created;
+    } catch (error) {
+      console.error("Error creating expert profile:", error);
+      throw error;
+    }
+  }
+
+  async updateExpertProfile(email: string, data: UpdateExpertProfile): Promise<ExpertProfile> {
+    try {
+      const updates = {
+        ...data,
+        updatedAt: new Date()
+      };
+      
+      const [updated] = await db
+        .update(expertProfiles)
+        .set(updates)
+        .where(eq(expertProfiles.email, email))
+        .returning();
+      
+      if (!updated) {
+        throw new Error(`Expert profile not found for email: ${email}`);
+      }
+      
+      return updated;
+    } catch (error) {
+      console.error("Error updating expert profile:", error);
       throw error;
     }
   }
