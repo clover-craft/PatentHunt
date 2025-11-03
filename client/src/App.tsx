@@ -4,7 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
-import Home from "@/pages/Home";
+import LandingPage from "@/pages/LandingPage";
+import PatentGenerator from "@/pages/PatentGenerator";
 import Dashboard from "@/pages/Dashboard";
 import PatentView from "@/pages/PatentView";
 import FeedbackAdmin from "@/pages/FeedbackAdmin";
@@ -25,7 +26,8 @@ function Router() {
   // Authentication disabled - access controlled by PasswordGate only
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={LandingPage} />
+      <Route path="/generate" component={PatentGenerator} />
       <Route path="/login" component={Login} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/patents/:id" component={PatentView} />

@@ -1,0 +1,94 @@
+═══════════════════════════════════════════════════════════════
+PAGE 3: JOB DETAIL PAGE (/experts/job/:id)
+═══════════════════════════════════════════════════════════════
+
+STICKY TOP BAR (always visible when scrolling):
+Breadcrumb: Home > Opportunities > [Job Title]
+"Apply Now" button on right (follows user down page)
+
+TWO-COLUMN LAYOUT:
+
+LEFT COLUMN (60% width, scrollable):
+
+Job header section:
+- Industry badge (large, colored)
+- Job title (huge, bold): "Artificial Intelligence & Machine Learning Patent Expert"
+- Posted by: "AI Venture Holdings" with logo
+- Posted date: "9 days ago" with clock icon
+- Bookmark icon (outline heart, fills on click)
+
+Key details cards (row of 4 small cards):
+- Card 1: "💰 $90-130/hr" with label "Compensation"
+- Card 2: "⏰ 15-25 hrs/week" with label "Commitment"  
+- Card 3: "🌍 Remote" with label "Location"
+- Card 4: "📝 12 applicants" with label "Interest"
+
+Full job description (render content_html from database):
+Use elegant typography with proper hierarchy
+Section headers in gradient color
+Bullet points with custom styled bullets (gradient circles)
+Proper spacing between sections
+Code blocks (if any) with syntax highlighting
+
+Expandable sections (accordion style):
+- "About the Role" (expanded by default)
+- "Key Responsibilities" 
+- "Ideal Qualifications"
+- "Compensation & Benefits"
+- "Application Process"
+- "About AI Venture Holdings"
+- "Frequently Asked Questions"
+Each section has smooth expand/collapse animation
+
+Social proof section:
+"Join 500+ experts working on breakthrough innovations"
+Row of small circular avatars (placeholder expert photos)
+Logos of companies/universities: MIT, Stanford, Google, Meta (small, grayscale, subtle)
+
+Referral section:
+Background: Light blue/purple gradient
+Headline: "Earn $750 by Referring Experts"
+"Share this opportunity with your network. Earn $750 for each successful hire."
+Referral link input (pre-filled if user logged in) with "Copy Link" button
+Social share buttons: LinkedIn, Twitter, Email
+
+RIGHT COLUMN (40% width, sticky when scrolling):
+
+Sticky application card (white, shadow, rounded):
+Top: Compensation prominently: "$90-130 per hour"
+Big blue gradient button: "Start Application" (full width, glowing effect)
+Or if already applied: Green checkmark badge "Application Submitted" with date
+Below button: "Typical response time: 48 hours" with clock icon
+
+Application progress section (if started):
+"Application Progress" headline
+Progress bar: "3 of 7 steps complete" (visual bar with gradient)
+Checklist:
+✅ Basic Info
+✅ Resume
+✅ Experience
+⬜ Patent Background
+⬜ Why Interested
+⬜ Availability
+⬜ Submit
+
+Quick facts section:
+"Quick Facts" headline with icon
+- Start date: Immediate
+- Duration: 4-8 weeks
+- Work style: Asynchronous
+- Experience needed: 5+ years
+- Degree required: Ph.D. or M.S.
+Each fact with small icon, clean layout
+
+Similar opportunities section:
+"Similar Opportunities" headline
+2-3 mini job cards (compact version of main job cards)
+Each shows: title, pay range, industry badge
+Click navigates to that job
+
+BOTTOM CTA (full width below job description):
+Gradient background
+"Ready to Apply? Join the Elite"
+Big "Start Application" button
+Subtext: "Applications reviewed within 48-72 hours"

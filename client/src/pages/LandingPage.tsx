@@ -1,0 +1,709 @@
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { motion, useInView } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { 
+  Lightbulb, 
+  Network, 
+  Shield, 
+  TrendingUp, 
+  DollarSign, 
+  Clock, 
+  Star, 
+  Check, 
+  Lock,
+  ChevronDown,
+  ArrowRight,
+  Users,
+  Zap,
+  Award,
+  Database,
+  Github,
+  Linkedin,
+  Twitter
+} from "lucide-react";
+import { useRef, useEffect, useState } from "react";
+
+// Testimonials data
+const testimonials = [
+  {
+    name: "Dr. Sarah Chen",
+    role: "Ph.D. Computer Vision",
+    org: "MIT",
+    avatar: "SC",
+    quote: "PatentHunt connected me with cutting-edge AI inventions that perfectly matched my expertise. The quality is exceptional.",
+    rating: 5
+  },
+  {
+    name: "Prof. Michael Rodriguez",
+    role: "Aerospace Engineering",
+    org: "Stanford",
+    avatar: "MR",
+    quote: "As a NASA consultant, I value precision. PatentHunt's automation and expert matching are game-changing.",
+    rating: 5
+  },
+  {
+    name: "Dr. Jennifer Park",
+    role: "Biotechnology",
+    org: "Google Research",
+    avatar: "JP",
+    quote: "I've reviewed 12 patent applications through PatentHunt. The compensation is fair and the work is intellectually stimulating.",
+    rating: 5
+  }
+];
+
+// Animated counter component
+function AnimatedCounter({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+
+  useEffect(() => {
+    if (isInView) {
+      let start = 0;
+      const end = value;
+      const duration = 2000;
+      const increment = end / (duration / 16);
+      
+      const timer = setInterval(() => {
+        start += increment;
+        if (start >= end) {
+          setCount(end);
+          clearInterval(timer);
+        } else {
+          setCount(Math.floor(start));
+        }
+      }, 16);
+      
+      return () => clearInterval(timer);
+    }
+  }, [isInView, value]);
+
+  return <span ref={ref}>{count}{suffix}</span>;
+}
+
+export default function LandingPage() {
+  // Fetch jobs for marketplace preview
+  const { data: jobsData } = useQuery({
+    queryKey: ['/api/jobs'],
+    queryFn: async () => {
+      const response = await fetch('/api/jobs?limit=6');
+      if (!response.ok) throw new Error('Failed to fetch jobs');
+      return response.json();
+    }
+  });
+
+  // Fetch industries
+  const { data: industries } = useQuery({
+    queryKey: ['/api/industries'],
+    queryFn: async () => {
+      const response = await fetch('/api/industries');
+      if (!response.ok) throw new Error('Failed to fetch industries');
+      return response.json();
+    }
+  });
+
+  const jobs = jobsData?.jobs || [];
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* 1. HERO SECTION */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Animated gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#6366f1] via-[#8b5cf6] to-[#6366f1] animate-gradient-xy">
+          <div className="absolute inset-0 opacity-20" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+          }} />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
+              Transform Inventions Into<br />Protected IP
+            </h1>
+            <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto">
+              World-class domain experts. AI-powered automation. USPTO-ready patents.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+              <Link href="/experts/opportunities">
+                <Button 
+                  size="lg" 
+                  className="bg-white text-[#6366f1] hover:bg-white/90 shadow-2xl text-lg px-8 py-6 h-auto border-white"
+                  data-testid="button-find-opportunities"
+                >
+                  Find Expert Opportunities
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <Link href="/generate">
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-white/20 text-lg px-8 py-6 h-auto"
+                  data-testid="button-generate-patent"
+                >
+                  Generate Patent
+                </Button>
+              </Link>
+            </div>
+
+            <p className="text-white/80 text-sm md:text-base">
+              Trusted by experts from MIT, Stanford, NASA, Google Research
+            </p>
+          </motion.div>
+
+          {/* Scroll indicator */}
+          <motion.div
+            className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+            animate={{ y: [0, 10, 0] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+          >
+            <ChevronDown className="h-8 w-8 text-white/60" />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 2. STATS BAR */}
+      <section className="bg-gradient-to-r from-slate-900 to-slate-800 py-12 border-y border-white/10">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <div className="flex items-center justify-center mb-2">
+                <TrendingUp className="h-6 w-6 text-[#10b981] mr-2" />
+                <div className="text-4xl font-bold text-white">
+                  <AnimatedCounter value={500} suffix="+" />
+                </div>
+              </div>
+              <div className="text-slate-400">Expert Applications</div>
+            </motion.div>
+
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <div className="flex items-center justify-center mb-2">
+                <Network className="h-6 w-6 text-[#06b6d4] mr-2" />
+                <div className="text-4xl font-bold text-white">
+                  <AnimatedCounter value={20} />
+                </div>
+              </div>
+              <div className="text-slate-400">Industry Specializations</div>
+            </motion.div>
+
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <div className="flex items-center justify-center mb-2">
+                <DollarSign className="h-6 w-6 text-[#10b981] mr-2" />
+                <div className="text-4xl font-bold text-white">
+                  $<AnimatedCounter value={80} />-<AnimatedCounter value={140} />/hr
+                </div>
+              </div>
+              <div className="text-slate-400">Expert Rates</div>
+            </motion.div>
+
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+            >
+              <div className="flex items-center justify-center mb-2">
+                <Clock className="h-6 w-6 text-[#06b6d4] mr-2" />
+                <div className="text-4xl font-bold text-white">
+                  <AnimatedCounter value={48} />hr
+                </div>
+              </div>
+              <div className="text-slate-400">Average Response Time</div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. HOW IT WORKS */}
+      <section className="py-20 bg-background">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Patent Development, Reimagined</h2>
+            <p className="text-xl text-muted-foreground">A streamlined process powered by AI and human expertise</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-1">
+                <CardHeader>
+                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center">
+                    <Lightbulb className="h-8 w-8 text-white" />
+                  </div>
+                  <CardTitle className="text-2xl">Submit Your Invention</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    Describe your innovation using our AI-guided form. Our system analyzes your idea and identifies the perfect domain experts.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-2">
+                <CardHeader>
+                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center">
+                    <Network className="h-8 w-8 text-white" />
+                  </div>
+                  <CardTitle className="text-2xl">Expert Matching</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    Our AI matches your project with vetted experts from top institutions. Get responses from qualified specialists in 48 hours.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-3">
+                <CardHeader>
+                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#6366f1] flex items-center justify-center">
+                    <Shield className="h-8 w-8 text-white" />
+                  </div>
+                  <CardTitle className="text-2xl">USPTO-Ready Patents</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    Receive professionally drafted patent applications ready for USPTO filing. Built by experts who understand the process.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. EXPERT MARKETPLACE PREVIEW */}
+      <section className="py-20 bg-gradient-to-b from-slate-50 to-background dark:from-slate-900/50 dark:to-background">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Featured Expert Opportunities</h2>
+            <p className="text-xl text-muted-foreground">Join hundreds of experts working on cutting-edge innovations</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {jobs?.slice(0, 6).map((job: any, index: number) => (
+              <motion.div
+                key={job.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Link href={`/experts/job/${job.id}`}>
+                  <Card className="h-full bg-white/10 backdrop-blur-lg border-white/20 hover-elevate" data-testid={`card-job-${job.id}`}>
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <Badge className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white border-0" data-testid={`badge-industry-${job.id}`}>
+                          {job.industry}
+                        </Badge>
+                        <Badge variant="outline" className="text-xs" data-testid={`badge-applicants-${job.id}`}>
+                          <Users className="h-3 w-3 mr-1" />
+                          {job.applicantCount || 0}
+                        </Badge>
+                      </div>
+                      <CardTitle className="text-xl line-clamp-2">{job.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold bg-gradient-to-r from-[#10b981] to-[#06b6d4] bg-clip-text text-transparent mb-3" data-testid={`text-pay-${job.id}`}>
+                        ${job.payRateMin}-${job.payRateMax}/hr
+                      </div>
+                      <CardDescription className="line-clamp-3">
+                        {job.description}
+                      </CardDescription>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <Link href="/experts/opportunities">
+              <Button size="lg" className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white border-0" data-testid="button-explore-opportunities">
+                Explore All Opportunities
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. INDUSTRIES SECTION */}
+      <section className="py-20 bg-gradient-to-r from-slate-900 to-slate-800">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">Expertise Across Every Domain</h2>
+            <p className="text-xl text-slate-300">Connect with specialists in your field</p>
+          </motion.div>
+
+          <div className="flex flex-wrap gap-3 justify-center">
+            {industries?.map((industry: any, index: number) => (
+              <motion.div
+                key={industry.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <Link href={`/experts/opportunities?industry=${industry.slug}`}>
+                  <Badge 
+                    className="px-4 py-2 text-base bg-white/10 backdrop-blur-lg border-white/20 text-white hover-elevate cursor-pointer"
+                    data-testid={`badge-industry-filter-${industry.slug}`}
+                  >
+                    {industry.name}
+                  </Badge>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. TESTIMONIALS */}
+      <section className="py-20 bg-background">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Real Results</h2>
+            <p className="text-xl text-muted-foreground">Hear from experts who are making an impact</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="h-full border-2 border-gradient-to-r from-[#6366f1]/20 to-[#8b5cf6]/20 hover-elevate" data-testid={`card-testimonial-${index}`}>
+                  <CardHeader>
+                    <div className="flex items-center gap-4 mb-4">
+                      <img 
+                        src={`https://ui-avatars.com/api/?name=${testimonial.avatar}&background=6366f1&color=fff&size=64`}
+                        alt={testimonial.name}
+                        className="h-16 w-16 rounded-full"
+                      />
+                      <div>
+                        <div className="font-semibold text-lg">{testimonial.name}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {testimonial.role} | {testimonial.org}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      {Array.from({ length: testimonial.rating }).map((_, i) => (
+                        <Star key={i} className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
+                      ))}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground italic">"{testimonial.quote}"</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. FOR COMPANIES SECTION */}
+      <section className="py-20 bg-gradient-to-b from-slate-50 to-background dark:from-slate-900/50 dark:to-background">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Hire World-Class Technical Experts</h2>
+            <p className="text-xl text-muted-foreground">Enterprise solutions for companies seeking top talent</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-1">
+                <CardHeader>
+                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#06b6d4] flex items-center justify-center">
+                    <Award className="h-8 w-8 text-white" />
+                  </div>
+                  <CardTitle className="text-2xl">Pre-Vetted Specialists</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    Access a curated network of Ph.D.s and industry veterans from leading institutions. Every expert is verified and background-checked.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-2">
+                <CardHeader>
+                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center">
+                    <Zap className="h-8 w-8 text-white" />
+                  </div>
+                  <CardTitle className="text-2xl">AI-Powered Matching</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    Our intelligent system analyzes your requirements and matches you with experts who have proven track records in your domain.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-3">
+                <CardHeader>
+                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center">
+                    <Users className="h-8 w-8 text-white" />
+                  </div>
+                  <CardTitle className="text-2xl">Flexible Engagement</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    Hire for one-time projects or ongoing partnerships. Scale your team up or down based on your needs with no long-term commitments.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+
+          <div className="text-center">
+            <Button size="lg" className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white border-0 text-lg px-8" data-testid="button-partner">
+              Partner With Us
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. SECURITY & TRUST */}
+      <section className="py-20 bg-background">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Enterprise-Grade Security & Compliance</h2>
+            <p className="text-xl text-muted-foreground">Your intellectual property is protected at every step</p>
+          </motion.div>
+
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+            {[
+              { icon: Shield, label: "USPTO Compliant" },
+              { icon: Check, label: "SOC 2 Certified" },
+              { icon: Check, label: "GDPR Compliant" },
+              { icon: Lock, label: "256-bit Encryption" },
+              { icon: Database, label: "Daily Backups" }
+            ].map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="text-center"
+              >
+                <div className="mx-auto mb-3 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#06b6d4] flex items-center justify-center">
+                  <item.icon className="h-8 w-8 text-white" />
+                </div>
+                <div className="text-sm font-medium">{item.label}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FINAL CTA */}
+      <section className="py-20 bg-gradient-to-r from-[#6366f1] to-[#8b5cf6]">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
+              Ready to Protect Your Innovation?
+            </h2>
+            <p className="text-xl text-white/90 mb-12">
+              Join 500+ experts building the future of intellectual property
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/experts/opportunities">
+                <Button 
+                  size="lg" 
+                  className="bg-white text-[#6366f1] hover:bg-white/90 text-lg px-8 py-6 h-auto border-white"
+                  data-testid="button-browse-opportunities-cta"
+                >
+                  Browse Expert Opportunities
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <Link href="/generate">
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-white/20 text-lg px-8 py-6 h-auto"
+                  data-testid="button-generate-patent-cta"
+                >
+                  Generate Patent
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 10. FOOTER */}
+      <footer className="bg-slate-900 text-slate-300 py-16 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            {/* Column 1: Logo & Company */}
+            <div>
+              <div className="text-2xl font-bold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] bg-clip-text text-transparent mb-4">
+                PatentHunt.AI
+              </div>
+              <p className="text-sm text-slate-400">
+                Powered by AI Venture Holdings LLC
+              </p>
+            </div>
+
+            {/* Column 2: Product */}
+            <div>
+              <h3 className="font-semibold text-white mb-4">Product</h3>
+              <ul className="space-y-2 text-sm">
+                <li><Link href="/experts/opportunities" className="hover:text-white transition-colors" data-testid="link-footer-opportunities">Opportunities</Link></li>
+                <li><Link href="/generate" className="hover:text-white transition-colors" data-testid="link-footer-generate">Generate</Link></li>
+                <li><Link href="/dashboard" className="hover:text-white transition-colors" data-testid="link-footer-dashboard">Dashboard</Link></li>
+                <li><a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a></li>
+              </ul>
+            </div>
+
+            {/* Column 3: Company */}
+            <div>
+              <h3 className="font-semibold text-white mb-4">Company</h3>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#about" className="hover:text-white transition-colors">About</a></li>
+                <li><a href="#blog" className="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="#careers" className="hover:text-white transition-colors">Careers</a></li>
+                <li><a href="#contact" className="hover:text-white transition-colors">Contact</a></li>
+              </ul>
+            </div>
+
+            {/* Column 4: Legal */}
+            <div>
+              <h3 className="font-semibold text-white mb-4">Legal</h3>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#privacy" className="hover:text-white transition-colors">Privacy</a></li>
+                <li><a href="#terms" className="hover:text-white transition-colors">Terms</a></li>
+                <li><a href="#patent-policy" className="hover:text-white transition-colors">Patent Policy</a></li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="text-sm text-slate-400">
+              © {new Date().getFullYear()} AI Venture Holdings LLC. All rights reserved.
+            </div>
+            <div className="flex gap-4">
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-social-linkedin">
+                <Linkedin className="h-5 w-5" />
+              </a>
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-social-twitter">
+                <Twitter className="h-5 w-5" />
+              </a>
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-social-github">
+                <Github className="h-5 w-5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
