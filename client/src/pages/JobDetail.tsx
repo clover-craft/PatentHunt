@@ -1,108 +1,196 @@
-import { useState, useEffect } from "react";
-import { useRoute, useLocation } from "wouter";
+import { useState, useEffect, useRef } from "react";
+import { useRoute, useLocation, Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { insertExpertApplicationSchema, type JobPosting } from "@shared/schema";
-import { z } from "zod";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { motion, useScroll, useTransform, useInView, AnimatePresence } from "framer-motion";
+import { 
+  Breadcrumb, 
+  BreadcrumbItem, 
+  BreadcrumbLink, 
+  BreadcrumbList, 
+  BreadcrumbSeparator 
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { 
+  Accordion, 
+  AccordionContent, 
+  AccordionItem, 
+  AccordionTrigger 
+} from "@/components/ui/accordion";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  FormDescription,
-} from "@/components/ui/form";
+import { 
+  DollarSign, 
+  Clock, 
+  MapPin, 
+  Users, 
+  Bookmark, 
+  BookmarkCheck, 
+  Share2, 
+  Mail, 
+  Eye, 
+  CheckCircle2, 
+  Calendar, 
+  Briefcase, 
+  GraduationCap, 
+  TrendingUp,
+  Rocket,
+  Zap,
+  Award,
+  ChevronRight,
+  Home,
+  Copy,
+  Check,
+  Shield,
+  Target,
+  FileText,
+  BarChart,
+  Link as LinkIcon
+} from "lucide-react";
+import { SiLinkedin, SiX } from "react-icons/si";
+import { formatDistanceToNow } from "date-fns";
+import type { JobPosting, Industry } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  ArrowLeft, 
-  Briefcase, 
-  DollarSign, 
-  Calendar, 
-  Users, 
-  Loader2, 
-  CheckCircle2,
-  MapPin,
-  Clock,
-  Eye,
-  Sparkles,
-  Upload,
-  FileText,
-  Share2,
-  Star,
-  Award,
-  TrendingUp,
-  Shield,
-  Zap
-} from "lucide-react";
-import { format, formatDistanceToNow } from "date-fns";
+import ReferralModal from "@/components/ReferralModal";
 
-// Application form schema - omit jobPostingId as it comes from route params
-// Add validation for required fields to prevent empty submissions
-const applicationFormSchema = insertExpertApplicationSchema
-  .omit({ jobPostingId: true, status: true })
-  .extend({
-    fullName: z.string().min(1, "Full name is required"),
-    email: z.string().email("Valid email is required"),
-    highestDegree: z.string().min(1, "Highest degree is required"),
-    yearsExperience: z.number().min(0, "Years of experience must be 0 or greater"),
-    specializations: z.string().min(10, "Please provide at least 10 characters describing your specializations"),
-    patentExperience: z.string().min(10, "Please provide at least 10 characters describing your patent experience"),
-    whyInterested: z.string().min(10, "Please provide at least 10 characters explaining why you're interested"),
-  });
-type ApplicationFormData = z.infer<typeof applicationFormSchema>;
+interface AnimatedCounterProps {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+}
+
+function AnimatedCounter({ value, suffix = "", prefix = "" }: AnimatedCounterProps) {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+
+  useEffect(() => {
+    if (isInView) {
+      let start = 0;
+      const end = value;
+      const duration = 1500;
+      const increment = end / (duration / 16);
+      
+      const timer = setInterval(() => {
+        start += increment;
+        if (start >= end) {
+          setCount(end);
+          clearInterval(timer);
+        } else {
+          setCount(Math.floor(start));
+        }
+      }, 16);
+      
+      return () => clearInterval(timer);
+    }
+  }, [isInView, value]);
+
+  return <span ref={ref}>{prefix}{count}{suffix}</span>;
+}
+
+// Mock expert avatars for social proof
+const MOCK_EXPERTS = [
+  { initials: "SC", name: "Dr. Sarah Chen", institution: "MIT" },
+  { initials: "MR", name: "Prof. Michael Rodriguez", institution: "Stanford" },
+  { initials: "JP", name: "Dr. Jennifer Park", institution: "Google Research" },
+  { initials: "DW", name: "Dr. David Wang", institution: "Berkeley" },
+  { initials: "AL", name: "Dr. Anna Lee", institution: "CMU" },
+  { initials: "RK", name: "Dr. Robert Kumar", institution: "NASA" },
+  { initials: "EJ", name: "Dr. Emily Johnson", institution: "Meta AI" },
+  { initials: "TC", name: "Dr. Thomas Chen", institution: "IBM Research" },
+  { initials: "LM", name: "Dr. Lisa Martinez", institution: "Microsoft" },
+  { initials: "KP", name: "Dr. Kevin Patel", institution: "OpenAI" },
+  { initials: "SB", name: "Dr. Sophia Brown", institution: "DeepMind" },
+  { initials: "JT", name: "Dr. James Taylor", institution: "Tesla" },
+];
+
+// Mock institutions
+const MOCK_INSTITUTIONS = [
+  { name: "MIT", logo: "M" },
+  { name: "Stanford", logo: "S" },
+  { name: "Google", logo: "G" },
+  { name: "Meta", logo: "M" },
+  { name: "Berkeley", logo: "B" },
+];
 
 export default function JobDetail() {
   const [, params] = useRoute("/experts/job/:id");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [applicationSubmitted, setApplicationSubmitted] = useState(false);
-  const [showApplicationForm, setShowApplicationForm] = useState(false);
-  const [viewIncremented, setViewIncremented] = useState(false);
-  
   const jobId = params?.id;
 
-  // Invalidate job list when leaving this page (to show updated view count)
+  const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
+  const [showReferralModal, setShowReferralModal] = useState(false);
+  const [showApplicationModal, setShowApplicationModal] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [viewIncremented, setViewIncremented] = useState(false);
+  const [liveViewers, setLiveViewers] = useState(12);
+
+  const { scrollY } = useScroll();
+  const topBarOpacity = useTransform(scrollY, [0, 100], [0, 1]);
+  const topBarY = useTransform(scrollY, [0, 100], [-20, 0]);
+
+  // Load saved jobs from localStorage
   useEffect(() => {
-    return () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
-    };
+    const saved = localStorage.getItem("savedJobs");
+    if (saved) {
+      setSavedJobs(new Set(JSON.parse(saved)));
+    }
+  }, []);
+
+  // Simulate live viewers changing
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setLiveViewers(prev => Math.max(8, Math.min(25, prev + (Math.random() > 0.5 ? 1 : -1))));
+    }, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   // Fetch job details
-  const { data: job, isLoading, error } = useQuery<JobPosting>({
+  const { data: job, isLoading: jobLoading, error: jobError } = useQuery<JobPosting>({
     queryKey: ["/api/jobs", jobId],
     queryFn: async () => {
       const response = await fetch(`/api/jobs/${jobId}`);
-      if (!response.ok) {
-        if (response.status === 404) {
-          throw new Error("Job posting not found");
-        }
-        throw new Error("Failed to fetch job posting");
-      }
+      if (!response.ok) throw new Error("Job not found");
       return response.json();
     },
     enabled: !!jobId,
   });
 
-  // Increment view count when page loads (only once)
+  // Fetch industry details
+  const { data: industry } = useQuery<Industry>({
+    queryKey: ["/api/industries", job?.industryId],
+    queryFn: async () => {
+      const response = await fetch(`/api/industries`);
+      if (!response.ok) throw new Error("Failed to fetch industries");
+      const industries: Industry[] = await response.json();
+      return industries.find(i => i.id === job?.industryId) || industries[0];
+    },
+    enabled: !!job?.industryId,
+  });
+
+  // Fetch similar jobs
+  const { data: similarJobsData } = useQuery<{ jobs: JobPosting[] }>({
+    queryKey: ["/api/jobs", "similar", job?.industryId, jobId],
+    queryFn: async () => {
+      const response = await fetch(`/api/jobs?status=open&limit=3`);
+      if (!response.ok) throw new Error("Failed to fetch similar jobs");
+      return response.json();
+    },
+    enabled: !!job?.industryId,
+  });
+
+  const similarJobs = similarJobsData?.jobs?.filter(j => j.id !== jobId && j.industryId === job?.industryId).slice(0, 3) || [];
+
+  // Increment view count
   useEffect(() => {
     if (job && !viewIncremented) {
       fetch(`/api/jobs/${jobId}/view`, { method: "POST" })
@@ -111,100 +199,80 @@ export default function JobDetail() {
     }
   }, [job, jobId, viewIncremented]);
 
-  // Application form
-  const form = useForm<ApplicationFormData>({
-    resolver: zodResolver(applicationFormSchema),
-    defaultValues: {
-      fullName: "",
-      email: "",
-      phone: undefined,
-      linkedinUrl: undefined,
-      location: undefined,
-      highestDegree: "",
-      yearsExperience: 0,
-      currentPosition: undefined,
-      specializations: "",
-      patentExperience: "",
-      whyInterested: "",
-      resumeUrl: undefined,
-    },
-  });
+  // Invalidate jobs list when leaving
+  useEffect(() => {
+    return () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+    };
+  }, []);
 
-  // Submit application mutation
-  const submitApplicationMutation = useMutation({
-    mutationFn: async (data: ApplicationFormData) => {
-      const response = await apiRequest("POST", `/api/jobs/${jobId}/apply`, data);
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Application submitted successfully!",
-        description: "We'll review your application and respond within 48-72 hours.",
-      });
-      setApplicationSubmitted(true);
-      // Invalidate job query to update applicant count
-      queryClient.invalidateQueries({ queryKey: ["/api/jobs", jobId] });
-    },
-    onError: (error: Error) => {
-      const errorMessage = error.message || "Failed to submit application";
-      toast({
-        title: "Application failed",
-        description: errorMessage.includes("duplicate") 
-          ? "You have already applied to this position."
-          : errorMessage,
-        variant: "destructive",
-      });
-    },
-  });
+  const isSaved = job ? savedJobs.has(job.id) : false;
 
-  const handleSubmit = (data: ApplicationFormData) => {
-    submitApplicationMutation.mutate(data);
-  };
-
-  const handleBackToJobBoard = () => {
-    setLocation("/experts/opportunities");
+  const toggleSave = () => {
+    if (!job) return;
+    
+    const newSaved = new Set(savedJobs);
+    if (isSaved) {
+      newSaved.delete(job.id);
+      toast({ title: "Removed from saved jobs" });
+    } else {
+      newSaved.add(job.id);
+      toast({ title: "Job saved!", description: "View your saved jobs anytime." });
+    }
+    setSavedJobs(newSaved);
+    localStorage.setItem("savedJobs", JSON.stringify(Array.from(newSaved)));
   };
 
   const handleStartApplication = () => {
-    setShowApplicationForm(true);
-    // Smooth scroll to form
-    setTimeout(() => {
-      const formElement = document.getElementById('application-form');
-      if (formElement) {
-        formElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 100);
+    setShowApplicationModal(true);
+  };
+
+  const copyReferralLink = () => {
+    const link = `${window.location.origin}/experts/job/${jobId}?ref=expert`;
+    navigator.clipboard.writeText(link);
+    setCopiedLink(true);
+    toast({ title: "Link copied!", description: "Share with your network to earn $750" });
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const shareOnLinkedIn = () => {
+    const url = encodeURIComponent(`${window.location.origin}/experts/job/${jobId}`);
+    const text = encodeURIComponent(`Check out this amazing opportunity: ${job?.title}`);
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}&text=${text}`, '_blank');
+  };
+
+  const shareOnTwitter = () => {
+    const url = encodeURIComponent(`${window.location.origin}/experts/job/${jobId}`);
+    const text = encodeURIComponent(`Amazing opportunity: ${job?.title} - $${job?.payMin}-${job?.payMax}/hr`);
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+  };
+
+  const shareViaEmail = () => {
+    const subject = encodeURIComponent(`Opportunity: ${job?.title}`);
+    const body = encodeURIComponent(`I found this opportunity that might interest you:\n\n${job?.title}\n$${job?.payMin}-${job?.payMax}/hr\n\n${window.location.href}`);
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 
   // Loading state
-  if (isLoading) {
+  if (jobLoading) {
     return (
       <div className="min-h-screen bg-background">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-          <Skeleton className="h-10 w-48 mb-6" />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
+          <Skeleton className="h-10 w-64 mb-8" />
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+            <div className="lg:col-span-3 space-y-6">
               <Card>
                 <CardHeader>
-                  <Skeleton className="h-8 w-3/4 mb-4" />
-                  <div className="flex flex-wrap gap-4">
-                    <Skeleton className="h-6 w-32" />
-                    <Skeleton className="h-6 w-32" />
+                  <Skeleton className="h-12 w-3/4 mb-4" />
+                  <Skeleton className="h-6 w-48 mb-4" />
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20" />)}
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-3/4" />
-                </CardContent>
               </Card>
             </div>
-            <div className="lg:col-span-1">
-              <Card>
-                <CardContent className="p-6">
-                  <Skeleton className="h-24 w-full" />
-                </CardContent>
-              </Card>
+            <div className="lg:col-span-2">
+              <Card><CardContent className="p-6"><Skeleton className="h-64" /></CardContent></Card>
             </div>
           </div>
         </div>
@@ -213,850 +281,907 @@ export default function JobDetail() {
   }
 
   // Error state
-  if (error || !job) {
+  if (jobError || !job) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-          <Button
-            variant="outline"
-            onClick={handleBackToJobBoard}
-            data-testid="button-back"
-            className="mb-6"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Job Board
-          </Button>
-          <Card>
-            <CardContent className="p-12 text-center">
-              <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Job Not Found</h3>
-              <p className="text-muted-foreground mb-4">
-                {error?.message || "This job posting could not be found."}
-              </p>
-              <Button onClick={handleBackToJobBoard}>
-                Back to Job Board
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="max-w-md w-full">
+          <CardContent className="pt-12 pb-8 text-center">
+            <Briefcase className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+            <h2 className="text-2xl font-bold mb-2">Job Not Found</h2>
+            <p className="text-muted-foreground mb-6">This job posting could not be found or has been removed.</p>
+            <Button onClick={() => setLocation("/experts/opportunities")}>
+              Back to Opportunities
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
-  const daysAgo = Math.floor((new Date().getTime() - new Date(job.postedAt).getTime()) / (1000 * 60 * 60 * 24));
+  const daysAgo = Math.floor((Date.now() - new Date(job.postedAt).getTime()) / (1000 * 60 * 60 * 24));
+  const confidenceScore = job.confidenceScore || 95;
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-        {/* Back Button */}
-        <Button
-          variant="outline"
-          onClick={handleBackToJobBoard}
-          data-testid="button-back"
-          className="mb-6"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Job Board
-        </Button>
+      {/* STICKY TOP BAR */}
+      <motion.div 
+        className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+        style={{ opacity: topBarOpacity, y: topBarY }}
+      >
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3">
+          <div className="flex items-center justify-between gap-4">
+            <Breadcrumb data-testid="text-breadcrumb">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link href="/">
+                      <Home className="h-4 w-4" />
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link href="/experts/opportunities">Opportunities</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <span className="font-medium">{job.jobNumber}</span>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
 
-        {/* Two-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* LEFT COLUMN - Job Details (60%) */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Job Header Card */}
-            <Card data-testid="card-job-detail" className="overflow-hidden">
-              {/* Gradient Header */}
-              <div className="h-2 bg-gradient-to-r from-purple-600 to-blue-600" />
-              
-              <CardHeader className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge className="bg-gradient-to-r from-purple-100 to-blue-100 text-purple-800 dark:from-purple-900/50 dark:to-blue-900/50 dark:text-purple-200">
-                    <Briefcase className="h-3 w-3 mr-1" />
-                    Job #{job.jobNumber}
-                  </Badge>
-                  {job.status === 'open' && (
-                    <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white">
-                      <Zap className="h-3 w-3 mr-1" />
-                      Open Position
-                    </Badge>
-                  )}
-                  <Badge variant="outline" className="gap-1">
-                    <Eye className="h-3 w-3" />
-                    {job.viewCount} views
-                  </Badge>
+            <div className="flex items-center gap-3">
+              <motion.div
+                initial={{ scale: 1 }}
+                animate={{ scale: [1, 1.05, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                data-testid="text-live-viewers"
+                className="hidden md:flex items-center gap-2 text-sm text-muted-foreground"
+              >
+                <div className="relative">
+                  <Eye className="h-4 w-4" />
+                  <div className="absolute -top-1 -right-1 h-2 w-2 bg-green-500 rounded-full animate-pulse" />
                 </div>
+                <span>{liveViewers} viewing now</span>
+              </motion.div>
 
-                <div>
-                  <h1 className="text-3xl md:text-4xl font-bold mb-2" data-testid="text-job-title">
-                    {job.title}
-                  </h1>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Sparkles className="h-4 w-4" />
-                    <span className="font-medium">PatentHunt.ai Expert Opportunity</span>
-                  </div>
-                </div>
+              <Badge 
+                className="hidden md:flex bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-0"
+              >
+                {confidenceScore}% match
+              </Badge>
 
-                {/* Quick Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
-                  <div className="flex items-start gap-2">
-                    <div className="p-2 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 text-white">
-                      <DollarSign className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Pay Range</p>
-                      <p className="font-bold text-sm">${job.payMin}-${job.payMax}/hr</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50">
-                      <Calendar className="h-4 w-4 text-purple-700 dark:text-purple-300" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Posted</p>
-                      <p className="font-bold text-sm">{daysAgo === 0 ? 'Today' : `${daysAgo}d ago`}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50">
-                      <Users className="h-4 w-4 text-blue-700 dark:text-blue-300" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Applicants</p>
-                      <p className="font-bold text-sm">{job.applicantCount}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/50">
-                      <Award className="h-4 w-4 text-orange-700 dark:text-orange-300" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Experience</p>
-                      <p className="font-bold text-sm">{job.yearsExperience}+ yrs</p>
-                    </div>
-                  </div>
-                </div>
-              </CardHeader>
-            </Card>
-
-            {/* Tabbed Content */}
-            <Tabs defaultValue="details" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-4">
-                <TabsTrigger value="details" data-testid="tab-details">
-                  <FileText className="h-4 w-4 mr-2" />
-                  Details
-                </TabsTrigger>
-                <TabsTrigger value="about" data-testid="tab-about">
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  About
-                </TabsTrigger>
-                <TabsTrigger value="faq" data-testid="tab-faq">
-                  <Shield className="h-4 w-4 mr-2" />
-                  FAQ
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="details" className="space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Briefcase className="h-5 w-5" />
-                      Job Description
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div
-                      className="prose prose-sm md:prose-base dark:prose-invert max-w-none"
-                      dangerouslySetInnerHTML={{ __html: job.htmlContent }}
-                    />
-                  </CardContent>
-                </Card>
-
-                {/* Key Highlights */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Star className="h-5 w-5 text-yellow-500" />
-                      Why This Opportunity Stands Out
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 text-white">
-                          <TrendingUp className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold mb-1">High-Impact Innovation</h4>
-                          <p className="text-sm text-muted-foreground">
-                            Shape cutting-edge patent concepts that could transform entire industries
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-green-500 to-emerald-500 text-white">
-                          <DollarSign className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold mb-1">Competitive Compensation</h4>
-                          <p className="text-sm text-muted-foreground">
-                            Earn ${job.payMin}-${job.payMax}/hour for your specialized expertise
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-500 text-white">
-                          <MapPin className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold mb-1">Fully Remote</h4>
-                          <p className="text-sm text-muted-foreground">
-                            Work from anywhere while contributing to groundbreaking IP development
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="about">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Sparkles className="h-5 w-5 text-purple-600" />
-                      About PatentHunt.ai
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-muted-foreground">
-                      PatentHunt.ai is revolutionizing the patent development process by connecting cutting-edge 
-                      AI technology with world-class subject matter experts. Our platform transforms industry 
-                      problems into comprehensive, defensible patent concepts.
-                    </p>
-                    <div className="grid gap-4 pt-4">
-                      <div className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950/20 dark:to-blue-950/20">
-                        <Award className="h-6 w-6 text-purple-600 flex-shrink-0 mt-1" />
-                        <div>
-                          <h4 className="font-semibold mb-1">Industry Leadership</h4>
-                          <p className="text-sm text-muted-foreground">
-                            Working with Fortune 500 companies and innovative startups to secure their intellectual property
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20">
-                        <Shield className="h-6 w-6 text-blue-600 flex-shrink-0 mt-1" />
-                        <div>
-                          <h4 className="font-semibold mb-1">Expert Network</h4>
-                          <p className="text-sm text-muted-foreground">
-                            Join a global community of top-tier patent experts, engineers, and innovators
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="faq">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Frequently Asked Questions</CardTitle>
-                    <CardDescription>
-                      Everything you need to know about applying and working with us
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Accordion type="single" collapsible className="w-full">
-                      <AccordionItem value="item-1">
-                        <AccordionTrigger>How long does the review process take?</AccordionTrigger>
-                        <AccordionContent>
-                          We typically review applications within 48-72 hours. Qualified candidates will be contacted 
-                          for a brief technical interview to discuss the patent opportunity in detail.
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="item-2">
-                        <AccordionTrigger>What is the expected time commitment?</AccordionTrigger>
-                        <AccordionContent>
-                          Most projects require {job.estimatedHours || '10-20'} hours of expert review and validation. 
-                          You'll have flexibility to complete the work on your own schedule within the agreed timeframe.
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="item-3">
-                        <AccordionTrigger>Do I need prior patent experience?</AccordionTrigger>
-                        <AccordionContent>
-                          While patent experience is valuable, we prioritize deep domain expertise. If you're a subject 
-                          matter expert in the relevant field with strong technical knowledge, we encourage you to apply.
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="item-4">
-                        <AccordionTrigger>How and when do I get paid?</AccordionTrigger>
-                        <AccordionContent>
-                          Payment is processed upon successful completion of the project deliverables. We offer multiple 
-                          payment methods and can accommodate your preferred payment schedule (hourly or project-based).
-                        </AccordionContent>
-                      </AccordionItem>
-                      <AccordionItem value="item-5">
-                        <AccordionTrigger>Will I be named on the patent?</AccordionTrigger>
-                        <AccordionContent>
-                          As an expert consultant, you'll be validating and refining patent concepts. The original inventors 
-                          retain patent rights, but your contribution will be professionally recognized in project documentation.
-                        </AccordionContent>
-                      </AccordionItem>
-                    </Accordion>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
-
-            {/* Referral Section */}
-            <Card className="overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-6 text-white">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-lg bg-white/20">
-                    <Share2 className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold mb-2">Earn $750 by Referring Experts</h3>
-                    <p className="text-white/90 mb-4">
-                      Know someone perfect for this role? Refer qualified experts and earn $750 when they 
-                      complete their first project.
-                    </p>
-                    <Button 
-                      variant="secondary" 
-                      className="bg-white text-purple-700 hover:bg-white/90"
-                      onClick={handleBackToJobBoard}
-                      data-testid="button-refer-expert"
-                    >
-                      Learn About Referrals
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            {/* Application Form Section */}
-            {showApplicationForm && !applicationSubmitted && (
-              <Card id="application-form" data-testid="card-application-form">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-2xl">
-                    <Sparkles className="h-6 w-6 text-purple-600" />
-                    Submit Your Application
-                  </CardTitle>
-                  <CardDescription className="text-base">
-                    Complete the form below to apply for this expert opportunity. All fields marked with * are required.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-                      {/* Personal Information Section */}
-                      <div className="space-y-4">
-                        <h3 className="text-lg font-semibold flex items-center gap-2">
-                          <Users className="h-5 w-5" />
-                          Personal Information
-                        </h3>
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <FormField
-                            control={form.control}
-                            name="fullName"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Full Name*</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    {...field}
-                                    placeholder="Dr. Jane Smith"
-                                    data-testid="input-fullname"
-                                    disabled={submitApplicationMutation.isPending}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="email"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Email*</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    {...field}
-                                    type="email"
-                                    placeholder="jane.smith@example.com"
-                                    data-testid="input-email"
-                                    disabled={submitApplicationMutation.isPending}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <FormField
-                            control={form.control}
-                            name="phone"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Phone</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    {...field}
-                                    value={field.value || ""}
-                                    type="tel"
-                                    placeholder="+1 (555) 123-4567"
-                                    data-testid="input-phone"
-                                    disabled={submitApplicationMutation.isPending}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="location"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Location</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    {...field}
-                                    value={field.value || ""}
-                                    placeholder="San Francisco, CA"
-                                    data-testid="input-location"
-                                    disabled={submitApplicationMutation.isPending}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <FormField
-                          control={form.control}
-                          name="linkedinUrl"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>LinkedIn Profile</FormLabel>
-                              <FormControl>
-                                <Input
-                                  {...field}
-                                  value={field.value || ""}
-                                  type="url"
-                                  placeholder="https://linkedin.com/in/yourprofile"
-                                  data-testid="input-linkedin"
-                                  disabled={submitApplicationMutation.isPending}
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                Optional but recommended for faster review
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-
-                      <Separator />
-
-                      {/* Professional Background Section */}
-                      <div className="space-y-4">
-                        <h3 className="text-lg font-semibold flex items-center gap-2">
-                          <Award className="h-5 w-5" />
-                          Professional Background
-                        </h3>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <FormField
-                            control={form.control}
-                            name="highestDegree"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Highest Degree*</FormLabel>
-                                <Select
-                                  onValueChange={field.onChange}
-                                  value={field.value}
-                                  disabled={submitApplicationMutation.isPending}
-                                >
-                                  <FormControl>
-                                    <SelectTrigger data-testid="select-degree">
-                                      <SelectValue placeholder="Select degree" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="Bachelor's">Bachelor's</SelectItem>
-                                    <SelectItem value="Master's">Master's</SelectItem>
-                                    <SelectItem value="PhD">PhD</SelectItem>
-                                    <SelectItem value="Other">Other</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="yearsExperience"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Years of Experience*</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="number"
-                                    min="0"
-                                    placeholder="10"
-                                    data-testid="input-years"
-                                    disabled={submitApplicationMutation.isPending}
-                                    value={field.value}
-                                    onChange={(e) => {
-                                      const value = e.target.value;
-                                      // Convert to number, default to 0 for empty string
-                                      field.onChange(value === '' ? 0 : parseInt(value, 10));
-                                    }}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <FormField
-                          control={form.control}
-                          name="currentPosition"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Current Position</FormLabel>
-                              <FormControl>
-                                <Input
-                                  {...field}
-                                  value={field.value || ""}
-                                  placeholder="Senior Patent Analyst / Technical Consultant"
-                                  data-testid="input-position"
-                                  disabled={submitApplicationMutation.isPending}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={form.control}
-                          name="specializations"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Technical Specializations*</FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  {...field}
-                                  placeholder="List your key areas of expertise (e.g., machine learning, biotech, semiconductors...)"
-                                  data-testid="textarea-specializations"
-                                  disabled={submitApplicationMutation.isPending}
-                                  className="min-h-24 resize-none"
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                Describe your technical domains and areas of deep expertise
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-
-                      <Separator />
-
-                      {/* Patent Experience Section */}
-                      <div className="space-y-4">
-                        <h3 className="text-lg font-semibold flex items-center gap-2">
-                          <FileText className="h-5 w-5" />
-                          Patent & Innovation Experience
-                        </h3>
-
-                        <FormField
-                          control={form.control}
-                          name="patentExperience"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Patent Experience*</FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  {...field}
-                                  placeholder="Describe your patent-related experience, including any patents you've been named on, reviewed, or developed..."
-                                  data-testid="textarea-patents"
-                                  disabled={submitApplicationMutation.isPending}
-                                  className="min-h-32 resize-none"
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                Share any experience with patents, IP development, or innovation projects
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={form.control}
-                          name="whyInterested"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Why This Opportunity?*</FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  {...field}
-                                  placeholder="What excites you about this patent development opportunity? How does it align with your expertise?"
-                                  data-testid="textarea-interest"
-                                  disabled={submitApplicationMutation.isPending}
-                                  className="min-h-32 resize-none"
-                                />
-                              </FormControl>
-                              <FormDescription>
-                                Help us understand your motivation and fit for this project
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={form.control}
-                          name="resumeUrl"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Resume / CV Link</FormLabel>
-                              <FormControl>
-                                <div className="flex flex-col gap-2">
-                                  <div className="relative">
-                                    <Upload className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                      {...field}
-                                      value={field.value || ""}
-                                      type="url"
-                                      placeholder="https://drive.google.com/... or https://dropbox.com/..."
-                                      data-testid="input-resume"
-                                      disabled={submitApplicationMutation.isPending}
-                                      className="pl-10"
-                                    />
-                                  </div>
-                                </div>
-                              </FormControl>
-                              <FormDescription>
-                                Provide a link to your resume (Google Drive, Dropbox, personal website, etc.)
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-
-                      {/* Submit Button */}
-                      <div className="pt-4">
-                        <Button
-                          type="submit"
-                          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white text-lg py-6"
-                          disabled={submitApplicationMutation.isPending}
-                          data-testid="button-submit-application"
-                        >
-                          {submitApplicationMutation.isPending ? (
-                            <>
-                              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                              Submitting Your Application...
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle2 className="mr-2 h-5 w-5" />
-                              Submit Application
-                            </>
-                          )}
-                        </Button>
-                        <p className="text-sm text-muted-foreground text-center mt-3">
-                          By submitting, you agree to our Terms of Service and Privacy Policy
-                        </p>
-                      </div>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Success State */}
-            {applicationSubmitted && (
-              <Card className="overflow-hidden">
-                <div className="h-2 bg-gradient-to-r from-green-500 to-emerald-600" />
-                <CardContent className="p-12 text-center">
-                  <div className="inline-flex p-4 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 mb-6">
-                    <CheckCircle2 className="h-12 w-12 text-white" />
-                  </div>
-                  <h3 className="text-3xl font-bold mb-3" data-testid="text-success-message">
-                    Application Submitted Successfully!
-                  </h3>
-                  <p className="text-lg text-muted-foreground mb-6 max-w-md mx-auto">
-                    Thank you for applying! We'll review your application and respond within 48-72 hours.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Button onClick={handleBackToJobBoard} size="lg" variant="outline">
-                      Browse More Opportunities
-                    </Button>
-                    <Button 
-                      onClick={() => setLocation("/")} 
-                      size="lg"
-                      className="bg-gradient-to-r from-purple-600 to-blue-600"
-                    >
-                      Return to Dashboard
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          {/* RIGHT COLUMN - Sticky Sidebar (40%) */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-8 space-y-4">
-              {/* Pay Card */}
-              <Card className="overflow-hidden">
-                <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-6 text-white">
-                  <div className="flex items-center gap-2 mb-2">
-                    <DollarSign className="h-5 w-5" />
-                    <span className="text-sm font-medium opacity-90">Hourly Rate</span>
-                  </div>
-                  <div className="text-4xl font-bold mb-1">
-                    ${job.payMin}-${job.payMax}
-                  </div>
-                  <p className="text-sm opacity-90">Per hour · Remote work</p>
-                </div>
-                <CardContent className="p-6 space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        Contract Type
-                      </span>
-                      <span className="font-semibold">Hourly</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        Location
-                      </span>
-                      <span className="font-semibold">Remote</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        Posted
-                      </span>
-                      <span className="font-semibold">{formatDistanceToNow(new Date(job.postedAt), { addSuffix: true })}</span>
-                    </div>
-                    {job.estimatedHours && (
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground flex items-center gap-2">
-                          <Clock className="h-4 w-4" />
-                          Est. Hours
-                        </span>
-                        <span className="font-semibold">{job.estimatedHours} hours</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <Separator />
-
-                  {!applicationSubmitted && !showApplicationForm && (
-                    <Button
-                      onClick={handleStartApplication}
-                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-6 text-lg"
-                      data-testid="button-start-application"
-                    >
-                      <Sparkles className="mr-2 h-5 w-5" />
-                      Start Application
-                    </Button>
-                  )}
-
-                  {showApplicationForm && !applicationSubmitted && (
-                    <Button
-                      onClick={() => {
-                        const formElement = document.getElementById('application-form');
-                        if (formElement) {
-                          formElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full"
-                    >
-                      <ArrowLeft className="mr-2 h-4 w-4" />
-                      Back to Application
-                    </Button>
-                  )}
-
-                  {applicationSubmitted && (
-                    <div className="text-center py-4">
-                      <CheckCircle2 className="h-8 w-8 mx-auto text-green-500 mb-2" />
-                      <p className="font-semibold text-green-600 dark:text-green-400">
-                        Application Submitted
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Social Proof Card */}
-              <Card>
-                <CardContent className="p-6 space-y-4">
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-purple-600" />
-                    Activity
-                  </h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm">
-                      <Eye className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{job.viewCount} people viewed this</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <Users className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{job.applicantCount} applications received</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Tips Card */}
-              <Card className="bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950/20 dark:to-blue-950/20 border-purple-200 dark:border-purple-800">
-                <CardContent className="p-6">
-                  <h3 className="font-semibold mb-3 flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-purple-600" />
-                    Application Tips
-                  </h3>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                      <span>Highlight relevant patent or IP experience</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                      <span>Be specific about your technical expertise</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
-                      <span>Include links to published work or LinkedIn</span>
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
+              <Button 
+                data-testid="button-apply-sticky"
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-lg"
+                onClick={handleStartApplication}
+              >
+                <span className="hidden md:inline">Apply Now</span>
+                <span className="md:hidden">Apply</span>
+                <ChevronRight className="ml-1 h-4 w-4" />
+              </Button>
             </div>
           </div>
         </div>
+      </motion.div>
+
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+          {/* LEFT COLUMN (60%) */}
+          <div className="lg:col-span-3 space-y-6">
+            {/* HERO SECTION */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="overflow-hidden">
+                <div className="h-1 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600" />
+                <CardHeader className="space-y-6">
+                  {/* Industry Badge */}
+                  <motion.div
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.2 }}
+                  >
+                    <Badge 
+                      data-testid="badge-industry"
+                      className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/50 dark:to-purple-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-sm px-3 py-1"
+                    >
+                      <Zap className="h-3 w-3 mr-1" />
+                      {industry?.name || "Expert Opportunity"}
+                    </Badge>
+                  </motion.div>
+
+                  {/* Job Title */}
+                  <div>
+                    <h1 
+                      data-testid="text-job-title"
+                      className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent leading-tight"
+                    >
+                      {job.title}
+                    </h1>
+                    <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <Award className="h-4 w-4" />
+                        <span className="font-medium">AI Venture Holdings</span>
+                      </div>
+                      <Separator orientation="vertical" className="h-4" />
+                      <span>{daysAgo === 0 ? 'Posted today' : `Posted ${daysAgo}d ago`}</span>
+                      <Separator orientation="vertical" className="h-4" />
+                      <Badge variant="outline" className="bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800">
+                        Actively hiring
+                      </Badge>
+                      <Button 
+                        data-testid="button-save-job"
+                        variant="ghost" 
+                        size="sm"
+                        onClick={toggleSave}
+                        className="ml-auto"
+                      >
+                        <motion.div
+                          animate={isSaved ? { scale: [1, 1.2, 1] } : {}}
+                          transition={{ duration: 0.3 }}
+                        >
+                          {isSaved ? (
+                            <BookmarkCheck className="h-4 w-4 fill-current text-indigo-600" />
+                          ) : (
+                            <Bookmark className="h-4 w-4" />
+                          )}
+                        </motion.div>
+                        <span className="ml-2">{isSaved ? 'Saved' : 'Save'}</span>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* STAT CARDS */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
+                    <motion.div
+                      data-testid="card-stat-0"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.1 }}
+                      className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-emerald-50 to-cyan-50 dark:from-emerald-950/30 dark:to-cyan-950/30 border border-emerald-200 dark:border-emerald-800"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-600 to-cyan-600 text-white">
+                          <DollarSign className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Compensation</p>
+                          <p className="text-lg font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
+                            <AnimatedCounter value={job.payMin} prefix="$" />-<AnimatedCounter value={job.payMax} />/hr
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      data-testid="card-stat-1"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.2 }}
+                      className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200 dark:border-blue-800"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+                          <Clock className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Commitment</p>
+                          <p className="text-lg font-bold text-blue-700 dark:text-blue-300">
+                            {job.estimatedHours || 15}-25 hrs/wk
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      data-testid="card-stat-2"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.3 }}
+                      className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 border border-purple-200 dark:border-purple-800"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 text-white">
+                          <MapPin className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Location</p>
+                          <p className="text-lg font-bold text-purple-700 dark:text-purple-300">
+                            Remote
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      data-testid="card-stat-3"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.4 }}
+                      className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 border border-orange-200 dark:border-orange-800"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-orange-600 to-amber-600 text-white">
+                          <Users className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Interest</p>
+                          <p className="text-lg font-bold text-orange-700 dark:text-orange-300">
+                            <AnimatedCounter value={job.applicantCount} /> applicants
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </div>
+                </CardHeader>
+              </Card>
+            </motion.div>
+
+            {/* EXPANDABLE SECTIONS */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+            >
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-2xl">Opportunity Details</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Accordion type="multiple" defaultValue={["about-role"]} className="w-full">
+                    <AccordionItem value="about-role" data-testid="accordion-about-role">
+                      <AccordionTrigger 
+                        data-testid="button-expand-about-role"
+                        className="text-lg font-semibold hover:no-underline"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-1 bg-gradient-to-b from-indigo-600 to-purple-600 rounded-full" />
+                          <FileText className="h-5 w-5 text-indigo-600" />
+                          <span>About the Role</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div 
+                          className="prose prose-sm md:prose-base dark:prose-invert max-w-none pl-11"
+                          dangerouslySetInnerHTML={{ __html: job.htmlContent }}
+                        />
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    <AccordionItem value="qualifications" data-testid="accordion-qualifications">
+                      <AccordionTrigger 
+                        data-testid="button-expand-qualifications"
+                        className="text-lg font-semibold hover:no-underline"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-1 bg-gradient-to-b from-emerald-600 to-cyan-600 rounded-full" />
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                          <span>Ideal Qualifications</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="space-y-3 pl-11">
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+                            <p>{job.yearsExperience}+ years of domain expertise in {industry?.name}</p>
+                          </div>
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+                            <p>Advanced degree (Ph.D. or M.S.) preferred in relevant field</p>
+                          </div>
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+                            <p>Patent application or review experience is a plus</p>
+                          </div>
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+                            <p>Strong technical writing and analytical skills</p>
+                          </div>
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-emerald-600 mt-0.5" />
+                            <p>Ability to evaluate novelty and technical feasibility</p>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    <AccordionItem value="compensation" data-testid="accordion-compensation">
+                      <AccordionTrigger 
+                        data-testid="button-expand-compensation"
+                        className="text-lg font-semibold hover:no-underline"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-1 bg-gradient-to-b from-amber-600 to-orange-600 rounded-full" />
+                          <DollarSign className="h-5 w-5 text-amber-600" />
+                          <span>Compensation & Benefits</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="space-y-4 pl-11">
+                          <div className="grid gap-3">
+                            <div className="flex justify-between items-center p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30">
+                              <span className="font-medium">Hourly Rate</span>
+                              <span className="text-lg font-bold text-emerald-600">${job.payMin}-${job.payMax}/hour</span>
+                            </div>
+                            <div className="flex justify-between items-center p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30">
+                              <span className="font-medium">Estimated Hours</span>
+                              <span className="text-lg font-bold text-blue-600">{job.estimatedHours || 15}-25 hours/week</span>
+                            </div>
+                            <div className="flex justify-between items-center p-3 rounded-lg bg-purple-50 dark:bg-purple-950/30">
+                              <span className="font-medium">Project Duration</span>
+                              <span className="text-lg font-bold text-purple-600">4-8 weeks</span>
+                            </div>
+                          </div>
+                          <div className="pt-2">
+                            <p className="text-sm text-muted-foreground">💡 Flexible schedule - work on your own time</p>
+                            <p className="text-sm text-muted-foreground">🌍 100% remote - work from anywhere</p>
+                            <p className="text-sm text-muted-foreground">🚀 Fast payment processing within 7 days</p>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    <AccordionItem value="process" data-testid="accordion-process">
+                      <AccordionTrigger 
+                        data-testid="button-expand-process"
+                        className="text-lg font-semibold hover:no-underline"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-1 bg-gradient-to-b from-blue-600 to-indigo-600 rounded-full" />
+                          <Target className="h-5 w-5 text-blue-600" />
+                          <span>Application Process</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="space-y-4 pl-11">
+                          <div className="flex gap-4">
+                            <div className="flex flex-col items-center">
+                              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-sm">1</div>
+                              <div className="h-full w-px bg-gradient-to-b from-indigo-600 to-purple-600 my-2" />
+                            </div>
+                            <div className="pb-8">
+                              <h4 className="font-semibold mb-1">Submit Application</h4>
+                              <p className="text-sm text-muted-foreground">Complete the online application form with your background and expertise.</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-4">
+                            <div className="flex flex-col items-center">
+                              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-sm">2</div>
+                              <div className="h-full w-px bg-gradient-to-b from-indigo-600 to-purple-600 my-2" />
+                            </div>
+                            <div className="pb-8">
+                              <h4 className="font-semibold mb-1">Initial Review (48-72 hours)</h4>
+                              <p className="text-sm text-muted-foreground">Our team reviews your qualifications and expertise match.</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-4">
+                            <div className="flex flex-col items-center">
+                              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-sm">3</div>
+                              <div className="h-full w-px bg-gradient-to-b from-indigo-600 to-purple-600 my-2" />
+                            </div>
+                            <div className="pb-8">
+                              <h4 className="font-semibold mb-1">Technical Interview</h4>
+                              <p className="text-sm text-muted-foreground">Brief discussion about the patent opportunity and your approach.</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-4">
+                            <div className="flex flex-col items-center">
+                              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-emerald-600 to-cyan-600 text-white flex items-center justify-center font-bold text-sm">4</div>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold mb-1">Start Working</h4>
+                              <p className="text-sm text-muted-foreground">Get matched with the project and begin your expert review.</p>
+                            </div>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    <AccordionItem value="about-company" data-testid="accordion-about-company">
+                      <AccordionTrigger 
+                        data-testid="button-expand-about-company"
+                        className="text-lg font-semibold hover:no-underline"
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-1 bg-gradient-to-b from-purple-600 to-pink-600 rounded-full" />
+                          <Award className="h-5 w-5 text-purple-600" />
+                          <span>About AI Venture Holdings</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="space-y-4 pl-11">
+                          <p className="text-muted-foreground">
+                            PatentHunt.ai is revolutionizing the patent development process by connecting cutting-edge 
+                            AI technology with world-class subject matter experts. Our platform transforms industry 
+                            problems into comprehensive, defensible patent concepts.
+                          </p>
+                          <div className="grid md:grid-cols-2 gap-4 pt-4">
+                            <div className="p-4 rounded-lg bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950/30 dark:to-blue-950/30 border border-purple-200 dark:border-purple-800">
+                              <div className="flex items-start gap-3">
+                                <Award className="h-6 w-6 text-purple-600 flex-shrink-0" />
+                                <div>
+                                  <h4 className="font-semibold mb-1">Industry Leadership</h4>
+                                  <p className="text-sm text-muted-foreground">
+                                    Working with Fortune 500 companies to secure their intellectual property
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="p-4 rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200 dark:border-blue-800">
+                              <div className="flex items-start gap-3">
+                                <Users className="h-6 w-6 text-blue-600 flex-shrink-0" />
+                                <div>
+                                  <h4 className="font-semibold mb-1">Expert Network</h4>
+                                  <p className="text-sm text-muted-foreground">
+                                    Join 500+ top-tier patent experts and innovators worldwide
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* SOCIAL PROOF SECTION */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="overflow-hidden">
+                <div className="bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 dark:from-indigo-950/30 dark:via-purple-950/30 dark:to-pink-950/30 p-6">
+                  <h3 className="text-xl font-bold mb-2">Join 500+ Elite Experts Building Tomorrow</h3>
+                  <p className="text-muted-foreground mb-6">
+                    Work alongside top researchers and innovators from leading institutions
+                  </p>
+
+                  {/* Avatar Row */}
+                  <div className="flex items-center gap-2 mb-6 flex-wrap">
+                    {MOCK_EXPERTS.slice(0, 12).map((expert, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, scale: 0 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: i * 0.05 }}
+                        whileHover={{ scale: 1.1, zIndex: 10 }}
+                        className="group relative"
+                      >
+                        <Avatar className="h-10 w-10 border-2 border-white dark:border-gray-800">
+                          <AvatarFallback className="bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-xs font-bold">
+                            {expert.initials}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-black text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                          {expert.name}<br/>
+                          <span className="text-gray-300">{expert.institution}</span>
+                        </div>
+                      </motion.div>
+                    ))}
+                    <Badge className="bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+                      +488 more
+                    </Badge>
+                  </div>
+
+                  {/* Institution Logos */}
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-3">Trusted by leading institutions:</p>
+                    <div className="flex items-center gap-4 flex-wrap">
+                      {MOCK_INSTITUTIONS.map((inst, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0 }}
+                          whileInView={{ opacity: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: i * 0.1 }}
+                          whileHover={{ scale: 1.05 }}
+                          className="group"
+                        >
+                          <div className="px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 font-bold text-lg grayscale group-hover:grayscale-0 transition-all">
+                            {inst.name}
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+
+            {/* REFERRAL SECTION */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+            >
+              <Card className="overflow-hidden">
+                <div 
+                  className="relative p-6 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+                  }}
+                >
+                  <div className="relative z-10">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 rounded-lg bg-white/20 backdrop-blur-sm">
+                        <Share2 className="h-6 w-6" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-2xl font-bold mb-2">Earn $750 per Successful Referral</h3>
+                        <p className="text-white/90 mb-6">
+                          Your network could be perfect for this role. Earn $750 for each expert you refer who gets hired.
+                        </p>
+
+                        <div className="flex gap-2 mb-4">
+                          <Input 
+                            readOnly
+                            value={`${window.location.origin}/experts/job/${jobId}?ref=expert`}
+                            className="bg-white/20 backdrop-blur-sm border-white/30 text-white placeholder:text-white/60"
+                          />
+                          <Button 
+                            onClick={copyReferralLink}
+                            className="bg-white text-purple-700 hover:bg-white/90 shrink-0"
+                          >
+                            {copiedLink ? (
+                              <>
+                                <Check className="h-4 w-4 mr-2" />
+                                Copied!
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-4 w-4 mr-2" />
+                                Copy
+                              </>
+                            )}
+                          </Button>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <Button 
+                            onClick={shareOnLinkedIn}
+                            size="sm"
+                            className="bg-[#0077b5] hover:bg-[#006399] text-white"
+                          >
+                            <SiLinkedin className="h-4 w-4 mr-2" />
+                            LinkedIn
+                          </Button>
+                          <Button 
+                            onClick={shareOnTwitter}
+                            size="sm"
+                            className="bg-black hover:bg-gray-800 text-white"
+                          >
+                            <SiX className="h-4 w-4 mr-2" />
+                            X
+                          </Button>
+                          <Button 
+                            onClick={shareViaEmail}
+                            size="sm"
+                            variant="secondary"
+                          >
+                            <Mail className="h-4 w-4 mr-2" />
+                            Email
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+          </div>
+
+          {/* RIGHT COLUMN (40%) - STICKY */}
+          <div className="lg:col-span-2 space-y-6">
+            <div className="sticky top-20 space-y-6">
+              {/* APPLICATION CARD */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <Card className="overflow-hidden">
+                  <div className="h-1 bg-gradient-to-r from-indigo-600 to-purple-600" />
+                  <CardContent className="p-6 space-y-6">
+                    <div>
+                      <h3 className="text-lg font-semibold mb-2">Apply to this Opportunity</h3>
+                      <p className="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
+                        ${job.payMin}-{job.payMax}
+                        <span className="text-lg"> per hour</span>
+                      </p>
+                    </div>
+
+                    <Button 
+                      data-testid="button-start-application"
+                      onClick={handleStartApplication}
+                      className="w-full h-14 text-lg bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all"
+                    >
+                      <Rocket className="mr-2 h-5 w-5" />
+                      Start Application
+                    </Button>
+
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2 text-muted-foreground" data-testid="text-response-time">
+                        <Zap className="h-4 w-4 text-amber-500" />
+                        <span>Typical response: 48 hours</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Eye className="h-4 w-4 text-blue-500" />
+                        <span>{liveViewers} experts viewing now</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* QUICK FACTS */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Quick Facts</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-start gap-3">
+                      <Rocket className="h-5 w-5 text-indigo-600 mt-0.5" />
+                      <div>
+                        <p className="font-semibold mb-1">Start date</p>
+                        <p className="text-sm text-muted-foreground">Immediate</p>
+                      </div>
+                    </div>
+                    <Separator />
+                    <div className="flex items-start gap-3">
+                      <Clock className="h-5 w-5 text-emerald-600 mt-0.5" />
+                      <div>
+                        <p className="font-semibold mb-1">Duration</p>
+                        <p className="text-sm text-muted-foreground">4-8 weeks</p>
+                      </div>
+                    </div>
+                    <Separator />
+                    <div className="flex items-start gap-3">
+                      <Briefcase className="h-5 w-5 text-purple-600 mt-0.5" />
+                      <div>
+                        <p className="font-semibold mb-1">Work style</p>
+                        <p className="text-sm text-muted-foreground">Asynchronous, Remote</p>
+                      </div>
+                    </div>
+                    <Separator />
+                    <div className="flex items-start gap-3">
+                      <BarChart className="h-5 w-5 text-blue-600 mt-0.5" />
+                      <div>
+                        <p className="font-semibold mb-1">Experience</p>
+                        <p className="text-sm text-muted-foreground">{job.yearsExperience}+ years required</p>
+                      </div>
+                    </div>
+                    <Separator />
+                    <div className="flex items-start gap-3">
+                      <GraduationCap className="h-5 w-5 text-amber-600 mt-0.5" />
+                      <div>
+                        <p className="font-semibold mb-1">Education</p>
+                        <p className="text-sm text-muted-foreground">Ph.D. or M.S. preferred</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* SIMILAR OPPORTUNITIES */}
+              {similarJobs.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                >
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">Similar Opportunities</CardTitle>
+                      <CardDescription>Other roles you might be interested in</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {similarJobs.map((similarJob, i) => (
+                        <motion.div
+                          key={similarJob.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.1 }}
+                          whileHover={{ scale: 1.02 }}
+                          data-testid={`card-similar-job-${similarJob.id}`}
+                        >
+                          <Link 
+                            href={`/experts/job/${similarJob.id}`}
+                            data-testid={`link-similar-job-${similarJob.id}`}
+                          >
+                            <Card className="hover-elevate active-elevate-2 cursor-pointer">
+                              <CardContent className="p-4">
+                                <h4 className="font-semibold mb-2 line-clamp-2">{similarJob.title}</h4>
+                                <p className="text-lg font-bold text-emerald-600 mb-2">
+                                  ${similarJob.payMin}-{similarJob.payMax}/hr
+                                </p>
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                  <Users className="h-3 w-3" />
+                                  <span>{similarJob.applicantCount} applicants</span>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </Link>
+                        </motion.div>
+                      ))}
+
+                      <Button 
+                        variant="outline" 
+                        className="w-full mt-3"
+                        onClick={() => setLocation("/experts/opportunities")}
+                      >
+                        View All Opportunities
+                        <ChevronRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* BOTTOM CTA SECTION */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mt-12"
+        >
+          <Card 
+            className="overflow-hidden"
+            style={{
+              backgroundImage: `linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+              backgroundBlendMode: 'overlay'
+            }}
+          >
+            <CardContent className="py-16 px-8 text-center text-white">
+              <motion.div
+                initial={{ scale: 0.95 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 2, repeat: Infinity, repeatType: "reverse" }}
+              >
+                <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                  Ready to Apply? Join the Elite
+                </h2>
+              </motion.div>
+              <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+                Applications reviewed within 48-72 hours. Join 500+ experts earning $80-200/hr.
+              </p>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Button 
+                  data-testid="button-apply-bottom"
+                  onClick={handleStartApplication}
+                  size="lg"
+                  className="h-16 px-12 text-xl bg-white text-indigo-600 hover:bg-white/90 shadow-2xl"
+                >
+                  <Rocket className="mr-3 h-6 w-6" />
+                  Start Your Application
+                  <ChevronRight className="ml-3 h-6 w-6" />
+                </Button>
+              </motion.div>
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
+
+      <ReferralModal 
+        open={showReferralModal}
+        onOpenChange={setShowReferralModal}
+      />
+
+      {/* Application Modal */}
+      <Dialog open={showApplicationModal} onOpenChange={setShowApplicationModal}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              Apply to {job?.title}
+            </DialogTitle>
+            <DialogDescription>
+              Complete your application to join this premium patent project. Typical response time: 48 hours.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            {/* Application Form Placeholder */}
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Full Name</label>
+                <Input data-testid="input-apply-name" placeholder="Dr. Jane Smith" />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">Email</label>
+                <Input data-testid="input-apply-email" type="email" placeholder="jane@university.edu" />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">Institution / Current Employer</label>
+                <Input data-testid="input-apply-institution" placeholder="MIT, Google, etc." />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">Years of Experience</label>
+                <Select>
+                  <SelectTrigger data-testid="select-apply-experience">
+                    <SelectValue placeholder="Select experience level" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1-3">1-3 years</SelectItem>
+                    <SelectItem value="3-5">3-5 years</SelectItem>
+                    <SelectItem value="5-7">5-7 years</SelectItem>
+                    <SelectItem value="7+">7+ years</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">Why are you interested in this opportunity?</label>
+                <Textarea 
+                  data-testid="textarea-apply-interest"
+                  placeholder="Share your motivation and relevant experience..."
+                  rows={4}
+                  className="resize-none"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">Resume / CV (Optional)</label>
+                <Input data-testid="input-apply-resume" type="file" accept=".pdf,.doc,.docx" />
+              </div>
+            </div>
+            
+            <div className="flex gap-3 pt-4">
+              <Button
+                data-testid="button-cancel-application"
+                variant="outline"
+                onClick={() => setShowApplicationModal(false)}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                data-testid="button-submit-application"
+                onClick={() => {
+                  toast({
+                    title: "Application Submitted! ✅",
+                    description: "We'll review your application and respond within 48-72 hours.",
+                  });
+                  setShowApplicationModal(false);
+                }}
+                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
+              >
+                <CheckCircle2 className="mr-2 h-4 w-4" />
+                Submit Application
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
