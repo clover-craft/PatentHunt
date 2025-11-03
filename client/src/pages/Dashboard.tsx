@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
@@ -41,6 +41,7 @@ export default function Dashboard() {
   const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
   const [showProfileWelcome, setShowProfileWelcome] = useState(false);
   const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
+  const [generatingJobs, setGeneratingJobs] = useState(false);
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -425,6 +426,43 @@ export default function Dashboard() {
     );
   }
 
+  const handleGenerateExpertOpportunities = async () => {
+    try {
+      setGeneratingJobs(true);
+      
+      toast({
+        title: "Generating Opportunities",
+        description: "Creating expert job postings from your patents...",
+      });
+
+      const response = await apiRequest("POST", "/api/jobs/generate-from-patents", {});
+      const data = await response.json() as { 
+        success: boolean; 
+        created: number; 
+        skipped: number; 
+        errors: number;
+        errorDetails?: Array<{ patentId: string; error: string }>;
+      };
+
+      if (data.success) {
+        toast({
+          title: "Opportunities Generated!",
+          description: `Created ${data.created} expert job posting${data.created !== 1 ? 's' : ''}. ${data.skipped > 0 ? `${data.skipped} already had postings.` : ''}`,
+        });
+      } else {
+        throw new Error("Failed to generate opportunities");
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to generate expert opportunities",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingJobs(false);
+    }
+  };
+
   const handleDownloadIndustrySummary = async (industry: string) => {
     try {
       setDownloadingIndustrySummary(industry);
@@ -548,6 +586,44 @@ export default function Dashboard() {
                     );
                   })}
               </div>
+            )}
+
+            {/* Generate Expert Opportunities Button */}
+            {patents && patents.length > 0 && (
+              <Card className="p-4 sm:p-6 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-cyan-500/10 border-indigo-500/30">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-indigo-500/20 rounded-lg">
+                      <Users className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-base sm:text-lg">Find Subject Matter Experts</h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground">
+                        Generate confidential job postings to recruit experts for your patent ideas
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={handleGenerateExpertOpportunities}
+                    disabled={generatingJobs}
+                    size="lg"
+                    className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white min-w-[180px]"
+                    data-testid="button-generate-expert-opportunities"
+                  >
+                    {generatingJobs ? (
+                      <>
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Users className="mr-2 h-5 w-5" />
+                        Generate Opportunities
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </Card>
             )}
             
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">

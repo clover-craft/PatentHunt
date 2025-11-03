@@ -1430,8 +1430,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get all industries for mapping
-      const industries = await storage.listIndustries();
-      const industryMap = new Map(industries.map(i => [i.name, i.id]));
+      const industries = await storage.getIndustries();
+      const industryMap = new Map(industries.map((i: any) => [i.name, i.id]));
 
       const createdJobs = [];
       const errors = [];
@@ -1459,23 +1459,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const idea = ideas[0]; // Use first idea for job generation
 
           // Extract key info WITHOUT revealing the solution
-          const problemHint = patent.problem.substring(0, 100); // Just a hint
+          const problemHint = patent.request.problem.substring(0, 100); // Just a hint
           const marketValue = idea.scores?.marketValue || "$1M";
           const complexityScore = Math.round((idea.scores?.novelty || 5) * 0.7 + (idea.scores?.defensibility || 5) * 0.3);
 
           // Generate vague but compelling job description using AI
           const jobData = await generateVagueJobDescription(
-            patent.industry,
-            patent.subdomain,
+            patent.request.industry,
+            patent.request.subdomain,
             problemHint,
             marketValue,
             complexityScore
           );
 
           // Find industry ID
-          const industryId = industryMap.get(patent.industry);
+          const industryId = industryMap.get(patent.request.industry);
           if (!industryId) {
-            errors.push({ patentId: patent.id, error: `Industry not found: ${patent.industry}` });
+            errors.push({ patentId: patent.id, error: `Industry not found: ${patent.request.industry}` });
             continue;
           }
 
@@ -1526,8 +1526,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             complexityMultiplier: 100,
             confidenceScore: Math.min(idea.scores?.novelty || 70, 90),
             expiresAt,
-            status: "open",
-            viewCount: 0,
+            status: "open" as const,
           });
 
           createdJobs.push(job);
