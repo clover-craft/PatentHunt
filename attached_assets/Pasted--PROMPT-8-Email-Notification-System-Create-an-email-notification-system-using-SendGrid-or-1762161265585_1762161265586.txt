@@ -1,0 +1,105 @@
+# **PROMPT 8: Email Notification System**
+```
+Create an email notification system using SendGrid (or Nodemailer with SMTP) for the job board platform.
+
+SETUP:
+- Install sendgrid or nodemailer package
+- Store API key or SMTP credentials in environment variables
+- Create email service module with reusable functions
+
+EMAIL TEMPLATES TO CREATE:
+
+1. APPLICATION_RECEIVED (to applicant)
+Subject: "Application Received - {Job Title}"
+Content:
+- Greeting with applicant name
+- Confirmation that application was received
+- Job title and ID
+- What happens next (review within 48-72 hours)
+- Link to view job posting
+- Contact email for questions
+- Company signature (AI Venture Holdings / PatentHunt.ai)
+
+2. NEW_APPLICATION_ALERT (to admin)
+Subject: "New Expert Application - {Job Title}"
+Content:
+- Alert that new application received
+- Applicant name, email, years experience
+- Job title and ID
+- Link to admin dashboard to review application
+- Quick summary of applicant's qualifications
+- Call to action: "Review Application" button
+
+3. APPLICATION_STATUS_UPDATE (to applicant)
+Subject: "Application Status Update - {Job Title}"
+Content (varies by status):
+- ACCEPTED: Congratulations message, next steps for onboarding, contact info
+- REJECTED: Thank you message, encouragement to apply for other positions
+- INTERVIEW: Interview invitation, scheduling instructions, what to prepare
+Include job title, personalized message, and company signature
+
+4. NEW_JOB_MATCH (to registered experts)
+Subject: "New {Industry} Patent Expert Opportunity - {Pay Range}"
+Content:
+- Personalized greeting with expert name
+- Job title and brief description
+- Key highlights: pay range, commitment, key responsibilities
+- "This matches your profile: {Industry} expertise"
+- Call to action: "Apply Now" button linking to job detail page
+- Unsubscribe link
+
+FUNCTIONS TO CREATE:
+
+async function sendApplicationReceivedEmail(applicationData)
+- Parameters: {applicantName, applicantEmail, jobTitle, jobId, jobUrl}
+- Send APPLICATION_RECEIVED template
+- Log email send status
+
+async function sendNewApplicationAlert(applicationData, jobData)
+- Parameters: {applicantName, applicantEmail, yearsExperience, jobTitle, jobId, adminDashboardUrl}
+- Send to admin email (from env var ADMIN_EMAIL)
+- Send NEW_APPLICATION_ALERT template
+- Log email send status
+
+async function sendStatusUpdateEmail(applicationData, newStatus, adminNotes)
+- Parameters: {applicantName, applicantEmail, jobTitle, status, adminNotes}
+- Choose template based on status (accepted/rejected/interview)
+- Customize message with adminNotes if provided
+- Log email send status
+
+async function sendJobMatchNotification(expertData, jobData)
+- Parameters: {expertName, expertEmail, jobTitle, industry, payRange, jobUrl}
+- Send NEW_JOB_MATCH template
+- Include unsubscribe link with expert's notification token
+- Log email send status
+
+TEMPLATE STYLING:
+Use simple HTML email template with:
+- Clean, professional design
+- Company logo at top
+- Blue/purple accent color (#6366f1)
+- Clear typography and spacing
+- Responsive design (mobile-friendly)
+- Buttons with clear CTAs
+- Footer with company info and unsubscribe link
+
+ERROR HANDLING:
+- Try/catch around all email sends
+- Log failures to error logging service
+- Return success/failure status
+- Don't let email failures break main application flow
+- Consider email queue for reliability (optional: use Bull queue)
+
+INTEGRATION POINTS:
+Call these functions from:
+- POST /api/jobs/:id/apply → sendApplicationReceivedEmail + sendNewApplicationAlert
+- PUT /api/admin/applications/:id → sendStatusUpdateEmail
+- Automated job posting creation → sendJobMatchNotification (to matched experts)
+
+ENVIRONMENT VARIABLES NEEDED:
+- SENDGRID_API_KEY or SMTP credentials
+- ADMIN_EMAIL (where to send admin notifications)
+- FROM_EMAIL (sender address, e.g., noreply@patenthunt.ai)
+- FRONTEND_URL (for generating links to job postings)
+
+Create complete email service module with all functions, HTML templates, and integration code. Use async/await and proper error handling. Make templates professional and branded for AI Venture Holdings / PatentHunt.ai.
