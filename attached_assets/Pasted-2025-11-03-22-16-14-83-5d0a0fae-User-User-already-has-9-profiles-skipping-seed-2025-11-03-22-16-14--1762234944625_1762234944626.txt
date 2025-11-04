@@ -1,0 +1,195 @@
+2025-11-03 22:16:14.83
+5d0a0fae
+User
+User already has 9 profiles, skipping seed
+2025-11-03 22:16:14.85
+5d0a0fae
+User
+npm notice
+2025-11-03 22:16:14.85
+5d0a0fae
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+
+2025-11-03 22:16:14.85
+5d0a0fae
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-03 22:16:14.85
+5d0a0fae
+User
+npm notice To update run: npm install -g npm@11.6.2
+2025-11-03 22:16:14.85
+5d0a0fae
+User
+npm notice
+2025-11-03 22:16:14.86
+5d0a0fae
+System
+command finished successfully with exit code 0
+2025-11-03 22:16:14.86
+5d0a0fae
+System
+main done, exiting
+2025-11-03 22:18:58.41
+5d0a0fae
+System
+starting up user application
+2025-11-03 22:18:58.41
+5d0a0fae
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-03 22:18:58.41
+5d0a0fae
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-03 22:18:59.10
+5d0a0fae
+User
+> rest-express@1.0.0 start
+2025-11-03 22:18:59.10
+5d0a0fae
+User
+> NODE_ENV=production node dist/index.js
+2025-11-03 22:18:59.92
+5d0a0fae
+User
+5:18:59 AM [express] Static file serving configured
+2025-11-03 22:18:59.93
+5d0a0fae
+User
+5:18:59 AM [express] serving on port 5000
+2025-11-03 22:18:59.93
+5d0a0fae
+User
+5:18:59 AM [express] Initializing batch job recovery system...
+2025-11-03 22:18:59.93
+5d0a0fae
+User
+Checking for stuck batch jobs...
+2025-11-03 22:19:03.25
+5d0a0fae
+User
+No stuck batch jobs found
+2025-11-03 22:19:03.25
+5d0a0fae
+User
+5:19:03 AM [express] Batch job recovery complete
+2025-11-03 22:19:03.64
+5d0a0fae
+User
+User already has 9 profiles, skipping seed
+2025-11-03 22:19:03.64
+5d0a0fae
+User
+User already has 9 profiles, skipping seed
+2025-11-03 22:19:13.04
+5d0a0fae
+User
+npm notice
+2025-11-03 22:19:13.04
+5d0a0fae
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+2025-11-03 22:19:13.04
+5d0a0fae
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-03 22:19:13.04
+5d0a0fae
+User
+npm notice To update run: npm install -g npm@11.6.2
+2025-11-03 22:19:13.04
+5d0a0fae
+User
+npm notice
+2025-11-03 22:19:16.04
+5d0a0fae
+System
+command finished successfully with exit code 0
+2025-11-03 22:19:16.04
+5d0a0fae
+System
+main done, exiting
+2025-11-03 22:19:53.01
+5d0a0fae
+System
+starting up user application
+2025-11-03 22:19:53.01
+5d0a0fae
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-03 22:19:53.01
+5d0a0fae
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-03 22:19:53.70
+5d0a0fae
+User
+> rest-express@1.0.0 start
+2025-11-03 22:19:53.70
+5d0a0fae
+User
+> NODE_ENV=production node dist/index.js
+2025-11-03 22:19:54.58
+5d0a0fae
+User
+5:19:54 AM [express] Static file serving configured
+2025-11-03 22:19:54.58
+5d0a0fae
+User
+5:19:54 AM [express] serving on port 5000
+2025-11-03 22:19:54.58
+5d0a0fae
+User
+5:19:54 AM [express] Initializing batch job recovery system...
+2025-11-03 22:19:54.58
+5d0a0fae
+User
+Checking for stuck batch jobs...
+2025-11-03 22:19:54.70
+5d0a0fae
+User
+User already has 9 profiles, skipping seed
+2025-11-03 22:19:54.73
+5d0a0fae
+User
+No stuck batch jobs found
+2025-11-03 22:19:54.73
+5d0a0fae
+User
+5:19:54 AM [express] Batch job recovery complete
+2025-11-03 22:19:56.85
+5d0a0fae
+User
+5:19:56 AM [express] Database initialization complete
+2025-11-03 22:19:57.15
+5d0a0fae
+User
+5:19:56 AM [express] Server fully initialized and ready
+2025-11-03 22:19:57.15
+5d0a0fae
+User
+User already has 9 profiles, skipping seed
+2025-11-03 22:20:01.85
+5d0a0fae
+User
+npm notice
+2025-11-03 22:20:01.85
+5d0a0fae
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+2025-11-03 22:20:01.85
+5d0a0fae
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-03 22:20:01.85
+5d0a0fae
+User
+npm notice To update run: npm install -g npm@11.6.2
+
+Collapse
+
+Wrap
+
+Colors
