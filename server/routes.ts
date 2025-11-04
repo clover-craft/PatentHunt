@@ -230,12 +230,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/auth/user", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
+      
+      // If admin, return admin info without fetching from database
+      if (isAdminUser) {
+        res.json({ id: 'admin', username: 'admin', isAdmin: true });
+        return;
+      }
+      
       const user = await storage.getUser(userId);
       if (!user) {
         res.status(404).json({ error: "User not found" });
         return;
       }
-      res.json({ id: user.id, username: user.username });
+      res.json({ id: user.id, username: user.username, isAdmin: false });
     } catch (error) {
       console.error("Error in /api/auth/user:", error);
       res.status(500).json({ error: "Failed to fetch user" });
@@ -447,9 +455,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/patents", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
       
-      // Get only the user's own patents
-      const patents = await storage.getPatents(userId);
+      // Admins can see all patents, regular users see only their own
+      const patents = isAdminUser 
+        ? await storage.getPatents() 
+        : await storage.getPatents(userId);
       res.json(patents);
     } catch (error) {
       console.error("Error in /api/patents:", error);
@@ -1323,10 +1334,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Store the token in memory
         storeAdminToken(token);
         
+        // Set session flags for admin
+        (req.session as any).isAdmin = true;
+        (req.session as any).userId = 'admin';
+        
         res.json({ 
           success: true, 
           token,
-          username: ADMIN_USERNAME 
+          username: ADMIN_USERNAME,
+          isAdmin: true
         });
       } else {
         res.status(401).json({ error: "Invalid credentials" });
@@ -1554,6 +1570,150 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error in POST /api/jobs/generate-from-patents:", error);
       res.status(500).json({ 
         error: error instanceof Error ? error.message : "Failed to generate job opportunities" 
+      });
+    }
+  });
+
+  // ADMIN BULK JOB GENERATION
+
+  // POST /api/admin/generate-all-jobs - Admin endpoint to bulk generate jobs for ALL patents
+  app.post("/api/admin/generate-all-jobs", isAuthenticated, async (req, res) => {
+    try {
+      const isAdminUser = (req.session as any).isAdmin === true;
+      
+      if (!isAdminUser) {
+        res.status(403).json({ error: "Admin access required" });
+        return;
+      }
+      
+      // Get ALL patents in the system (no userId filter)
+      const allPatents = await storage.getPatents();
+      
+      if (allPatents.length === 0) {
+        res.status(400).json({ error: "No patents found in the system" });
+        return;
+      }
+
+      // Get all industries for mapping
+      const industries = await storage.getIndustries();
+      const industryMap = new Map(industries.map((i: any) => [i.name, i.id]));
+
+      const createdJobs = [];
+      const skippedJobs = [];
+      const errors = [];
+
+      console.log(`[Admin Bulk Job Generation] Processing ${allPatents.length} patents...`);
+
+      // Process each patent
+      for (const patent of allPatents) {
+        try {
+          // Check if job already exists for this patent
+          const existingJob = await storage.getJobPostingByPatentId(patent.id);
+          if (existingJob) {
+            skippedJobs.push(patent.id);
+            continue;
+          }
+
+          // Parse patent ideas to get the first one
+          const ideas = typeof patent.ideas === 'string' 
+            ? JSON.parse(patent.ideas) 
+            : patent.ideas;
+          
+          if (!Array.isArray(ideas) || ideas.length === 0) {
+            errors.push({ patentId: patent.id, error: "No ideas found in patent" });
+            continue;
+          }
+
+          const idea = ideas[0];
+          const industry = patent.request?.industry || idea.industry || "Technology";
+          const subdomain = patent.request?.subdomain || idea.application || "";
+          
+          // Get industry ID
+          let industryId = industryMap.get(industry);
+          if (!industryId) {
+            const firstIndustry = industries[0];
+            industryId = firstIndustry?.id || "default-industry";
+          }
+
+          // Calculate complexity and pay
+          const complexityScore = Math.min(
+            Math.max(idea.scores?.defensibility || 5, 3),
+            10
+          );
+          
+          const baseRate = 150;
+          const payMin = Math.round(baseRate * complexityScore * 0.9);
+          const payMax = Math.round(baseRate * complexityScore * 1.2);
+
+          // Generate vague job description using AI
+          const jobData = await generateVagueJobDescription(
+            industry,
+            subdomain,
+            patent.request?.problem || "industry challenges",
+            idea.market?.totalValue || "$10M+",
+            complexityScore
+          );
+
+          // Create HTML content
+          const htmlContent = `
+            <div style="font-family: system-ui, -apple-system, sans-serif;">
+              <p style="margin-bottom: 12px; line-height: 1.5;">${jobData.description}</p>
+              <h4 style="margin-top: 20px; margin-bottom: 8px; font-weight: 600;">Required Expertise:</h4>
+              <ul style="margin: 0; padding-left: 20px; line-height: 1.6;">
+                ${jobData.requiredExpertise.map((exp: string) => `<li>${exp}</li>`).join('')}
+              </ul>
+            </div>
+          `.trim();
+
+          const jobNumber = `JOB-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+          const expiresAt = new Date();
+          expiresAt.setDate(expiresAt.getDate() + 45);
+
+          const job = await storage.createJobPosting({
+            jobNumber,
+            patentId: patent.id,
+            industryId,
+            title: jobData.title,
+            htmlContent,
+            payMin,
+            payMax,
+            estimatedHours: 15 + (complexityScore * 2),
+            yearsExperience: Math.min(Math.floor(complexityScore / 2), 10),
+            complexityScore,
+            complexityMultiplier: 100,
+            confidenceScore: Math.min(idea.scores?.novelty || 70, 90),
+            expiresAt,
+            status: "open" as const,
+          });
+
+          createdJobs.push(job);
+          console.log(`[Admin Bulk] Created job ${job.id} for patent ${patent.id}`);
+
+        } catch (error) {
+          console.error(`[Admin Bulk] Error processing patent ${patent.id}:`, error);
+          errors.push({ 
+            patentId: patent.id, 
+            error: error instanceof Error ? error.message : "Unknown error" 
+          });
+        }
+      }
+
+      console.log(`[Admin Bulk Job Generation] Complete: ${createdJobs.length} created, ${skippedJobs.length} skipped, ${errors.length} errors`);
+
+      res.json({
+        success: true,
+        totalPatents: allPatents.length,
+        created: createdJobs.length,
+        skipped: skippedJobs.length,
+        errors: errors.length,
+        jobs: createdJobs.slice(0, 10), // Return first 10 for preview
+        errorDetails: errors.length > 0 ? errors.slice(0, 5) : undefined
+      });
+
+    } catch (error) {
+      console.error("Error in POST /api/admin/generate-all-jobs:", error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : "Failed to generate jobs" 
       });
     }
   });
