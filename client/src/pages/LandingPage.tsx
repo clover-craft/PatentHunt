@@ -25,6 +25,12 @@ import {
 } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 
+// Helper function to strip HTML tags from text
+function stripHtml(html: string): string {
+  if (!html) return '';
+  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+}
+
 // Testimonials data
 const testimonials = [
   {
@@ -406,7 +412,7 @@ export default function LandingPage() {
                         ${job.payRateMin}-${job.payRateMax}/hr
                       </div>
                       <CardDescription className="line-clamp-3">
-                        {job.description}
+                        {stripHtml(job.description)}
                       </CardDescription>
                     </CardContent>
                   </Card>
