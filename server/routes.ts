@@ -21,6 +21,7 @@ import type { BatchQuery } from "@shared/schema";
 import { seedProfiles } from "./seed-profiles";
 import { processPatentForJobBoard } from "./jobBoardAutomation";
 import { sendEmail, createApplicationReceivedEmail, createApplicationStatusEmail } from "./emailService";
+import { visitorPatentLimiter } from "./rateLimiter";
 
 // Background batch job processing
 async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[], resuming: boolean = false) {
@@ -509,6 +510,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(500).json({ 
           error: "An unexpected error occurred" 
         });
+      }
+    }
+  });
+
+  // Visitor patent generation - NO AUTH REQUIRED - RATE LIMITED
+  app.post("/api/patents/visitor", visitorPatentLimiter, async (req, res) => {
+    try {
+      // Validate visitor contact info
+      const visitorContactSchema = z.object({
+        name: z.string().min(1, "Name is required"),
+        email: z.string().email("Valid email is required"),
+      });
+      
+      // Validate patent generation request
+      const visitorPatentSchema = z.object({
+        patentRequest: patentGenerationRequestSchema,
+        visitorContact: visitorContactSchema,
+      });
+      
+      const validatedData = visitorPatentSchema.parse(req.body);
+      
+      // Generate patent ideas
+      const ideas = await generatePatentIdeas(
+        validatedData.patentRequest.industry,
+        validatedData.patentRequest.subdomain,
+        validatedData.patentRequest.problem,
+        validatedData.patentRequest.numIdeas
+      );
+      
+      // Save as visitor patent
+      const savedPatent = {
+        id: randomUUID(),
+        userId: null,
+        generatedAt: new Date().toISOString(),
+        request: validatedData.patentRequest,
+        ideas,
+      };
+      
+      const saved = await storage.createVisitorPatent(savedPatent, validatedData.visitorContact);
+      
+      res.json({ ideas: saved.ideas, patentId: saved.id });
+    } catch (error) {
+      console.error("Error in /api/patents/visitor:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors[0].message });
+      } else if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to generate visitor patent" });
+      }
+    }
+  });
+  
+  // Get public pool patents - ADMIN ONLY
+  app.get("/api/patents/public-pool", isAdmin, async (req, res) => {
+    try {
+      const patents = await storage.getPublicPoolPatents();
+      res.json(patents);
+    } catch (error) {
+      console.error("Error in /api/patents/public-pool:", error);
+      res.status(500).json({ error: "Failed to fetch public pool patents" });
+    }
+  });
+  
+  // Review public pool patent - ADMIN ONLY
+  app.patch("/api/patents/:id/review", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { action } = req.body;
+      
+      // Validate action
+      const reviewSchema = z.object({
+        action: z.enum(["approve", "reject", "delete"]),
+      });
+      
+      const validatedData = reviewSchema.parse({ action });
+      const adminUserId = (req.session as any).userId;
+      
+      if (validatedData.action === "delete") {
+        await storage.deletePublicPoolPatent(id);
+        res.json({ success: true, message: "Patent deleted successfully" });
+      } else {
+        const status = validatedData.action === "approve" ? "approved" : "rejected";
+        await storage.reviewPublicPoolPatent(id, status, adminUserId);
+        res.json({ success: true, message: `Patent ${status} successfully` });
+      }
+    } catch (error) {
+      console.error("Error in /api/patents/:id/review:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: error.errors[0].message });
+      } else {
+        res.status(500).json({ error: "Failed to review patent" });
       }
     }
   });

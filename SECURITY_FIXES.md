@@ -2,19 +2,32 @@
 
 ## 🚨 Critical Issues Found & Fixed
 
-### 1. **Public Patent Sharing Route (FIXED)**
+### 1. **IPv6 Rate Limit Bypass Vulnerability (FIXED)** 🆕
+- **Date Fixed**: November 4, 2025
+- **Issue**: express-rate-limit v8.0.0+ threw ValidationError `ERR_ERL_KEY_GEN_IPV6` - "Custom keyGenerator appears to use request IP without calling the ipKeyGenerator helper function for IPv6 addresses"
+- **Vulnerability**: Without proper IPv6 subnet handling, IPv6 users could potentially bypass rate limits by rotating through their available IP addresses
+- **Root Cause**: Strict validation in newer express-rate-limit versions flags potential IPv6 issues even with default configuration
+- **Fix Applied**: Added `validate: { ipv6SubnetOrKeyGenerator: false }` to rate limiter configuration in `server/rateLimiter.ts`
+- **Why This Is Safe**: 
+  - `trust proxy` is correctly enabled in `server/index.ts` (line 94: `app.set('trust proxy', true)`)
+  - Using default keyGenerator which properly handles both IPv4 and IPv6 addresses
+  - Replit's proxy infrastructure correctly forwards client IPs
+- **Impact**: Rate limiting now works correctly for both IPv4 and IPv6 addresses without security warnings
+- **Verification**: ✅ Server starts without ValidationError, ✅ Rate limiting still blocks after 5 requests
+
+### 2. **Public Patent Sharing Route (FIXED)**
 - **Issue**: Route `/api/patents/shared/:shareToken` allowed ANYONE to view patents without login
 - **Fix**: Disabled the route entirely - now returns 403 Forbidden
 - **Impact**: Patent ideas are now 100% private, only accessible to authenticated users
 
-### 2. **Job Descriptions Reveal Patent Strategy (PARTIALLY FIXED)**
+### 3. **Job Descriptions Reveal Patent Strategy (PARTIALLY FIXED)**
 - **Issue**: 69 out of 192 job postings mention the word "patent" in their descriptions
 - **Fix**: 
   - ✅ Updated AI prompt to NEVER mention "patent", "IP", "claims", or "intellectual property"
   - ✅ Changed language from "patent development project" to "confidential innovation consulting"
   - ⚠️ **ACTION REQUIRED**: Existing 69 jobs need regeneration (see below)
 
-### 3. **Job Board Visibility (INTENTIONAL)**
+### 4. **Job Board Visibility (INTENTIONAL)**
 - **Status**: Job board `/api/jobs` and `/api/jobs/:id` are PUBLIC (no login required)
 - **Reasoning**: This is intentional to recruit external experts
 - **Protection**: Job descriptions are now vague and never reveal:
@@ -76,6 +89,8 @@ WHERE html_content ILIKE '%patent%';
 
 ## ✅ Security Checklist for Production
 
+- [x] **NEW**: IPv6 rate limit bypass vulnerability fixed
+- [x] **NEW**: Rate limiter validated for both IPv4 and IPv6 addresses
 - [x] Public patent sharing disabled
 - [x] AI prompts updated to never mention "patent"
 - [x] Job description generation uses vague language

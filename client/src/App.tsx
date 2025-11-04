@@ -21,6 +21,7 @@ import ExpertProfile from "@/pages/ExpertProfile";
 import ExpertHome from "@/pages/ExpertHome";
 import ExpertEarnings from "@/pages/ExpertEarnings";
 import ExpertReferrals from "@/pages/ExpertReferrals";
+import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
 import NotFound from "@/pages/not-found";
 import { AIChatAssistant } from "@/components/AIChatAssistant";
 
@@ -28,6 +29,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/visitor/generate" component={VisitorPatentGenerator} />
       <Route path="/generate">
         {() => (
           <ProtectedRoute>

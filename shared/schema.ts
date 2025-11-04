@@ -96,6 +96,10 @@ export const patents = pgTable("patents", {
   publicPoolReviewedBy: varchar("public_pool_reviewed_by").references(() => users.id), // Admin who reviewed it
   publicPoolReviewedAt: timestamp("public_pool_reviewed_at"),
   publicPoolStatus: varchar("public_pool_status", { enum: ["pending", "approved", "rejected"] }).default("pending"),
+  
+  // Visitor patent fields
+  visitorContact: jsonb("visitor_contact"), // Stores {name: string, email: string} for visitor-generated patents
+  generationSource: varchar("generation_source", { enum: ["visitor", "authenticated", "admin"] }).notNull().default("authenticated"),
 }, (table) => [
   index("idx_patents_user_id").on(table.userId),
   index("idx_patents_generated_at").on(table.generatedAt),

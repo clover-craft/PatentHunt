@@ -101,6 +101,12 @@ export interface IStorage {
   getExpertProfileByUserId(userId: string): Promise<ExpertProfile | null>;
   createExpertProfile(data: InsertExpertProfile, userId: string): Promise<ExpertProfile>;
   updateExpertProfile(userId: string, data: UpdateExpertProfile): Promise<ExpertProfile>;
+  
+  // Visitor Patents (Public Pool)
+  createVisitorPatent(patent: SavedPatent, visitorContact: { name: string; email: string }): Promise<SavedPatent>;
+  getPublicPoolPatents(): Promise<SavedPatent[]>;
+  reviewPublicPoolPatent(patentId: string, status: "approved" | "rejected", adminUserId: string): Promise<void>;
+  deletePublicPoolPatent(patentId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -855,6 +861,102 @@ export class DatabaseStorage implements IStorage {
       return updated;
     } catch (error) {
       console.error("Error updating expert profile:", error);
+      throw error;
+    }
+  }
+
+  // Visitor Patents (Public Pool) Methods
+  async createVisitorPatent(patent: SavedPatent, visitorContact: { name: string; email: string }): Promise<SavedPatent> {
+    try {
+      const [savedPatent] = await db
+        .insert(patents)
+        .values({
+          id: patent.id,
+          userId: null, // No user ID for visitor patents
+          generatedAt: new Date(patent.generatedAt),
+          industry: patent.request.industry,
+          subdomain: patent.request.subdomain,
+          problem: patent.request.problem,
+          numIdeas: patent.request.numIdeas,
+          ideas: patent.ideas as any,
+          isPublicPool: true, // Mark as public pool
+          publicPoolStatus: "pending", // Start as pending review
+          visitorContact: visitorContact as any, // Store visitor contact info
+          generationSource: "visitor", // Mark as visitor-generated
+        })
+        .returning();
+
+      return {
+        id: savedPatent.id,
+        userId: savedPatent.userId,
+        generatedAt: savedPatent.generatedAt.toISOString(),
+        request: {
+          industry: savedPatent.industry,
+          subdomain: savedPatent.subdomain,
+          problem: savedPatent.problem,
+          numIdeas: savedPatent.numIdeas,
+        },
+        ideas: savedPatent.ideas as PatentIdea[],
+      };
+    } catch (error) {
+      console.error("Error creating visitor patent:", error);
+      throw error;
+    }
+  }
+
+  async getPublicPoolPatents(): Promise<any[]> {
+    try {
+      const patentRecords = await db
+        .select()
+        .from(patents)
+        .where(eq(patents.isPublicPool, true))
+        .orderBy(desc(patents.generatedAt));
+
+      return patentRecords.map(p => ({
+        id: p.id,
+        userId: p.userId,
+        generatedAt: p.generatedAt.toISOString(),
+        request: {
+          industry: p.industry,
+          subdomain: p.subdomain,
+          problem: p.problem,
+          numIdeas: p.numIdeas,
+        },
+        ideas: p.ideas as PatentIdea[],
+        visitorContact: p.visitorContact as any, // Include visitor contact info
+        publicPoolStatus: p.publicPoolStatus, // Include review status
+        publicPoolReviewedBy: p.publicPoolReviewedBy,
+        publicPoolReviewedAt: p.publicPoolReviewedAt?.toISOString(),
+      }));
+    } catch (error) {
+      console.error("Error fetching public pool patents:", error);
+      throw error;
+    }
+  }
+
+  async reviewPublicPoolPatent(patentId: string, status: "approved" | "rejected", adminUserId: string): Promise<void> {
+    try {
+      await db
+        .update(patents)
+        .set({
+          publicPoolStatus: status,
+          publicPoolReviewedBy: adminUserId,
+          publicPoolReviewedAt: new Date(),
+        })
+        .where(eq(patents.id, patentId));
+    } catch (error) {
+      console.error("Error reviewing public pool patent:", error);
+      throw error;
+    }
+  }
+
+  async deletePublicPoolPatent(patentId: string): Promise<void> {
+    try {
+      await db
+        .delete(patents)
+        .where(eq(patents.id, patentId));
+    } catch (error) {
+      console.error("Error deleting public pool patent:", error);
       throw error;
     }
   }

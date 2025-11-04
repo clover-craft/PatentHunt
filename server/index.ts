@@ -89,6 +89,9 @@ async function initializeDatabase() {
 }
 
 const app = express();
+// Enable trust proxy to get correct client IP behind Replit's proxy
+// This is essential for rate limiting to work properly
+app.set('trust proxy', true);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
