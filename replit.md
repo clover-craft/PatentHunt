@@ -36,6 +36,8 @@ The system includes:
 -   **USPTO Document Generation**: Generates USPTO-compliant provisional patent application packages as ZIP files containing PDFs and as Google Apps Scripts.
 -   **Expert Job Board System**: Automatically generates expert recruitment listings for patent ideas. It classifies patents by industry, assesses complexity, calculates pay rates, and creates professional HTML job postings. The system includes a public job board, detailed job/application pages with Zod validation, and an admin dashboard for job and application management.
 -   **Expert Profile System**: A comprehensive system for experts to manage their profiles, track earnings, and manage referrals, secured with session-based authentication.
+-   **Inventor Profile Management**: Multiple inventor profile support allowing users to create and manage different inventor identities for USPTO document generation. Features profile selector modal with card-based UI for choosing existing profiles or creating new ones when generating provisional patents.
+-   **Reusable Pitch Deck Template**: Professional presentation system with keyboard navigation, fullscreen support, and reusable slide components (TitleSlide, ContentSlide, MetricsSlide, BulletSlide, TwoColumnSlide). Features clean design with simple fonts and semantic colors, optimized for investor presentations and project showcases.
 
 ### System Design Choices
 
@@ -62,6 +64,7 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 -   **`/experts/job/:id`** - Individual job detail pages
 -   **`/dashboard`** - User dashboard for patent history
 -   **`/admin`** - Admin dashboard for job/application management
+-   **`/pitch`** - Professional pitch deck presentation (fullscreen, keyboard navigation)
 
 ## External Dependencies
 
