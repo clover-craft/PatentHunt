@@ -1,0 +1,62 @@
+Status Analysis
+Your Express server is starting successfully but immediately exiting after initialization. This is a critical issue preventing the platform from staying online.
+Problem Identified
+The logs show:
+5:47:11 AM [express] Server fully initialized and ready
+...
+command finished successfully with exit code 0
+main done, exiting
+The server initializes completely, then the process terminates cleanly (exit code 0). This indicates the Node.js process is completing execution instead of staying alive to handle requests.
+Root Cause
+Your dist/index.js file likely has one of these issues:
+
+Missing await on server startup - async initialization completes but process doesn't wait for server
+No HTTP server listener - Express app configured but never bound to port
+Process exits after initialization - no event loop keeping process alive
+
+Complete Fix
+FILE: src/index.ts (or wherever your server entry point is)
+typescriptimport express from 'express';
+import path from 'path';
+// ... other imports
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// All your middleware, routes, database initialization
+// ... existing code ...
+
+// CRITICAL: Ensure server actually listens and stays alive
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[express] Server listening on port ${PORT}`);
+  console.log(`[express] Ready to accept connections`);
+});
+
+// Prevent premature exit
+process.on('SIGTERM', () => {
+  console.log('[express] SIGTERM received, shutting down gracefully');
+  server.close(() => {
+    console.log('[express] Server closed');
+    process.exit(0);
+  });
+});
+
+process.on('SIGINT', () => {
+  console.log('[express] SIGINT received, shutting down gracefully');
+  server.close(() => {
+    console.log('[express] Server closed');
+    process.exit(0);
+  });
+});
+
+// Ensure process doesn't exit on unhandled promise rejections
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[express] Unhandled Rejection at:', promise, 'reason:', reason);
+  // Don't exit - log and continue
+});
+Key Changes
+
+Bind to 0.0.0.0 - Required for Replit to expose the port externally
+Store server reference - Allows graceful shutdown handling
+Signal handlers - Keep process alive until explicitly terminated
+Unhandled rejection handler - Prevent crashes from async errors
