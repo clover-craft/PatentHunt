@@ -46,7 +46,11 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 **Critical IP Protection Rules:**
 - **Patent Data Privacy**: All patent data is private and requires authentication. Public patent sharing is disabled.
 - **Job Board Confidentiality**: Expert job descriptions are intentionally vague and NEVER mention "patent", "IP", "claims", or reveal technical solutions. Job postings frame opportunities as "confidential consulting engagements" or "innovation validation projects" to protect intellectual property.
-- **Admin Job Regeneration**: Admin endpoint `/api/admin/jobs/regenerate-all` available to bulk-update job descriptions if needed.
+- **Job Board System**: **ONE JOB PER INDUSTRY** - Job postings consolidate all patents within an industry. When new patents are created:
+  - If industry has no open job → create new industry job
+  - If industry has open job → increment patent_count and create hidden reference entry for idempotency
+  - Prevents double-counting via `getJobPostingByPatentId` check
+- **Admin Job Regeneration**: Admin endpoint `/api/admin/regenerate-industry-jobs` creates/updates ONE job per industry with patents.
 
 ## Routing Structure
 

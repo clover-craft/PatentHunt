@@ -1809,6 +1809,139 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ADMIN BULK JOB GENERATION
+  
+  // POST /api/admin/regenerate-industry-jobs - Admin endpoint to create ONE job per industry
+  app.post("/api/admin/regenerate-industry-jobs", isAdmin, async (req, res) => {
+    try {
+      console.log("[Admin] Regenerating industry jobs - ONE per industry");
+      
+      // Get all industries
+      const industries = await storage.getIndustries();
+      
+      // Get all patents to find which industries have patents
+      const allPatents = await storage.getPatents();
+      
+      // Group patents by industry
+      const patentsByIndustry = new Map<string, any[]>();
+      for (const patent of allPatents) {
+        const industry = patent.request?.industry;
+        if (!industry) continue;
+        if (!patentsByIndustry.has(industry)) {
+          patentsByIndustry.set(industry, []);
+        }
+        patentsByIndustry.get(industry)!.push(patent);
+      }
+      
+      const createdJobs = [];
+      const skippedIndustries = [];
+      
+      // For each industry that has patents, create/update ONE job
+      for (const industry of industries) {
+        const patents = patentsByIndustry.get(industry.name) || [];
+        
+        if (patents.length === 0) {
+          skippedIndustries.push(industry.name);
+          continue;
+        }
+        
+        // Check if this industry already has an open job
+        const existingJobs = await storage.listJobPostings({ 
+          industryId: industry.id,
+          status: "open"
+        });
+        
+        if (existingJobs.length > 0) {
+          // Update the existing job's patent count
+          const job = existingJobs[0];
+          await storage.updateJobPosting(job.id, { 
+            patentCount: patents.length,
+            updatedAt: new Date()
+          });
+          console.log(`[Admin] Updated existing job for ${industry.name} - ${patents.length} patents`);
+          createdJobs.push({ industry: industry.name, jobId: job.id, action: "updated", patentCount: patents.length });
+        } else {
+          // Create a new industry-wide job
+          const avgComplexity = Math.round(
+            patents.reduce((sum, p) => {
+              const ideas = typeof p.ideas === 'string' ? JSON.parse(p.ideas) : p.ideas;
+              const firstIdea = ideas[0];
+              return sum + (firstIdea?.scores?.defensibility || 5);
+            }, 0) / patents.length
+          );
+          
+          const payMultiplier = 1 + (avgComplexity - 5) * 0.1;
+          const payMin = Math.round(industry.basePayMin * payMultiplier);
+          const payMax = Math.round(industry.basePayMax * payMultiplier);
+          
+          // Generate vague job description
+          const jobData = await generateVagueJobDescription(
+            industry.name,
+            `${patents.length} innovation opportunities`,
+            `Exciting opportunities across ${industry.name}`,
+            "$10M+",
+            avgComplexity
+          );
+          
+          // Create job number
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          const jobNumber = `AIVH-${industry.slug.toUpperCase()}-${year}-${month}-001`;
+          
+          const expiresAt = new Date();
+          expiresAt.setDate(expiresAt.getDate() + 90); // 90 days
+          
+          const htmlContent = `
+            <div class="job-description">
+              <h3>About This Opportunity</h3>
+              <p>${jobData.description}</p>
+              
+              <h3>What We're Looking For</h3>
+              <ul>
+                ${jobData.requiredExpertise.map(exp => `<li>${exp}</li>`).join('')}
+              </ul>
+              
+              <h3>Opportunity Details</h3>
+              <p>This represents ${patents.length} cutting-edge innovation${patents.length > 1 ? 's' : ''} in ${industry.name}. We're seeking experts to validate and refine breakthrough concepts with massive market potential.</p>
+            </div>
+          `;
+          
+          const newJob = await storage.createJobPosting({
+            jobNumber,
+            patentId: null, // Industry-wide job, not tied to a specific patent
+            industryId: industry.id,
+            title: jobData.title,
+            htmlContent,
+            payMin,
+            payMax,
+            estimatedHours: 40,
+            yearsExperience: 5,
+            complexityScore: avgComplexity,
+            complexityMultiplier: Math.round(payMultiplier * 100),
+            confidenceScore: 85,
+            patentCount: patents.length,
+            expiresAt,
+            status: "open"
+          });
+          
+          console.log(`[Admin] Created new job for ${industry.name} - ${patents.length} patents - Job ID: ${newJob.id}`);
+          createdJobs.push({ industry: industry.name, jobId: newJob.id, action: "created", patentCount: patents.length });
+        }
+      }
+      
+      res.json({
+        success: true,
+        created: createdJobs,
+        skipped: skippedIndustries,
+        message: `Successfully processed ${createdJobs.length} industry jobs`
+      });
+    } catch (error) {
+      console.error("Error in POST /api/admin/regenerate-industry-jobs:", error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : "Failed to regenerate industry jobs" 
+      });
+    }
+  });
 
   // POST /api/admin/generate-all-jobs - Admin endpoint to bulk generate jobs for ALL patents
   app.post("/api/admin/generate-all-jobs", isAuthenticated, async (req, res) => {

@@ -80,7 +80,7 @@ export interface IStorage {
     offset?: number;
   }): Promise<JobPosting[]>;
   updateJobPostingStatus(id: string, status: "draft" | "open" | "closed" | "filled"): Promise<void>;
-  updateJobPosting(id: string, updates: { title?: string; htmlContent?: string }): Promise<void>;
+  updateJobPosting(id: string, updates: { title?: string; htmlContent?: string; patentCount?: number; updatedAt?: Date }): Promise<void>;
   incrementApplicantCount(jobPostingId: string): Promise<void>;
   incrementJobViewCount(jobPostingId: string): Promise<void>;
   deleteJobPosting(id: string): Promise<void>;
@@ -610,7 +610,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async updateJobPosting(id: string, updates: { title?: string; htmlContent?: string }): Promise<void> {
+  async updateJobPosting(id: string, updates: { title?: string; htmlContent?: string; patentCount?: number; updatedAt?: Date }): Promise<void> {
     try {
       await db
         .update(jobPostings)

@@ -142,7 +142,7 @@ export const industries = pgTable("industries", {
 export const jobPostings = pgTable("job_postings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   jobNumber: text("job_number").notNull().unique(),
-  patentId: varchar("patent_id").references(() => patents.id).unique(),
+  patentId: varchar("patent_id").references(() => patents.id), // Nullable - industry jobs aren't tied to specific patents
   industryId: varchar("industry_id").references(() => industries.id).notNull(),
   status: varchar("status", { enum: ["draft", "open", "closed", "filled"] }).notNull().default("open"),
   title: text("title").notNull(),
@@ -156,15 +156,18 @@ export const jobPostings = pgTable("job_postings", {
   confidenceScore: integer("confidence_score").notNull(),
   applicantCount: integer("applicant_count").notNull().default(0),
   viewCount: integer("view_count").notNull().default(0),
+  patentCount: integer("patent_count").notNull().default(1), // Track how many patents this industry job represents
   postedAt: timestamp("posted_at").notNull().defaultNow(),
   expiresAt: timestamp("expires_at").notNull(),
   closedAt: timestamp("closed_at"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(), // Track when job was last updated
 }, (table) => [
   index("idx_job_postings_industry_id").on(table.industryId),
   index("idx_job_postings_status").on(table.status),
   index("idx_job_postings_posted_at").on(table.postedAt),
   index("idx_job_postings_view_count").on(table.viewCount),
   index("idx_job_postings_applicant_count").on(table.applicantCount),
+  index("idx_job_postings_patent_id").on(table.patentId),
 ]);
 
 export const expertApplications = pgTable("expert_applications", {

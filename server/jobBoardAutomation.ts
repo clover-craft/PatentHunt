@@ -508,6 +508,28 @@ async function generateJobPosting(
   
   console.log(`[JobBoard] Created VAGUE job posting ${jobPosting.id} (${htmlContent.length} chars) - NO claim language`);
   
+  // CRITICAL: Create a reference entry for the FIRST patent to ensure idempotency
+  // This ensures getJobPostingByPatentId will always find this patent's entry
+  await storage.createJobPosting({
+    jobNumber: `REF-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    patentId: patentId, // Link this patent
+    industryId: classification.industryId,
+    title: `Reference: ${jobData.title}`,
+    htmlContent: `<p>This is a reference entry linking patent ${patentId} to industry job ${jobPosting.id}</p>`,
+    payMin,
+    payMax,
+    estimatedHours: 40,
+    yearsExperience: complexity.yearsExperience,
+    complexityScore: complexity.complexityScore,
+    complexityMultiplier: Math.round(complexity.payMultiplier * 100),
+    confidenceScore: Math.round(classification.confidenceScore * 100),
+    patentCount: 0, // Not a real job, just a tracking entry
+    expiresAt,
+    status: "closed" // Hidden status so it doesn't show in job listings
+  });
+  
+  console.log(`[JobBoard] Created reference entry for patent ${patentId} to ensure idempotency`);
+  
   return jobPosting.id;
 }
 
@@ -520,16 +542,79 @@ export async function processPatentForJobBoard(
   storage: IStorage
 ): Promise<{ success: boolean; jobId?: string; error?: string }> {
   try {
-    console.log(`[JobBoard] Processing patent ${patentId} for job board`);
+    console.log(`[JobBoard] Processing patent ${patentId} for job board - ONE JOB PER INDUSTRY system`);
     
-    // Check if job already exists for this patent (idempotency)
-    const existingJob = await storage.getJobPostingByPatentId(patentId);
-    if (existingJob) {
-      console.log(`[JobBoard] Job posting already exists: ${existingJob.id}`);
+    // IDEMPOTENCY CHECK: Has this patent already been processed?
+    const existingJobForPatent = await storage.getJobPostingByPatentId(patentId);
+    if (existingJobForPatent) {
+      console.log(`[JobBoard] Patent ${patentId} already processed for job ${existingJobForPatent.id} - skipping to prevent double-counting`);
+      return { success: true, jobId: existingJobForPatent.id };
+    }
+    
+    // Get all industries for classification
+    const industries = await storage.getIndustries();
+    if (industries.length === 0) {
+      throw new Error("No industries found in database");
+    }
+    
+    // Classify patent to best matching industry
+    const classification = classifyPatent(
+      {
+        industry: patent.request.industry,
+        subdomain: patent.request.subdomain,
+        problem: patent.request.problem,
+        ideas: patent.ideas.map(idea => ({
+          title: idea.title,
+          solution: idea.solution,
+          marketOpportunity: idea.marketOpportunity
+        }))
+      },
+      industries
+    );
+    
+    // Check if this industry already has an OPEN job posting
+    const existingJobs = await storage.listJobPostings({ 
+      industryId: classification.industryId,
+      status: "open"
+    });
+    
+    if (existingJobs.length > 0) {
+      // Industry already has a job - update the patent count
+      const existingJob = existingJobs[0];
+      const newPatentCount = (existingJob.patentCount || 0) + 1;
+      
+      await storage.updateJobPosting(existingJob.id, {
+        patentCount: newPatentCount,
+        updatedAt: new Date()
+      });
+      
+      console.log(`[JobBoard] Updated existing industry job ${existingJob.id} for ${classification.industry.name} - now ${newPatentCount} patents`);
+      
+      // CRITICAL: Link this patent to the industry job for idempotency
+      // We'll create a secondary job posting entry with this patent linked to track it's been processed
+      await storage.createJobPosting({
+        jobNumber: `REF-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        patentId: patentId, // Link this patent
+        industryId: classification.industryId,
+        title: `Reference: ${existingJob.title}`,
+        htmlContent: `<p>This is a reference entry linking patent ${patentId} to industry job ${existingJob.id}</p>`,
+        payMin: existingJob.payMin,
+        payMax: existingJob.payMax,
+        estimatedHours: existingJob.estimatedHours || 40,
+        yearsExperience: existingJob.yearsExperience,
+        complexityScore: existingJob.complexityScore,
+        complexityMultiplier: existingJob.complexityMultiplier,
+        confidenceScore: existingJob.confidenceScore,
+        patentCount: 0, // Not a real job, just a tracking entry
+        expiresAt: existingJob.expiresAt,
+        status: "closed" // Hidden status so it doesn't show in job listings
+      });
+      
       return { success: true, jobId: existingJob.id };
     }
     
-    // Generate new job posting
+    // No job exists for this industry - create a new one
+    console.log(`[JobBoard] Creating new industry job for ${classification.industry.name}`);
     const jobId = await generateJobPosting(patentId, patent, storage);
     
     return { success: true, jobId };
