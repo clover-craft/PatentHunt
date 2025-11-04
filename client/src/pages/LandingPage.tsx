@@ -794,7 +794,7 @@ export default function LandingPage() {
             <div>
               <h3 className="font-semibold text-white mb-4">Company</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#about" className="hover:text-white transition-colors">About</a></li>
+                <li><Link href="/" className="hover:text-white transition-colors" data-testid="link-footer-about">About</Link></li>
                 <li><a href="#blog" className="hover:text-white transition-colors">Blog</a></li>
                 <li><a href="#careers" className="hover:text-white transition-colors">Careers</a></li>
                 <li><a href="#contact" className="hover:text-white transition-colors">Contact</a></li>
