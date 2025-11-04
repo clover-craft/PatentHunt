@@ -31,7 +31,10 @@ import {
   Home,
   Settings,
   TrendingUp,
-  DollarSign
+  DollarSign,
+  Trash2,
+  Lightbulb,
+  Shield
 } from "lucide-react";
 import { format } from "date-fns";
 import type { JobPosting, ExpertApplication, Industry, SavedPatent } from "@shared/schema";
@@ -64,6 +67,7 @@ export default function AdminDashboard() {
   const [deleteConfirmJob, setDeleteConfirmJob] = useState<string | null>(null);
   const [statusUpdateApp, setStatusUpdateApp] = useState<{ id: string; newStatus: string } | null>(null);
   const [createJobModalOpen, setCreateJobModalOpen] = useState(false);
+  const [viewingPatent, setViewingPatent] = useState<any | null>(null);
 
   // Fetch data
   const { data: jobs = [], isLoading: loadingJobs } = useQuery<JobPosting[]>({
@@ -492,39 +496,51 @@ export default function AdminDashboard() {
                         <TableCell>
                           <Badge variant="outline">{patent.publicPoolStatus || "pending"}</Badge>
                         </TableCell>
-                        <TableCell className="text-right space-x-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-green-600 border-green-600 hover:bg-green-50"
-                            onClick={() => reviewPublicPoolPatent.mutate({ patentId: patent.id, action: "approve" })}
-                            disabled={reviewPublicPoolPatent.isPending}
-                            data-testid={`button-approve-${patent.id}`}
-                          >
-                            <Check className="h-4 w-4 mr-1" />
-                            Approve
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-red-600 border-red-600 hover:bg-red-50"
-                            onClick={() => reviewPublicPoolPatent.mutate({ patentId: patent.id, action: "reject" })}
-                            disabled={reviewPublicPoolPatent.isPending}
-                            data-testid={`button-reject-${patent.id}`}
-                          >
-                            <X className="h-4 w-4 mr-1" />
-                            Reject
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-gray-600 border-gray-600 hover:bg-gray-50"
-                            onClick={() => reviewPublicPoolPatent.mutate({ patentId: patent.id, action: "delete" })}
-                            disabled={reviewPublicPoolPatent.isPending}
-                            data-testid={`button-delete-${patent.id}`}
-                          >
-                            Delete
-                          </Button>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-blue-600 border-blue-600 hover:bg-blue-50"
+                              onClick={() => setViewingPatent(patent)}
+                              data-testid={`button-view-${patent.id}`}
+                            >
+                              <Eye className="h-4 w-4 mr-1" />
+                              View
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-green-600 border-green-600 hover:bg-green-50"
+                              onClick={() => reviewPublicPoolPatent.mutate({ patentId: patent.id, action: "approve" })}
+                              disabled={reviewPublicPoolPatent.isPending}
+                              data-testid={`button-approve-${patent.id}`}
+                            >
+                              <Check className="h-4 w-4 mr-1" />
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-red-600 border-red-600 hover:bg-red-50"
+                              onClick={() => reviewPublicPoolPatent.mutate({ patentId: patent.id, action: "reject" })}
+                              disabled={reviewPublicPoolPatent.isPending}
+                              data-testid={`button-reject-${patent.id}`}
+                            >
+                              <X className="h-4 w-4 mr-1" />
+                              Reject
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-gray-600 border-gray-600 hover:bg-gray-50"
+                              onClick={() => reviewPublicPoolPatent.mutate({ patentId: patent.id, action: "delete" })}
+                              disabled={reviewPublicPoolPatent.isPending}
+                              data-testid={`button-delete-${patent.id}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))
@@ -674,6 +690,132 @@ export default function AdminDashboard() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Patent Details Modal */}
+      <Dialog open={!!viewingPatent} onOpenChange={() => setViewingPatent(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Visitor Patent Details</DialogTitle>
+            <DialogDescription>
+              Review patent ideas before approval
+            </DialogDescription>
+          </DialogHeader>
+          {viewingPatent && (
+            <div className="space-y-6">
+              {/* Visitor Info */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Visitor Information</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Name</p>
+                    <p className="font-medium">{viewingPatent.visitorContact?.name || "N/A"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Email</p>
+                    <p className="font-medium">{viewingPatent.visitorContact?.email || "N/A"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Industry</p>
+                    <p className="font-medium">{viewingPatent.request.industry}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Generated</p>
+                    <p className="font-medium">{format(new Date(viewingPatent.generatedAt), "MMM d, yyyy")}</p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-sm text-muted-foreground">Problem</p>
+                    <p className="font-medium">{viewingPatent.request.problem}</p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Patent Ideas */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Patent Ideas ({viewingPatent.ideas?.length || 0})</h3>
+                <div className="space-y-4">
+                  {viewingPatent.ideas?.map((idea: any, index: number) => (
+                    <Card key={idea.id || index}>
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <CardTitle className="text-base">{idea.title}</CardTitle>
+                          <Badge variant="secondary">Idea {index + 1}</Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground mb-1">Problem</p>
+                          <p className="text-sm">{idea.problem}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground mb-1">Solution</p>
+                          <p className="text-sm">{idea.solution}</p>
+                        </div>
+                        
+                        {/* Scores */}
+                        {idea.scores && (
+                          <div className="grid grid-cols-3 gap-4 pt-2">
+                            <div className="flex items-center gap-2">
+                              <Lightbulb className="h-4 w-4 text-amber-600" />
+                              <div>
+                                <p className="text-xs text-muted-foreground">Novelty</p>
+                                <p className="text-sm font-bold">{idea.scores.novelty}/10</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Shield className="h-4 w-4 text-green-600" />
+                              <div>
+                                <p className="text-xs text-muted-foreground">Defensibility</p>
+                                <p className="text-sm font-bold">{idea.scores.defensibility}/10</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <DollarSign className="h-4 w-4 text-blue-600" />
+                              <div>
+                                <p className="text-xs text-muted-foreground">Market Value</p>
+                                <p className="text-sm font-bold">{idea.scores.marketValue}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end gap-2 pt-4 border-t">
+                <Button
+                  variant="outline"
+                  className="text-green-600 border-green-600 hover:bg-green-50"
+                  onClick={() => {
+                    reviewPublicPoolPatent.mutate({ patentId: viewingPatent.id, action: "approve" });
+                    setViewingPatent(null);
+                  }}
+                  data-testid="button-modal-approve"
+                >
+                  <Check className="h-4 w-4 mr-2" />
+                  Approve Patent
+                </Button>
+                <Button
+                  variant="outline"
+                  className="text-red-600 border-red-600 hover:bg-red-50"
+                  onClick={() => {
+                    reviewPublicPoolPatent.mutate({ patentId: viewingPatent.id, action: "reject" });
+                    setViewingPatent(null);
+                  }}
+                  data-testid="button-modal-reject"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Reject Patent
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
