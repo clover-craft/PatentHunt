@@ -1,0 +1,137 @@
+1-04 01:17:39.97
+0afbd216
+User
+User already has 9 profiles, skipping seed
+
+2025-11-04 01:17:39.97
+0afbd216
+User
+8:17:39 AM [express] Profile seeding complete
+2025-11-04 01:17:39.97
+0afbd216
+User
+8:17:39 AM [express] Industries already seeded (20 industries exist), skipping seed
+2025-11-04 01:17:39.97
+0afbd216
+User
+8:17:39 AM [express] Industry seeding complete (20 industries)
+2025-11-04 01:17:39.97
+0afbd216
+User
+User already has 9 profiles, skipping seed
+2025-11-04 01:17:39.99
+0afbd216
+User
+npm notice
+2025-11-04 01:17:39.99
+0afbd216
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+2025-11-04 01:17:39.99
+0afbd216
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-04 01:17:39.99
+0afbd216
+User
+npm notice To update run: npm install -g npm@11.6.2
+2025-11-04 01:17:39.99
+0afbd216
+User
+npm notice
+2025-11-04 01:17:39.99
+0afbd216
+System
+command finished successfully with exit code 0
+2025-11-04 01:17:39.99
+0afbd216
+System
+main done, exiting
+2025-11-04 01:17:58.35
+0afbd216
+System
+starting up user application
+2025-11-04 01:17:58.35
+0afbd216
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-04 01:17:58.35
+0afbd216
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-04 01:17:59.36
+0afbd216
+User
+> rest-express@1.0.0 start
+2025-11-04 01:17:59.36
+0afbd216
+User
+> NODE_ENV=production node dist/index.js
+2025-11-04 01:18:00.73
+0afbd216
+User
+8:18:00 AM [express] Static file serving configured
+2025-11-04 01:18:00.74
+0afbd216
+User
+8:18:00 AM [express] serving on port 5000
+2025-11-04 01:18:00.74
+0afbd216
+User
+8:18:00 AM [express] Starting industries seed...
+2025-11-04 01:18:00.74
+0afbd216
+User
+8:18:00 AM [express] Initializing batch job recovery system...
+2025-11-04 01:18:00.74
+0afbd216
+User
+Checking for stuck batch jobs...
+2025-11-04 01:18:00.74
+0afbd216
+User
+8:18:00 AM [express] Server fully initialized and ready
+2025-11-04 01:18:00.86
+0afbd216
+User
+8:18:00 AM [express] Database initialization complete
+2025-11-04 01:18:00.87
+0afbd216
+User
+8:18:00 AM [express] Industries already seeded (20 industries exist), skipping seed
+2025-11-04 01:18:00.87
+0afbd216
+User
+8:18:00 AM [express] Industry seeding complete (20 industries)
+2025-11-04 01:18:00.88
+0afbd216
+User
+User already has 9 profiles, skipping seed
+2025-11-04 01:18:00.89
+0afbd216
+User
+npm notice
+2025-11-04 01:18:00.89
+0afbd216
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+2025-11-04 01:18:00.89
+0afbd216
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-04 01:18:00.89
+0afbd216
+User
+npm notice To update run: npm install -g npm@11.6.2
+2025-11-04 01:18:00.89
+0afbd216
+User
+npm notice
+2025-11-04 01:18:00.90
+0afbd216
+System
+command finished successfully with exit code 0
+2025-11-04 01:18:00.90
+0afbd216
+System
+main done, exiting
