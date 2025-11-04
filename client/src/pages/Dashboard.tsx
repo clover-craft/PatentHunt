@@ -252,12 +252,12 @@ export default function Dashboard() {
     }
     
     // Normalize scores to 0-10 scale
-    const novelty = idea.scores.novelty || 0;
-    const defensibility = idea.scores.defensibility || 0;
-    const speedToClaim = idea.scores.speedToClaim || 5; // default to middle if not set
+    const novelty = idea.scores?.novelty || 0;
+    const defensibility = idea.scores?.defensibility || 0;
+    const speedToClaim = idea.scores?.speedToClaim || 5; // default to middle if not set
     
     // Normalize market value ($10M = 1 point, capped at 10)
-    const marketValueInMillions = parseMarketValue(idea.scores.marketValue);
+    const marketValueInMillions = parseMarketValue(idea.scores?.marketValue || "$0");
     const marketValue = Math.min(10, marketValueInMillions / 10);
     
     const compositeScore = (
@@ -373,7 +373,7 @@ export default function Dashboard() {
   const totalIdeas = patents?.reduce((sum, p) => sum + p.ideas.length, 0) || 0;
   const totalMarketValueRaw = patents?.reduce((sum, p) => {
     const patentValue = p.ideas.reduce((ideaSum, idea) => {
-      return ideaSum + parseMarketValue(idea.scores.marketValue);
+      return ideaSum + parseMarketValue(idea.scores?.marketValue || "$0");
     }, 0);
     return sum + patentValue;
   }, 0) || 0;
@@ -383,13 +383,13 @@ export default function Dashboard() {
 
   const avgNovelty = patents && totalIdeas > 0
     ? (patents.reduce((sum, p) => 
-        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + idea.scores.novelty, 0), 0
+        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + (idea.scores?.novelty || 0), 0), 0
       ) / totalIdeas).toFixed(1)
     : "0";
 
   const avgDefensibility = patents && totalIdeas > 0
     ? (patents.reduce((sum, p) => 
-        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + idea.scores.defensibility, 0), 0
+        sum + p.ideas.reduce((ideaSum, idea) => ideaSum + (idea.scores?.defensibility || 0), 0), 0
       ) / totalIdeas).toFixed(1)
     : "0";
 
@@ -993,15 +993,15 @@ export default function Dashboard() {
                                   <div className="hidden sm:flex gap-2 md:gap-4 flex-shrink-0">
                                     <div className="text-center">
                                       <p className="text-xs text-muted-foreground">Novelty</p>
-                                      <p className="text-sm font-semibold">{idea.scores.novelty}/10</p>
+                                      <p className="text-sm font-semibold">{idea.scores?.novelty || 0}/10</p>
                                     </div>
                                     <div className="text-center">
                                       <p className="text-xs text-muted-foreground">Defense</p>
-                                      <p className="text-sm font-semibold">{idea.scores.defensibility}/10</p>
+                                      <p className="text-sm font-semibold">{idea.scores?.defensibility || 0}/10</p>
                                     </div>
                                     <div className="text-center">
                                       <p className="text-xs text-muted-foreground">Market</p>
-                                      <p className="text-sm font-semibold break-all">{idea.scores.marketValue}</p>
+                                      <p className="text-sm font-semibold break-all">{idea.scores?.marketValue || "$0"}</p>
                                     </div>
                                     <div className="text-center">
                                       <p className="text-xs text-muted-foreground">Score</p>
@@ -1134,7 +1134,7 @@ export default function Dashboard() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
                       {group.ideas.map((rankedItem) => {
                         const { idea, patent, rank, compositeScore } = rankedItem;
-                        const marketValue = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, '')) || 0;
+                        const marketValue = parseInt((idea.scores?.marketValue || "$0").replace(/[^0-9]/g, '')) || 0;
                         const isTopRanked = rank === 1;
                         
                         return (
@@ -1195,8 +1195,8 @@ export default function Dashboard() {
                                     <Lightbulb className="h-4 w-4 text-secondary" />
                                     <span className="text-muted-foreground">Novelty</span>
                                   </div>
-                                  <span className={`text-sm font-bold ${getNoveltyColor(idea.scores.novelty)}`}>
-                                    {idea.scores.novelty}/10
+                                  <span className={`text-sm font-bold ${getNoveltyColor(idea.scores?.novelty || 0)}`}>
+                                    {idea.scores?.novelty || 0}/10
                                   </span>
                                 </div>
                                 
@@ -1206,11 +1206,11 @@ export default function Dashboard() {
                                     <span className="text-muted-foreground">Defensibility</span>
                                   </div>
                                   <span className="text-sm font-bold text-green-600 dark:text-green-500">
-                                    {idea.scores.defensibility}/10
+                                    {idea.scores?.defensibility || 0}/10
                                   </span>
                                 </div>
                                 
-                                {idea.scores.speedToClaim && (
+                                {idea.scores?.speedToClaim && (
                                   <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 text-sm">
                                       <Clock className="h-4 w-4 text-blue-600 dark:text-blue-500" />
