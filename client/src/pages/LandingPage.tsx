@@ -281,8 +281,8 @@ export default function LandingPage() {
             >
               <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-1">
                 <CardHeader>
-                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center">
-                    <Lightbulb className="h-8 w-8 text-white" />
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center cursor-pointer">
+                    <Lightbulb className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
                   <CardTitle className="text-2xl">Submit Your Invention</CardTitle>
                 </CardHeader>
@@ -302,8 +302,8 @@ export default function LandingPage() {
             >
               <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-2">
                 <CardHeader>
-                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center">
-                    <Network className="h-8 w-8 text-white" />
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center cursor-pointer">
+                    <Network className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
                   <CardTitle className="text-2xl">Expert Matching</CardTitle>
                 </CardHeader>
@@ -323,8 +323,8 @@ export default function LandingPage() {
             >
               <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-3">
                 <CardHeader>
-                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#6366f1] flex items-center justify-center">
-                    <Shield className="h-8 w-8 text-white" />
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#6366f1] flex items-center justify-center cursor-pointer">
+                    <Shield className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
                   <CardTitle className="text-2xl">USPTO-Ready Patents</CardTitle>
                 </CardHeader>
@@ -550,8 +550,8 @@ export default function LandingPage() {
             >
               <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-1">
                 <CardHeader>
-                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#06b6d4] flex items-center justify-center">
-                    <Award className="h-8 w-8 text-white" />
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#06b6d4] flex items-center justify-center cursor-pointer">
+                    <Award className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
                   <CardTitle className="text-2xl">Pre-Vetted Specialists</CardTitle>
                 </CardHeader>
@@ -571,8 +571,8 @@ export default function LandingPage() {
             >
               <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-2">
                 <CardHeader>
-                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center">
-                    <Zap className="h-8 w-8 text-white" />
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center cursor-pointer">
+                    <Zap className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
                   <CardTitle className="text-2xl">AI-Powered Matching</CardTitle>
                 </CardHeader>
@@ -592,8 +592,8 @@ export default function LandingPage() {
             >
               <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-3">
                 <CardHeader>
-                  <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center">
-                    <Users className="h-8 w-8 text-white" />
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center cursor-pointer">
+                    <Users className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
                   <CardTitle className="text-2xl">Flexible Engagement</CardTitle>
                 </CardHeader>
