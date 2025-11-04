@@ -447,31 +447,33 @@ export default function Dashboard() {
       setGeneratingJobs(true);
       
       toast({
-        title: "Generating Opportunities",
-        description: "Creating expert job postings from your patents...",
+        title: "Generating Industry Jobs",
+        description: "Creating ONE consolidated job posting per industry...",
       });
 
-      const response = await apiRequest("POST", "/api/jobs/generate-from-patents", {});
+      const response = await apiRequest("POST", "/api/admin/regenerate-industry-jobs", {});
       const data = await response.json() as { 
         success: boolean; 
-        created: number; 
-        skipped: number; 
-        errors: number;
-        errorDetails?: Array<{ patentId: string; error: string }>;
+        created: Array<{ industry: string; jobId: string; action: string; patentCount: number }>;
+        skipped: string[];
+        message: string;
       };
 
       if (data.success) {
+        const numCreated = data.created.filter(j => j.action === "created").length;
+        const numUpdated = data.created.filter(j => j.action === "updated").length;
+        
         toast({
-          title: "Opportunities Generated!",
-          description: `Created ${data.created} expert job posting${data.created !== 1 ? 's' : ''}. ${data.skipped > 0 ? `${data.skipped} already had postings.` : ''}`,
+          title: "Industry Jobs Generated!",
+          description: `${data.created.length} industry jobs processed. ${numCreated} created, ${numUpdated} updated. ${data.skipped.length} industries skipped.`,
         });
       } else {
-        throw new Error("Failed to generate opportunities");
+        throw new Error("Failed to generate industry jobs");
       }
     } catch (error) {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to generate expert opportunities",
+        description: error instanceof Error ? error.message : "Failed to generate industry job opportunities",
         variant: "destructive",
       });
     } finally {
@@ -705,8 +707,8 @@ export default function Dashboard() {
               </Card>
             )}
 
-            {/* Generate Expert Opportunities Button */}
-            {patents && patents.length > 0 && (
+            {/* Generate Expert Opportunities Button - Admin Only */}
+            {isAdmin && patents && patents.length > 0 && (
               <Card className="p-4 sm:p-6 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-cyan-500/10 border-indigo-500/30">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -714,9 +716,9 @@ export default function Dashboard() {
                       <Users className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-base sm:text-lg">Find Subject Matter Experts</h3>
+                      <h3 className="font-semibold text-base sm:text-lg">Generate Expert Opportunities</h3>
                       <p className="text-xs sm:text-sm text-muted-foreground">
-                        Generate confidential job postings to recruit experts for your patent ideas
+                        Creates ONE consolidated job per industry (consolidates all patents within each industry)
                       </p>
                     </div>
                   </div>
@@ -735,7 +737,7 @@ export default function Dashboard() {
                     ) : (
                       <>
                         <Users className="mr-2 h-5 w-5" />
-                        Generate Opportunities
+                        Generate Industry Jobs
                       </>
                     )}
                   </Button>
