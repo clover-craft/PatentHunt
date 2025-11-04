@@ -290,11 +290,174 @@ export default function AdminDashboard() {
         </div>
 
         {/* Tabs for Jobs and Public Pool */}
-        <Tabs defaultValue="jobs" className="space-y-4">
+        <Tabs defaultValue="dashboard" className="space-y-4">
           <TabsList data-testid="tabs-admin-dashboard">
-            <TabsTrigger value="jobs">Job Postings</TabsTrigger>
+            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+            <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
+            <TabsTrigger value="jobs">Job Management</TabsTrigger>
             <TabsTrigger value="public-pool" data-testid="tab-public-pool">Public Pool</TabsTrigger>
           </TabsList>
+
+          {/* Dashboard Tab - Analytics Overview */}
+          <TabsContent value="dashboard">
+            <div className="grid gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Admin Dashboard Overview</CardTitle>
+                  <CardDescription>Key metrics and recent activity</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Recent Activity */}
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Recent Activity</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                        <Briefcase className="h-5 w-5 text-blue-600" />
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">Job Postings</p>
+                          <p className="text-xs text-muted-foreground">{stats.totalJobs} total jobs, {stats.openJobs} currently open</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                        <Users className="h-5 w-5 text-green-600" />
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">Applications</p>
+                          <p className="text-xs text-muted-foreground">{stats.totalApplications} applications received</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                        <FileText className="h-5 w-5 text-purple-600" />
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">Public Pool Patents</p>
+                          <p className="text-xs text-muted-foreground">{publicPoolPatents.length} visitor patents awaiting review</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Button 
+                        variant="outline" 
+                        className="h-auto py-6 flex-col gap-2"
+                        onClick={() => setCreateJobModalOpen(true)}
+                        data-testid="button-quick-create-job"
+                      >
+                        <Plus className="h-6 w-6" />
+                        <div>
+                          <p className="font-semibold">Create Job</p>
+                          <p className="text-xs text-muted-foreground">New job posting</p>
+                        </div>
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        className="h-auto py-6 flex-col gap-2"
+                        onClick={() => {
+                          const tabsList = document.querySelector('[data-testid="tabs-admin-dashboard"]');
+                          const publicPoolTab = tabsList?.querySelector('[data-testid="tab-public-pool"]') as HTMLElement;
+                          publicPoolTab?.click();
+                        }}
+                        data-testid="button-quick-review-patents"
+                      >
+                        <FileText className="h-6 w-6" />
+                        <div>
+                          <p className="font-semibold">Review Patents</p>
+                          <p className="text-xs text-muted-foreground">{publicPoolPatents.length} pending</p>
+                        </div>
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        className="h-auto py-6 flex-col gap-2"
+                        onClick={() => setLocation("/")}
+                        data-testid="button-quick-view-site"
+                      >
+                        <Home className="h-6 w-6" />
+                        <div>
+                          <p className="font-semibold">View Site</p>
+                          <p className="text-xs text-muted-foreground">Public homepage</p>
+                        </div>
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Opportunities Tab - Public Job Board View */}
+          <TabsContent value="opportunities">
+            <Card>
+              <CardHeader>
+                <CardTitle>Expert Opportunities</CardTitle>
+                <CardDescription>Public job board visible to all experts</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4">
+                  {loadingJobs ? (
+                    <div className="text-center py-12 text-muted-foreground">
+                      Loading opportunities...
+                    </div>
+                  ) : jobs.filter(j => j.status === "open").length === 0 ? (
+                    <div className="text-center py-12 text-muted-foreground">
+                      No open opportunities available
+                    </div>
+                  ) : (
+                    jobs.filter(j => j.status === "open").map((job) => (
+                      <Card key={job.id} className="hover-elevate" data-testid={`card-opportunity-${job.id}`}>
+                        <CardHeader>
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <CardTitle className="text-lg">{job.title}</CardTitle>
+                              <CardDescription className="mt-1">
+                                <div className="flex items-center gap-4 mt-2">
+                                  <span className="flex items-center gap-1 text-sm">
+                                    <Briefcase className="h-4 w-4" />
+                                    {getIndustryName(job.industryId)}
+                                  </span>
+                                  <span className="flex items-center gap-1 text-sm text-green-600 dark:text-green-400 font-semibold">
+                                    <DollarSign className="h-4 w-4" />
+                                    ${job.payMin} - ${job.payMax}/hr
+                                  </span>
+                                </div>
+                              </CardDescription>
+                            </div>
+                            <div className="text-right">
+                              <Badge variant="secondary">Job #{job.jobNumber}</Badge>
+                              <p className="text-xs text-muted-foreground mt-2">
+                                {job.applicantCount || 0} applicant{job.applicantCount !== 1 ? 's' : ''}
+                              </p>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div 
+                            className="text-sm text-muted-foreground line-clamp-2 mb-4"
+                            dangerouslySetInnerHTML={{ __html: job.htmlContent }}
+                          />
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                              <span>Posted {format(new Date(job.postedAt), "MMM d, yyyy")}</span>
+                              <span>{job.yearsExperience}+ years exp required</span>
+                            </div>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setLocation(`/experts/job/${job.id}`)}
+                              data-testid={`button-view-opportunity-${job.id}`}
+                            >
+                              View Details
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           {/* Jobs Management Tab */}
           <TabsContent value="jobs">
