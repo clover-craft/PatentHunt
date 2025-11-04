@@ -2,7 +2,7 @@
 
 ## Overview
 
-PatentHunt.AI is an AI-powered platform designed to transform industry problems into defensible patent concepts. It generates detailed patent ideas, including claims, patentability scores, prior art analysis, and implementation roadmaps. The platform supports rapid patent validation, strategic IP development, and features an expert recruitment marketplace to connect patent ideas with subject matter experts for refinement. Its core purpose is to streamline intellectual property management and accelerate innovation.
+PatentHunt.AI is an AI-powered platform designed to transform industry problems into defensible patent concepts for a tight-knit team of collaborators. It generates detailed patent ideas, including claims, patentability scores, prior art analysis, and implementation roadmaps. The platform supports rapid patent validation, strategic IP development, and features an expert recruitment marketplace. Designed for internal team collaboration rather than public marketplace use.
 
 ## User Preferences
 
@@ -17,8 +17,9 @@ Performance priority: Speed and responsiveness are key user concerns.
 
 **Admin Access:**
 - Username: `admin` - Password: `patenthunt2025`
+- Admin login redirects to `/generate` (patent workspace)
 - Admin sees ALL patents from ALL users in the "All Patent Ideas" tab
-- Admin has access to admin dashboard at `/admin`
+- Admin can create patents and review all team members' patents in one place
 
 ## System Architecture
 
@@ -57,13 +58,14 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 ## Routing Structure
 
 -   **`/`** - World-class marketing landing page (LandingPage.tsx)
--   **`/generate`** - Patent generation tool with tabbed interface:
+-   **`/generate`** - **Primary admin workspace** - Patent generation tool with tabbed interface:
     -   **Tab 1: "Generate Patent"** - Create new patent ideas via Single Query or Batch CSV Import
     -   **Tab 2: "All Patent Ideas"** - View all existing patents (admin sees ALL users' patents, regular users see only their own)
+    -   Admin users are redirected here after login for simplified workflow
 -   **`/experts/opportunities`** - Expert job board marketplace
 -   **`/experts/job/:id`** - Individual job detail pages
 -   **`/dashboard`** - User dashboard for patent history
--   **`/admin`** - Admin dashboard for job/application management
+-   **`/admin`** - Legacy admin dashboard (still available but not the default landing page)
 -   **`/pitch`** - Professional pitch deck presentation (fullscreen, keyboard navigation)
 
 ## External Dependencies
