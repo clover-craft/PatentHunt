@@ -10,51 +10,76 @@ import { seedIndustries } from "./seedIndustries";
 
 async function initializeDatabase() {
   try {
-    // Set documented password for all test/demo users
-    const DOCUMENTED_PASSWORD = "AIVHPATENT2025";
-    const hashedDocumentedPassword = await hashPassword(DOCUMENTED_PASSWORD);
+    // ONLY run password updates in development environment
+    // Production data should not be modified automatically
+    const isDevelopment = process.env.NODE_ENV === "development";
     
-    // Ensure default user exists with documented password
-    const [existingUser] = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, "default-user"));
-    
-    if (!existingUser) {
-      log("Creating default user with documented password...");
-      await db
-        .insert(users)
-        .values({
-          id: "default-user",
-          username: "default",
-          password: hashedDocumentedPassword,
-        });
-      log("Default user created successfully");
-    } else {
-      // Update existing default user to use documented password
-      log("Updating default user password to documented password...");
-      await db
-        .update(users)
-        .set({ password: hashedDocumentedPassword })
-        .where(eq(users.id, "default-user"));
-      log("Default user password updated");
-    }
-    
-    // Update other demo users to use documented password
-    const demoUsernames = ["mike@mmivip.com", "MIke"];
-    for (const username of demoUsernames) {
-      const [user] = await db
+    if (isDevelopment) {
+      // Set documented password for all test/demo users
+      const DOCUMENTED_PASSWORD = "AIVHPATENT2025";
+      const hashedDocumentedPassword = await hashPassword(DOCUMENTED_PASSWORD);
+      
+      // Ensure default user exists with documented password
+      const [existingUser] = await db
         .select()
         .from(users)
-        .where(eq(users.username, username));
+        .where(eq(users.id, "default-user"));
       
-      if (user) {
-        log(`Updating ${username} password to documented password...`);
+      if (!existingUser) {
+        log("Creating default user with documented password...");
+        await db
+          .insert(users)
+          .values({
+            id: "default-user",
+            username: "default",
+            password: hashedDocumentedPassword,
+          });
+        log("Default user created successfully");
+      } else {
+        // Update existing default user to use documented password
+        log("Updating default user password to documented password...");
         await db
           .update(users)
           .set({ password: hashedDocumentedPassword })
+          .where(eq(users.id, "default-user"));
+        log("Default user password updated");
+      }
+      
+      // Update other demo users to use documented password
+      const demoUsernames = ["mike@mmivip.com", "MIke"];
+      for (const username of demoUsernames) {
+        const [user] = await db
+          .select()
+          .from(users)
           .where(eq(users.username, username));
-        log(`${username} password updated`);
+        
+        if (user) {
+          log(`Updating ${username} password to documented password...`);
+          await db
+            .update(users)
+            .set({ password: hashedDocumentedPassword })
+            .where(eq(users.username, username));
+          log(`${username} password updated`);
+        }
+      }
+    } else {
+      // Production: Just ensure default user exists (don't modify passwords)
+      const [existingUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, "default-user"));
+      
+      if (!existingUser) {
+        log("Creating default user for production...");
+        const hashedPassword = await hashPassword(crypto.randomUUID());
+        await db
+          .insert(users)
+          .values({
+            id: "default-user",
+            username: "default",
+            password: hashedPassword,
+          });
+        log("Default user created successfully");
       }
     }
   } catch (error) {
