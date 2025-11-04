@@ -18,19 +18,11 @@ import wattSteamEngineVideo from "@assets/watt_steam_engine_artistic_interpretat
 import magneticTapeRecorderVideo1 from "@assets/magnetic_tape_recorder_artistic_interpretation_v1.mp4";
 import magneticTapeRecorderVideo2 from "@assets/magnetic_tape_recorder_artistic_interpretation_v2.mp4";
 
-// Fallback patent drawings for variety
-import telephonePatent from "@assets/stock_images/vintage_patent_drawi_c01c517f.jpg";
-import televisionPatent from "@assets/stock_images/vintage_patent_drawi_654728ac.jpg";
-import automobilePatent from "@assets/stock_images/vintage_patent_drawi_3cd570f3.jpg";
-
-// Carousel items - mix of artistic video interpretations and historic drawings
+// Carousel items - artistic video interpretations only
 const patentMedia = [
   { src: edisonLightBulbVideo, type: "video", inventor: "Thomas Edison", invention: "Incandescent Light Bulb", year: "1880" },
   { src: wattSteamEngineVideo, type: "video", inventor: "James Watt", invention: "Steam Engine", year: "1769" },
   { src: magneticTapeRecorderVideo1, type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Tape Recorder", year: "1928" },
-  { src: telephonePatent, type: "image", inventor: "Alexander Graham Bell", invention: "Telephone", year: "1876" },
-  { src: televisionPatent, type: "image", inventor: "Philo Farnsworth", invention: "Television System", year: "1927" },
-  { src: automobilePatent, type: "image", inventor: "Karl Benz", invention: "Motorwagen", year: "1886" },
   { src: magneticTapeRecorderVideo2, type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Recording", year: "1928" },
 ];
 
@@ -109,27 +101,15 @@ export default function Login() {
               opacity: index === currentImageIndex ? 1 : 0,
             }}
           >
-            {/* Render video or image based on type */}
-            {media.type === "video" ? (
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-                src={media.src}
-              />
-            ) : (
-              <div
-                className="absolute inset-0"
-                style={{
-                  backgroundImage: `url(${media.src})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat',
-                }}
-              />
-            )}
+            {/* Render video */}
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="absolute inset-0 w-full h-full object-cover"
+              src={media.src}
+            />
             {/* Dark overlay for text readability */}
             <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/60 to-black/70" />
           </div>
@@ -144,7 +124,7 @@ export default function Login() {
             {patentMedia[currentImageIndex].inventor} • {patentMedia[currentImageIndex].year}
           </p>
           <p className="text-xs italic">
-            {patentMedia[currentImageIndex].type === "video" ? "Artistic Interpretation" : "Historic Patent Drawing"}
+            Artistic Interpretation
           </p>
         </div>
 
