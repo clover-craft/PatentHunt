@@ -1,17 +1,17 @@
 import { jsPDF } from "jspdf";
 import type { InventorProfile } from "@shared/schema";
 
-// USPTO PDF formatting constants
+// USPTO PDF formatting constants - All margins 1 inch per USPTO standards
 const MARGINS = {
   top: 72,        // 1 inch
   left: 72,       // 1 inch
-  right: 45,      // 5/8 inch
-  bottom: 27,     // 3/8 inch
+  right: 72,      // 1 inch (FIXED: was 45pt)
+  bottom: 72,     // 1 inch (FIXED: was 27pt)
 };
 
-const PAGE_WIDTH = 612;  // 8.5 inches in points
-const PAGE_HEIGHT = 792; // 11 inches in points
-const LINE_HEIGHT = 14;  // Double-spaced
+const PAGE_WIDTH = 612;  // 8.5 inches in points (letter size)
+const PAGE_HEIGHT = 792; // 11 inches in points (letter size)
+const LINE_HEIGHT = 14;  // Single line spacing for body text
 
 // Helper to wrap text
 function wrapText(doc: jsPDF, text: string, maxWidth: number): string[] {
@@ -24,7 +24,7 @@ export function generateCoverSheet(
   inventor: InventorProfile,
   date: string
 ): jsPDF {
-  const doc = new jsPDF();
+  const doc = new jsPDF('p', 'pt', 'letter'); // Portrait, points, letter size (8.5" x 11")
   let y = MARGINS.top;
 
   doc.setFont("times", "bold");
@@ -119,7 +119,7 @@ export function generateADS(
   inventor: InventorProfile,
   date: string
 ): jsPDF {
-  const doc = new jsPDF();
+  const doc = new jsPDF('p', 'pt', 'letter'); // Portrait, points, letter size (8.5" x 11")
   let y = MARGINS.top;
 
   doc.setFont("times", "bold");
@@ -219,7 +219,7 @@ export function generateSpecification(
   usptoContent: any,
   date: string
 ): jsPDF {
-  const doc = new jsPDF();
+  const doc = new jsPDF('p', 'pt', 'letter'); // Portrait, points, letter size (8.5" x 11")
   let y = MARGINS.top;
   let paragraphNum = 1;
   const maxWidth = PAGE_WIDTH - MARGINS.left - MARGINS.right;
@@ -351,7 +351,7 @@ export function generateDrawings(
   title: string,
   drawingDescriptions: any[]
 ): jsPDF {
-  const doc = new jsPDF();
+  const doc = new jsPDF('p', 'pt', 'letter'); // Portrait, points, letter size (8.5" x 11")
 
   drawingDescriptions.forEach((drawing, idx) => {
     if (idx > 0) doc.addPage();
@@ -402,7 +402,7 @@ export function generateDeclaration(
   inventor: InventorProfile,
   date: string
 ): jsPDF {
-  const doc = new jsPDF();
+  const doc = new jsPDF('p', 'pt', 'letter'); // Portrait, points, letter size (8.5" x 11")
   let y = MARGINS.top;
 
   doc.setFont("times", "bold");
@@ -488,7 +488,7 @@ export function combinePDFs(...pdfs: jsPDF[]): jsPDF {
   if (pdfs.length === 0) throw new Error("No PDFs to combine");
   
   // Create a new PDF with content from all input PDFs
-  const combined = new jsPDF();
+  const combined = new jsPDF('p', 'pt', 'letter'); // Portrait, points, letter size (8.5" x 11")
   let currentY = MARGINS.top;
   let pageNum = 1;
   
