@@ -23,6 +23,7 @@ import ExpertHome from "@/pages/ExpertHome";
 import ExpertEarnings from "@/pages/ExpertEarnings";
 import ExpertReferrals from "@/pages/ExpertReferrals";
 import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
+import PitchDeck from "@/pages/PitchDeck";
 import NotFound from "@/pages/not-found";
 import { AIChatAssistant } from "@/components/AIChatAssistant";
 import { useEffect } from "react";
@@ -129,6 +130,9 @@ function Router() {
       <Route path="/earnings" component={ExpertEarnings} />
       <Route path="/referrals" component={ExpertReferrals} />
       
+      {/* Pitch Deck - public access */}
+      <Route path="/pitch" component={PitchDeck} />
+      
       {/* 404 */}
       <Route component={NotFound} />
     </Switch>
@@ -139,7 +143,7 @@ function App() {
   const [location] = useLocation();
   
   // Pages that should NOT use AppLayout (they have their own layouts)
-  const noLayoutPages = ["/admin/login", "/admin", "/admin/feedback", "/admin/jobs"];
+  const noLayoutPages = ["/admin/login", "/admin", "/admin/feedback", "/admin/jobs", "/pitch"];
   const shouldUseLayout = !noLayoutPages.some(page => location.startsWith(page));
 
   return (
