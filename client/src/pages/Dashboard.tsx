@@ -984,17 +984,17 @@ export default function Dashboard() {
                             {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
                           </Badge>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 ml-auto pr-28 sm:pr-32">
+                        <div className="flex flex-wrap items-center gap-2 ml-auto pr-32 sm:pr-48">
                           {group.topIdea && (
-                            <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs">
-                              <Award className="h-3 w-3 mr-1" />
+                            <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs px-2 py-1">
+                              <Award className="h-3 w-3 mr-1.5" />
                               Top: {group.topIdea.idea.title.slice(0, 20)}...
                             </Badge>
                           )}
                         </div>
                       </div>
                     </AccordionTrigger>
-                    <div className="absolute right-3 sm:right-6 top-4 z-10">
+                    <div className="absolute right-3 sm:right-6 top-3.5 z-10">
                       <Button
                         variant="outline"
                         size="sm"
@@ -1004,17 +1004,17 @@ export default function Dashboard() {
                         }}
                         disabled={downloadingIndustrySummary === group.industry}
                         data-testid={`button-download-summary-${group.industry}`}
-                        className="text-xs sm:text-sm"
+                        className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 whitespace-nowrap"
                       >
                         {downloadingIndustrySummary === group.industry ? (
                           <>
-                            <Loader2 className="h-4 w-4 mr-1 sm:mr-2 animate-spin" />
+                            <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 animate-spin" />
                             <span className="hidden sm:inline">Generating...</span>
                             <span className="sm:hidden">Gen...</span>
                           </>
                         ) : (
                           <>
-                            <Download className="h-4 w-4 mr-1 sm:mr-2" />
+                            <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
                             <span className="hidden sm:inline">Download Portfolio Summary</span>
                             <span className="sm:hidden">PDF</span>
                           </>
