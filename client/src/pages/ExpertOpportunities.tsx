@@ -95,7 +95,7 @@ export default function ExpertOpportunities() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [selectedIndustries, setSelectedIndustries] = useState<Set<string>>(new Set());
-  const [payRange, setPayRange] = useState<[number, number]>([0, 500]);
+  const [payRange, setPayRange] = useState<[number, number]>([0, 2000]);
   const [experienceFilter, setExperienceFilter] = useState("all");
   const [postedFilter, setPostedFilter] = useState("all");
 
@@ -229,7 +229,7 @@ export default function ExpertOpportunities() {
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (selectedIndustries.size > 0) count++;
-    if (payRange[0] !== 0 || payRange[1] !== 500) count++;
+    if (payRange[0] !== 0 || payRange[1] !== 2000) count++;
     if (experienceFilter !== "all") count++;
     if (postedFilter !== "all") count++;
     return count;
@@ -277,7 +277,7 @@ export default function ExpertOpportunities() {
         <div className="space-y-2">
           <Slider
             min={0}
-            max={500}
+            max={2000}
             step={10}
             value={payRange}
             onValueChange={(value) => {
