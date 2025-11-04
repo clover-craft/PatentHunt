@@ -301,9 +301,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = (req.session as any).userId;
       const isAdminUser = (req.session as any).isAdmin === true;
       
-      // If admin, return admin info without fetching from database
+      // If admin, fetch the real admin user from database and fix the session
       if (isAdminUser) {
-        res.json({ id: 'admin', username: 'admin', isAdmin: true, role: 'admin' });
+        // Auto-fix old sessions that have userId = 'admin' string
+        if (userId === 'admin') {
+          const adminUser = await storage.getUserByUsername('admin');
+          if (adminUser) {
+            // Update session with correct UUID
+            (req.session as any).userId = adminUser.id;
+            console.log(`[Session Fix] Updated admin session from string 'admin' to UUID: ${adminUser.id}`);
+            res.json({ id: adminUser.id, username: 'admin', isAdmin: true, role: 'admin' });
+            return;
+          }
+        }
+        
+        // Return admin info (either already fixed or has correct UUID)
+        res.json({ id: userId, username: 'admin', isAdmin: true, role: 'admin' });
         return;
       }
       
