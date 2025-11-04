@@ -37,11 +37,11 @@ export default function AdminLogin() {
 
       toast({
         title: "Login successful",
-        description: "Welcome to the admin dashboard",
+        description: "Welcome back! Redirecting to patent workspace...",
       });
 
-      // Redirect to admin dashboard
-      setLocation("/admin");
+      // Redirect to patent generator where admin can create and review all patents
+      setLocation("/generate");
     } catch (error) {
       toast({
         title: "Login failed",

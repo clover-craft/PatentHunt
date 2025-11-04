@@ -38,7 +38,7 @@ function HomePage() {
       // Redirect authenticated users to their appropriate dashboard based on role
       switch (role) {
         case "admin":
-          setLocation("/admin");
+          setLocation("/generate"); // Admin goes to patent workspace
           break;
         case "expert":
           setLocation("/home"); // Expert dashboard at /home
