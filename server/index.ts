@@ -137,7 +137,7 @@ app.use((req, res, next) => {
     }
     
     // Otherwise, respond with health check JSON (for deployment monitoring, curl, etc.)
-    res.status(200).json({ status: "ok", service: "patenthunt.ai" });
+    res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
   });
 
   // Step 2: Register API routes

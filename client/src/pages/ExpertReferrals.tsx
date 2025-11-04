@@ -15,7 +15,7 @@ export default function ExpertReferrals() {
   
   // Mock referral code
   const referralCode = "EXPERT-REF-2024";
-  const referralLink = `https://patenthunt.ai/signup?ref=${referralCode}`;
+  const referralLink = `https://PatentHunt.AI/signup?ref=${referralCode}`;
   const bonusAmount = 750;
 
   // Mock referral data - empty for now

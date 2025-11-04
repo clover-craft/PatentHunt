@@ -16,7 +16,7 @@ export function AIChatAssistant() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hi! I'm your patent assistant. Ask me anything about patents, USPTO processes, or how to use PatentHunt.ai!",
+      content: "Hi! I'm your patent assistant. Ask me anything about patents, USPTO processes, or how to use PatentHunt.AI!",
     },
   ]);
   const [input, setInput] = useState("");

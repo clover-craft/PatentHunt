@@ -53,7 +53,7 @@ export function PasswordGate({ children }: PasswordGateProps) {
               <Lightbulb className="h-12 w-12 text-white drop-shadow-lg" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold">patenthunt.ai</h1>
+          <h1 className="text-4xl font-bold">PatentHunt.AI</h1>
           <p className="text-muted-foreground text-lg">
             AI-Powered Patent Discovery
           </p>

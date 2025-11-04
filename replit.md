@@ -1,8 +1,8 @@
-# patenthunt.ai
+# PatentHunt.AI
 
 ## Overview
 
-PatenHunt.ai is an AI-powered platform designed to transform industry problems into defensible patent concepts. It generates detailed patent ideas, including claims, patentability scores, prior art analysis, and implementation roadmaps. The platform supports rapid patent validation, strategic IP development, and features an expert recruitment marketplace to connect patent ideas with subject matter experts for refinement. Its core purpose is to streamline intellectual property management and accelerate innovation.
+PatentHunt.AI is an AI-powered platform designed to transform industry problems into defensible patent concepts. It generates detailed patent ideas, including claims, patentability scores, prior art analysis, and implementation roadmaps. The platform supports rapid patent validation, strategic IP development, and features an expert recruitment marketplace to connect patent ideas with subject matter experts for refinement. Its core purpose is to streamline intellectual property management and accelerate innovation.
 
 ## User Preferences
 

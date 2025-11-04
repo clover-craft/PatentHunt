@@ -36,7 +36,7 @@ export function ProfileWelcomeModal({ open, onOpenChange, profileCount }: Profil
                 <User className="h-5 w-5 text-purple-600" />
               </div>
               <DialogTitle className="text-xl">
-                {profileCount === 0 ? "Welcome to PatentHunt.ai!" : "Inventor Profile Setup"}
+                {profileCount === 0 ? "Welcome to PatentHunt.AI!" : "Inventor Profile Setup"}
               </DialogTitle>
             </div>
             <DialogDescription className="pt-4 space-y-3">

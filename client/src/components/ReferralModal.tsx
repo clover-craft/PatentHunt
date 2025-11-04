@@ -49,9 +49,9 @@ export default function ReferralModal({ open, onOpenChange }: ReferralModalProps
   };
 
   const handleShareEmail = () => {
-    const subject = encodeURIComponent("Join PatentHunt.ai Expert Marketplace");
+    const subject = encodeURIComponent("Join PatentHunt.AI Expert Marketplace");
     const body = encodeURIComponent(
-      `I'm inviting you to join PatentHunt.ai's expert marketplace! Use my referral link to get started:\n\n${referralLink}\n\nYou'll get access to high-paying patent expert opportunities, and I'll earn a referral bonus when you complete your first project.`
+      `I'm inviting you to join PatentHunt.AI's expert marketplace! Use my referral link to get started:\n\n${referralLink}\n\nYou'll get access to high-paying patent expert opportunities, and I'll earn a referral bonus when you complete your first project.`
     );
     if (typeof window !== "undefined") {
       window.location.href = `mailto:?subject=${subject}&body=${body}`;
@@ -67,7 +67,7 @@ export default function ReferralModal({ open, onOpenChange }: ReferralModalProps
             Refer & Earn $750
           </DialogTitle>
           <DialogDescription>
-            Invite fellow experts to join PatentHunt.ai and earn $750 for each qualified referral
+            Invite fellow experts to join PatentHunt.AI and earn $750 for each qualified referral
           </DialogDescription>
         </DialogHeader>
 

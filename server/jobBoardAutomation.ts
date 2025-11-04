@@ -379,7 +379,7 @@ const JOB_TEMPLATE = `
     </div>
 
     <div class="footer">
-      <p><strong>PatentHunt.ai Expert Network</strong></p>
+      <p><strong>PatentHunt.AI Expert Network</strong></p>
       <p>Connecting Innovation with Expertise</p>
       <p style="margin-top: 12px;">Job ID: [JOB_ID] | Posted: [POST_DATE]</p>
       <p style="margin-top: 8px;">This posting expires 30 days from posting date</p>

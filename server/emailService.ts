@@ -27,9 +27,9 @@ export function createApplicationReceivedEmail(
     html: `
       <h2>Thank you for applying!</h2>
       <p>Dear ${applicantName},</p>
-      <p>We've received your application for the <strong>${jobTitle}</strong> position at PatentHunt.ai.</p>
+      <p>We've received your application for the <strong>${jobTitle}</strong> position at PatentHunt.AI.</p>
       <p>Our team will review your application and contact you within 5-7 business days.</p>
-      <p>Best regards,<br/>PatentHunt.ai Team</p>
+      <p>Best regards,<br/>PatentHunt.AI Team</p>
     `
   };
 }
@@ -50,7 +50,7 @@ export function createApplicationStatusEmail(
       <p>Dear ${applicantName},</p>
       <p>Your application for <strong>${jobTitle}</strong> has been ${status}.</p>
       ${adminNotes ? `<p><strong>Notes:</strong> ${adminNotes}</p>` : ''}
-      <p>Best regards,<br/>PatentHunt.ai Team</p>
+      <p>Best regards,<br/>PatentHunt.AI Team</p>
     `
   };
 }
