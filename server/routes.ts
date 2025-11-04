@@ -1040,10 +1040,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/industry-summary/:industry", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
       const { industry } = req.params;
       
-      // Get only the user's own patents
-      const allPatents = await storage.getPatents(userId);
+      // Admins can see all patents, regular users see only their own
+      const allPatents = isAdminUser 
+        ? await storage.getPatents() 
+        : await storage.getPatents(userId);
       
       // Filter patents by industry
       const industryPatents = allPatents.filter(p => p.request.industry === industry);
