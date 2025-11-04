@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 
+export type UserRole = "visitor" | "inventor" | "expert" | "investor" | "admin";
+
 export type AuthUser = {
   id: string;
   username: string;
   isAdmin?: boolean;
+  role?: UserRole;
 };
 
 export function useAuth() {
@@ -17,5 +20,6 @@ export function useAuth() {
     isLoading,
     isAuthenticated: !!user && !error,
     isAdmin: user?.isAdmin === true,
+    role: user?.role || "visitor",
   };
 }

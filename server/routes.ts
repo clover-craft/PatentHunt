@@ -296,7 +296,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // If admin, return admin info without fetching from database
       if (isAdminUser) {
-        res.json({ id: 'admin', username: 'admin', isAdmin: true });
+        res.json({ id: 'admin', username: 'admin', isAdmin: true, role: 'admin' });
         return;
       }
       
@@ -305,7 +305,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(404).json({ error: "User not found" });
         return;
       }
-      res.json({ id: user.id, username: user.username, isAdmin: false });
+      res.json({ 
+        id: user.id, 
+        username: user.username, 
+        isAdmin: false,
+        role: user.role 
+      });
     } catch (error) {
       console.error("Error in /api/auth/user:", error);
       res.status(500).json({ error: "Failed to fetch user" });

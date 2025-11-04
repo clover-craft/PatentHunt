@@ -19,7 +19,6 @@ import {
   Users,
   Zap,
   Award,
-  Database,
   Github,
   Linkedin,
   Twitter
@@ -99,46 +98,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* NAVIGATION HEADER - Sticky at top */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/">
-            <div className="flex items-center gap-2 hover-elevate active-elevate-2 px-3 py-2 rounded-md cursor-pointer" data-testid="link-home">
-              <Lightbulb className="h-6 w-6 text-primary" />
-              <span className="font-bold text-lg">PatentHunt.AI</span>
-            </div>
-          </Link>
-
-          {/* Navigation Links */}
-          <nav className="flex items-center gap-2">
-            <Link href="/dashboard">
-              <Button variant="ghost" size="sm" data-testid="button-nav-dashboard">
-                <Database className="h-4 w-4 mr-2" />
-                My Patents
-              </Button>
-            </Link>
-            <Link href="/generate">
-              <Button variant="ghost" size="sm" data-testid="button-nav-generate">
-                <Lightbulb className="h-4 w-4 mr-2" />
-                Generate
-              </Button>
-            </Link>
-            <Link href="/experts/opportunities">
-              <Button variant="ghost" size="sm" data-testid="button-nav-experts">
-                <Users className="h-4 w-4 mr-2" />
-                Expert Jobs
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="default" size="sm" data-testid="button-nav-login">
-                Login
-              </Button>
-            </Link>
-          </nav>
-        </div>
-      </header>
-
       {/* 1. HERO SECTION */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* Animated gradient background */}
@@ -167,11 +126,11 @@ export default function LandingPage() {
                 whileTap={{ scale: 0.98 }}
                 className="relative inline-block"
               >
-                <Link href="/experts/opportunities">
+                <Link href="/visitor/generate">
                   <Button 
                     size="lg" 
                     className="relative bg-white text-[#6366f1] hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-600 hover:text-white shadow-2xl text-lg px-8 py-6 h-auto border-white overflow-hidden group transition-all duration-300"
-                    data-testid="button-find-opportunities"
+                    data-testid="button-try-free-generator"
                   >
                     <span 
                       className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
@@ -180,7 +139,7 @@ export default function LandingPage() {
                       }} 
                     />
                     <span className="relative z-10 flex items-center">
-                      Find Expert Opportunities
+                      Try Free Patent Generator
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </span>
                   </Button>
@@ -192,12 +151,12 @@ export default function LandingPage() {
                 whileTap={{ scale: 0.98 }}
                 className="relative inline-block"
               >
-                <Link href="/generate">
+                <Link href="/register">
                   <Button 
                     size="lg" 
                     variant="outline" 
                     className="relative bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-cyan-600 hover:backdrop-blur-xl text-lg px-8 py-6 h-auto overflow-hidden group transition-all duration-300"
-                    data-testid="button-generate-patent"
+                    data-testid="button-register-hero"
                   >
                     <span 
                       className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
@@ -206,7 +165,7 @@ export default function LandingPage() {
                       }} 
                     />
                     <span className="relative z-10 flex items-center">
-                      Generate Patent
+                      Create Free Account
                     </span>
                   </Button>
                 </Link>

@@ -1,10 +1,11 @@
-import { Switch, Route, useLocation } from "wouter";
+import { Switch, Route, useLocation, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AppLayout } from "@/components/AppLayout";
 import LandingPage from "@/pages/LandingPage";
 import PatentGenerator from "@/pages/PatentGenerator";
 import Dashboard from "@/pages/Dashboard";
@@ -24,21 +25,82 @@ import ExpertReferrals from "@/pages/ExpertReferrals";
 import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
 import NotFound from "@/pages/not-found";
 import { AIChatAssistant } from "@/components/AIChatAssistant";
+import { useEffect } from "react";
+
+// Homepage that redirects authenticated users to their dashboard
+function HomePage() {
+  const { isAuthenticated, role, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      // Redirect authenticated users to their appropriate dashboard based on role
+      switch (role) {
+        case "admin":
+          setLocation("/admin");
+          break;
+        case "expert":
+          setLocation("/home"); // Expert dashboard at /home
+          break;
+        case "investor":
+          setLocation("/experts/opportunities"); // Investors see opportunities
+          break;
+        case "inventor":
+        default:
+          setLocation("/dashboard");
+          break;
+      }
+    }
+  }, [isLoading, isAuthenticated, role, setLocation]);
+
+  // Show landing page for non-authenticated users
+  if (!isAuthenticated) {
+    return <LandingPage />;
+  }
+
+  // Show loading while redirecting
+  return null;
+}
+
+// Wrapper to redirect unauthenticated users to visitor generator
+function GenerateRedirect() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      setLocation("/visitor/generate");
+    }
+  }, [isLoading, isAuthenticated, setLocation]);
+
+  if (!isAuthenticated) {
+    return null; // Redirecting
+  }
+
+  return (
+    <ProtectedRoute>
+      <PatentGenerator />
+    </ProtectedRoute>
+  );
+}
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={LandingPage} />
+      {/* Homepage - redirects authenticated users to their dashboard */}
+      <Route path="/" component={HomePage} />
+      
+      {/* Visitor patent generation - public access */}
       <Route path="/visitor/generate" component={VisitorPatentGenerator} />
-      <Route path="/generate">
-        {() => (
-          <ProtectedRoute>
-            <PatentGenerator />
-          </ProtectedRoute>
-        )}
-      </Route>
+      
+      {/* Generate - redirects to visitor generator if not authenticated */}
+      <Route path="/generate" component={GenerateRedirect} />
+      
+      {/* Auth pages */}
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
+      
+      {/* Protected inventor routes */}
       <Route path="/dashboard">
         {() => (
           <ProtectedRoute>
@@ -46,12 +108,18 @@ function Router() {
           </ProtectedRoute>
         )}
       </Route>
+      
+      {/* Patent viewing */}
       <Route path="/patents/:id" component={PatentView} />
       <Route path="/patents/shared/:shareToken" component={PatentView} />
+      
+      {/* Admin routes - these use their own layouts */}
       <Route path="/admin/feedback" component={FeedbackAdmin} />
       <Route path="/admin/jobs" component={AdminJobs} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminDashboard} />
+      
+      {/* Expert/Investor routes */}
       <Route path="/experts/opportunities">
         {() => (
           <ProtectedRoute>
@@ -70,17 +138,31 @@ function Router() {
       <Route path="/home" component={ExpertHome} />
       <Route path="/earnings" component={ExpertEarnings} />
       <Route path="/referrals" component={ExpertReferrals} />
+      
+      {/* 404 */}
       <Route component={NotFound} />
     </Switch>
   );
 }
 
 function App() {
+  const [location] = useLocation();
+  
+  // Pages that should NOT use AppLayout (they have their own layouts)
+  const noLayoutPages = ["/admin/login", "/admin", "/admin/feedback", "/admin/jobs"];
+  const shouldUseLayout = !noLayoutPages.some(page => location.startsWith(page));
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Router />
+        {shouldUseLayout ? (
+          <AppLayout>
+            <Router />
+          </AppLayout>
+        ) : (
+          <Router />
+        )}
         <AIChatAssistant />
       </TooltipProvider>
     </QueryClientProvider>
