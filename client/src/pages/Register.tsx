@@ -108,9 +108,10 @@ export default function Register() {
         {patentMedia.map((media, index) => (
           <div
             key={index}
-            className="absolute inset-0 transition-opacity duration-2000 ease-in-out"
+            className="absolute inset-0 transition-opacity ease-in-out"
             style={{
               opacity: index === currentImageIndex ? 1 : 0,
+              transitionDuration: '3500ms',
             }}
           >
             {/* Render video */}
