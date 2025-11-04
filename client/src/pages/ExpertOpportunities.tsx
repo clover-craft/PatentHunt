@@ -95,7 +95,7 @@ export default function ExpertOpportunities() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [selectedIndustries, setSelectedIndustries] = useState<Set<string>>(new Set());
-  const [payRange, setPayRange] = useState<[number, number]>([0, 200]);
+  const [payRange, setPayRange] = useState<[number, number]>([0, 500]);
   const [experienceFilter, setExperienceFilter] = useState("all");
   const [postedFilter, setPostedFilter] = useState("all");
 
@@ -219,7 +219,7 @@ export default function ExpertOpportunities() {
 
   const clearAllFilters = () => {
     setSelectedIndustries(new Set());
-    setPayRange([0, 200]);
+    setPayRange([0, 500]);
     setExperienceFilter("all");
     setPostedFilter("all");
     setSearchQuery("");
@@ -229,7 +229,7 @@ export default function ExpertOpportunities() {
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (selectedIndustries.size > 0) count++;
-    if (payRange[0] !== 0 || payRange[1] !== 200) count++;
+    if (payRange[0] !== 0 || payRange[1] !== 500) count++;
     if (experienceFilter !== "all") count++;
     if (postedFilter !== "all") count++;
     return count;
@@ -277,7 +277,7 @@ export default function ExpertOpportunities() {
         <div className="space-y-2">
           <Slider
             min={0}
-            max={200}
+            max={500}
             step={10}
             value={payRange}
             onValueChange={(value) => {
@@ -289,7 +289,7 @@ export default function ExpertOpportunities() {
           />
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span className="font-semibold text-emerald-600">${payRange[0]}</span>
-            <span className="font-semibold text-cyan-600">${payRange[1]}</span>
+            <span className="font-semibold text-cyan-600">${payRange[1]}+</span>
           </div>
         </div>
       </div>
