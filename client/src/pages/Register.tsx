@@ -12,23 +12,26 @@ import { Input } from "@/components/ui/input";
 import { Lightbulb, Eye, EyeOff } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
-// Historic patent images paying homage to early inventors
-import lightBulbPatent from "@assets/0_0_640_N_1762230465674.webp";
+// Historic patent videos - artistic interpretations paying homage to great inventors
+import edisonLightBulbVideo from "@assets/edison_light_bulb_artistic_interpretation.mp4";
+import wattSteamEngineVideo from "@assets/watt_steam_engine_artistic_interpretation.mp4";
+import magneticTapeRecorderVideo1 from "@assets/magnetic_tape_recorder_artistic_interpretation_v1.mp4";
+import magneticTapeRecorderVideo2 from "@assets/magnetic_tape_recorder_artistic_interpretation_v2.mp4";
+
+// Fallback patent drawings for variety
 import telephonePatent from "@assets/stock_images/vintage_patent_drawi_c01c517f.jpg";
 import televisionPatent from "@assets/stock_images/vintage_patent_drawi_654728ac.jpg";
 import automobilePatent from "@assets/stock_images/vintage_patent_drawi_3cd570f3.jpg";
-import computerPatent from "@assets/stock_images/vintage_patent_drawi_9a1e2c38.jpg";
-import jetEnginePatent from "@assets/stock_images/vintage_patent_drawi_573d21b3.jpg";
-import cassettePatent from "@assets/stock_images/vintage_patent_drawi_16ee5d4c.jpg";
 
-const patentImages = [
-  { src: lightBulbPatent, inventor: "Thomas Edison", invention: "Electric Lamp", year: "1880" },
-  { src: telephonePatent, inventor: "Alexander Graham Bell", invention: "Telephone", year: "1876" },
-  { src: televisionPatent, inventor: "Philo Farnsworth", invention: "Television", year: "1927" },
-  { src: automobilePatent, inventor: "Karl Benz", invention: "Automobile", year: "1886" },
-  { src: computerPatent, inventor: "Various Pioneers", invention: "Personal Computer", year: "1970s" },
-  { src: jetEnginePatent, inventor: "Frank Whittle", invention: "Jet Engine", year: "1930" },
-  { src: cassettePatent, inventor: "Philips", invention: "Cassette Tape", year: "1963" },
+// Carousel items - mix of artistic video interpretations and historic drawings
+const patentMedia = [
+  { src: edisonLightBulbVideo, type: "video", inventor: "Thomas Edison", invention: "Incandescent Light Bulb", year: "1880" },
+  { src: wattSteamEngineVideo, type: "video", inventor: "James Watt", invention: "Steam Engine", year: "1769" },
+  { src: magneticTapeRecorderVideo1, type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Tape Recorder", year: "1928" },
+  { src: telephonePatent, type: "image", inventor: "Alexander Graham Bell", invention: "Telephone", year: "1876" },
+  { src: televisionPatent, type: "image", inventor: "Philo Farnsworth", invention: "Television System", year: "1927" },
+  { src: automobilePatent, type: "image", inventor: "Karl Benz", invention: "Motorwagen", year: "1886" },
+  { src: magneticTapeRecorderVideo2, type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Recording", year: "1928" },
 ];
 
 const registerSchema = z.object({
@@ -61,10 +64,10 @@ export default function Register() {
     },
   });
 
-  // Animated carousel - cycle through patent images every 8 seconds
+  // Animated carousel - cycle through patent media every 8 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % patentImages.length);
+      setCurrentImageIndex((prev) => (prev + 1) % patentMedia.length);
     }, 8000);
     return () => clearInterval(interval);
   }, []);
@@ -108,20 +111,37 @@ export default function Register() {
 
   return (
     <div className="min-h-screen relative overflow-hidden flex items-center justify-center p-4">
-      {/* Animated Patent Background Carousel */}
+      {/* Animated Patent Background Carousel - Videos & Images */}
       <div className="absolute inset-0">
-        {patentImages.map((patent, index) => (
+        {patentMedia.map((media, index) => (
           <div
             key={index}
             className="absolute inset-0 transition-opacity duration-2000 ease-in-out"
             style={{
               opacity: index === currentImageIndex ? 1 : 0,
-              backgroundImage: `url(${patent.src})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat',
             }}
           >
+            {/* Render video or image based on type */}
+            {media.type === "video" ? (
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover"
+                src={media.src}
+              />
+            ) : (
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage: `url(${media.src})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat',
+                }}
+              />
+            )}
             {/* Dark overlay for text readability */}
             <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/60 to-black/70" />
           </div>
@@ -130,17 +150,19 @@ export default function Register() {
         {/* Patent info overlay - bottom left */}
         <div className="absolute bottom-6 left-6 text-white/80 text-sm space-y-1 z-10">
           <p className="font-semibold text-white">
-            {patentImages[currentImageIndex].invention}
+            {patentMedia[currentImageIndex].invention}
           </p>
           <p className="text-xs">
-            {patentImages[currentImageIndex].inventor} • {patentImages[currentImageIndex].year}
+            {patentMedia[currentImageIndex].inventor} • {patentMedia[currentImageIndex].year}
           </p>
-          <p className="text-xs italic">Historic Patent Drawing</p>
+          <p className="text-xs italic">
+            {patentMedia[currentImageIndex].type === "video" ? "Artistic Interpretation" : "Historic Patent Drawing"}
+          </p>
         </div>
 
         {/* Carousel indicators */}
         <div className="absolute bottom-6 right-6 flex gap-2 z-10">
-          {patentImages.map((_, index) => (
+          {patentMedia.map((_, index) => (
             <button
               key={index}
               onClick={() => setCurrentImageIndex(index)}
@@ -149,7 +171,7 @@ export default function Register() {
                   ? 'w-8 bg-white' 
                   : 'w-2 bg-white/40 hover:bg-white/60'
               }`}
-              aria-label={`View ${patentImages[index].invention} patent`}
+              aria-label={`View ${patentMedia[index].invention} patent`}
             />
           ))}
         </div>
