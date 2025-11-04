@@ -1345,7 +1345,11 @@ export default function Dashboard() {
       <ProfileWelcomeModal 
         open={showProfileWelcome}
         onOpenChange={setShowProfileWelcome}
-        profileCount={profiles.length}
+        profiles={profiles}
+        onProfileSelected={(profileId) => {
+          setSelectedProfileId(profileId);
+          setShowProfileWelcome(false);
+        }}
       />
 
       <InventorProfileModal
