@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -36,6 +36,11 @@ import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 import { ProfileWelcomeModal } from "@/components/ProfileWelcomeModal";
 import { type InventorProfile } from "@shared/schema";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -740,42 +745,144 @@ export default function Dashboard() {
             
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
               <Card className="p-3 sm:p-4">
-                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Total Patent Ideas</p>
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Total Patent Ideas</p>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-total-ideas">
+                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-72 text-sm" align="start">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold">How This is Calculated</h4>
+                        <p className="text-muted-foreground">
+                          Total count of all patent ideas generated across all your submissions. Each industry problem typically generates 1 patent idea with multiple claims.
+                        </p>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
                 <p className="text-xl sm:text-3xl font-bold mt-1 sm:mt-2" data-testid="text-total-ideas">
                   {totalIdeas}
                 </p>
               </Card>
               
               <Card className="p-3 sm:p-4">
-                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Total Market Potential</p>
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Total Market Potential</p>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-market-potential">
+                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-72 text-sm" align="start">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold">How This is Calculated</h4>
+                        <p className="text-muted-foreground">
+                          Sum of all individual patent market values. Each patent's market value is AI-estimated based on industry size, addressable market, competitive landscape, and monetization potential.
+                        </p>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
                 <p className="text-xl sm:text-3xl font-bold text-accent mt-1 sm:mt-2" data-testid="text-total-market-value">
                   {formatMarketValue(totalMarketValue)}
                 </p>
               </Card>
               
               <Card className="p-3 sm:p-4">
-                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. Novelty Score</p>
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. Novelty Score</p>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-novelty">
+                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-72 text-sm" align="start">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold">How This is Calculated</h4>
+                        <p className="text-muted-foreground">
+                          Average novelty rating across all patents. Novelty is scored 1-10 based on uniqueness vs. prior art, technological innovation, non-obviousness, and originality of the solution approach.
+                        </p>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
                 <p className="text-xl sm:text-3xl font-bold text-secondary mt-1 sm:mt-2" data-testid="text-avg-novelty-score">
                   {avgNovelty}/10
                 </p>
               </Card>
               
               <Card className="p-3 sm:p-4">
-                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. Defensibility</p>
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. Defensibility</p>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-defensibility">
+                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-72 text-sm" align="start">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold">How This is Calculated</h4>
+                        <p className="text-muted-foreground">
+                          Average defensibility rating across all patents. Measured 1-10 based on claim breadth, technical complexity, difficulty to design around, and strength of legal protection.
+                        </p>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
                 <p className="text-xl sm:text-3xl font-bold text-green-600 dark:text-green-500 mt-1 sm:mt-2" data-testid="text-avg-defensibility">
                   {avgDefensibility}/10
                 </p>
               </Card>
               
               <Card className="p-3 sm:p-4">
-                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Capital to MVP</p>
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Capital to MVP</p>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-capital-mvp">
+                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-72 text-sm" align="start">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold">How This is Calculated</h4>
+                        <p className="text-muted-foreground">
+                          Total estimated capital required to build minimum viable products for all patents. AI estimates development costs based on technical complexity, team size, timeline, and infrastructure requirements.
+                        </p>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
                 <p className="text-xl sm:text-3xl font-bold text-blue-600 dark:text-blue-500 mt-1 sm:mt-2" data-testid="text-capital-mvp">
                   {formatMarketValue(estimatedCapital)}
                 </p>
               </Card>
               
               <Card className="p-3 sm:p-4">
-                <p className="text-xs sm:text-sm text-muted-foreground font-medium">Industries</p>
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Industries</p>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-industries">
+                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-72 text-sm" align="start">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold">How This is Calculated</h4>
+                        <p className="text-muted-foreground">
+                          Count of unique industries covered by your patent portfolio. Industries are automatically classified by AI based on the problem domain and application area.
+                        </p>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
                 <p className="text-xl sm:text-3xl font-bold text-purple-600 dark:text-purple-500 mt-1 sm:mt-2" data-testid="text-industries-total">
                   {uniqueIndustries}
                 </p>
