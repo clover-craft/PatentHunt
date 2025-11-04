@@ -80,6 +80,7 @@ export interface IStorage {
     offset?: number;
   }): Promise<JobPosting[]>;
   updateJobPostingStatus(id: string, status: "draft" | "open" | "closed" | "filled"): Promise<void>;
+  updateJobPosting(id: string, updates: { title?: string; htmlContent?: string }): Promise<void>;
   incrementApplicantCount(jobPostingId: string): Promise<void>;
   incrementJobViewCount(jobPostingId: string): Promise<void>;
   deleteJobPosting(id: string): Promise<void>;
@@ -599,6 +600,18 @@ export class DatabaseStorage implements IStorage {
         .where(eq(jobPostings.id, id));
     } catch (error) {
       console.error("Error updating job posting status:", error);
+      throw error;
+    }
+  }
+
+  async updateJobPosting(id: string, updates: { title?: string; htmlContent?: string }): Promise<void> {
+    try {
+      await db
+        .update(jobPostings)
+        .set(updates)
+        .where(eq(jobPostings.id, id));
+    } catch (error) {
+      console.error("Error updating job posting:", error);
       throw error;
     }
   }

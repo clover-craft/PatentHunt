@@ -520,19 +520,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get patent by share token (public)
+  // Get patent by share token (DISABLED FOR SECURITY - patents are private)
+  // This route has been disabled to prevent public access to patent ideas
   app.get("/api/patents/shared/:shareToken", async (req, res) => {
-    try {
-      const patent = await storage.getPatentByShareToken(req.params.shareToken);
-      if (!patent) {
-        res.status(404).json({ error: "Patent not found" });
-        return;
-      }
-      res.json(patent);
-    } catch (error) {
-      console.error("Error in /api/patents/shared/:shareToken:", error);
-      res.status(500).json({ error: "Failed to fetch patent" });
-    }
+    res.status(403).json({ error: "Public patent sharing is disabled for security" });
   });
 
   // Get patent by ID
@@ -1215,6 +1206,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ADMIN ENDPOINTS (with authentication middleware)
+
+  // CRITICAL: Regenerate job descriptions to remove "patent" references
+  app.post("/api/admin/jobs/regenerate-all", isAdmin, async (req, res) => {
+    try {
+      const jobs = await storage.listJobPostings({});
+      let updatedCount = 0;
+      let errorCount = 0;
+
+      console.log(`Starting regeneration of ${jobs.length} job descriptions...`);
+
+      for (const job of jobs) {
+        try {
+          // Get the patent to extract industry/subdomain info
+          const patent = await storage.getPatentById(job.patentId);
+          if (!patent) {
+            console.error(`Patent not found for job ${job.id}`);
+            errorCount++;
+            continue;
+          }
+
+          // Extract market value and complexity
+          const marketValue = patent.ideas?.[0]?.marketValue || "$5M";
+          const complexityScore = Math.floor((
+            (patent.ideas?.[0]?.novelty || 5) +
+            (patent.ideas?.[0]?.defensibility || 5)
+          ) / 2);
+
+          // Regenerate the job description
+          const newJobDesc = await generateVagueJobDescription(
+            patent.request.industry,
+            patent.request.subdomain || "",
+            patent.request.problem.substring(0, 100), // First 100 chars as hint
+            marketValue,
+            complexityScore
+          );
+
+          // Update the job posting
+          await storage.updateJobPosting(job.id, {
+            title: newJobDesc.title,
+            htmlContent: newJobDesc.description,
+          });
+
+          updatedCount++;
+          console.log(`Updated job ${job.id} (${updatedCount}/${jobs.length})`);
+        } catch (error) {
+          console.error(`Error regenerating job ${job.id}:`, error);
+          errorCount++;
+        }
+      }
+
+      res.json({
+        success: true,
+        totalJobs: jobs.length,
+        updated: updatedCount,
+        errors: errorCount,
+      });
+    } catch (error) {
+      console.error("Error in POST /api/admin/jobs/regenerate-all:", error);
+      res.status(500).json({ error: "Failed to regenerate job descriptions" });
+    }
+  });
 
   // 4. GET /api/admin/jobs - List all jobs with stats
   app.get("/api/admin/jobs", isAdmin, async (req, res) => {

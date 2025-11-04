@@ -41,6 +41,13 @@ The system includes:
 
 The backend is built with Node.js and Express, using TypeScript and ESM modules, providing RESTful APIs for all core functionalities. Business logic is abstracted for AI integration, and request validation uses shared Zod schemas. Error handling is robust, and server startup is optimized. Data is stored in a PostgreSQL Database via Neon serverless, managed with Drizzle ORM, with a schema designed for performance, including comprehensive indexing and null-safety improvements. Authentication is token-based for admins and session-based for experts, utilizing `connect-pg-simple` for secure session management.
 
+### Security & IP Protection
+
+**Critical IP Protection Rules:**
+- **Patent Data Privacy**: All patent data is private and requires authentication. Public patent sharing is disabled.
+- **Job Board Confidentiality**: Expert job descriptions are intentionally vague and NEVER mention "patent", "IP", "claims", or reveal technical solutions. Job postings frame opportunities as "confidential consulting engagements" or "innovation validation projects" to protect intellectual property.
+- **Admin Job Regeneration**: Admin endpoint `/api/admin/jobs/regenerate-all` available to bulk-update job descriptions if needed.
+
 ## Routing Structure
 
 -   **`/`** - World-class marketing landing page (LandingPage.tsx)
