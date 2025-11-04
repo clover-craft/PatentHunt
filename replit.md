@@ -8,7 +8,17 @@ PatenHunt.ai is an AI-powered platform designed to transform industry problems i
 
 Preferred communication style: Simple, everyday language.
 Performance priority: Speed and responsiveness are key user concerns.
-Authentication password: AIVHPATENT2025
+
+## Authentication Credentials
+
+**Regular Users:**
+- Username: `default` - Password: `AIVHPATENT2025` (130 patents)
+- Username: `mike@mmivip.com` - Password: `AIVHPATENT2025` (37 patents)
+
+**Admin Access:**
+- Username: `admin` - Password: `patenthunt2025`
+- Admin sees ALL patents from ALL users in the "All Patent Ideas" tab
+- Admin has access to admin dashboard at `/admin`
 
 ## System Architecture
 
@@ -34,7 +44,9 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 ## Routing Structure
 
 -   **`/`** - World-class marketing landing page (LandingPage.tsx)
--   **`/generate`** - Patent generation tool (PatentGenerator.tsx)
+-   **`/generate`** - Patent generation tool with tabbed interface:
+    -   **Tab 1: "Generate Patent"** - Create new patent ideas via Single Query or Batch CSV Import
+    -   **Tab 2: "All Patent Ideas"** - View all existing patents (admin sees ALL users' patents, regular users see only their own)
 -   **`/experts/opportunities`** - Expert job board marketplace
 -   **`/experts/job/:id`** - Individual job detail pages
 -   **`/dashboard`** - User dashboard for patent history

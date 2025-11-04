@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { type PatentGenerationRequest, type PatentIdea } from "@shared/schema";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { type PatentGenerationRequest, type PatentIdea, type SavedPatent } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { PatentGeneratorForm } from "@/components/PatentGeneratorForm";
 import { PatentResults } from "@/components/PatentResults";
@@ -12,10 +12,13 @@ import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
 import { Link } from "wouter";
-import { Home as HomeIcon } from "lucide-react";
+import { Home as HomeIcon, FileText, Lightbulb, Eye, Award, Shield } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -32,8 +35,16 @@ export default function Home() {
   const [showFormatModal, setShowFormatModal] = useState(false);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("generate");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAdmin } = useAuth();
+  
+  // Fetch all patents (admin sees all, users see their own)
+  const { data: allPatents, isLoading: patentsLoading } = useQuery<SavedPatent[]>({
+    queryKey: ["/api/patents"],
+    enabled: activeTab === "ideas", // Only fetch when viewing the ideas tab
+  });
 
   const generateMutation = useMutation({
     mutationFn: async (data: PatentGenerationRequest) => {
@@ -315,52 +326,165 @@ export default function Home() {
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {generateMutation.isPending ? (
-          <LoadingState />
-        ) : generatedIdeas ? (
-          <PatentResults
-            ideas={generatedIdeas}
-            patentId={generatedPatentId}
-            onDownloadPDF={handleDownloadPDF}
-            onReset={handleReset}
-            onGenerateUSPTO={handleGenerateUSPTO}
-          />
-        ) : (
-          <div className="max-w-4xl mx-auto space-y-8">
-            <EmptyState />
-            <Tabs defaultValue="single" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="single" data-testid="tab-single-query">
-                  Single Query
-                </TabsTrigger>
-                <TabsTrigger value="batch" data-testid="tab-batch-import">
-                  Batch CSV Import
-                </TabsTrigger>
-              </TabsList>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
+            <TabsTrigger value="generate" data-testid="tab-generate-patent" className="flex items-center gap-2">
+              <Lightbulb className="h-4 w-4" />
+              Generate Patent
+            </TabsTrigger>
+            <TabsTrigger value="ideas" data-testid="tab-all-patent-ideas" className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              {isAdmin ? "All Patent Ideas" : "My Patent Ideas"}
+            </TabsTrigger>
+          </TabsList>
 
-              <TabsContent value="single" className="mt-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-2xl">Generate Patent Ideas</CardTitle>
-                    <CardDescription className="text-base">
-                      Fill in the details below to generate comprehensive patent concepts with AI
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <PatentGeneratorForm
-                      onSubmit={(data) => generateMutation.mutate(data)}
-                      isLoading={generateMutation.isPending}
-                    />
-                  </CardContent>
-                </Card>
-              </TabsContent>
+          {/* Tab 1: Generate Patent */}
+          <TabsContent value="generate">
+            {generateMutation.isPending ? (
+              <LoadingState />
+            ) : generatedIdeas ? (
+              <PatentResults
+                ideas={generatedIdeas}
+                patentId={generatedPatentId}
+                onDownloadPDF={handleDownloadPDF}
+                onReset={handleReset}
+                onGenerateUSPTO={handleGenerateUSPTO}
+              />
+            ) : (
+              <div className="max-w-4xl mx-auto space-y-8">
+                <EmptyState />
+                <Tabs defaultValue="single" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="single" data-testid="tab-single-query">
+                      Single Query
+                    </TabsTrigger>
+                    <TabsTrigger value="batch" data-testid="tab-batch-import">
+                      Batch CSV Import
+                    </TabsTrigger>
+                  </TabsList>
 
-              <TabsContent value="batch" className="mt-6">
-                <CSVImport onQueriesImported={handleBatchImport} />
-              </TabsContent>
-            </Tabs>
-          </div>
-        )}
+                  <TabsContent value="single" className="mt-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-2xl">Generate Patent Ideas</CardTitle>
+                        <CardDescription className="text-base">
+                          Fill in the details below to generate comprehensive patent concepts with AI
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <PatentGeneratorForm
+                          onSubmit={(data) => generateMutation.mutate(data)}
+                          isLoading={generateMutation.isPending}
+                        />
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="batch" className="mt-6">
+                    <CSVImport onQueriesImported={handleBatchImport} />
+                  </TabsContent>
+                </Tabs>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Tab 2: All Patent Ideas */}
+          <TabsContent value="ideas">
+            {patentsLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center space-y-3">
+                  <Lightbulb className="h-12 w-12 text-primary mx-auto animate-pulse" />
+                  <p className="text-muted-foreground">Loading patent ideas...</p>
+                </div>
+              </div>
+            ) : !allPatents || allPatents.length === 0 ? (
+              <Card className="max-w-2xl mx-auto">
+                <CardContent className="pt-12 pb-12 text-center">
+                  <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">No Patent Ideas Yet</h3>
+                  <p className="text-muted-foreground mb-6">
+                    {isAdmin 
+                      ? "No users have generated any patent ideas yet." 
+                      : "Start generating patent ideas using the Generate Patent tab."}
+                  </p>
+                  <Button onClick={() => setActiveTab("generate")} data-testid="button-go-to-generate">
+                    <Lightbulb className="h-4 w-4 mr-2" />
+                    Generate Patent Ideas
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-6">
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-2xl font-bold">
+                      {isAdmin ? "All Patent Ideas" : "My Patent Ideas"}
+                    </h2>
+                    {isAdmin && (
+                      <Badge variant="secondary" className="flex items-center gap-1">
+                        <Shield className="h-3 w-3" />
+                        Admin View
+                      </Badge>
+                    )}
+                  </div>
+                  <Badge variant="outline" className="text-base px-3 py-1">
+                    {allPatents.length} {allPatents.length === 1 ? "Patent" : "Patents"}
+                  </Badge>
+                </div>
+
+                {/* Patents List */}
+                <div className="grid gap-4">
+                  {allPatents.map((patent) => (
+                    <Card key={patent.id} className="hover-elevate active-elevate-2 transition-all">
+                      <CardHeader>
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1 space-y-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <CardTitle className="text-xl">{patent.request.industry}</CardTitle>
+                              {patent.request.subdomain && (
+                                <Badge variant="secondary">{patent.request.subdomain}</Badge>
+                              )}
+                            </div>
+                            <CardDescription className="text-base line-clamp-2">
+                              {patent.request.problem}
+                            </CardDescription>
+                          </div>
+                          <div className="text-right flex flex-col items-end gap-2">
+                            <Badge variant="outline" className="flex items-center gap-1">
+                              <Award className="h-3 w-3" />
+                              {patent.ideas.length} {patent.ideas.length === 1 ? "Idea" : "Ideas"}
+                            </Badge>
+                            {isAdmin && patent.userId && (
+                              <Badge variant="secondary" className="text-xs">
+                                User: {patent.userId.substring(0, 8)}...
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex gap-2">
+                          <Button
+                            asChild
+                            variant="default"
+                            size="sm"
+                            data-testid={`button-view-patent-${patent.id}`}
+                          >
+                            <Link href={`/patents/${patent.id}`}>
+                              <Eye className="h-4 w-4 mr-2" />
+                              View Details
+                            </Link>
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </main>
 
       <footer className="border-t mt-16">

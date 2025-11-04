@@ -184,7 +184,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { username, password } = loginSchema.parse(req.body);
       
-      // Find user
+      // Check for admin login credentials (same as /api/admin/login)
+      const ADMIN_USERNAME = "admin";
+      const ADMIN_PASSWORD = "patenthunt2025";
+      
+      if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        // Admin login - set admin session flags
+        (req.session as any).isAdmin = true;
+        (req.session as any).userId = 'admin';
+        
+        res.json({ 
+          id: 'admin', 
+          username: ADMIN_USERNAME,
+          isAdmin: true
+        });
+        return;
+      }
+      
+      // Regular user login
       const user = await storage.getUserByUsername(username);
       if (!user) {
         res.status(401).json({ error: "Invalid username or password" });
@@ -198,10 +215,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      // Set session
+      // Set session (regular user)
       (req.session as any).userId = user.id;
+      (req.session as any).isAdmin = false;
 
-      res.json({ id: user.id, username: user.username });
+      res.json({ id: user.id, username: user.username, isAdmin: false });
     } catch (error) {
       console.error("Error in /api/auth/login:", error);
       if (error instanceof z.ZodError) {
