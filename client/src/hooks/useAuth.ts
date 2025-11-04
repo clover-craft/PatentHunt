@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 export type AuthUser = {
   id: string;
   username: string;
+  isAdmin?: boolean;
 };
 
 export function useAuth() {
@@ -15,5 +16,6 @@ export function useAuth() {
     user,
     isLoading,
     isAuthenticated: !!user && !error,
+    isAdmin: user?.isAdmin === true,
   };
 }

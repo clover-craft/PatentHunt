@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users } from "lucide-react";
 import { Link } from "wouter";
@@ -30,6 +31,7 @@ import { type InventorProfile } from "@shared/schema";
 
 export default function Dashboard() {
   const { toast } = useToast();
+  const { isAdmin } = useAuth();
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
@@ -42,6 +44,7 @@ export default function Dashboard() {
   const [showProfileWelcome, setShowProfileWelcome] = useState(false);
   const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
   const [generatingJobs, setGeneratingJobs] = useState(false);
+  const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -463,6 +466,44 @@ export default function Dashboard() {
     }
   };
 
+  const handleBulkGenerateAllJobs = async () => {
+    try {
+      setGeneratingBulkJobs(true);
+      
+      toast({
+        title: "Bulk Job Generation Started",
+        description: "Processing all patents in the system... This may take a few minutes.",
+      });
+
+      const response = await apiRequest("POST", "/api/admin/generate-all-jobs", {});
+      const data = await response.json() as { 
+        success: boolean; 
+        totalPatents: number;
+        created: number; 
+        skipped: number; 
+        errors: number;
+        errorDetails?: Array<{ patentId: string; error: string }>;
+      };
+
+      if (data.success) {
+        toast({
+          title: "Bulk Generation Complete!",
+          description: `Processed ${data.totalPatents} patents: ${data.created} jobs created, ${data.skipped} skipped, ${data.errors} errors.`,
+        });
+      } else {
+        throw new Error("Failed to bulk generate jobs");
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to bulk generate jobs",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingBulkJobs(false);
+    }
+  };
+
   const handleDownloadIndustrySummary = async (industry: string) => {
     try {
       setDownloadingIndustrySummary(industry);
@@ -586,6 +627,48 @@ export default function Dashboard() {
                     );
                   })}
               </div>
+            )}
+
+            {/* Admin Bulk Job Generation */}
+            {isAdmin && patents && patents.length > 0 && (
+              <Card className="p-4 sm:p-6 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-orange-500/10 border-rose-500/30">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-rose-500/20 rounded-lg">
+                      <Zap className="h-6 w-6 text-rose-600 dark:text-rose-400" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-base sm:text-lg flex items-center gap-2">
+                        Admin: Bulk Job Generation
+                        <Badge variant="destructive" className="text-xs">ADMIN ONLY</Badge>
+                      </h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground">
+                        Generate expert job postings for ALL {patents.length} patents in the system
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={handleBulkGenerateAllJobs}
+                    disabled={generatingBulkJobs}
+                    size="lg"
+                    variant="destructive"
+                    className="min-w-[200px]"
+                    data-testid="button-admin-bulk-generate-jobs"
+                  >
+                    {generatingBulkJobs ? (
+                      <>
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="mr-2 h-5 w-5" />
+                        Bulk Generate All Jobs
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </Card>
             )}
 
             {/* Generate Expert Opportunities Button */}
