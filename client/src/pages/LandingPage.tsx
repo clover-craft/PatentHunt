@@ -613,10 +613,12 @@ export default function LandingPage() {
           </div>
 
           <div className="text-center">
-            <Button size="lg" className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white border-0 text-lg px-8" data-testid="button-partner">
-              Partner With Us
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
+            <Link href="/experts/opportunities">
+              <Button size="lg" className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white border-0 text-lg px-8" data-testid="button-partner">
+                Partner With Us
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
