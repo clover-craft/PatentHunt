@@ -212,6 +212,14 @@ app.use((req, res, next) => {
     
     // Log that server is ready immediately (seeding happens in background)
     log("Server fully initialized and ready");
+    
+    // Explicit keep-alive heartbeat for production deployments
+    // This ensures the process never exits even after background tasks complete
+    setInterval(() => {
+      if (app.get("env") === "production") {
+        log("Server heartbeat - still alive and serving requests");
+      }
+    }, 60000); // Log every 60 seconds in production
   });
 })().catch((error) => {
   console.error("Fatal error during server initialization:", error);
