@@ -1150,8 +1150,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title: job.title,
         industry: industryMap.get(job.industryId) || "Unknown",
         industryId: job.industryId,
-        payRateMin: job.payMin,
-        payRateMax: job.payMax,
+        payMin: job.payMin,  // Keep consistent with schema naming
+        payMax: job.payMax,  // Keep consistent with schema naming
         description: job.htmlContent,
         postedAt: job.postedAt,
         applicantCount: job.applicantCount,

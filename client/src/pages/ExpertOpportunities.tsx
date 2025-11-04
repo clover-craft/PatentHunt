@@ -219,7 +219,7 @@ export default function ExpertOpportunities() {
 
   const clearAllFilters = () => {
     setSelectedIndustries(new Set());
-    setPayRange([0, 500]);
+    setPayRange([0, 2000]);
     setExperienceFilter("all");
     setPostedFilter("all");
     setSearchQuery("");

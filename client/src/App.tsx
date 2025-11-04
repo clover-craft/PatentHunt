@@ -119,21 +119,11 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminDashboard} />
       
-      {/* Expert/Investor routes */}
-      <Route path="/experts/opportunities">
-        {() => (
-          <ProtectedRoute>
-            <ExpertOpportunities />
-          </ProtectedRoute>
-        )}
-      </Route>
-      <Route path="/experts/job/:id">
-        {() => (
-          <ProtectedRoute>
-            <JobDetail />
-          </ProtectedRoute>
-        )}
-      </Route>
+      {/* Public Job Board - accessible to everyone without authentication */}
+      <Route path="/experts/opportunities" component={ExpertOpportunities} />
+      <Route path="/experts/job/:id" component={JobDetail} />
+      
+      {/* Protected Expert routes */}
       <Route path="/profile" component={ExpertProfile} />
       <Route path="/home" component={ExpertHome} />
       <Route path="/earnings" component={ExpertEarnings} />
