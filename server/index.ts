@@ -10,27 +10,52 @@ import { seedIndustries } from "./seedIndustries";
 
 async function initializeDatabase() {
   try {
-    // Ensure default user exists for PasswordGate mode
-    // Note: This user is only needed to satisfy foreign key constraints in inventor_profiles
-    // The password is never used since authentication is handled by PasswordGate frontend
+    // Set documented password for all test/demo users
+    const DOCUMENTED_PASSWORD = "AIVHPATENT2025";
+    const hashedDocumentedPassword = await hashPassword(DOCUMENTED_PASSWORD);
+    
+    // Ensure default user exists with documented password
     const [existingUser] = await db
       .select()
       .from(users)
       .where(eq(users.id, "default-user"));
     
     if (!existingUser) {
-      log("Creating default user for PasswordGate mode...");
-      // Use a valid bcrypt hash to satisfy schema requirements
-      // The actual password value doesn't matter as it's never authenticated against
-      const hashedPassword = await hashPassword(crypto.randomUUID());
+      log("Creating default user with documented password...");
       await db
         .insert(users)
         .values({
           id: "default-user",
           username: "default",
-          password: hashedPassword,
+          password: hashedDocumentedPassword,
         });
       log("Default user created successfully");
+    } else {
+      // Update existing default user to use documented password
+      log("Updating default user password to documented password...");
+      await db
+        .update(users)
+        .set({ password: hashedDocumentedPassword })
+        .where(eq(users.id, "default-user"));
+      log("Default user password updated");
+    }
+    
+    // Update other demo users to use documented password
+    const demoUsernames = ["mike@mmivip.com", "MIke"];
+    for (const username of demoUsernames) {
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.username, username));
+      
+      if (user) {
+        log(`Updating ${username} password to documented password...`);
+        await db
+          .update(users)
+          .set({ password: hashedDocumentedPassword })
+          .where(eq(users.username, username));
+        log(`${username} password updated`);
+      }
     }
   } catch (error) {
     console.error("Error initializing database:", error);
