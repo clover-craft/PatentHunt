@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -12,6 +12,25 @@ import { Input } from "@/components/ui/input";
 import { Lightbulb, Eye, EyeOff } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
+// Historic patent images paying homage to early inventors
+import lightBulbPatent from "@assets/0_0_640_N_1762230465674.webp";
+import telephonePatent from "@assets/stock_images/vintage_patent_drawi_c01c517f.jpg";
+import televisionPatent from "@assets/stock_images/vintage_patent_drawi_654728ac.jpg";
+import automobilePatent from "@assets/stock_images/vintage_patent_drawi_3cd570f3.jpg";
+import computerPatent from "@assets/stock_images/vintage_patent_drawi_9a1e2c38.jpg";
+import jetEnginePatent from "@assets/stock_images/vintage_patent_drawi_573d21b3.jpg";
+import cassettePatent from "@assets/stock_images/vintage_patent_drawi_16ee5d4c.jpg";
+
+const patentImages = [
+  { src: lightBulbPatent, inventor: "Thomas Edison", invention: "Electric Lamp", year: "1880" },
+  { src: telephonePatent, inventor: "Alexander Graham Bell", invention: "Telephone", year: "1876" },
+  { src: televisionPatent, inventor: "Philo Farnsworth", invention: "Television", year: "1927" },
+  { src: automobilePatent, inventor: "Karl Benz", invention: "Automobile", year: "1886" },
+  { src: computerPatent, inventor: "Various Pioneers", invention: "Personal Computer", year: "1970s" },
+  { src: jetEnginePatent, inventor: "Frank Whittle", invention: "Jet Engine", year: "1930" },
+  { src: cassettePatent, inventor: "Philips", invention: "Cassette Tape", year: "1963" },
+];
+
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
   password: z.string().min(1, "Password is required"),
@@ -23,6 +42,7 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -31,6 +51,14 @@ export default function Login() {
       password: "",
     },
   });
+
+  // Animated carousel - cycle through patent images every 8 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % patentImages.length);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, []);
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
@@ -67,23 +95,71 @@ export default function Login() {
   const isPending = loginMutation.isPending;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-8">
+    <div className="min-h-screen relative overflow-hidden flex items-center justify-center p-4">
+      {/* Animated Patent Background Carousel */}
+      <div className="absolute inset-0">
+        {patentImages.map((patent, index) => (
+          <div
+            key={index}
+            className="absolute inset-0 transition-opacity duration-2000 ease-in-out"
+            style={{
+              opacity: index === currentImageIndex ? 1 : 0,
+              backgroundImage: `url(${patent.src})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }}
+          >
+            {/* Dark overlay for text readability */}
+            <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/60 to-black/70" />
+          </div>
+        ))}
+        
+        {/* Patent info overlay - bottom left */}
+        <div className="absolute bottom-6 left-6 text-white/80 text-sm space-y-1 z-10">
+          <p className="font-semibold text-white">
+            {patentImages[currentImageIndex].invention}
+          </p>
+          <p className="text-xs">
+            {patentImages[currentImageIndex].inventor} • {patentImages[currentImageIndex].year}
+          </p>
+          <p className="text-xs italic">Historic Patent Drawing</p>
+        </div>
+
+        {/* Carousel indicators */}
+        <div className="absolute bottom-6 right-6 flex gap-2 z-10">
+          {patentImages.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentImageIndex(index)}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                index === currentImageIndex 
+                  ? 'w-8 bg-white' 
+                  : 'w-2 bg-white/40 hover:bg-white/60'
+              }`}
+              aria-label={`View ${patentImages[index].invention} patent`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Login form with glass morphism effect */}
+      <div className="w-full max-w-md space-y-8 relative z-20">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <div className="p-3 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl shadow-lg">
+            <div className="p-3 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl shadow-2xl backdrop-blur-sm">
               <Lightbulb className="h-10 w-10 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent" data-testid="text-login-title">
+          <h1 className="text-3xl font-bold text-white drop-shadow-lg" data-testid="text-login-title">
             PatentHunt.AI
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-white/90 drop-shadow-md">
             Transform industry problems into defensible patents
           </p>
         </div>
 
-        <Card className="shadow-xl border-0" data-testid="card-login-form">
+        <Card className="shadow-2xl border-0 backdrop-blur-md bg-white/95 dark:bg-gray-900/95" data-testid="card-login-form">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl">Sign In</CardTitle>
             <CardDescription>
