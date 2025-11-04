@@ -994,16 +994,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         offset: offset ? parseInt(offset as string) : 0,
       };
 
-      const jobs = await storage.listJobPostings(filters);
+      const [jobs, industries] = await Promise.all([
+        storage.listJobPostings(filters),
+        storage.getIndustries(),
+      ]);
       
-      // Return job summaries with pagination metadata
+      // Create industry lookup map for fast access
+      const industryMap = new Map(industries.map(ind => [ind.id, ind.name]));
+      
+      // Return job summaries with pagination metadata and industry names
       const jobSummaries = jobs.map(job => ({
         id: job.id,
         jobNumber: job.jobNumber,
         title: job.title,
+        industry: industryMap.get(job.industryId) || "Unknown",
         industryId: job.industryId,
-        payMin: job.payMin,
-        payMax: job.payMax,
+        payRateMin: job.payMin,
+        payRateMax: job.payMax,
+        description: job.htmlContent,
         postedAt: job.postedAt,
         applicantCount: job.applicantCount,
         viewCount: job.viewCount,
@@ -1218,6 +1226,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       for (const job of jobs) {
         try {
+          // Skip jobs without patent IDs
+          if (!job.patentId) {
+            console.error(`Job ${job.id} has no patent ID`);
+            errorCount++;
+            continue;
+          }
+          
           // Get the patent to extract industry/subdomain info
           const patent = await storage.getPatentById(job.patentId);
           if (!patent) {
@@ -1226,11 +1241,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             continue;
           }
 
-          // Extract market value and complexity
-          const marketValue = patent.ideas?.[0]?.marketValue || "$5M";
+          // Extract market value and complexity from scores object
+          const firstIdea = patent.ideas?.[0];
+          const marketValue = firstIdea?.scores?.marketValue || "$5M";
           const complexityScore = Math.floor((
-            (patent.ideas?.[0]?.novelty || 5) +
-            (patent.ideas?.[0]?.defensibility || 5)
+            (firstIdea?.scores?.novelty || 5) +
+            (firstIdea?.scores?.defensibility || 5)
           ) / 2);
 
           // Regenerate the job description
