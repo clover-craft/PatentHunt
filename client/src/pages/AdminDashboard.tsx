@@ -51,12 +51,17 @@ export default function AdminDashboard() {
     const username = localStorage.getItem("adminUsername");
     
     if (!token || !username) {
+      toast({
+        title: "Admin Login Required",
+        description: "Please log in using the Admin Login page to access the dashboard.",
+        variant: "destructive",
+      });
       setLocation("/admin/login");
       return;
     }
     
     setAdminUsername(username);
-  }, [setLocation]);
+  }, [setLocation, toast]);
 
   // State
   const [searchQuery, setSearchQuery] = useState("");
@@ -845,7 +850,14 @@ function CreateJobModal({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <DialogContent className="max-w-2xl">
+      <DialogHeader>
+        <DialogTitle>Create New Job Posting</DialogTitle>
+        <DialogDescription>
+          Manually create a job posting for expert recruitment
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="industry">Industry*</Label>
         <Select value={formData.industryId} onValueChange={(value) => setFormData({ ...formData, industryId: value })}>
@@ -926,5 +938,6 @@ function CreateJobModal({
         </Button>
       </div>
     </form>
+    </DialogContent>
   );
 }
