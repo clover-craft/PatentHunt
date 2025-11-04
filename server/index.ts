@@ -122,35 +122,46 @@ app.use((req, res, next) => {
     
     // Step 6: Run expensive operations in background AFTER server is listening
     // This allows health checks to pass immediately while initialization completes
-    Promise.all([
-      initializeDatabase().then(() => {
+    // Each operation runs independently to prevent one failure from blocking others
+    (async () => {
+      try {
+        await initializeDatabase();
         log("Database initialization complete");
-      }),
-      seedProfiles().then(() => {
+      } catch (error) {
+        console.error("Error initializing database:", error);
+      }
+    })();
+    
+    (async () => {
+      try {
+        await seedProfiles();
         log("Profile seeding complete");
-      }).catch((error) => {
+      } catch (error) {
         console.error("Error seeding profiles:", error);
-      }),
-      seedIndustries().then((count) => {
+      }
+    })();
+    
+    (async () => {
+      try {
+        const count = await seedIndustries();
         log(`Industry seeding complete (${count} industries)`);
-      }).catch((error) => {
+      } catch (error) {
         console.error("Error seeding industries:", error);
-      }),
-      (async () => {
-        try {
-          log("Initializing batch job recovery system...");
-          await resumeStuckBatchJobs();
-          log("Batch job recovery complete");
-        } catch (error) {
-          console.error("Error resuming stuck batch jobs:", error);
-        }
-      })()
-    ]).then(() => {
-      log("Server fully initialized and ready");
-    }).catch((error) => {
-      console.error("Error during background initialization:", error);
-      // Don't exit - server is already running and health checks work
-    });
+      }
+    })();
+    
+    (async () => {
+      try {
+        log("Initializing batch job recovery system...");
+        await resumeStuckBatchJobs();
+        log("Batch job recovery complete");
+      } catch (error) {
+        console.error("Error resuming stuck batch jobs:", error);
+      }
+    })();
+    
+    // Log that server is ready immediately (seeding happens in background)
+    log("Server fully initialized and ready");
   });
 })().catch((error) => {
   console.error("Fatal error during server initialization:", error);

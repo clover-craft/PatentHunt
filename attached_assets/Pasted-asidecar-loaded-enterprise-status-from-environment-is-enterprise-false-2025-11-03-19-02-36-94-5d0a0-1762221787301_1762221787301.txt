@@ -1,0 +1,140 @@
+asidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-03 19:02:36.94
+5d0a0fae
+User
+> rest-express@1.0.0 start
+
+2025-11-03 19:02:36.94
+5d0a0fae
+User
+> NODE_ENV=production node dist/index.js
+2025-11-03 19:02:37.66
+5d0a0fae
+User
+2:02:37 AM [express] Static file serving configured
+2025-11-03 19:02:37.66
+5d0a0fae
+User
+2:02:37 AM [express] serving on port 5000
+2025-11-03 19:02:37.66
+5d0a0fae
+User
+2:02:37 AM [express] Initializing batch job recovery system...
+2025-11-03 19:02:37.66
+5d0a0fae
+User
+Checking for stuck batch jobs...
+2025-11-03 19:02:37.77
+5d0a0fae
+User
+2:02:37 AM [express] Database initialization complete
+2025-11-03 19:02:37.79
+5d0a0fae
+User
+User already has 9 profiles, skipping seed
+2025-11-03 19:02:37.80
+5d0a0fae
+User
+npm notice
+2025-11-03 19:02:37.80
+5d0a0fae
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+2025-11-03 19:02:37.80
+5d0a0fae
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-03 19:02:37.80
+5d0a0fae
+User
+npm notice To update run: npm install -g npm@11.6.2
+2025-11-03 19:02:37.80
+5d0a0fae
+User
+npm notice
+2025-11-03 19:02:37.81
+5d0a0fae
+System
+command finished successfully with exit code 0
+2025-11-03 19:02:37.81
+5d0a0fae
+System
+main done, exiting
+2025-11-03 19:02:50.02
+5d0a0fae
+System
+starting up user application
+2025-11-03 19:02:50.02
+5d0a0fae
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-03 19:02:50.03
+5d0a0fae
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-03 19:02:50.65
+5d0a0fae
+User
+> rest-express@1.0.0 start
+2025-11-03 19:02:50.65
+5d0a0fae
+User
+> NODE_ENV=production node dist/index.js
+2025-11-03 19:02:51.34
+5d0a0fae
+User
+2:02:51 AM [express] Static file serving configured
+2025-11-03 19:02:51.34
+5d0a0fae
+User
+2:02:51 AM [express] serving on port 5000
+2025-11-03 19:02:51.35
+5d0a0fae
+User
+2:02:51 AM [express] Initializing batch job recovery system...
+2025-11-03 19:02:51.35
+5d0a0fae
+User
+Checking for stuck batch jobs...
+2025-11-03 19:02:51.48
+5d0a0fae
+User
+2:02:51 AM [express] Database initialization complete
+2025-11-03 19:02:51.49
+5d0a0fae
+User
+User already has 9 profiles, skipping seed
+2025-11-03 19:02:51.51
+5d0a0fae
+User
+npm notice
+2025-11-03 19:02:51.51
+5d0a0fae
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+2025-11-03 19:02:51.51
+5d0a0fae
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-03 19:02:51.51
+5d0a0fae
+User
+npm notice To update run: npm install -g npm@11.6.2
+2025-11-03 19:02:51.51
+5d0a0fae
+User
+npm notice
+2025-11-03 19:02:51.52
+5d0a0fae
+System
+command finished successfully with exit code 0
+2025-11-03 19:02:51.52
+5d0a0fae
+System
+main done, exiting
+
+Collapse
+
+Wrap
+
+Colors
