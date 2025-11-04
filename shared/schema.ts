@@ -18,7 +18,31 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
-});
+  
+  // Role-based access control
+  role: varchar("role", { enum: ["visitor", "inventor", "expert", "investor", "admin"] }).notNull().default("visitor"),
+  isApproved: boolean("is_approved").notNull().default(false), // Experts require admin approval, defaults to false
+  
+  // Registration fields
+  industry: text("industry"), // For inventors and experts
+  linkedinBio: text("linkedin_bio"), // For inventors
+  linkedinUrl: text("linkedin_url"), // For experts
+  referralSource: text("referral_source"), // How they heard about us
+  patentCount: varchar("patent_count", { enum: ["0", "1-5", "6-10", "11+"] }), // For inventors - categorical ranges
+  patentFamiliarity: varchar("patent_familiarity", { enum: ["beginner", "intermediate", "expert"] }), // For inventors
+  
+  // Subscription and payment
+  hasActiveSubscription: boolean("has_active_subscription").notNull().default(false),
+  subscriptionType: varchar("subscription_type", { enum: ["none", "inventor", "expert", "enterprise"] }).default("none"),
+  subscriptionStartDate: timestamp("subscription_start_date"),
+  subscriptionEndDate: timestamp("subscription_end_date"),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_users_role").on(table.role),
+  index("idx_users_is_approved").on(table.isApproved),
+]);
 
 export const inventorProfiles = pgTable("inventor_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -66,11 +90,19 @@ export const patents = pgTable("patents", {
   batchJobId: varchar("batch_job_id").references(() => batchJobs.id),
   linkedinUrl: text("linkedin_url"), // Legacy column - preserved to avoid data loss
   linkedinProfileData: jsonb("linkedin_profile_data"), // Legacy column - preserved to avoid data loss
+  
+  // Public pool flag for visitor-generated patents
+  isPublicPool: boolean("is_public_pool").notNull().default(false),
+  publicPoolReviewedBy: varchar("public_pool_reviewed_by").references(() => users.id), // Admin who reviewed it
+  publicPoolReviewedAt: timestamp("public_pool_reviewed_at"),
+  publicPoolStatus: varchar("public_pool_status", { enum: ["pending", "approved", "rejected"] }).default("pending"),
 }, (table) => [
   index("idx_patents_user_id").on(table.userId),
   index("idx_patents_generated_at").on(table.generatedAt),
   index("idx_patents_industry").on(table.industry),
   index("idx_patents_batch_job_id").on(table.batchJobId),
+  index("idx_patents_is_public_pool").on(table.isPublicPool),
+  index("idx_patents_public_pool_status").on(table.publicPoolStatus),
 ]);
 
 export const feedback = pgTable("feedback", {
@@ -227,10 +259,65 @@ export const referrals = pgTable("referrals", {
   index("idx_referrals_referrer_expert_id").on(table.referrerExpertId),
 ]);
 
+// NDA Agreements - tracks signed NDAs for expert access to patents
+export const ndaAgreements = pgTable("nda_agreements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  expertUserId: varchar("expert_user_id").references(() => users.id).notNull(),
+  documentUrl: text("document_url").notNull(), // S3 or local path to signed NDA PDF
+  signedAt: timestamp("signed_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at"), // Optional expiration date
+  status: varchar("status", { enum: ["active", "expired", "revoked"] }).notNull().default("active"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_nda_agreements_expert_user_id").on(table.expertUserId),
+  index("idx_nda_agreements_status").on(table.status),
+]);
+
+// Patent Assignments - Mike assigns specific patents to experts after NDA is signed
+export const patentAssignments = pgTable("patent_assignments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  expertUserId: varchar("expert_user_id").references(() => users.id).notNull(),
+  assignedBy: varchar("assigned_by").references(() => users.id).notNull(), // Admin who assigned it
+  ndaAgreementId: varchar("nda_agreement_id").references(() => ndaAgreements.id), // Link to NDA
+  status: varchar("status", { enum: ["active", "completed", "revoked"] }).notNull().default("active"),
+  assignedAt: timestamp("assigned_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+  adminNotes: text("admin_notes"),
+}, (table) => [
+  index("idx_patent_assignments_patent_id").on(table.patentId),
+  index("idx_patent_assignments_expert_user_id").on(table.expertUserId),
+  index("idx_patent_assignments_status").on(table.status),
+  uniqueIndex("idx_patent_assignments_unique").on(table.patentId, table.expertUserId), // One assignment per expert per patent
+]);
+
+// Subscription Agreements - tracks signed subscription contracts
+export const subscriptionAgreements = pgTable("subscription_agreements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  agreementType: varchar("agreement_type", { enum: ["inventor", "expert", "enterprise", "custom"] }).notNull(),
+  documentUrl: text("document_url"), // Optional PDF of signed agreement
+  signedAt: timestamp("signed_at").notNull().defaultNow(),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date"), // Null for lifetime/perpetual
+  status: varchar("status", { enum: ["active", "expired", "cancelled"] }).notNull().default("active"),
+  monthlyFee: decimal("monthly_fee", { precision: 10, scale: 2 }),
+  annualFee: decimal("annual_fee", { precision: 10, scale: 2 }),
+  usptoDocLimit: integer("uspto_doc_limit"), // Null for unlimited
+  adminNotes: text("admin_notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_subscription_agreements_user_id").on(table.userId),
+  index("idx_subscription_agreements_status").on(table.status),
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
   inventorProfiles: many(inventorProfiles),
+  ndaAgreements: many(ndaAgreements),
+  patentAssignments: many(patentAssignments),
+  subscriptionAgreements: many(subscriptionAgreements),
 }));
 
 export const inventorProfilesRelations = relations(inventorProfiles, ({ one }) => ({
@@ -303,6 +390,40 @@ export const referralsRelations = relations(referrals, ({ one }) => ({
   refereeApplication: one(expertApplications, {
     fields: [referrals.refereeApplicationId],
     references: [expertApplications.id],
+  }),
+}));
+
+export const ndaAgreementsRelations = relations(ndaAgreements, ({ one, many }) => ({
+  expert: one(users, {
+    fields: [ndaAgreements.expertUserId],
+    references: [users.id],
+  }),
+  patentAssignments: many(patentAssignments),
+}));
+
+export const patentAssignmentsRelations = relations(patentAssignments, ({ one }) => ({
+  patent: one(patents, {
+    fields: [patentAssignments.patentId],
+    references: [patents.id],
+  }),
+  expert: one(users, {
+    fields: [patentAssignments.expertUserId],
+    references: [users.id],
+  }),
+  assignedByUser: one(users, {
+    fields: [patentAssignments.assignedBy],
+    references: [users.id],
+  }),
+  ndaAgreement: one(ndaAgreements, {
+    fields: [patentAssignments.ndaAgreementId],
+    references: [ndaAgreements.id],
+  }),
+}));
+
+export const subscriptionAgreementsRelations = relations(subscriptionAgreements, ({ one }) => ({
+  user: one(users, {
+    fields: [subscriptionAgreements.userId],
+    references: [users.id],
   }),
 }));
 
@@ -508,3 +629,31 @@ export const insertReferralSchema = createInsertSchema(referrals).omit({
 
 export type InsertReferral = z.infer<typeof insertReferralSchema>;
 export type Referral = typeof referrals.$inferSelect;
+
+// NDA Agreements schemas
+export const insertNdaAgreementSchema = createInsertSchema(ndaAgreements).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNdaAgreement = z.infer<typeof insertNdaAgreementSchema>;
+export type NdaAgreement = typeof ndaAgreements.$inferSelect;
+
+// Patent Assignments schemas
+export const insertPatentAssignmentSchema = createInsertSchema(patentAssignments).omit({
+  id: true,
+  assignedAt: true,
+  completedAt: true,
+});
+
+export type InsertPatentAssignment = z.infer<typeof insertPatentAssignmentSchema>;
+export type PatentAssignment = typeof patentAssignments.$inferSelect;
+
+// Subscription Agreements schemas
+export const insertSubscriptionAgreementSchema = createInsertSchema(subscriptionAgreements).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSubscriptionAgreement = z.infer<typeof insertSubscriptionAgreementSchema>;
+export type SubscriptionAgreement = typeof subscriptionAgreements.$inferSelect;
