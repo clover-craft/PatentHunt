@@ -233,12 +233,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const ADMIN_PASSWORD = "patenthunt2025";
       
       if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-        // Admin login - set admin session flags
+        // Admin login - get the actual admin user from database
+        const adminUser = await storage.getUserByUsername(ADMIN_USERNAME);
+        if (!adminUser) {
+          res.status(500).json({ error: "Admin user not found in database" });
+          return;
+        }
+        
+        // Set admin session flags with actual user ID
         (req.session as any).isAdmin = true;
-        (req.session as any).userId = 'admin';
+        (req.session as any).userId = adminUser.id;
         
         res.json({ 
-          id: 'admin', 
+          id: adminUser.id, 
           username: ADMIN_USERNAME,
           isAdmin: true
         });
@@ -1562,17 +1569,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`[ADMIN LOGIN] Username match: ${username === ADMIN_USERNAME}, Password match: ${password === ADMIN_PASSWORD}`);
 
       if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        // Get the actual admin user from database
+        const adminUser = await storage.getUserByUsername(ADMIN_USERNAME);
+        if (!adminUser) {
+          console.log(`[ADMIN LOGIN] Failed - Admin user not found in database`);
+          res.status(500).json({ error: "Admin user not found in database" });
+          return;
+        }
+        
         // Generate a simple token (in production, use JWT or similar)
         const token = randomUUID();
         
         // Store the token in memory
         storeAdminToken(token);
         
-        // Set session flags for admin
+        // Set session flags for admin with actual user ID
         (req.session as any).isAdmin = true;
-        (req.session as any).userId = 'admin';
+        (req.session as any).userId = adminUser.id;
         
-        console.log(`[ADMIN LOGIN] Success - Token generated: ${token}`);
+        console.log(`[ADMIN LOGIN] Success - Token generated: ${token}, User ID: ${adminUser.id}`);
         
         res.json({ 
           success: true, 
