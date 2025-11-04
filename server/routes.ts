@@ -133,10 +133,33 @@ export async function resumeStuckBatchJobs() {
 const registerSchema = z.object({
   username: z.string()
     .min(3, "Username must be at least 3 characters")
-    .max(20, "Username must be at most 20 characters")
-    .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
+    .max(50, "Username must be at most 50 characters")
+    .regex(/^[a-zA-Z0-9_@.]+$/, "Username can only contain letters, numbers, @, ., and underscores"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   email: z.string().email().optional(),
+  // Role-based fields
+  role: z.enum(["visitor", "inventor", "expert", "investor"]).default("inventor"),
+  industry: z.string().optional(),
+  referralSource: z.string().optional(),
+  // Inventor fields
+  linkedinBio: z.string().optional(),
+  patentCount: z.enum(["0", "1-5", "6-10", "11+"]).optional(),
+  patentFamiliarity: z.enum(["beginner", "intermediate", "expert"]).optional(),
+  // Expert fields
+  linkedinUrl: z.string().optional(),
+  ndaAccepted: z.boolean().optional(),
+}).refine(data => {
+  // Validate inventor-specific required fields
+  if (data.role === "inventor") {
+    return !!(data.industry && data.linkedinBio && data.referralSource && data.patentCount && data.patentFamiliarity);
+  }
+  // Validate expert-specific required fields
+  if (data.role === "expert") {
+    return !!(data.industry && data.linkedinUrl && data.referralSource && data.ndaAccepted);
+  }
+  return true;
+}, {
+  message: "Please fill in all required fields for your role",
 });
 
 const loginSchema = z.object({
@@ -151,23 +174,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.post("/api/auth/register", async (req, res) => {
     try {
-      const { username, password, email } = registerSchema.parse(req.body);
+      const registrationData = registerSchema.parse(req.body);
       
       // Check if user already exists
-      const existingUser = await storage.getUserByUsername(username);
+      const existingUser = await storage.getUserByUsername(registrationData.username);
       if (existingUser) {
         res.status(409).json({ error: "Username already exists" });
         return;
       }
 
-      // Hash password and create user
-      const hashedPassword = await hashPassword(password);
-      const user = await storage.createUser({ username, password: hashedPassword });
+      // Hash password and create user with role-based fields
+      const hashedPassword = await hashPassword(registrationData.password);
+      
+      // Determine if user should be auto-approved (inventors and visitors are auto-approved, experts need approval)
+      const isApproved = registrationData.role !== "expert";
+      
+      const user = await storage.createUser({ 
+        username: registrationData.username, 
+        password: hashedPassword,
+        role: registrationData.role,
+        isApproved,
+        industry: registrationData.industry,
+        referralSource: registrationData.referralSource,
+        linkedinBio: registrationData.linkedinBio,
+        linkedinUrl: registrationData.linkedinUrl,
+        patentCount: registrationData.patentCount,
+        patentFamiliarity: registrationData.patentFamiliarity,
+      });
 
       // Set session
       (req.session as any).userId = user.id;
 
-      res.status(201).json({ id: user.id, username: user.username });
+      // Add approval message for experts
+      const message = registrationData.role === "expert" 
+        ? "Account created! Your account requires admin approval before you can access patent opportunities." 
+        : undefined;
+
+      res.status(201).json({ id: user.id, username: user.username, role: user.role, message });
     } catch (error) {
       console.error("Error in /api/auth/register:", error);
       if (error instanceof z.ZodError) {

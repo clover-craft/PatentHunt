@@ -427,9 +427,12 @@ export const subscriptionAgreementsRelations = relations(subscriptionAgreements,
   }),
 }));
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  subscriptionStartDate: true,
+  subscriptionEndDate: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

@@ -7,9 +7,12 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Lightbulb, Eye, EyeOff } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Lightbulb, Eye, EyeOff, Briefcase, UserCog } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 // Historic patent videos - artistic interpretations paying homage to great inventors
@@ -29,13 +32,37 @@ const patentMedia = [
 const registerSchema = z.object({
   username: z.string()
     .min(3, "Username must be at least 3 characters")
-    .max(20, "Username must be at most 20 characters")
-    .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
+    .max(50, "Username must be at most 50 characters")
+    .regex(/^[a-zA-Z0-9_@.]+$/, "Username can only contain letters, numbers, @, ., and underscores"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
+  role: z.enum(["inventor", "expert"], { required_error: "Please select a role" }),
+  // Common fields
+  industry: z.string().optional(),
+  referralSource: z.string().optional(),
+  // Inventor-specific fields
+  linkedinBio: z.string().optional(),
+  patentCount: z.enum(["0", "1-5", "6-10", "11+"]).optional(),
+  patentFamiliarity: z.enum(["beginner", "intermediate", "expert"]).optional(),
+  // Expert-specific fields
+  linkedinUrl: z.string().optional(),
+  ndaAccepted: z.boolean().optional(),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Passwords must match",
   path: ["confirmPassword"],
+}).refine(data => {
+  // Validate inventor-specific required fields
+  if (data.role === "inventor") {
+    return !!(data.industry && data.linkedinBio && data.referralSource && data.patentCount && data.patentFamiliarity);
+  }
+  // Validate expert-specific required fields
+  if (data.role === "expert") {
+    return !!(data.industry && data.linkedinUrl && data.referralSource && data.ndaAccepted);
+  }
+  return true;
+}, {
+  message: "Please fill in all required fields for your role",
+  path: ["role"],
 });
 
 type RegisterForm = z.infer<typeof registerSchema>;
@@ -53,8 +80,18 @@ export default function Register() {
       username: "",
       password: "",
       confirmPassword: "",
+      role: undefined,
+      industry: "",
+      referralSource: "",
+      linkedinBio: "",
+      patentCount: undefined,
+      patentFamiliarity: undefined,
+      linkedinUrl: "",
+      ndaAccepted: false,
     },
   });
+
+  const selectedRole = form.watch("role");
 
   // Animated carousel - cycle through patent media every 8 seconds
   useEffect(() => {
@@ -69,6 +106,14 @@ export default function Register() {
       const response = await apiRequest("POST", "/api/auth/register", {
         username: data.username,
         password: data.password,
+        role: data.role,
+        industry: data.industry || undefined,
+        referralSource: data.referralSource || undefined,
+        linkedinBio: data.linkedinBio || undefined,
+        linkedinUrl: data.linkedinUrl || undefined,
+        patentCount: data.patentCount || undefined,
+        patentFamiliarity: data.patentFamiliarity || undefined,
+        ndaAccepted: data.ndaAccepted || undefined,
       });
       return response.json();
     },
@@ -194,7 +239,7 @@ export default function Register() {
                         <Input
                           {...field}
                           data-testid="input-register-username"
-                          placeholder="Enter your username"
+                          placeholder="Enter your username or email"
                           disabled={isPending}
                         />
                       </FormControl>
@@ -202,6 +247,210 @@ export default function Register() {
                     </FormItem>
                   )}
                 />
+
+                {/* Role Selection */}
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>I am a...</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value} disabled={isPending}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-role">
+                            <SelectValue placeholder="Select your role" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="inventor" data-testid="option-inventor">
+                            <div className="flex items-center gap-2">
+                              <Briefcase className="h-4 w-4" />
+                              <span>Inventor - I want to generate and protect my patent ideas</span>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="expert" data-testid="option-expert">
+                            <div className="flex items-center gap-2">
+                              <UserCog className="h-4 w-4" />
+                              <span>Expert - I want to review and validate patent ideas</span>
+                            </div>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Common Fields - shown for both roles */}
+                {selectedRole && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="industry"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Industry *</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              data-testid="input-industry"
+                              placeholder="e.g., Software, Healthcare, Finance"
+                              disabled={isPending}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="referralSource"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>How did you hear about us? *</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              data-testid="input-referral"
+                              placeholder="e.g., LinkedIn, Google Search, Referral"
+                              disabled={isPending}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
+
+                {/* Inventor-Specific Fields */}
+                {selectedRole === "inventor" && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="linkedinBio"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>LinkedIn Bio / Professional Summary *</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              {...field}
+                              data-testid="input-linkedin-bio"
+                              placeholder="Tell us about your professional background..."
+                              disabled={isPending}
+                              rows={3}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="patentCount"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Number of Patents You've Filed *</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value} disabled={isPending}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-patent-count">
+                                <SelectValue placeholder="Select range" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="0">0 - First time filer</SelectItem>
+                              <SelectItem value="1-5">1-5 patents</SelectItem>
+                              <SelectItem value="6-10">6-10 patents</SelectItem>
+                              <SelectItem value="11+">11+ patents</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="patentFamiliarity"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Patent Process Familiarity *</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value} disabled={isPending}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-familiarity">
+                                <SelectValue placeholder="Select your experience level" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="beginner">Beginner - New to patents</SelectItem>
+                              <SelectItem value="intermediate">Intermediate - Filed a few patents</SelectItem>
+                              <SelectItem value="expert">Expert - Extensive patent experience</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
+
+                {/* Expert-Specific Fields */}
+                {selectedRole === "expert" && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="linkedinUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>LinkedIn Profile URL *</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              data-testid="input-linkedin-url"
+                              placeholder="https://linkedin.com/in/yourprofile"
+                              disabled={isPending}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="ndaAccepted"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              disabled={isPending}
+                              data-testid="checkbox-nda"
+                            />
+                          </FormControl>
+                          <div className="space-y-1 leading-none">
+                            <FormLabel>
+                              I agree to sign an NDA before accessing confidential patent information *
+                            </FormLabel>
+                            <FormDescription className="text-xs">
+                              All experts must sign a Non-Disclosure Agreement to protect intellectual property.
+                            </FormDescription>
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
+                      <p className="text-xs text-yellow-800 dark:text-yellow-200">
+                        <strong>Note for Experts:</strong> Your account will require admin approval before you can access patent opportunities. You'll be notified once approved.
+                      </p>
+                    </div>
+                  </>
+                )}
+
                 <FormField
                   control={form.control}
                   name="password"
