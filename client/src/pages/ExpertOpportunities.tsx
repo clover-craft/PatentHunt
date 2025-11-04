@@ -32,11 +32,21 @@ import {
   BookmarkCheck,
   Lightbulb,
   X,
-  ChevronLeft
+  ChevronLeft,
+  Home
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { Industry, JobPosting } from "@shared/schema";
 import ReferralModal from "@/components/ReferralModal";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from "@/components/ui/breadcrumb";
+import { Link } from "wouter";
 
 interface JobsResponse {
   jobs: JobPosting[];
@@ -426,6 +436,27 @@ export default function ExpertOpportunities() {
           </div>
         </div>
       </header>
+      
+      {/* Breadcrumbs */}
+      <div className="border-b">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3">
+          <Breadcrumb data-testid="text-breadcrumb">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href="/">
+                    <Home className="h-4 w-4" />
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage className="font-medium">Expert Opportunities</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
         <div className="flex gap-6">
