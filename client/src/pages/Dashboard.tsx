@@ -1288,7 +1288,7 @@ export default function Dashboard() {
                                     </Button>
                                   </Link>
                                   <Button
-                                    variant="default"
+                                    variant="outline"
                                     size="sm"
                                     className="flex-1 min-w-0 transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
                                     onClick={() => handleSharePatent(patent.id)}
