@@ -1554,6 +1554,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const ADMIN_USERNAME = "admin";
       const ADMIN_PASSWORD = "patenthunt2025";
 
+      console.log(`[ADMIN LOGIN] Attempt - Username: "${username}", Password length: ${password?.length}`);
+      console.log(`[ADMIN LOGIN] Expected - Username: "${ADMIN_USERNAME}", Password: "${ADMIN_PASSWORD}"`);
+      console.log(`[ADMIN LOGIN] Username match: ${username === ADMIN_USERNAME}, Password match: ${password === ADMIN_PASSWORD}`);
+
       if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
         // Generate a simple token (in production, use JWT or similar)
         const token = randomUUID();
@@ -1565,6 +1569,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         (req.session as any).isAdmin = true;
         (req.session as any).userId = 'admin';
         
+        console.log(`[ADMIN LOGIN] Success - Token generated: ${token}`);
+        
         res.json({ 
           success: true, 
           token,
@@ -1572,6 +1578,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           isAdmin: true
         });
       } else {
+        console.log(`[ADMIN LOGIN] Failed - Invalid credentials`);
         res.status(401).json({ error: "Invalid credentials" });
       }
     } catch (error) {
