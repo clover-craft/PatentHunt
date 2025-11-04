@@ -437,7 +437,7 @@ export default function JobDetail() {
                   </div>
 
                   {/* STAT CARDS */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
                     <motion.div
                       data-testid="card-stat-0"
                       initial={{ opacity: 0, y: 20 }}
@@ -446,13 +446,13 @@ export default function JobDetail() {
                       transition={{ delay: 0.1 }}
                       className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-emerald-50 to-cyan-50 dark:from-emerald-950/30 dark:to-cyan-950/30 border border-emerald-200 dark:border-emerald-800"
                     >
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-600 to-cyan-600 text-white">
-                          <DollarSign className="h-4 w-4" />
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-600 to-cyan-600 text-white flex-shrink-0">
+                          <DollarSign className="h-5 w-5" />
                         </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Compensation</p>
-                          <p className="text-lg font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Compensation</p>
+                          <p className="text-base sm:text-lg font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent break-words">
                             <AnimatedCounter value={job.payMin} prefix="$" />-<AnimatedCounter value={job.payMax} />/hr
                           </p>
                         </div>
@@ -467,13 +467,13 @@ export default function JobDetail() {
                       transition={{ delay: 0.2 }}
                       className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200 dark:border-blue-800"
                     >
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
-                          <Clock className="h-4 w-4" />
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex-shrink-0">
+                          <Clock className="h-5 w-5" />
                         </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Commitment</p>
-                          <p className="text-lg font-bold text-blue-700 dark:text-blue-300">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Commitment</p>
+                          <p className="text-base sm:text-lg font-bold text-blue-700 dark:text-blue-300 break-words">
                             {job.estimatedHours || 15}-25 hrs/wk
                           </p>
                         </div>
@@ -488,13 +488,13 @@ export default function JobDetail() {
                       transition={{ delay: 0.3 }}
                       className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 border border-purple-200 dark:border-purple-800"
                     >
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 text-white">
-                          <MapPin className="h-4 w-4" />
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 text-white flex-shrink-0">
+                          <MapPin className="h-5 w-5" />
                         </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Location</p>
-                          <p className="text-lg font-bold text-purple-700 dark:text-purple-300">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Location</p>
+                          <p className="text-base sm:text-lg font-bold text-purple-700 dark:text-purple-300">
                             Remote
                           </p>
                         </div>
@@ -509,13 +509,13 @@ export default function JobDetail() {
                       transition={{ delay: 0.4 }}
                       className="group hover-elevate rounded-lg p-4 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 border border-orange-200 dark:border-orange-800"
                     >
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-orange-600 to-amber-600 text-white">
-                          <Users className="h-4 w-4" />
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-orange-600 to-amber-600 text-white flex-shrink-0">
+                          <Users className="h-5 w-5" />
                         </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Interest</p>
-                          <p className="text-lg font-bold text-orange-700 dark:text-orange-300">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Interest</p>
+                          <p className="text-base sm:text-lg font-bold text-orange-700 dark:text-orange-300 break-words">
                             <AnimatedCounter value={job.applicantCount} /> applicants
                           </p>
                         </div>
