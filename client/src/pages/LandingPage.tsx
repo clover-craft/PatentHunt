@@ -99,6 +99,46 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* NAVIGATION HEADER - Sticky at top */}
+      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 flex h-16 items-center justify-between">
+          {/* Logo */}
+          <Link href="/">
+            <div className="flex items-center gap-2 hover-elevate active-elevate-2 px-3 py-2 rounded-md cursor-pointer" data-testid="link-home">
+              <Lightbulb className="h-6 w-6 text-primary" />
+              <span className="font-bold text-lg">PatentHunt.AI</span>
+            </div>
+          </Link>
+
+          {/* Navigation Links */}
+          <nav className="flex items-center gap-2">
+            <Link href="/dashboard">
+              <Button variant="ghost" size="sm" data-testid="button-nav-dashboard">
+                <Database className="h-4 w-4 mr-2" />
+                My Patents
+              </Button>
+            </Link>
+            <Link href="/generate">
+              <Button variant="ghost" size="sm" data-testid="button-nav-generate">
+                <Lightbulb className="h-4 w-4 mr-2" />
+                Generate
+              </Button>
+            </Link>
+            <Link href="/experts/opportunities">
+              <Button variant="ghost" size="sm" data-testid="button-nav-experts">
+                <Users className="h-4 w-4 mr-2" />
+                Expert Jobs
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button variant="default" size="sm" data-testid="button-nav-login">
+                Login
+              </Button>
+            </Link>
+          </nav>
+        </div>
+      </header>
+
       {/* 1. HERO SECTION */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* Animated gradient background */}
