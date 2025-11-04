@@ -656,8 +656,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 8. SECURITY & TRUST */}
-      <section className="py-20 bg-background">
+      {/* 8. SECURITY & TRUST - HIDDEN FOR NOW */}
+      {/* <section className="py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -693,7 +693,7 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* 9. FINAL CTA */}
       <section className="py-20 bg-gradient-to-r from-[#6366f1] to-[#8b5cf6]">
