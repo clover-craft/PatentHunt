@@ -1096,12 +1096,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const ideas = industryPatents.flatMap(p => p.ideas);
       const totalIdeas = ideas.length;
       
-      const avgNovelty = ideas.reduce((sum, i) => sum + i.scores.novelty, 0) / totalIdeas;
-      const avgDefensibility = ideas.reduce((sum, i) => sum + i.scores.defensibility, 0) / totalIdeas;
-      const avgSpeedToClaim = ideas.reduce((sum, i) => sum + (i.scores.speedToClaim || 5), 0) / totalIdeas;
+      const avgNovelty = ideas.reduce((sum, i) => sum + (i.scores?.novelty || 0), 0) / totalIdeas;
+      const avgDefensibility = ideas.reduce((sum, i) => sum + (i.scores?.defensibility || 0), 0) / totalIdeas;
+      const avgSpeedToClaim = ideas.reduce((sum, i) => sum + (i.scores?.speedToClaim || 5), 0) / totalIdeas;
       
       const totalMarketValue = ideas.reduce((sum, i) => {
-        return sum + parseMarketValue(i.scores.marketValue);
+        return sum + parseMarketValue(i.scores?.marketValue || "$0");
       }, 0);
       
       // Generate PDF using jsPDF
