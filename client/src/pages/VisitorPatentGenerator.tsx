@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { PatentGeneratorForm } from "@/components/PatentGeneratorForm";
 import { PatentResults } from "@/components/PatentResults";
-import { AppHeader } from "@/components/AppHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -100,10 +99,17 @@ export default function VisitorPatentGenerator() {
     setShowRegistrationPrompt(false);
   };
 
+  const handleDownloadPDF = () => {
+    toast({
+      title: "Sign up to download",
+      description: "Please create an account to download PDF reports.",
+      variant: "default",
+    });
+    setLocation("/register");
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
-      
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
@@ -149,7 +155,7 @@ export default function VisitorPatentGenerator() {
                 Generate Another
               </Button>
             </div>
-            <PatentResults ideas={generatedIdeas} />
+            <PatentResults ideas={generatedIdeas} onDownloadPDF={handleDownloadPDF} />
           </div>
         )}
       </main>

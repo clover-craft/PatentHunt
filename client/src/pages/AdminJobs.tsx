@@ -2,7 +2,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AppHeader } from "@/components/AppHeader";
 import { type JobPosting, type ExpertApplication, type Industry } from "@shared/schema";
 import { Loader2, MoreVertical, Eye, XCircle, CheckCircle, Briefcase, FileText, UserCheck, Clock } from "lucide-react";
 import { format } from "date-fns";
@@ -184,7 +183,6 @@ export default function AdminJobs() {
   if (jobsLoading || applicationsLoading || industriesLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <AppHeader />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="space-y-6">
             <Skeleton className="h-12 w-64" />
@@ -202,7 +200,6 @@ export default function AdminJobs() {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">

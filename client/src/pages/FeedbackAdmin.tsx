@@ -2,7 +2,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AppHeader } from "@/components/AppHeader";
 import { type Feedback } from "@shared/schema";
 import { Loader2, CheckCircle, MessageSquare, Calendar, User, Mail } from "lucide-react";
 import { format } from "date-fns";
@@ -72,7 +71,6 @@ export default function FeedbackAdmin() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <AppHeader />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center space-y-4">
@@ -87,7 +85,6 @@ export default function FeedbackAdmin() {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
