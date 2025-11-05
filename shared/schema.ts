@@ -102,6 +102,11 @@ export const patents = pgTable("patents", {
   // Visitor patent fields
   visitorContact: jsonb("visitor_contact"), // Stores {name: string, email: string} for visitor-generated patents
   generationSource: varchar("generation_source", { enum: ["visitor", "authenticated", "admin"] }).notNull().default("authenticated"),
+  
+  // Expert assignment fields
+  assignedToExpert: varchar("assigned_to_expert").references(() => users.id), // Expert user ID
+  assignedExpertName: text("assigned_expert_name"), // Expert name for display
+  assignedAt: timestamp("assigned_at"), // When the patent was assigned
 }, (table) => [
   index("idx_patents_user_id").on(table.userId),
   index("idx_patents_generated_at").on(table.generatedAt),
@@ -109,6 +114,7 @@ export const patents = pgTable("patents", {
   index("idx_patents_batch_job_id").on(table.batchJobId),
   index("idx_patents_is_public_pool").on(table.isPublicPool),
   index("idx_patents_public_pool_status").on(table.publicPoolStatus),
+  index("idx_patents_assigned_to_expert").on(table.assignedToExpert),
 ]);
 
 export const feedback = pgTable("feedback", {
@@ -533,6 +539,9 @@ export const savedPatentSchema = z.object({
   request: patentGenerationRequestSchema,
   ideas: z.array(patentIdeaSchema),
   shareToken: z.string().nullable().optional(),
+  assignedToExpert: z.string().nullable().optional(),
+  assignedExpertName: z.string().nullable().optional(),
+  assignedAt: z.string().nullable().optional(),
 });
 
 export type PatentClaim = z.infer<typeof patentClaimSchema>;

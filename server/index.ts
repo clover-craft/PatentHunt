@@ -62,6 +62,43 @@ async function initializeDatabase() {
           log(`${username} password updated`);
         }
       }
+      
+      // Ensure expert users exist (Dennis, Ken, Sheri, Giresh) - approved and ready
+      const expertUsers = [
+        { username: "dennis@expert.com", name: "Dennis" },
+        { username: "ken@expert.com", name: "Ken" },
+        { username: "sheri@expert.com", name: "Sheri" },
+        { username: "giresh@expert.com", name: "Giresh" },
+      ];
+      
+      for (const expert of expertUsers) {
+        const [existingExpert] = await db
+          .select()
+          .from(users)
+          .where(eq(users.username, expert.username));
+        
+        if (!existingExpert) {
+          log(`Creating expert user: ${expert.name} (${expert.username})...`);
+          await db
+            .insert(users)
+            .values({
+              username: expert.username,
+              password: hashedDocumentedPassword,
+              role: "expert",
+              isApproved: true, // Pre-approved experts
+              industry: "Technology", // Default industry
+            });
+          log(`Expert ${expert.name} created successfully`);
+        } else if (!existingExpert.isApproved) {
+          // Ensure existing experts are approved
+          log(`Approving expert user: ${expert.name}...`);
+          await db
+            .update(users)
+            .set({ isApproved: true, role: "expert" })
+            .where(eq(users.username, expert.username));
+          log(`Expert ${expert.name} approved`);
+        }
+      }
     } else {
       // Production: Just ensure default user exists (don't modify passwords)
       const [existingUser] = await db

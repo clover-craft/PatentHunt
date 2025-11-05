@@ -2,6 +2,7 @@ import { type PatentIdea } from "@shared/schema";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   Shield, 
   TrendingUp, 
@@ -13,10 +14,15 @@ import {
   ChevronDown,
   ChevronUp,
   Briefcase,
-  Gavel
+  Gavel,
+  UserCheck,
+  X
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface PatentCardProps {
   idea: PatentIdea;
@@ -24,10 +30,89 @@ interface PatentCardProps {
   patentId?: string;
   onDownloadPDF?: (idea: PatentIdea) => void;
   onGenerateUSPTO?: (patentId: string, ideaId: string) => void;
+  assignedToExpert?: string | null;
+  assignedExpertName?: string | null;
+  isAdmin?: boolean;
 }
 
-export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSPTO }: PatentCardProps) {
+export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSPTO, assignedToExpert, assignedExpertName, isAdmin }: PatentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { toast } = useToast();
+  
+  // Fetch experts list (only if admin)
+  const { data: experts, isLoading: expertsLoading } = useQuery<Array<{ id: string; username: string }>>({
+    queryKey: ["/api/experts"],
+    enabled: isAdmin === true,
+  });
+
+  // Assign patent mutation
+  const assignMutation = useMutation({
+    mutationFn: async ({ expertUserId, expertName }: { expertUserId: string; expertName: string }) => {
+      if (!patentId) throw new Error("Patent ID required");
+      await apiRequest("POST", `/api/patents/${patentId}/assign`, {
+        expertUserId,
+        expertName,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patents"] });
+      toast({
+        title: "Patent Assigned",
+        description: "Patent has been assigned to expert successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Assignment Failed",
+        description: "Failed to assign patent to expert.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Unassign patent mutation
+  const unassignMutation = useMutation({
+    mutationFn: async () => {
+      if (!patentId) throw new Error("Patent ID required");
+      await apiRequest("POST", `/api/patents/${patentId}/unassign`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/patents"] });
+      toast({
+        title: "Patent Unassigned",
+        description: "Patent has been unassigned successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Unassignment Failed",
+        description: "Failed to unassign patent.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAssign = (expertUserId: string) => {
+    // Prevent assignment if another mutation is pending
+    if (assignMutation.isPending || unassignMutation.isPending) return;
+    
+    const expert = experts?.find(e => e.id === expertUserId);
+    if (expert) {
+      assignMutation.mutate({
+        expertUserId: expert.id,
+        expertName: expert.username,
+      });
+    }
+  };
+
+  const handleUnassign = () => {
+    // Prevent unassignment if another mutation is pending
+    if (assignMutation.isPending || unassignMutation.isPending) return;
+    
+    unassignMutation.mutate();
+  };
+
+  const isAnyMutationPending = assignMutation.isPending || unassignMutation.isPending;
   
   const getNoveltyColor = (score: number) => {
     if (score >= 7) return "bg-secondary text-secondary-foreground";
@@ -40,9 +125,14 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
     return <AlertCircle className="h-3.5 w-3.5" />;
   };
 
+  const isAssigned = !!assignedToExpert;
+
   return (
     <Card 
-      className="hover-elevate transition-all duration-200" 
+      className={cn(
+        "hover-elevate transition-all duration-200",
+        isAssigned && "opacity-60 bg-muted/30"
+      )}
       data-testid={`card-patent-${idea.id}`}
     >
       <CardHeader className="space-y-3 pb-4">
@@ -64,6 +154,59 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
         <h3 className="text-xl font-bold leading-tight" data-testid={`text-title-${idea.id}`}>
           {idea.title}
         </h3>
+
+        {/* Assignment UI (Admin Only) */}
+        {isAdmin && patentId && (
+          <div className="border-t pt-3 space-y-2">
+            {isAssigned ? (
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <UserCheck className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-medium">
+                    Assigned to: <span className="text-primary font-semibold">{assignedExpertName}</span>
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleUnassign}
+                  disabled={isAnyMutationPending}
+                  data-testid={`button-unassign-${idea.id}`}
+                >
+                  <X className="h-4 w-4 mr-1" />
+                  {isAnyMutationPending ? "Processing..." : "Unassign"}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <UserCheck className="h-4 w-4 text-muted-foreground" />
+                <Select 
+                  onValueChange={handleAssign} 
+                  disabled={isAnyMutationPending || expertsLoading || !experts || experts.length === 0}
+                >
+                  <SelectTrigger className="w-full" data-testid={`select-assign-expert-${idea.id}`}>
+                    <SelectValue 
+                      placeholder={
+                        expertsLoading 
+                          ? "Loading experts..." 
+                          : !experts || experts.length === 0 
+                            ? "No experts available" 
+                            : "Assign to Expert..."
+                      } 
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {experts?.map(expert => (
+                      <SelectItem key={expert.id} value={expert.id}>
+                        {expert.username}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+        )}
       </CardHeader>
 
       <CardContent className="space-y-4 overflow-hidden">

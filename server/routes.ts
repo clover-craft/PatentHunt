@@ -782,6 +782,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Assign patent to expert - ADMIN ONLY
+  app.post("/api/patents/:id/assign", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { expertUserId, expertName } = req.body;
+      
+      if (!expertUserId || !expertName) {
+        res.status(400).json({ error: "Expert user ID and name are required" });
+        return;
+      }
+
+      // Verify patent exists
+      const patent = await storage.getPatentById(id);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Verify expert exists and is approved
+      const expert = await storage.getUserById(expertUserId);
+      if (!expert) {
+        res.status(400).json({ error: "Expert user not found" });
+        return;
+      }
+
+      if (expert.role !== "expert" || expert.expertStatus !== "approved") {
+        res.status(400).json({ error: "User is not an approved expert" });
+        return;
+      }
+      
+      await storage.assignPatentToExpert(id, expertUserId, expertName);
+      res.json({ success: true, message: "Patent assigned successfully" });
+    } catch (error) {
+      console.error("Error in /api/patents/:id/assign:", error);
+      res.status(500).json({ error: "Failed to assign patent" });
+    }
+  });
+
+  // Unassign patent from expert - ADMIN ONLY
+  app.post("/api/patents/:id/unassign", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.unassignPatentFromExpert(id);
+      res.json({ success: true, message: "Patent unassigned successfully" });
+    } catch (error) {
+      console.error("Error in /api/patents/:id/unassign:", error);
+      res.status(500).json({ error: "Failed to unassign patent" });
+    }
+  });
+
+  // Get list of approved experts
+  app.get("/api/experts", isAuthenticated, async (req, res) => {
+    try {
+      const experts = await storage.getApprovedExperts();
+      res.json(experts);
+    } catch (error) {
+      console.error("Error in /api/experts:", error);
+      res.status(500).json({ error: "Failed to fetch experts" });
+    }
+  });
+
   // Generate Google Apps Script for USPTO documents
   app.post("/api/patents/:patentId/ideas/:ideaId/generate-google-script", isAuthenticated, async (req, res) => {
     try {

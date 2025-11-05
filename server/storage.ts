@@ -44,6 +44,9 @@ export interface IStorage {
   generateShareToken(patentId: string): Promise<string>;
   getPatentByShareToken(shareToken: string): Promise<SavedPatent | undefined>;
   updatePatentIdea(patentId: string, ideaId: string, updates: Partial<PatentIdea>): Promise<SavedPatent | undefined>;
+  assignPatentToExpert(patentId: string, expertUserId: string, expertName: string): Promise<void>;
+  unassignPatentFromExpert(patentId: string): Promise<void>;
+  getApprovedExperts(): Promise<User[]>;
   
   // Inventor Profile Management - Multiple profiles per user
   getInventorProfiles(userId: string): Promise<InventorProfile[]>;
@@ -183,6 +186,9 @@ export class DatabaseStorage implements IStorage {
         numIdeas: p.numIdeas,
       },
       ideas: p.ideas as PatentIdea[],
+      assignedToExpert: p.assignedToExpert,
+      assignedExpertName: p.assignedExpertName,
+      assignedAt: p.assignedAt?.toISOString(),
     }));
   }
 
@@ -205,6 +211,9 @@ export class DatabaseStorage implements IStorage {
       },
       ideas: patent.ideas as PatentIdea[],
       shareToken: patent.shareToken,
+      assignedToExpert: patent.assignedToExpert,
+      assignedExpertName: patent.assignedExpertName,
+      assignedAt: patent.assignedAt?.toISOString(),
     };
   }
 
@@ -240,6 +249,9 @@ export class DatabaseStorage implements IStorage {
       },
       ideas: patent.ideas as PatentIdea[],
       shareToken: patent.shareToken,
+      assignedToExpert: patent.assignedToExpert,
+      assignedExpertName: patent.assignedExpertName,
+      assignedAt: patent.assignedAt?.toISOString(),
     };
   }
 
@@ -259,6 +271,37 @@ export class DatabaseStorage implements IStorage {
       .where(eq(patents.id, patentId));
 
     return this.getPatentById(patentId);
+  }
+
+  async assignPatentToExpert(patentId: string, expertUserId: string, expertName: string): Promise<void> {
+    await db
+      .update(patents)
+      .set({
+        assignedToExpert: expertUserId,
+        assignedExpertName: expertName,
+        assignedAt: new Date(),
+      })
+      .where(eq(patents.id, patentId));
+  }
+
+  async unassignPatentFromExpert(patentId: string): Promise<void> {
+    await db
+      .update(patents)
+      .set({
+        assignedToExpert: null,
+        assignedExpertName: null,
+        assignedAt: null,
+      })
+      .where(eq(patents.id, patentId));
+  }
+
+  async getApprovedExperts(): Promise<User[]> {
+    const experts = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.role, "expert"), eq(users.isApproved, true)));
+    
+    return experts;
   }
 
   async getInventorProfiles(userId: string): Promise<InventorProfile[]> {

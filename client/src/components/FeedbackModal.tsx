@@ -21,13 +21,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
 
 const feedbackFormSchema = z.object({
-  submitterName: z.string().optional(),
+  submitterName: z.string().min(1, "Please provide your name"),
   submitterEmail: z.string().email("Invalid email address").optional().or(z.literal("")),
   viability: z.enum(["viable", "not-viable", "needs-modification"], {
     required_error: "Please select a viability assessment",
@@ -45,6 +46,13 @@ interface FeedbackModalProps {
   ideaTitle: string;
 }
 
+const PREDEFINED_EXPERTS = [
+  { id: "dennis", name: "Dennis", email: "dennis@expert.com" },
+  { id: "ken", name: "Ken", email: "ken@expert.com" },
+  { id: "sheri", name: "Sheri", email: "sheri@expert.com" },
+  { id: "giresh", name: "Giresh", email: "giresh@expert.com" },
+];
+
 export function FeedbackModal({ 
   open, 
   onOpenChange, 
@@ -54,6 +62,9 @@ export function FeedbackModal({
 }: FeedbackModalProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showCustomExpert, setShowCustomExpert] = useState(false);
+  const [selectedExpertId, setSelectedExpertId] = useState("");
+  const [expertSelectionError, setExpertSelectionError] = useState("");
 
   const form = useForm<FeedbackFormData>({
     resolver: zodResolver(feedbackFormSchema),
@@ -64,8 +75,35 @@ export function FeedbackModal({
       feedbackText: "",
     },
   });
+  
+  // Auto-populate name and email when expert is selected
+  const handleExpertChange = (value: string) => {
+    setSelectedExpertId(value);
+    setExpertSelectionError(""); // Clear error when expert is selected
+    
+    const expert = PREDEFINED_EXPERTS.find(e => e.id === value);
+    if (expert) {
+      form.setValue("submitterName", expert.name);
+      form.setValue("submitterEmail", expert.email);
+      setShowCustomExpert(false);
+    } else if (value === "custom") {
+      form.setValue("submitterName", "");
+      form.setValue("submitterEmail", "");
+      setShowCustomExpert(true);
+    } else if (value === "mike") {
+      form.setValue("submitterName", "Mike (Admin)");
+      form.setValue("submitterEmail", "mike@mmivip.com");
+      setShowCustomExpert(false);
+    }
+  };
 
   const onSubmit = async (data: FeedbackFormData) => {
+    // Validate expert selection
+    if (!selectedExpertId) {
+      setExpertSelectionError("Please select an expert");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await apiRequest("POST", "/api/feedback", {
@@ -79,7 +117,11 @@ export function FeedbackModal({
         description: "Thank you for your expert feedback. An admin will review it soon.",
       });
 
+      // Reset form and selection state
       form.reset();
+      setSelectedExpertId("");
+      setShowCustomExpert(false);
+      setExpertSelectionError("");
       onOpenChange(false);
     } catch (error) {
       toast({
@@ -106,53 +148,79 @@ export function FeedbackModal({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="submitterName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Name (Optional)</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="e.g., Dr. Jane Smith" 
-                      {...field} 
-                      data-testid="input-submitter-name"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {/* Expert Selection Dropdown (not part of form schema) */}
+            <div className="space-y-3">
+              <label className="text-base font-semibold">Expert *</label>
+              <Select 
+                onValueChange={handleExpertChange} 
+                value={selectedExpertId}
+              >
+                <SelectTrigger data-testid="select-expert">
+                  <SelectValue placeholder="Select an expert..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="dennis">Dennis (dennis@expert.com)</SelectItem>
+                  <SelectItem value="ken">Ken (ken@expert.com)</SelectItem>
+                  <SelectItem value="sheri">Sheri (sheri@expert.com)</SelectItem>
+                  <SelectItem value="giresh">Giresh (giresh@expert.com)</SelectItem>
+                  <SelectItem value="mike">Mike - Admin (mike@mmivip.com)</SelectItem>
+                  <SelectItem value="custom">Other Expert...</SelectItem>
+                </SelectContent>
+              </Select>
+              {expertSelectionError && (
+                <p className="text-sm font-medium text-destructive">{expertSelectionError}</p>
               )}
-            />
+            </div>
 
-            <FormField
-              control={form.control}
-              name="submitterEmail"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Email (Optional)</FormLabel>
-                  <FormControl>
-                    <Input 
-                      type="email" 
-                      placeholder="jane@example.com" 
-                      {...field} 
-                      data-testid="input-submitter-email"
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    We may contact you if we have questions about your feedback.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {/* Show custom name/email fields only if "Other Expert" is selected */}
+            {showCustomExpert && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="submitterName"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel className="text-base font-semibold">Expert Name *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="e.g., Dr. Jane Smith" 
+                          {...field} 
+                          data-testid="input-submitter-name"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="submitterEmail"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel className="text-base font-semibold">Expert Email *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="email" 
+                          placeholder="jane@example.com" 
+                          {...field} 
+                          data-testid="input-submitter-email"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
 
             <FormField
               control={form.control}
               name="viability"
               render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Viability Assessment *</FormLabel>
+                <FormItem className="space-y-4">
+                  <FormLabel className="text-base font-semibold">Viability Assessment *</FormLabel>
                   <FormControl>
                     <RadioGroup
                       onValueChange={field.onChange}
@@ -195,8 +263,8 @@ export function FeedbackModal({
               control={form.control}
               name="feedbackText"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Detailed Feedback *</FormLabel>
+                <FormItem className="space-y-3">
+                  <FormLabel className="text-base font-semibold">Detailed Feedback *</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="Please provide your expert analysis, including technical feasibility, market considerations, prior art concerns, or suggested improvements..."
