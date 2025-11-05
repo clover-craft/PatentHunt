@@ -5,9 +5,9 @@ export function EmptyState() {
     <div className="text-center space-y-4 py-12" data-testid="container-empty">
       <div className="flex justify-center">
         <div className="relative">
-          <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full"></div>
-          <div className="relative bg-primary/10 p-6 rounded-full">
-            <Lightbulb className="h-12 w-12 text-primary" />
+          <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse"></div>
+          <div className="relative bg-primary/10 p-6 rounded-full animate-pulse">
+            <Lightbulb className="h-12 w-12 text-primary animate-pulse" fill="currentColor" />
           </div>
         </div>
       </div>
