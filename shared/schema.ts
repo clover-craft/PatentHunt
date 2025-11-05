@@ -196,6 +196,20 @@ export const expertApplications = pgTable("expert_applications", {
   index("idx_expert_applications_created_at").on(table.createdAt),
 ]);
 
+export const pdfShareHistory = pgTable("pdf_share_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  industry: text("industry").notNull(), // Which industry PDF was shared
+  sharedWith: text("shared_with").notNull(), // Email or name of recipient
+  shareMethod: varchar("share_method", { enum: ["email", "link", "download"] }).notNull().default("download"),
+  shareToken: varchar("share_token"), // Token used for sharing (if applicable)
+  sharedAt: timestamp("shared_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_pdf_share_history_user_id").on(table.userId),
+  index("idx_pdf_share_history_industry").on(table.industry),
+  index("idx_pdf_share_history_shared_at").on(table.sharedAt),
+]);
+
 export const expertProfiles = pgTable("expert_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).unique(),
@@ -667,3 +681,12 @@ export const insertSubscriptionAgreementSchema = createInsertSchema(subscription
 
 export type InsertSubscriptionAgreement = z.infer<typeof insertSubscriptionAgreementSchema>;
 export type SubscriptionAgreement = typeof subscriptionAgreements.$inferSelect;
+
+// PDF Share History schemas
+export const insertPdfShareHistorySchema = createInsertSchema(pdfShareHistory).omit({
+  id: true,
+  sharedAt: true,
+});
+
+export type InsertPdfShareHistory = z.infer<typeof insertPdfShareHistorySchema>;
+export type PdfShareHistory = typeof pdfShareHistory.$inferSelect;

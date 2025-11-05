@@ -1123,9 +1123,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       res.send(pdfBuffer);
       
+      // Record the PDF download in share history
+      try {
+        await storage.createPdfShareHistory({
+          userId,
+          industry,
+          sharedWith: "Self (Downloaded)",
+          shareMethod: "download",
+        });
+      } catch (shareHistoryError) {
+        console.error("Failed to record PDF share history:", shareHistoryError);
+        // Don't fail the request if share history fails
+      }
+      
     } catch (error) {
       console.error("Error in /api/industry-summary/:industry:", error);
       res.status(500).json({ error: "Failed to generate industry summary" });
+    }
+  });
+
+  // Get PDF share history for a specific industry
+  app.get("/api/pdf-share-history/:industry", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { industry } = req.params;
+      
+      const shareHistory = await storage.getPdfShareHistory(userId, industry);
+      res.json(shareHistory);
+    } catch (error) {
+      console.error("Error in GET /api/pdf-share-history/:industry:", error);
+      res.status(500).json({ error: "Failed to fetch share history" });
+    }
+  });
+
+  // Get all PDF share history for current user
+  app.get("/api/pdf-share-history", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      
+      const shareHistory = await storage.getAllPdfShareHistory(userId);
+      res.json(shareHistory);
+    } catch (error) {
+      console.error("Error in GET /api/pdf-share-history:", error);
+      res.status(500).json({ error: "Failed to fetch share history" });
     }
   });
 

@@ -8,6 +8,7 @@ import {
   jobPostings,
   expertApplications,
   expertProfiles,
+  pdfShareHistory,
   type User, 
   type InsertUser, 
   type SavedPatent, 
@@ -27,6 +28,7 @@ import {
   type ExpertProfile,
   type InsertExpertProfile,
   type UpdateExpertProfile,
+  type PdfShareHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -107,6 +109,11 @@ export interface IStorage {
   getPublicPoolPatents(): Promise<SavedPatent[]>;
   reviewPublicPoolPatent(patentId: string, status: "approved" | "rejected", adminUserId: string): Promise<void>;
   deletePublicPoolPatent(patentId: string): Promise<void>;
+  
+  // PDF Share History
+  createPdfShareHistory(data: { userId: string; industry: string; sharedWith: string; shareMethod: "email" | "link" | "download"; shareToken?: string }): Promise<void>;
+  getPdfShareHistory(userId: string, industry: string): Promise<any[]>;
+  getAllPdfShareHistory(userId: string): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -957,6 +964,51 @@ export class DatabaseStorage implements IStorage {
         .where(eq(patents.id, patentId));
     } catch (error) {
       console.error("Error deleting public pool patent:", error);
+      throw error;
+    }
+  }
+
+  async createPdfShareHistory(data: { userId: string; industry: string; sharedWith: string; shareMethod: "email" | "link" | "download"; shareToken?: string }): Promise<void> {
+    try {
+      await db.insert(pdfShareHistory).values({
+        userId: data.userId,
+        industry: data.industry,
+        sharedWith: data.sharedWith,
+        shareMethod: data.shareMethod,
+        shareToken: data.shareToken || null,
+      });
+    } catch (error) {
+      console.error("Error creating PDF share history:", error);
+      throw error;
+    }
+  }
+
+  async getPdfShareHistory(userId: string, industry: string): Promise<PdfShareHistory[]> {
+    try {
+      const history = await db
+        .select()
+        .from(pdfShareHistory)
+        .where(and(eq(pdfShareHistory.userId, userId), eq(pdfShareHistory.industry, industry)))
+        .orderBy(desc(pdfShareHistory.sharedAt));
+      
+      return history;
+    } catch (error) {
+      console.error("Error fetching PDF share history:", error);
+      throw error;
+    }
+  }
+
+  async getAllPdfShareHistory(userId: string): Promise<PdfShareHistory[]> {
+    try {
+      const history = await db
+        .select()
+        .from(pdfShareHistory)
+        .where(eq(pdfShareHistory.userId, userId))
+        .orderBy(desc(pdfShareHistory.sharedAt));
+      
+      return history;
+    } catch (error) {
+      console.error("Error fetching all PDF share history:", error);
       throw error;
     }
   }

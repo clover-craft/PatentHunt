@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -42,6 +42,53 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
+// Share History Popover Component
+function ShareHistoryPopover({ industry }: { industry: string }) {
+  const { data: shareHistory, isLoading } = useQuery<any[]>({
+    queryKey: [`/api/pdf-share-history/${industry}`],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-3">
+        <h4 className="font-semibold text-sm">Share History</h4>
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!shareHistory || shareHistory.length === 0) {
+    return (
+      <div className="space-y-3">
+        <h4 className="font-semibold text-sm">Share History</h4>
+        <p className="text-sm text-muted-foreground">No PDFs downloaded yet for this industry.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <h4 className="font-semibold text-sm">Share History</h4>
+      <div className="space-y-2 max-h-64 overflow-y-auto">
+        {shareHistory.map((record: any) => (
+          <div key={record.id} className="flex items-start gap-2 p-2 rounded bg-muted/50 text-xs">
+            <History className="h-3 w-3 mt-0.5 text-muted-foreground flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="font-medium truncate">{record.sharedWith}</div>
+              <div className="text-muted-foreground">
+                {new Date(record.sharedAt).toLocaleDateString()} at{' '}
+                {new Date(record.sharedAt).toLocaleTimeString()}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { toast } = useToast();
   const { isAdmin } = useAuth();
@@ -58,6 +105,7 @@ export default function Dashboard() {
   const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
   const [generatingJobs, setGeneratingJobs] = useState(false);
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
+  const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue">>({});
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -359,15 +407,33 @@ export default function Dashboard() {
         return map;
       }, new Map<string, IndustryGroup>()).values()
     ).map(group => {
-      // Sort by composite score (highest first) and assign ranks
-      group.ideas.sort((a, b) => b.compositeScore - a.compositeScore);
+      // Apply per-industry sorting
+      const sortCriteria = industrySortOrder[group.industry] || "composite";
+      
+      group.ideas.sort((a, b) => {
+        switch (sortCriteria) {
+          case "novelty":
+            return (b.idea.scores?.novelty || 0) - (a.idea.scores?.novelty || 0);
+          case "defensibility":
+            return (b.idea.scores?.defensibility || 0) - (a.idea.scores?.defensibility || 0);
+          case "marketValue":
+            const aValue = parseInt((a.idea.scores?.marketValue || "$0").replace(/[^0-9]/g, '')) || 0;
+            const bValue = parseInt((b.idea.scores?.marketValue || "$0").replace(/[^0-9]/g, '')) || 0;
+            return bValue - aValue;
+          case "composite":
+          default:
+            return b.compositeScore - a.compositeScore;
+        }
+      });
+      
+      // Assign ranks after sorting
       group.ideas.forEach((item, index) => {
         item.rank = index + 1;
       });
       group.topIdea = group.ideas[0] || null;
       return group;
     });
-  }, [filteredPatents, calculateCompositeScore, sortOrder]);
+  }, [filteredPatents, calculateCompositeScore, sortOrder, industrySortOrder]);
 
   // Calculate statistics from patents
   const totalIdeas = patents?.reduce((sum, p) => sum + p.ideas.length, 0) || 0;
@@ -1093,7 +1159,7 @@ export default function Dashboard() {
                             {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
                           </Badge>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 ml-auto pr-32 sm:pr-48">
+                        <div className="flex flex-wrap items-center gap-2 ml-auto pr-28 sm:pr-40">
                           {group.topIdea && (
                             <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs px-2 py-1">
                               <Award className="h-3 w-3 mr-1.5" />
@@ -1103,7 +1169,24 @@ export default function Dashboard() {
                         </div>
                       </div>
                     </AccordionTrigger>
-                    <div className="absolute right-3 sm:right-6 top-3.5 z-10">
+                    <div className="absolute right-3 sm:right-6 top-3.5 z-10 flex gap-2">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => e.stopPropagation()}
+                            data-testid={`button-share-history-${group.industry}`}
+                            className="text-xs sm:text-sm px-2 py-1.5"
+                          >
+                            <History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-80" align="end">
+                          <ShareHistoryPopover industry={group.industry} />
+                        </PopoverContent>
+                      </Popover>
+                      
                       <Button
                         variant="outline"
                         size="sm"
@@ -1124,7 +1207,7 @@ export default function Dashboard() {
                         ) : (
                           <>
                             <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
-                            <span className="hidden sm:inline">Download Portfolio Summary</span>
+                            <span className="hidden sm:inline">Download Summary</span>
                             <span className="sm:hidden">PDF</span>
                           </>
                         )}
@@ -1133,6 +1216,28 @@ export default function Dashboard() {
                   </div>
                   
                   <AccordionContent className="px-6 pb-6">
+                    {/* Sort controls for this industry */}
+                    <div className="flex items-center gap-3 pb-4 border-b">
+                      <span className="text-sm font-medium text-muted-foreground">Sort by:</span>
+                      <Select 
+                        value={industrySortOrder[group.industry] || "composite"} 
+                        onValueChange={(value) => setIndustrySortOrder(prev => ({ 
+                          ...prev, 
+                          [group.industry]: value as "composite" | "novelty" | "defensibility" | "marketValue" 
+                        }))}
+                      >
+                        <SelectTrigger className="w-[180px]" data-testid={`select-industry-sort-${group.industry}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="composite">Composite Score</SelectItem>
+                          <SelectItem value="marketValue">Market Value</SelectItem>
+                          <SelectItem value="novelty">Novelty</SelectItem>
+                          <SelectItem value="defensibility">Defensibility</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
                       {group.ideas.map((rankedItem) => {
                         const { idea, patent, rank, compositeScore } = rankedItem;

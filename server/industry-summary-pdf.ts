@@ -183,12 +183,12 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   // Sort by composite score (highest first)
   allIdeas.sort((a, b) => b.compositeScore - a.compositeScore);
 
-  // Display top 10 opportunities
+  // Display all patent opportunities
   checkPageBreak(60);
   yPos += 10;
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.text("Top Patent Opportunities", margin, yPos);
+  doc.text(`All Patent Opportunities (${allIdeas.length} Ideas)`, margin, yPos);
   yPos += 8;
 
   doc.setFontSize(9);
@@ -198,7 +198,7 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   yPos += 10;
   doc.setTextColor(0, 0, 0);
 
-  const topIdeas = allIdeas.slice(0, 10);
+  const topIdeas = allIdeas; // Include ALL ideas, not just top 10
   
   topIdeas.forEach((rankedIdea, index) => {
     const requiredSpace = 45;
