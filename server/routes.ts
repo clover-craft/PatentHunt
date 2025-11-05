@@ -142,6 +142,7 @@ const registerSchema = z.object({
   role: z.enum(["visitor", "inventor", "expert", "investor"]).default("inventor"),
   industry: z.string().optional(),
   referralSource: z.string().optional(),
+  referredBy: z.string().optional(),
   // Inventor fields
   linkedinBio: z.string().optional(),
   patentCount: z.enum(["0", "1-5", "6-10", "11+"]).optional(),
@@ -203,6 +204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isApproved,
         industry: registrationData.industry,
         referralSource: registrationData.referralSource,
+        referredBy: registrationData.referredBy,
         linkedinBio: registrationData.linkedinBio,
         linkedinUrl: registrationData.linkedinUrl,
         patentCount: registrationData.patentCount,

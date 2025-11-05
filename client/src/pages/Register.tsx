@@ -40,6 +40,7 @@ const registerSchema = z.object({
   // Common fields
   industry: z.string().optional(),
   referralSource: z.string().optional(),
+  referredBy: z.string().optional(),
   // Inventor-specific fields
   linkedinBio: z.string().optional(),
   patentCount: z.enum(["0", "1-5", "6-10", "11+"]).optional(),
@@ -55,15 +56,15 @@ const registerSchema = z.object({
 }).refine(data => {
   // Validate inventor-specific required fields
   if (data.role === "inventor") {
-    return !!(data.industry && data.linkedinBio && data.referralSource && data.patentCount && data.patentFamiliarity);
+    return !!(data.industry && data.linkedinBio && data.referredBy && data.patentCount && data.patentFamiliarity);
   }
   // Validate expert-specific required fields
   if (data.role === "expert") {
-    return !!(data.industry && data.linkedinUrl && data.referralSource && data.ndaAccepted);
+    return !!(data.industry && data.linkedinUrl && data.referredBy && data.ndaAccepted);
   }
   // Validate investor-specific required fields
   if (data.role === "investor") {
-    return !!(data.industry && data.investmentFocus && data.referralSource);
+    return !!(data.industry && data.investmentFocus && data.referredBy);
   }
   return true;
 }, {
@@ -89,6 +90,7 @@ export default function Register() {
       role: undefined,
       industry: "",
       referralSource: "",
+      referredBy: "",
       linkedinBio: "",
       patentCount: undefined,
       patentFamiliarity: undefined,
@@ -116,6 +118,7 @@ export default function Register() {
         role: data.role,
         industry: data.industry || undefined,
         referralSource: data.referralSource || undefined,
+        referredBy: data.referredBy || undefined,
         linkedinBio: data.linkedinBio || undefined,
         linkedinUrl: data.linkedinUrl || undefined,
         patentCount: data.patentCount || undefined,
@@ -335,18 +338,30 @@ export default function Register() {
 
                     <FormField
                       control={form.control}
-                      name="referralSource"
+                      name="referredBy"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>How did you hear about us? *</FormLabel>
-                          <FormControl>
-                            <Input
-                              {...field}
-                              data-testid="input-referral"
-                              placeholder="e.g., LinkedIn, Google Search, Referral"
-                              disabled={isPending}
-                            />
-                          </FormControl>
+                          <FormLabel>Referred by *</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value} disabled={isPending}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-referred-by">
+                                <SelectValue placeholder="Select who referred you" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="Mike">Mike</SelectItem>
+                              <SelectItem value="Corbin">Corbin</SelectItem>
+                              <SelectItem value="Giresh">Giresh</SelectItem>
+                              <SelectItem value="KG">KG</SelectItem>
+                              <SelectItem value="Geoff">Geoff</SelectItem>
+                              <SelectItem value="Jon">Jon</SelectItem>
+                              <SelectItem value="Coby">Coby</SelectItem>
+                              <SelectItem value="Alex">Alex</SelectItem>
+                              <SelectItem value="Preston">Preston</SelectItem>
+                              <SelectItem value="NICK">NICK</SelectItem>
+                              <SelectItem value="Other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
                           <FormMessage />
                         </FormItem>
                       )}
