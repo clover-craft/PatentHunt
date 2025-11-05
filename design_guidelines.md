@@ -1,157 +1,227 @@
-# Design Guidelines: AI-Powered Patent Idea Generator
+# Design Guidelines: PatentHunt.AI
 
 ## Design Approach
-**Reference-Based Approach**: Drawing inspiration from ProductHunt's clean card layouts and Figma's professional dashboard design, emphasizing rapid information consumption and clear data hierarchy for a professional SaaS tool.
+**Professional Patent Platform**: Drawing inspiration from sophisticated legal-tech platforms with a focus on patent authenticity through vintage patent imagery, clean typography, and a purple-blue professional color scheme that evokes trust and innovation.
 
 ## Core Design Elements
 
 ### A. Color Palette
 
 **Primary Colors:**
-- Primary Blue: #2563EB (professional, trustworthy - main CTAs, links, active states)
-- Success Green: #10B981 (novelty indicators, positive metrics, success states)
-- Accent Gold: #F59E0B (premium features, high-value indicators, attention elements)
+- Primary Purple: `hsl(262 83% 58%)` - Main brand color for CTAs, links, active states
+- Secondary Blue: `hsl(217 91% 60%)` - Accent color for highlights and secondary actions
+- Success/Novelty: `hsl(160 84% 39%)` - Patent novelty indicators, positive metrics
+- Warning/Caution: `hsl(38 92% 50%)` - Medium scores, review needed states
+- Destructive/Error: `hsl(0 84% 60%)` - Low scores, risks, prior art conflicts
 
-**Neutral Colors:**
-- Background: #F8FAFC (light grey - page background)
-- Card Background: #FFFFFF (white - content cards, modals)
-- Text Primary: #1E293B (slate - headings, body text)
-- Text Secondary: #64748B (muted text for descriptions)
-- Borders: #E2E8F0 (subtle card separators)
+**Neutral Colors (Light Mode):**
+- Background: `hsl(0 0% 100%)` - Clean white page background
+- Card Background: `hsl(0 0% 100%)` - White content cards
+- Foreground: `hsl(222 47% 11%)` - Dark text for maximum readability
+- Muted: `hsl(210 40% 96%)` - Subtle backgrounds for secondary elements
+- Muted Foreground: `hsl(215 16% 47%)` - Secondary text, less emphasis
+- Border: `hsl(214 32% 91%)` - Subtle separators
 
-**Semantic Colors:**
-- Success: #10B981 (patent novelty ≥7/10)
-- Warning: #F59E0B (medium patentability scores)
-- Error: #EF4444 (low scores, risks, prior art conflicts)
+**Neutral Colors (Dark Mode):**
+- Background: `hsl(222 47% 11%)` - Deep navy background
+- Card Background: `hsl(222 47% 13%)` - Slightly elevated cards
+- Foreground: `hsl(210 40% 98%)` - Light text
+- Muted: `hsl(217 33% 17%)` - Subtle backgrounds
+- Muted Foreground: `hsl(215 20% 65%)` - Secondary text
+- Border: `hsl(217 33% 17%)` - Subtle separators
 
-### B. Typography
+### B. Patent-Themed Backgrounds
+
+**Blueprint Grid Pattern:**
+- Subtle grid overlay mimicking patent blueprint paper
+- Applied via `.patent-blueprint-bg` class
+- Creates technical, professional atmosphere
+- Adapts to light/dark mode automatically
+
+**Vintage Patent Texture:**
+- Ultra-subtle vintage patent drawing overlay
+- Applied via `.patent-texture` class
+- Uses actual patent drawings at 3-5% opacity
+- Adds authenticity without distraction
+- Mix-blend-mode in dark mode for proper integration
+
+### C. Typography
 
 **Font Families:**
-- Primary: Inter (body text, UI elements)
-- Secondary: SF Pro Display (headings, emphasis)
+- Primary: Inter (clean, professional sans-serif)
+- Mono: JetBrains Mono / Fira Code (technical code/data)
 
 **Type Scale:**
-- Hero Heading: text-5xl/text-6xl font-bold (48-60px)
-- Section Heading: text-3xl/text-4xl font-semibold (30-36px)
-- Card Title: text-xl font-semibold (20px)
-- Body Large: text-lg (18px)
-- Body: text-base (16px)
-- Small: text-sm (14px)
-- Caption: text-xs (12px)
+- Hero Heading: `text-3xl` to `text-6xl` with `font-bold`
+- Section Heading: `text-2xl` to `text-4xl` with `font-semibold`
+- Card Title: `text-xl` with `font-semibold`
+- Body Large: `text-lg`
+- Body: `text-base` (16px default)
+- Small: `text-sm`
+- Caption: `text-xs`
 
-### C. Layout System
-
-**Spacing Units:** Use Tailwind spacing primitives of 2, 4, 8, 12, 16 (e.g., p-4, m-8, gap-12)
-- Micro spacing: p-2, gap-2 (8px)
-- Standard spacing: p-4, m-4, gap-4 (16px)
-- Section spacing: py-8, px-8 (32px)
-- Large spacing: py-12, gap-12 (48px)
-- Hero spacing: py-16 (64px)
-
-**Grid System:**
-- Container: max-w-7xl mx-auto px-4 md:px-8
-- Patent Cards Grid: grid-cols-1 lg:grid-cols-2 gap-6
-- Feature Grid: grid-cols-1 md:grid-cols-3 gap-8
-- Dashboard: max-w-6xl mx-auto
+**Text Hierarchy:**
+- Default: `text-foreground` - Primary content
+- Secondary: `text-muted-foreground` - Supporting information
+- Accent: Gradient text for hero headings using `bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent`
 
 ### D. Component Library
 
-**Input Form:**
-- Clean card with shadow-lg border border-gray-100
-- Labeled inputs with focus:ring-2 ring-blue-500
-- Textarea for problem description (min-h-32)
-- Dropdown for number of ideas (1-5)
-- Primary CTA: "Generate Patents" - large button with bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg
-- Loading state: Spinner + "AI Analyzing..." text
+**Empty States:**
+- Large glowing icon with pulse effect
+- Gradient background orbs for depth
+- Feature highlights in grid with glass-morphism cards
+- Professional without being playful
+- USPTO compliance, Expert validation, AI-powered badges
+
+**Input Forms:**
+- Clean cards with subtle shadows (`shadow-lg`)
+- Focused ring states (`ring-2 ring-primary`)
+- Clear labels and validation states
+- Primary CTAs with gradient hover effects
 
 **Patent Cards:**
-- White cards with shadow-md hover:shadow-xl transition
-- Header: Patent number badge + 10-word title (text-xl font-semibold)
-- Problem statement in muted text
-- Solution highlight in primary color
-- Market value badge with gold accent ($XM opportunity)
-- Claims section with bullet points
-- Score badges: Novelty (green ≥7), Defensibility, Market Value
-- Action buttons: Download PDF (outline), Save (primary), Share (ghost)
-- Expandable sections for prior art gaps, risks, next steps
+- White/elevated cards with hover shadows
+- Score badges with semantic colors
+- Expandable accordion sections
+- USPTO document generation CTAs
+- Industry tags with proper styling
 
-**Score Display:**
-- Badge format: rounded-full px-3 py-1 with colored backgrounds
-- Green background for high scores (≥7/10)
-- Amber for medium (5-6/10)
-- Red outline for low (<5/10)
-- Include icon indicators (checkmark, warning, alert)
-
-**Dashboard:**
-- Sidebar navigation (desktop) / bottom nav (mobile)
-- Stats overview cards: Total patents, Total market value, Average novelty
-- Saved patents list with filters (by industry, score, date)
-- Export controls (PDF/CSV buttons)
-
-**Navigation:**
-- Clean header with logo left, nav center, CTA right
-- Mobile: Hamburger menu
-- Sticky on scroll with subtle shadow
+**Tabs:**
+- Clean tab interface with glow effect on hover
+- Consistent with overall purple theme
+- Clear active states
 
 **Buttons:**
-- Primary: bg-blue-600 hover:bg-blue-700 text-white shadow-sm
-- Secondary: bg-white border-2 border-blue-600 text-blue-600 hover:bg-blue-50
-- Ghost: text-blue-600 hover:bg-blue-50
-- Icon buttons for actions (download, share, delete)
+- Primary: Purple with white text
+- Secondary: Blue with white text
+- Outline: Transparent with colored borders
+- Ghost: Minimal for tertiary actions
+- Size variants: `sm`, `default`, `lg`, `icon`
 
-**Data Visualization:**
-- Progress bars for scores using gradient fills
-- Stat cards with large numbers + small labels
-- Prior art gap indicators with checkmark/x icons
+**Badges:**
+- Semantic color coding for scores
+- Rounded pills for tags
+- Clear visual hierarchy
 
 ### E. Visual Treatment
 
-**Cards & Surfaces:**
-- Subtle shadows: shadow-sm for hover states, shadow-lg for active cards
-- Rounded corners: rounded-lg (8px) for cards, rounded-xl (12px) for modals
-- Border treatment: border border-gray-100 for definition
+**Shadows & Depth:**
+- Subtle elevation with CSS custom properties
+- Hover states increase shadow depth
+- Glass-morphism effects with `backdrop-blur`
+- Consistent shadow system from 2xs to 2xl
 
 **Interactions:**
-- Hover states: subtle scale transform (hover:scale-[1.02]) on cards
-- Focus states: ring-2 ring-blue-500 ring-offset-2
-- Loading states: skeleton screens with pulse animation
-- Transitions: transition-all duration-200 for smooth interactions
+- Smooth transitions (`transition-all duration-200`)
+- Hover elevation with automatic contrast adjustment
+- Focus rings for accessibility (`ring-2 ring-primary`)
+- Loading states with skeleton screens and spinners
 
 **Status Indicators:**
-- Green badges with "Novel" text for high patentability
-- Red badges with "Pivot Needed" for prior art conflicts
-- Amber badges for "Review Recommended"
+- Color-coded scores (green ≥7, amber 5-6, red <5)
+- Progress bars for batch operations
+- Real-time updates with polling
+- Clear iconography (Shield, Award, Lightbulb, Sparkles)
 
-## Images
+**Backgrounds:**
+- Blueprint grid pattern for technical feel
+- Vintage patent texture overlays (3-5% opacity)
+- Gradient accents in footers and hero sections
+- Decorative blur orbs for depth
 
-**No hero image** - This is a utility-focused SaaS tool prioritizing rapid information entry and results display.
+### F. Layout System
+
+**Spacing:**
+- Consistent spacing scale: 2, 4, 6, 8, 12, 16
+- Section padding: `py-8` to `py-16`
+- Card padding: `p-4` to `p-8`
+- Gap spacing: `gap-4` to `gap-8`
+
+**Grid System:**
+- Container: `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`
+- Patent Cards: `grid-cols-1 lg:grid-cols-2 gap-6`
+- Feature Highlights: `grid-cols-1 md:grid-cols-3 gap-4`
+- Responsive breakpoints: sm, md, lg, xl
+
+**Page Layouts:**
+- Blueprint background on all major pages
+- Patent texture overlay for authenticity
+- Consistent header/footer structure
+- Clean breadcrumb navigation
+
+## Images & Assets
+
+**Vintage Patent Drawings:**
+- 6 vintage patent drawings available in `attached_assets/stock_images/`
+- Used as subtle background textures at low opacity
+- Never used as hero images to maintain focus on content
+- Adds authenticity and professional patent atmosphere
 
 **Icon Usage:**
-- Heroicons throughout UI (outline for navigation, solid for emphasis)
-- Patent-specific icons: lightbulb (ideas), shield (defensibility), chart (market value), document (claims)
+- Lucide React icons throughout
+- Shield: USPTO compliance, legal protection
+- Award: Expert validation, quality
+- Lightbulb: Ideas, innovation, patents
+- Sparkles: AI-powered features
+- FileText: Documents, PDFs
+- Trophy: Success, achievement
 
-## Page Layouts
+## Accessibility
 
-**Homepage/Input Form:**
-- Centered card layout (max-w-2xl)
-- Brief value proposition above form (1-2 lines)
-- Form fields with generous spacing (gap-6)
-- Prominent "Generate Patents" button
+**Contrast:**
+- WCAG AA compliant color combinations
+- Foreground text carefully chosen for readability
+- Muted text maintains 4.5:1 minimum ratio
+- Dark mode with inverted contrast ratios
 
-**Results Dashboard:**
-- Grid layout for 5 patent cards
-- Filter/sort controls above grid
-- Each card with consistent information hierarchy
-- Quick action buttons visible on hover
+**Interactive Elements:**
+- Minimum 44px touch targets on mobile
+- Clear focus indicators with ring states
+- Hover states for all clickable elements
+- Loading states with aria-labels
 
-**User Dashboard:**
-- Left sidebar with saved patents list
-- Main area showing selected patent details
-- Top stats bar with key metrics
-- Export options in header
+**Typography:**
+- Minimum 16px base font size
+- Comfortable line height (1.5 to 1.75)
+- Clear hierarchy with size and weight
+- Sufficient contrast in all modes
 
-**Mobile Considerations:**
-- Stack all cards vertically
+## Dark Mode
+
+**Strategy:**
+- Automatic theme toggle
+- Inverted color schemes
+- Adjusted shadow opacity
+- Blueprint grid adapts to dark backgrounds
+- Patent textures use `mix-blend-mode: soft-light`
+
+**Implementation:**
+- `.dark` class on root element
+- CSS custom properties for all colors
+- Automatic contrast adjustments
+- Seamless transitions between modes
+
+## Mobile Considerations
+
+**Responsive Design:**
+- Mobile-first approach
+- Stack cards vertically on mobile
+- Icon-only buttons with aria-labels
+- Touch-friendly spacing
 - Collapsible sections for long content
-- Fixed bottom CTA buttons
-- Touch-friendly tap targets (min 44px)
+
+**Navigation:**
+- Hamburger menu for mobile
+- Fixed header with blur backdrop
+- Bottom navigation where appropriate
+- Breadcrumbs adapt to screen size
+
+## Performance
+
+**Optimizations:**
+- Blueprint grid uses pure CSS (no images)
+- Vintage texture at minimal file size
+- Backdrop-blur for glass effects
+- Efficient animations with CSS transforms
+- Lazy loading for off-screen content

@@ -300,8 +300,8 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen patent-blueprint-bg">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 patent-texture">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
             <TabsTrigger value="generate" data-testid="tab-generate-patent" className="flex items-center gap-2">
@@ -463,7 +463,7 @@ export default function Home() {
         </Tabs>
       </main>
 
-      <footer className="border-t mt-16 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5">
+      <footer className="border-t mt-16 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <p className="text-center text-sm text-muted-foreground">
             PatentHunt.AI • Transforming industry problems into defensible patents • Powered by AI

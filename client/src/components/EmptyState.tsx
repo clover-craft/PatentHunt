@@ -1,25 +1,48 @@
-import { Lightbulb, Sparkles } from "lucide-react";
+import { Lightbulb, Sparkles, Shield, Award } from "lucide-react";
 
 export function EmptyState() {
   return (
-    <div className="text-center space-y-4 py-12" data-testid="container-empty">
-      <div className="flex justify-center">
+    <div className="text-center space-y-6 py-12 relative" data-testid="container-empty">
+      {/* Decorative background elements */}
+      <div className="absolute inset-0 overflow-hidden opacity-50 pointer-events-none">
+        <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-primary/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-40 h-40 bg-secondary/5 rounded-full blur-3xl"></div>
+      </div>
+
+      {/* Main icon with glow effect */}
+      <div className="flex justify-center relative z-10">
         <div className="relative">
-          <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse"></div>
-          <div className="relative bg-primary/10 p-6 rounded-full animate-pulse">
-            <Lightbulb className="h-12 w-12 text-primary animate-pulse" fill="currentColor" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-secondary/30 blur-2xl rounded-full animate-pulse"></div>
+          <div className="relative bg-gradient-to-br from-primary/10 to-secondary/10 p-8 rounded-full border-2 border-primary/20 backdrop-blur-sm">
+            <Lightbulb className="h-16 w-16 text-primary" fill="currentColor" />
           </div>
         </div>
       </div>
-      <div className="space-y-2 max-w-md mx-auto">
-        <h3 className="text-2xl font-bold">Transform problems into IP with Human Experts</h3>
-        <p className="text-muted-foreground leading-relaxed">
+
+      {/* Text content */}
+      <div className="space-y-3 max-w-2xl mx-auto relative z-10">
+        <h3 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          Transform problems into IP with Human Experts
+        </h3>
+        <p className="text-muted-foreground leading-relaxed text-lg">
           Describe your industry problem, and our AI will generate 5 comprehensive patent concepts with detailed claims, patentability scores, and market analysis in 30 seconds.
         </p>
       </div>
-      <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-        <Sparkles className="h-4 w-4" />
-        <span>Powered by advanced AI technology</span>
+
+      {/* Feature highlights */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mt-8 relative z-10">
+        <div className="flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border rounded-lg p-4">
+          <Shield className="h-5 w-5 text-primary flex-shrink-0" />
+          <span className="text-sm text-foreground font-medium">USPTO Compliance</span>
+        </div>
+        <div className="flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border rounded-lg p-4">
+          <Award className="h-5 w-5 text-primary flex-shrink-0" />
+          <span className="text-sm text-foreground font-medium">Expert Validation</span>
+        </div>
+        <div className="flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border rounded-lg p-4">
+          <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
+          <span className="text-sm text-foreground font-medium">AI-Powered Analysis</span>
+        </div>
       </div>
     </div>
   );
