@@ -354,7 +354,7 @@ export default function Home() {
               <div className="max-w-4xl mx-auto space-y-8">
                 <EmptyState />
                 <Tabs defaultValue="single" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2">
+                  <TabsList className="grid w-full grid-cols-2 transition-shadow duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.3)] dark:hover:shadow-[0_0_20px_rgba(139,92,246,0.4)]">
                     <TabsTrigger value="single" data-testid="tab-single-query">
                       Single Query
                     </TabsTrigger>
