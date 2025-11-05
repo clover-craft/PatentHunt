@@ -2,7 +2,24 @@
 
 ## Overview
 
-PatentHunt.AI is an AI-powered platform designed to transform industry problems into defensible patent concepts for a tight-knit team of collaborators. It generates detailed patent ideas, including claims, patentability scores, prior art analysis, and implementation roadmaps. The platform supports rapid patent validation, strategic IP development, and features an expert recruitment marketplace. Designed for internal team collaboration rather than public marketplace use.
+PatentHunt.AI is **AI Venture Holdings'** proprietary innovation validation and commercialization platform. This is a **controlled, private marketplace** - NOT an open platform for random inventors.
+
+### Business Model
+
+**AI Venture Holdings** creates and owns the innovation opportunities. The platform facilitates:
+
+1. **Innovation Generation** (Internal): AI Venture Holdings creates breakthrough innovation concepts internally
+2. **Expert Validation** (Controlled Access): Approved domain experts validate technical feasibility and IP protectability  
+3. **IP Filing**: Validated innovations are filed as provisional patents
+4. **Commercialization**: Bundled IP portfolios are assigned/licensed to corporations and institutional investors
+
+### User Access Control
+
+- **Internal Team** (formerly "Inventors"): AI Venture Holdings employees who create and manage innovation opportunities
+- **Experts**: Require approval from AI Venture Holdings; validate innovations without knowing full patent strategy
+- **Investors**: Acquire validated IP bundles and innovation portfolios curated by AI Venture Holdings
+
+**Critical**: This is NOT an open marketplace. All access is controlled and granted by AI Venture Holdings.
 
 ## User Preferences
 
@@ -47,8 +64,13 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 ### Security & IP Protection
 
 **Critical IP Protection Rules:**
-- **Patent Data Privacy**: All patent data is private and requires authentication. Public patent sharing is disabled.
-- **Job Board Confidentiality**: Expert job descriptions are intentionally vague and NEVER mention "patent", "IP", "claims", or reveal technical solutions. Job postings frame opportunities as "confidential consulting engagements" or "innovation validation projects" to protect intellectual property.
+- **Ownership**: All innovations are owned by AI Venture Holdings, not individual users
+- **Terminology**: Avoid using "patent" in public-facing areas (registration, job descriptions, expert opportunities)
+  - Use: "innovation validation", "technical feasibility assessment", "IP protectability review"
+  - Avoid: "patent ideas", "patent opportunities", "patent validation"
+- **Job Board Confidentiality**: Expert job descriptions NEVER mention "patent", "IP", "claims", or reveal technical solutions. Frame as "confidential consulting engagements" or "innovation validation projects"
+- **Access Control**: Experts and investors require approval; no public self-service registration
+- **Data Privacy**: All innovation data is private and requires authentication. No public sharing
 - **Job Board System**: **ONE JOB PER INDUSTRY** - Job postings consolidate all patents within an industry. When new patents are created:
   - If industry has no open job → create new industry job
   - If industry has open job → increment patent_count and create hidden reference entry for idempotency

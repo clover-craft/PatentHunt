@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Lightbulb, Eye, EyeOff, Briefcase, UserCog } from "lucide-react";
+import { Lightbulb, Eye, EyeOff, Briefcase, UserCog, TrendingUp } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 // Historic patent videos - artistic interpretations paying homage to great inventors
@@ -36,7 +36,7 @@ const registerSchema = z.object({
     .regex(/^[a-zA-Z0-9_@.]+$/, "Username can only contain letters, numbers, @, ., and underscores"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
-  role: z.enum(["inventor", "expert"], { required_error: "Please select a role" }),
+  role: z.enum(["inventor", "expert", "investor"], { required_error: "Please select a role" }),
   // Common fields
   industry: z.string().optional(),
   referralSource: z.string().optional(),
@@ -47,6 +47,8 @@ const registerSchema = z.object({
   // Expert-specific fields
   linkedinUrl: z.string().optional(),
   ndaAccepted: z.boolean().optional(),
+  // Investor-specific fields
+  investmentFocus: z.string().optional(),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Passwords must match",
   path: ["confirmPassword"],
@@ -58,6 +60,10 @@ const registerSchema = z.object({
   // Validate expert-specific required fields
   if (data.role === "expert") {
     return !!(data.industry && data.linkedinUrl && data.referralSource && data.ndaAccepted);
+  }
+  // Validate investor-specific required fields
+  if (data.role === "investor") {
+    return !!(data.industry && data.investmentFocus && data.referralSource);
   }
   return true;
 }, {
@@ -88,6 +94,7 @@ export default function Register() {
       patentFamiliarity: undefined,
       linkedinUrl: "",
       ndaAccepted: false,
+      investmentFocus: "",
     },
   });
 
@@ -114,6 +121,7 @@ export default function Register() {
         patentCount: data.patentCount || undefined,
         patentFamiliarity: data.patentFamiliarity || undefined,
         ndaAccepted: data.ndaAccepted || undefined,
+        investmentFocus: data.investmentFocus || undefined,
       });
       return response.json();
     },
@@ -125,9 +133,25 @@ export default function Register() {
       
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       
-      // Redirect to saved location or default to /generate
-      const redirectTo = localStorage.getItem("redirectAfterLogin") || "/generate";
+      // Role-based redirect after registration
+      let redirectTo = localStorage.getItem("redirectAfterLogin");
       localStorage.removeItem("redirectAfterLogin");
+      
+      // If no saved redirect, use role-based defaults
+      if (!redirectTo) {
+        switch (data.role) {
+          case "investor":
+            redirectTo = "/experts/opportunities";
+            break;
+          case "expert":
+            redirectTo = "/home";
+            break;
+          case "inventor":
+          default:
+            redirectTo = "/generate";
+            break;
+        }
+      }
       
       setLocation(redirectTo);
     },
@@ -215,7 +239,7 @@ export default function Register() {
             PatentHunt.AI
           </h1>
           <p className="text-white/90 drop-shadow-md">
-            Transform industry problems into defensible patents
+            Validating and commercializing breakthrough innovations
           </p>
         </div>
 
@@ -223,7 +247,7 @@ export default function Register() {
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl">Create Account</CardTitle>
             <CardDescription>
-              Enter your details to start generating patent ideas
+              Join AI Venture Holdings' innovation validation platform
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -265,13 +289,19 @@ export default function Register() {
                           <SelectItem value="inventor" data-testid="option-inventor">
                             <div className="flex items-center gap-2">
                               <Briefcase className="h-4 w-4" />
-                              <span>Inventor - I want to generate and protect my patent ideas</span>
+                              <span>Internal Team - I create and manage innovation opportunities</span>
                             </div>
                           </SelectItem>
                           <SelectItem value="expert" data-testid="option-expert">
                             <div className="flex items-center gap-2">
                               <UserCog className="h-4 w-4" />
-                              <span>Expert - I want to review and validate patent ideas</span>
+                              <span>Expert - I validate technical feasibility and IP protectability</span>
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="investor" data-testid="option-investor">
+                            <div className="flex items-center gap-2">
+                              <TrendingUp className="h-4 w-4" />
+                              <span>Investor - I acquire validated IP bundles and innovation portfolios</span>
                             </div>
                           </SelectItem>
                         </SelectContent>
@@ -445,7 +475,63 @@ export default function Register() {
 
                     <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
                       <p className="text-xs text-yellow-800 dark:text-yellow-200">
-                        <strong>Note for Experts:</strong> Your account will require admin approval before you can access patent opportunities. You'll be notified once approved.
+                        <strong>Note for Experts:</strong> Your account requires approval from AI Venture Holdings before you can access validation opportunities. You'll be notified once approved.
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Investor-Specific Fields */}
+                {selectedRole === "investor" && (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="investmentFocus"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Investment Focus *</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              {...field}
+                              data-testid="input-investment-focus"
+                              placeholder="Describe your investment thesis and areas of interest (e.g., Early-stage medical devices, AI/ML technologies, sustainable energy solutions...)"
+                              disabled={isPending}
+                              rows={4}
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Help us match you with relevant patent opportunities
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="linkedinUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>LinkedIn Profile URL (Optional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              data-testid="input-investor-linkedin"
+                              placeholder="https://linkedin.com/in/yourprofile"
+                              disabled={isPending}
+                            />
+                          </FormControl>
+                          <FormDescription className="text-xs">
+                            Adding your LinkedIn helps build credibility
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md">
+                      <p className="text-xs text-blue-800 dark:text-blue-200">
+                        <strong>Note for Investors:</strong> You'll receive access to validated IP bundles and innovation portfolios curated by AI Venture Holdings.
                       </p>
                     </div>
                   </>

@@ -149,6 +149,8 @@ const registerSchema = z.object({
   // Expert fields
   linkedinUrl: z.string().optional(),
   ndaAccepted: z.boolean().optional(),
+  // Investor fields
+  investmentFocus: z.string().optional(),
 }).refine(data => {
   // Validate inventor-specific required fields
   if (data.role === "inventor") {
@@ -157,6 +159,10 @@ const registerSchema = z.object({
   // Validate expert-specific required fields
   if (data.role === "expert") {
     return !!(data.industry && data.linkedinUrl && data.referralSource && data.ndaAccepted);
+  }
+  // Validate investor-specific required fields
+  if (data.role === "investor") {
+    return !!(data.industry && data.investmentFocus && data.referralSource);
   }
   return true;
 }, {
@@ -187,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Hash password and create user with role-based fields
       const hashedPassword = await hashPassword(registrationData.password);
       
-      // Determine if user should be auto-approved (inventors and visitors are auto-approved, experts need approval)
+      // Determine if user should be auto-approved (inventors, investors and visitors are auto-approved, experts need approval)
       const isApproved = registrationData.role !== "expert";
       
       const user = await storage.createUser({ 
@@ -201,6 +207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         linkedinUrl: registrationData.linkedinUrl,
         patentCount: registrationData.patentCount,
         patentFamiliarity: registrationData.patentFamiliarity,
+        investmentFocus: registrationData.investmentFocus,
       });
 
       // Set session

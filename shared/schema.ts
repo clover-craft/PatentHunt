@@ -24,12 +24,13 @@ export const users = pgTable("users", {
   isApproved: boolean("is_approved").notNull().default(false), // Experts require admin approval, defaults to false
   
   // Registration fields
-  industry: text("industry"), // For inventors and experts
+  industry: text("industry"), // For inventors, experts, and investors
   linkedinBio: text("linkedin_bio"), // For inventors
-  linkedinUrl: text("linkedin_url"), // For experts
+  linkedinUrl: text("linkedin_url"), // For experts and investors (optional)
   referralSource: text("referral_source"), // How they heard about us
   patentCount: varchar("patent_count", { enum: ["0", "1-5", "6-10", "11+"] }), // For inventors - categorical ranges
   patentFamiliarity: varchar("patent_familiarity", { enum: ["beginner", "intermediate", "expert"] }), // For inventors
+  investmentFocus: text("investment_focus"), // For investors - their investment thesis and areas of interest
   
   // Subscription and payment
   hasActiveSubscription: boolean("has_active_subscription").notNull().default(false),
