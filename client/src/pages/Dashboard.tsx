@@ -3,7 +3,6 @@ import { type SavedPatent, type BatchJob, type PatentIdea } from "@shared/schema
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AppHeader } from "@/components/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
@@ -476,35 +475,27 @@ export default function Dashboard() {
   // Early returns for loading and error states (must come after hooks)
   if (patentsLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]" data-testid="container-loading-dashboard">
-            <div className="text-center space-y-4">
-              <Loader2 className="h-12 w-12 text-primary animate-spin mx-auto" />
-              <p className="text-muted-foreground">Loading your saved patents...</p>
-            </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-center min-h-[400px]" data-testid="container-loading-dashboard">
+          <div className="text-center space-y-4">
+            <Loader2 className="h-12 w-12 text-primary animate-spin mx-auto" />
+            <p className="text-muted-foreground">Loading your saved patents...</p>
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
     );
   }
 
   if (patentsError) {
     return (
-      <div className="min-h-screen bg-background">
-        <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Card className="border-destructive" data-testid="container-error-dashboard">
-            <CardHeader>
-              <CardTitle className="text-destructive">Error Loading Patents</CardTitle>
-              <CardDescription>Failed to load your saved patents. Please try again.</CardDescription>
-            </CardHeader>
-          </Card>
-        </main>
-      </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Card className="border-destructive" data-testid="container-error-dashboard">
+          <CardHeader>
+            <CardTitle className="text-destructive">Error Loading Patents</CardTitle>
+            <CardDescription>Failed to load your saved patents. Please try again.</CardDescription>
+          </CardHeader>
+        </Card>
+      </main>
     );
   }
 
@@ -628,27 +619,40 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <AppHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-      
-      {/* Breadcrumbs */}
-      <div className="border-b">
+    <>
+      {/* Breadcrumbs and Search Bar */}
+      <div className="border-b bg-background/95 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <Breadcrumb data-testid="text-breadcrumb">
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/">
-                    <Home className="h-4 w-4" />
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage className="font-medium">My Patents</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <Breadcrumb data-testid="text-breadcrumb">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link href="/">
+                      <Home className="h-4 w-4" />
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage className="font-medium">My Patents</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+            
+            {/* Search Bar */}
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search patents..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+                data-testid="input-search-patents"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1474,6 +1478,6 @@ export default function Dashboard() {
           profileId={selectedProfileId}
         />
       )}
-    </div>
+    </>
   );
 }
