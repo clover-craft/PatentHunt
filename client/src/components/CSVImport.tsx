@@ -36,12 +36,14 @@ function parseCSV(text: string): PatentGenerationRequest[] {
     const industry = rowData.industry || rowData['industry'] || '';
     const subdomain = rowData.subdomain || rowData['sub-domain'] || rowData['sub domain'] || rowData['subdomain'] || '';
     const problem = rowData.problem || rowData['problem description'] || rowData['problem_description'] || rowData['description'] || '';
+    const patentableSolution = rowData['patentable solution?'] || rowData['patentable solution'] || rowData['patentablesolution'] || rowData['solution'] || '';
     
     if (industry && subdomain && problem && problem.length >= 10) {
       queries.push({
         industry: industry.trim(),
         subdomain: subdomain.trim(),
         problem: problem.trim(),
+        patentableSolution: patentableSolution ? patentableSolution.trim() : undefined,
         numIdeas: 5,
       });
     }
@@ -63,7 +65,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     if (parsed.length === 0) {
       toast({
         title: "No Valid Queries Found",
-        description: "Could not find valid patent queries. Ensure you have columns: Industry, Subdomain, Problem (with at least 10 characters)",
+        description: "Could not find valid patent queries. Ensure you have columns: Industry, Subdomain, Problem, Patentable Solution? (Problem must be at least 10 characters)",
         variant: "destructive",
       });
       return;
@@ -191,7 +193,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
             Bulk Import
           </CardTitle>
           <CardDescription>
-            Upload a file or paste data with columns: <strong>Industry, Subdomain, Problem</strong>
+            Upload a file or paste data with columns: <strong>Industry, Subdomain, Problem, Patentable Solution?</strong>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -241,9 +243,9 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
                     Paste data from Excel, Google Sheets, or any spreadsheet
                   </label>
                   <Textarea
-                    placeholder="Industry       Subdomain       Problem
-Quantum Computing       Encryption      Need quantum-resistant cryptography for data security
-Healthcare      Diagnostics     Real-time AI analysis of medical imaging for early disease detection"
+                    placeholder="Industry       Subdomain       Problem Patentable Solution?
+Quantum Computing       Encryption      Need quantum-resistant cryptography for data security     High probability - novel encryption method
+Healthcare      Diagnostics     Real-time AI analysis of medical imaging for early disease detection        Medium - needs differentiation from existing AI tools"
                     value={pastedText}
                     onChange={(e) => setPastedText(e.target.value)}
                     rows={10}
@@ -332,6 +334,11 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
                           <p className="text-xs text-muted-foreground break-words">
                             {query.problem}
                           </p>
+                          {query.patentableSolution && (
+                            <p className="text-xs text-primary/80 break-words mt-1">
+                              💡 {query.patentableSolution}
+                            </p>
+                          )}
                         </div>
                         <Button
                           variant="ghost"
@@ -369,17 +376,17 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
           <div>
             <p className="text-xs font-medium mb-1">CSV (Comma-separated):</p>
             <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
-Industry,Subdomain,Problem
-Quantum Computing,Encryption,Need quantum-resistant cryptography
-Healthcare,Diagnostics,Real-time AI medical imaging analysis
+Industry,Subdomain,Problem,Patentable Solution?
+Quantum Computing,Encryption,Need quantum-resistant cryptography,High probability - novel method
+Healthcare,Diagnostics,Real-time AI medical imaging analysis,Medium - needs differentiation
             </pre>
           </div>
           <div>
             <p className="text-xs font-medium mb-1">TSV/Pasted from Excel (Tab-separated):</p>
             <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
-Industry        Subdomain       Problem
-Quantum Computing       Encryption      Need quantum-resistant cryptography
-Healthcare      Diagnostics     Real-time AI medical imaging analysis
+Industry        Subdomain       Problem Patentable Solution?
+Quantum Computing       Encryption      Need quantum-resistant cryptography High probability - novel method
+Healthcare      Diagnostics     Real-time AI medical imaging analysis  Medium - needs differentiation
             </pre>
           </div>
         </div>

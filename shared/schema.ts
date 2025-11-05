@@ -529,6 +529,7 @@ export const patentGenerationRequestSchema = z.object({
   industry: z.string().min(1, "Industry is required"),
   subdomain: z.string().min(1, "Subdomain is required"),
   problem: z.string().min(10, "Problem description must be at least 10 characters"),
+  patentableSolution: z.string().optional(),
   numIdeas: z.number().min(1).max(5).default(5),
 });
 
