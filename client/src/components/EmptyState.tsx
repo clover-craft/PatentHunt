@@ -12,7 +12,7 @@ export function EmptyState() {
         </div>
       </div>
       <div className="space-y-2 max-w-md mx-auto">
-        <h3 className="text-2xl font-bold">Transform Ideas into Patents</h3>
+        <h3 className="text-2xl font-bold">Transform problems into IP with Human Experts</h3>
         <p className="text-muted-foreground leading-relaxed">
           Describe your industry problem, and our AI will generate 5 comprehensive patent concepts with detailed claims, patentability scores, and market analysis in 30 seconds.
         </p>
