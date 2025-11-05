@@ -908,7 +908,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <Accordion type="multiple" defaultValue={[]} className="space-y-4 mt-6">
+            <Accordion type="multiple" defaultValue={[]} className="space-y-6 mt-6">
               {/* Top 10 Ideas Overall - Across All Industries */}
               {(() => {
                 // Collect all ideas across all industries
