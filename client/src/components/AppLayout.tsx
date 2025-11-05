@@ -151,16 +151,16 @@ export function AppLayout({ children }: AppLayoutProps) {
     <div className="min-h-screen flex flex-col">
       {/* NAVIGATION HEADER */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="max-w-7xl mx-auto px-4 md:px-8">
-          <div className="flex h-16 items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 md:px-8">
+          <div className="flex h-14 md:h-16 items-center justify-between">
             {/* Logo */}
             <Link href="/">
               <div
-                className="flex items-center gap-2 hover-elevate active-elevate-2 px-3 py-2 rounded-md cursor-pointer"
+                className="flex items-center gap-1.5 md:gap-2 hover-elevate active-elevate-2 px-2 md:px-3 py-1.5 md:py-2 rounded-md cursor-pointer"
                 data-testid="link-home"
               >
-                <Lightbulb className="h-6 w-6 text-primary" />
-                <span className="font-bold text-lg">PatentHunt.AI</span>
+                <Lightbulb className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+                <span className="font-bold text-base md:text-lg">PatentHunt.AI</span>
               </div>
             </Link>
 
@@ -219,30 +219,32 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Mobile Menu Button */}
             <button
-              className="md:hidden p-2 hover-elevate rounded-md"
+              className="md:hidden p-2 hover-elevate active-elevate-2 rounded-md -mr-2"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               data-testid="button-mobile-menu"
+              aria-label="Toggle menu"
             >
               {mobileMenuOpen ? (
-                <X className="h-6 w-6" />
+                <X className="h-5 w-5" />
               ) : (
-                <Menu className="h-6 w-6" />
+                <Menu className="h-5 w-5" />
               )}
             </button>
           </div>
 
           {/* Mobile Navigation Menu */}
           {mobileMenuOpen && (
-            <div className="md:hidden py-4 space-y-2 border-t">
+            <div className="md:hidden pb-4 pt-3 space-y-1 border-t animate-in slide-in-from-top-2 duration-200">
               {navItems.map((item) => (
                 <Link key={item.href} href={item.href}>
                   <Button
                     variant="ghost"
-                    className="w-full justify-start"
+                    size="sm"
+                    className="w-full justify-start text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                     data-testid={`button-mobile-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                   >
-                    <item.icon className="h-4 w-4 mr-2" />
+                    <item.icon className="h-4 w-4 mr-3" />
                     {item.label}
                   </Button>
                 </Link>
@@ -250,11 +252,12 @@ export function AppLayout({ children }: AppLayoutProps) {
 
               {/* Mobile Auth Buttons */}
               {!isAuthenticated ? (
-                <>
+                <div className="pt-2 space-y-1 border-t mt-2">
                   <Link href="/login">
                     <Button
                       variant="ghost"
-                      className="w-full justify-start"
+                      size="sm"
+                      className="w-full justify-start text-sm"
                       onClick={() => setMobileMenuOpen(false)}
                       data-testid="button-mobile-login"
                     >
@@ -264,25 +267,29 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <Link href="/register">
                     <Button
                       variant="default"
-                      className="w-full"
+                      size="sm"
+                      className="w-full text-sm"
                       onClick={() => setMobileMenuOpen(false)}
                       data-testid="button-mobile-register"
                     >
                       Register
                     </Button>
                   </Link>
-                </>
+                </div>
               ) : (
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start"
-                  onClick={handleLogout}
-                  disabled={logoutMutation.isPending}
-                  data-testid="button-mobile-logout"
-                >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Logout
-                </Button>
+                <div className="pt-2 border-t mt-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-sm"
+                    onClick={handleLogout}
+                    disabled={logoutMutation.isPending}
+                    data-testid="button-mobile-logout"
+                  >
+                    <LogOut className="h-4 w-4 mr-3" />
+                    Logout
+                  </Button>
+                </div>
               )}
             </div>
           )}

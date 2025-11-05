@@ -139,24 +139,24 @@ export default function PatentView() {
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-lg">
-                <Lightbulb className="h-6 w-6 text-primary-foreground" />
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 bg-primary rounded-lg">
+                <Lightbulb className="h-5 w-5 sm:h-6 sm:w-6 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold">Patent View</h1>
-                <p className="text-sm text-muted-foreground">Shared Patent Ideas</p>
+                <h1 className="text-lg sm:text-2xl font-bold">Patent View</h1>
+                <p className="text-xs sm:text-sm text-muted-foreground">Shared Patent Ideas</p>
               </div>
             </div>
           </div>
         </header>
 
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="flex items-center justify-center min-h-[400px]" data-testid="container-loading-patent">
             <div className="text-center space-y-4">
-              <Loader2 className="h-12 w-12 text-primary animate-spin mx-auto" />
-              <p className="text-muted-foreground">Loading patent ideas...</p>
+              <Loader2 className="h-10 w-10 sm:h-12 sm:w-12 text-primary animate-spin mx-auto" />
+              <p className="text-sm sm:text-base text-muted-foreground">Loading patent ideas...</p>
             </div>
           </div>
         </main>
@@ -168,28 +168,28 @@ export default function PatentView() {
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-lg">
-                <Lightbulb className="h-6 w-6 text-primary-foreground" />
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 bg-primary rounded-lg">
+                <Lightbulb className="h-5 w-5 sm:h-6 sm:w-6 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold">Patent View</h1>
-                <p className="text-sm text-muted-foreground">Shared Patent Ideas</p>
+                <h1 className="text-lg sm:text-2xl font-bold">Patent View</h1>
+                <p className="text-xs sm:text-sm text-muted-foreground">Shared Patent Ideas</p>
               </div>
             </div>
           </div>
         </header>
 
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
           <Card className="border-destructive" data-testid="container-error-patent">
             <CardHeader>
-              <CardTitle className="text-destructive">Patent Not Found</CardTitle>
-              <CardDescription>The patent you're looking for doesn't exist or has been removed.</CardDescription>
+              <CardTitle className="text-destructive text-base sm:text-lg">Patent Not Found</CardTitle>
+              <CardDescription className="text-sm">The patent you're looking for doesn't exist or has been removed.</CardDescription>
             </CardHeader>
             <CardContent>
               <Link href="/">
-                <Button>
+                <Button size="sm">
                   <Home className="mr-2 h-4 w-4" />
                   Go to Home
                 </Button>
@@ -216,20 +216,20 @@ export default function PatentView() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
           {/* Breadcrumbs */}
-          <div className="mb-4">
+          <div className="mb-3 sm:mb-4">
             <Breadcrumb data-testid="text-breadcrumb">
-              <BreadcrumbList>
+              <BreadcrumbList className="text-xs sm:text-sm">
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
                     <Link href="/">
-                      <Home className="h-4 w-4" />
+                      <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:inline" />
+                <BreadcrumbItem className="hidden sm:inline">
                   <BreadcrumbLink asChild>
                     <Link href="/dashboard">My Patents</Link>
                   </BreadcrumbLink>
@@ -242,22 +242,28 @@ export default function PatentView() {
             </Breadcrumb>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-lg">
-                <Lightbulb className="h-6 w-6 text-primary-foreground" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+              <div className="p-1.5 sm:p-2 bg-primary rounded-lg flex-shrink-0">
+                <Lightbulb className="h-5 w-5 sm:h-6 sm:w-6 text-primary-foreground" />
               </div>
-              <div>
-                <h1 className="text-2xl font-bold" data-testid="text-patent-view-title">Patent Ideas</h1>
-                <p className="text-sm text-muted-foreground">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-2xl font-bold truncate" data-testid="text-patent-view-title">Patent Ideas</h1>
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">
                   Generated {format(new Date(patent.generatedAt), "MMM d, yyyy")}
                 </p>
               </div>
             </div>
             <Link href="/dashboard">
-              <Button variant="outline" data-testid="button-go-dashboard">
-                <Home className="mr-2 h-4 w-4" />
-                Back to Dashboard
+              <Button 
+                variant="outline" 
+                size="sm" 
+                data-testid="button-go-dashboard" 
+                className="flex-shrink-0"
+                aria-label="Back to Dashboard"
+              >
+                <Home className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Back to Dashboard</span>
               </Button>
             </Link>
           </div>
