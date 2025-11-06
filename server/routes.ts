@@ -45,6 +45,13 @@ async function processBatchJob(batchJobId: string, userId: string, queries: Batc
     
     // Process each query sequentially, skipping already completed ones
     for (let i = completed; i < queries.length; i++) {
+      // Check if job has been cancelled
+      const currentJob = await storage.getBatchJobById(batchJobId);
+      if (currentJob && currentJob.status === "cancelled") {
+        console.log(`[Batch ${batchJobId}] Job cancelled by user. Stopping processing at ${completed}/${queries.length}`);
+        return;
+      }
+      
       const query = queries[i];
       try {
         console.log(`[Batch ${batchJobId}] Processing ${i + 1}/${queries.length}: ${query.industry} - ${query.subdomain}`);
@@ -71,6 +78,13 @@ async function processBatchJob(batchJobId: string, userId: string, queries: Batc
         
         completed++;
         
+        // Check for cancellation immediately after saving (shrink race window)
+        const jobAfterSave = await storage.getBatchJobById(batchJobId);
+        if (jobAfterSave && jobAfterSave.status === "cancelled") {
+          console.log(`[Batch ${batchJobId}] Job cancelled after saving query ${completed}/${queries.length}. Stopping.`);
+          return;
+        }
+        
         // Update progress
         await storage.updateBatchJobProgress(batchJobId, completed);
         
@@ -79,6 +93,13 @@ async function processBatchJob(batchJobId: string, userId: string, queries: Batc
         console.error(`[Batch ${batchJobId}] Error processing query:`, error);
         // Continue with next query even if one fails
       }
+    }
+    
+    // Final cancellation check before marking as completed
+    const finalJob = await storage.getBatchJobById(batchJobId);
+    if (finalJob && finalJob.status === "cancelled") {
+      console.log(`[Batch ${batchJobId}] Job was cancelled. Not marking as completed.`);
+      return;
     }
     
     // Mark as completed
@@ -497,6 +518,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ error: "Failed to create batch job" });
       }
+    }
+  });
+
+  // Cancel batch job - Admin only
+  app.post("/api/batch-jobs/:id/cancel", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const batchJobId = req.params.id;
+      
+      // Get the batch job with ownership verification
+      const batchJob = await storage.getBatchJobById(batchJobId, userId);
+      
+      if (!batchJob) {
+        res.status(404).json({ error: "Batch job not found or unauthorized" });
+        return;
+      }
+      
+      // Verify ownership - users can only cancel their own jobs
+      if (batchJob.userId !== userId) {
+        res.status(403).json({ error: "Unauthorized to cancel this batch job" });
+        return;
+      }
+      
+      // Only allow cancelling jobs that are pending or processing
+      if (batchJob.status !== "pending" && batchJob.status !== "processing") {
+        res.status(400).json({ error: "Can only cancel pending or processing jobs" });
+        return;
+      }
+      
+      // Cancel the batch job
+      await storage.updateBatchJobProgress(batchJobId, batchJob.completedJobs, "cancelled");
+      
+      console.log(`[Batch ${batchJobId}] Cancelled by user ${userId}`);
+      
+      res.json({ success: true, message: "Batch job cancelled successfully" });
+    } catch (error) {
+      console.error("Error in /api/batch-jobs/:id/cancel:", error);
+      res.status(500).json({ error: "Failed to cancel batch job" });
     }
   });
 

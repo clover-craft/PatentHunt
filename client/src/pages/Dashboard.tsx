@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { type SavedPatent, type BatchJob, type PatentIdea } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { apiRequest } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -112,6 +112,27 @@ export default function Dashboard() {
 
   const { data: batchJobs, refetch: refetchBatchJobs } = useQuery<BatchJob[]>({
     queryKey: ["/api/batch-jobs"],
+  });
+
+  // Cancel batch job mutation
+  const cancelBatchJobMutation = useMutation({
+    mutationFn: async (jobId: string) => {
+      return await apiRequest("POST", `/api/batch-jobs/${jobId}/cancel`, {});
+    },
+    onSuccess: () => {
+      toast({
+        title: "Batch Job Cancelled",
+        description: "The batch job has been successfully cancelled.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/batch-jobs"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Cancel",
+        description: error.message || "Could not cancel the batch job. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   // Fetch inventor profiles to check if any exist
@@ -719,9 +740,22 @@ export default function Dashboard() {
                                   </p>
                                 </div>
                               </div>
-                              <Badge variant="outline" className="border-primary/30 text-primary">
-                                {progress.toFixed(0)}%
-                              </Badge>
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className="border-primary/30 text-primary">
+                                  {progress.toFixed(0)}%
+                                </Badge>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  onClick={() => cancelBatchJobMutation.mutate(job.id)}
+                                  disabled={cancelBatchJobMutation.isPending}
+                                  className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                  data-testid={`button-cancel-batch-${job.id}`}
+                                  title="Cancel batch job"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </div>
                             <Progress value={progress} className="h-2" />
                             <p className="text-xs text-muted-foreground">

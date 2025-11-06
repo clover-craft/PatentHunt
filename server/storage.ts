@@ -31,10 +31,11 @@ import {
   type PdfShareHistory,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, ne } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
+  getUserById(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
@@ -59,8 +60,8 @@ export interface IStorage {
   
   createBatchJob(batchJob: InsertBatchJob, userId: string): Promise<BatchJob>;
   getBatchJobs(userId: string): Promise<BatchJob[]>;
-  getBatchJobById(id: string, userId: string): Promise<BatchJob | undefined>;
-  updateBatchJobProgress(id: string, completedJobs: number, status?: "pending" | "processing" | "completed" | "failed"): Promise<void>;
+  getBatchJobById(id: string, userId?: string): Promise<BatchJob | undefined>;
+  updateBatchJobProgress(id: string, completedJobs: number, status?: "pending" | "processing" | "completed" | "failed" | "cancelled"): Promise<void>;
   getBatchJobPatents(batchJobId: string): Promise<SavedPatent[]>;
   
   createFeedback(feedback: InsertFeedback): Promise<Feedback>;
@@ -121,6 +122,11 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserById(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user || undefined;
   }
@@ -426,13 +432,18 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getBatchJobById(id: string, userId: string): Promise<BatchJob | undefined> {
+  async getBatchJobById(id: string, userId?: string): Promise<BatchJob | undefined> {
     const [job] = await db
       .select()
       .from(batchJobs)
       .where(eq(batchJobs.id, id));
     
-    if (!job || job.userId !== userId) {
+    if (!job) {
+      return undefined;
+    }
+    
+    // If userId is provided, verify ownership
+    if (userId && job.userId !== userId) {
       return undefined;
     }
     
@@ -449,7 +460,13 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async updateBatchJobProgress(id: string, completedJobs: number, status?: "pending" | "processing" | "completed" | "failed"): Promise<void> {
+  async updateBatchJobProgress(id: string, completedJobs: number, status?: "pending" | "processing" | "completed" | "failed" | "cancelled"): Promise<void> {
+    // Atomic safeguard: prevent overwriting "cancelled" status with "completed"
+    // If trying to set status to "completed", also check that current status is not "cancelled"
+    const whereConditions = status === "completed" 
+      ? and(eq(batchJobs.id, id), ne(batchJobs.status, "cancelled"))
+      : eq(batchJobs.id, id);
+    
     await db
       .update(batchJobs)
       .set({
@@ -457,7 +474,7 @@ export class DatabaseStorage implements IStorage {
         ...(status && { status }),
         updatedAt: new Date(),
       })
-      .where(eq(batchJobs.id, id));
+      .where(whereConditions);
   }
 
   async getBatchJobPatents(batchJobId: string): Promise<SavedPatent[]> {
