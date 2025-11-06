@@ -12,9 +12,9 @@ export function EmptyState() {
       {/* Main icon with glow effect */}
       <div className="flex justify-center relative z-10">
         <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-secondary/30 blur-2xl rounded-full animate-pulse"></div>
-          <div className="relative bg-gradient-to-br from-primary/10 to-secondary/10 p-8 rounded-full border-2 border-primary/20 backdrop-blur-sm">
-            <Lightbulb className="h-16 w-16 text-primary" fill="currentColor" />
+          <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/30 to-purple-600/30 blur-2xl rounded-xl animate-pulse"></div>
+          <div className="relative p-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl shadow-2xl backdrop-blur-sm">
+            <Lightbulb className="h-16 w-16 text-white" />
           </div>
         </div>
       </div>
