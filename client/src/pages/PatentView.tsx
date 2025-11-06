@@ -270,81 +270,93 @@ export default function PatentView() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="space-y-6">
-          <Card data-testid="card-patent-context">
-            <CardHeader>
-              <CardTitle>Patent Context</CardTitle>
-              <CardDescription>Industry and problem statement</CardDescription>
+      <main className="max-w-7xl mx-auto px-10 py-10">
+        <div className="space-y-8">
+          {/* Patent Context Card - Professional Design */}
+          <Card data-testid="card-patent-context" className="shadow-sm hover-elevate transition-all duration-200">
+            <CardHeader className="space-y-2">
+              <CardTitle className="text-lg font-semibold">Patent Context</CardTitle>
+              <CardDescription className="text-sm">Industry and problem statement</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="text-xs font-medium">
                   <FileText className="mr-1 h-3 w-3" />
                   {patent.request.industry}
                 </Badge>
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="text-xs font-medium">
                   <TrendingUp className="mr-1 h-3 w-3" />
                   {patent.request.subdomain}
                 </Badge>
               </div>
-              <p className="text-sm text-muted-foreground break-words">{patent.request.problem}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed break-words">{patent.request.problem}</p>
             </CardContent>
           </Card>
 
-          <div className="space-y-4">
+          {/* Patent Ideas - Professional Card Grid */}
+          <div className="space-y-6">
             {patent.ideas.map((idea, index) => (
-              <Card key={index} data-testid={`card-patent-idea-${index}`} className="hover-elevate">
-                <CardHeader>
+              <Card 
+                key={index} 
+                data-testid={`card-patent-idea-${index}`} 
+                className="shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 border border-border rounded-lg"
+              >
+                <CardHeader className="space-y-4">
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <CardTitle className="text-xl mb-2" data-testid={`text-idea-title-${index}`}>
+                    <div className="flex-1 space-y-3">
+                      {/* Patent Title - Professional Typography */}
+                      <CardTitle className="text-lg font-semibold leading-tight" data-testid={`text-idea-title-${index}`}>
                         {idea.title}
                       </CardTitle>
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        <Badge className={getScoreBadgeColor(Number(idea.scores.novelty))}>
+                      
+                      {/* Score Badges - Professional Design */}
+                      <div className="flex flex-wrap gap-2">
+                        <Badge className={`${getScoreBadgeColor(Number(idea.scores.novelty))} text-xs font-medium rounded-full`}>
                           <CheckCircle2 className="mr-1 h-3 w-3" />
                           Novelty: {idea.scores.novelty}/10
                         </Badge>
-                        <Badge className={getScoreBadgeColor(Number(idea.scores.defensibility))}>
+                        <Badge className={`${getScoreBadgeColor(Number(idea.scores.defensibility))} text-xs font-medium rounded-full`}>
                           <Shield className="mr-1 h-3 w-3" />
                           Defensibility: {idea.scores.defensibility}/10
                         </Badge>
-                        <Badge className={getScoreBadgeColor(Number(idea.scores.marketValue))}>
+                        <Badge className={`${getScoreBadgeColor(Number(idea.scores.marketValue))} text-xs font-medium rounded-full`}>
                           <DollarSign className="mr-1 h-3 w-3" />
                           Market: {idea.scores.marketValue}
                         </Badge>
                         {idea.mvpCost && (
-                          <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                          <Badge variant="secondary" className="bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200 text-xs font-medium rounded-full">
                             <Coins className="mr-1 h-3 w-3" />
                             MVP: {idea.mvpCost}
                           </Badge>
                         )}
                         {idea.mvpTimeframe && (
-                          <Badge variant="secondary" className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                          <Badge variant="secondary" className="bg-purple-50 text-purple-700 dark:bg-purple-900 dark:text-purple-200 text-xs font-medium rounded-full">
                             <Clock className="mr-1 h-3 w-3" />
                             {idea.mvpTimeframe}
                           </Badge>
                         )}
                       </div>
                     </div>
+                    {/* Action Buttons - Professional Ghost Buttons */}
                     {patent.id && (
                       <div className="flex gap-2 flex-wrap">
                         {!isSharedRoute && !idea.priorArt && (
                           <Button
-                            variant="outline"
+                            variant="ghost"
+                            size="sm"
                             onClick={() => handlePriorArtSearch(patent.id, idea.id)}
                             disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
                             data-testid={`button-prior-art-${index}`}
+                            className="text-xs font-medium"
                           >
                             {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
                               <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                                 Searching...
                               </>
                             ) : (
                               <>
-                                <Search className="mr-2 h-4 w-4" />
+                                <Search className="mr-1.5 h-3.5 w-3.5" />
                                 Search Prior Art
                               </>
                             )}
@@ -352,79 +364,88 @@ export default function PatentView() {
                         )}
                         {!isSharedRoute && (
                           <Button
+                            size="sm"
                             onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
                             disabled={generatingUSPTO === idea.id}
                             data-testid={`button-generate-uspto-${index}`}
+                            className="text-xs font-medium"
                           >
                             {generatingUSPTO === idea.id ? (
                               <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                                 Generating...
                               </>
                             ) : (
                               <>
-                                <Download className="mr-2 h-4 w-4" />
-                                Generate USPTO Docs
+                                <Download className="mr-1.5 h-3.5 w-3.5" />
+                                Generate USPTO
                               </>
                             )}
                           </Button>
                         )}
                         <Button
-                          variant="outline"
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleOpenFeedback(patent.id, idea.id, idea.title)}
                           data-testid={`button-feedback-${index}`}
+                          className="text-xs font-medium"
                         >
-                          <MessageSquare className="mr-2 h-4 w-4" />
+                          <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
                           Expert Feedback
                         </Button>
                       </div>
                     )}
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground mb-2">Problem</h3>
-                    <p className="text-sm text-muted-foreground">{idea.problem}</p>
+                {/* Card Content - Professional Typography */}
+                <CardContent className="space-y-6">
+                  {/* Problem Section */}
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-semibold text-foreground">Problem</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{idea.problem}</p>
                   </div>
 
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground mb-2">Solution</h3>
-                    <p className="text-sm text-muted-foreground">{idea.solution}</p>
+                  {/* Solution Section */}
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-semibold text-foreground">Solution</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{idea.solution}</p>
                   </div>
 
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground mb-2">Claims</h3>
-                    <div className="space-y-2">
+                  {/* Claims Section */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-semibold text-foreground">Claims</h3>
+                    <div className="space-y-3">
                       {idea.claims.method && (
-                        <div>
-                          <p className="text-xs font-medium text-muted-foreground mb-1">Method Claim:</p>
-                          <p className="text-sm text-muted-foreground pl-4">{idea.claims.method}</p>
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Method Claim</p>
+                          <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.method}</p>
                         </div>
                       )}
                       {idea.claims.device && (
-                        <div>
-                          <p className="text-xs font-medium text-muted-foreground mb-1">Device Claim:</p>
-                          <p className="text-sm text-muted-foreground pl-4">{idea.claims.device}</p>
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Device Claim</p>
+                          <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.device}</p>
                         </div>
                       )}
                       {idea.claims.system && (
-                        <div>
-                          <p className="text-xs font-medium text-muted-foreground mb-1">System Claim:</p>
-                          <p className="text-sm text-muted-foreground pl-4">{idea.claims.system}</p>
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">System Claim</p>
+                          <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.system}</p>
                         </div>
                       )}
                     </div>
                   </div>
 
+                  {/* Risks Section */}
                   {idea.risks && idea.risks.length > 0 && (
-                    <div>
-                      <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
-                        <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                        <AlertTriangle className="h-4 w-4 text-amber-500" />
                         Key Risks
                       </h3>
-                      <ul className="space-y-1 pl-4">
+                      <ul className="space-y-2 pl-4">
                         {idea.risks.map((risk, riskIndex) => (
-                          <li key={riskIndex} className="text-sm text-muted-foreground list-disc">
+                          <li key={riskIndex} className="text-sm text-muted-foreground leading-relaxed list-disc">
                             {risk}
                           </li>
                         ))}
@@ -432,12 +453,13 @@ export default function PatentView() {
                     </div>
                   )}
 
+                  {/* Next Steps Section */}
                   {idea.nextSteps && idea.nextSteps.length > 0 && (
-                    <div>
-                      <h3 className="text-sm font-semibold text-foreground mb-2">Next Steps</h3>
-                      <ol className="space-y-1 pl-4">
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-semibold text-foreground">Next Steps</h3>
+                      <ol className="space-y-2 pl-4">
                         {idea.nextSteps.map((step, stepIndex) => (
-                          <li key={stepIndex} className="text-sm text-muted-foreground list-decimal">
+                          <li key={stepIndex} className="text-sm text-muted-foreground leading-relaxed list-decimal">
                             {step}
                           </li>
                         ))}
@@ -445,17 +467,18 @@ export default function PatentView() {
                     </div>
                   )}
 
+                  {/* ROI Estimate Section - Professional Card */}
                   {idea.roi && (
-                    <div className="bg-muted/50 rounded-lg p-3">
-                      <div className="flex items-center gap-1 mb-1">
+                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-100 dark:border-blue-800">
+                      <div className="flex items-center gap-2 mb-2">
                         <h3 className="text-sm font-semibold text-foreground">ROI Estimate</h3>
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <HelpCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                              <HelpCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help hover:text-foreground transition-colors" />
                             </TooltipTrigger>
                             <TooltipContent className="max-w-xs">
-                              <p className="text-sm">
+                              <p className="text-sm leading-relaxed">
                                 Return on Investment (ROI) estimate shows the expected financial benefit of implementing this patent. 
                                 This includes potential cost savings, revenue increases, or market advantages over a typical 2-3 year period.
                               </p>
@@ -463,7 +486,7 @@ export default function PatentView() {
                           </Tooltip>
                         </TooltipProvider>
                       </div>
-                      <p className="text-sm text-muted-foreground">{idea.roi}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{idea.roi}</p>
                     </div>
                   )}
 
