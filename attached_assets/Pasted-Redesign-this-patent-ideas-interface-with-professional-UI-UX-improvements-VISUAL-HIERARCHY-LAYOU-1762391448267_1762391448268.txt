@@ -1,0 +1,66 @@
+Redesign this patent ideas interface with professional UI/UX improvements:
+
+VISUAL HIERARCHY & LAYOUT:
+- Implement a card-based layout with proper spacing (24px between cards, 16px padding inside)
+- Add a sticky header with gradient background (deep blue to purple) for "Patent Ideas"
+- Create a sidebar navigation for filtering by status (Pending, In Progress, Filed, etc.)
+- Use a masonry/grid layout for patent cards instead of vertical stacking
+- Add whitespace: 40px page margins, 32px section spacing
+
+COLOR SYSTEM:
+- Primary: #2563EB (professional blue)
+- Secondary: #7C3AED (purple accent)
+- Success: #10B981 (green for filed patents)
+- Warning: #F59E0B (amber for pending review)
+- Background: #F9FAFB (light gray)
+- Card backgrounds: #FFFFFF with subtle shadow (0 2px 8px rgba(0,0,0,0.06))
+- Text hierarchy: #111827 (headings), #4B5563 (body), #9CA3AF (metadata)
+
+TYPOGRAPHY:
+- Use Inter or SF Pro Display font family
+- Headings: 24px bold for page title, 18px semibold for patent titles
+- Body text: 14px regular with 1.6 line height
+- Metadata/tags: 12px medium weight
+- Implement consistent text truncation with "..." after 2 lines for descriptions
+
+COMPONENT IMPROVEMENTS:
+- Patent cards should have:
+  * Hover effect: lift with shadow (translateY(-4px), shadow increase)
+  * Status badge in top-right corner with colored dot + text
+  * Icon for patent type (AI, Blockchain, etc.) in top-left
+  * Technology tags as rounded pills with light backgrounds
+  * "View Details" and "Export Feedback" as ghost buttons at bottom
+  * Filed date displayed with calendar icon
+
+- Add search bar at top with icon, placeholder "Search patents...", rounded corners
+- Implement filter chips below search (All, Filed, Pending, etc.) that toggle on/click
+- Add a "+ New Patent Idea" floating action button (FAB) in bottom-right
+
+INTERACTIVE ELEMENTS:
+- Smooth transitions (200ms ease) on all hover states
+- Loading skeletons for content that's loading
+- Toast notifications for actions (saved, exported, etc.)
+- Modal overlay for "View Details" with full patent information
+- Expandable sections within cards for Claims, Use Cases, References
+
+ACCESSIBILITY:
+- Ensure 4.5:1 contrast ratio minimum for all text
+- Add focus indicators (2px blue outline) for keyboard navigation
+- Include ARIA labels for all interactive elements
+- Implement proper heading hierarchy (h1 > h2 > h3)
+
+RESPONSIVE DESIGN:
+- Desktop: 3-column card grid
+- Tablet: 2-column grid
+- Mobile: Single column with full-width cards
+- Hamburger menu for mobile navigation
+
+DATA VISUALIZATION:
+- Add a summary dashboard at top showing:
+  * Total patents: [number] (with icon)
+  * Filed: [number] (green badge)
+  * Pending: [number] (amber badge)
+  * In Progress: [number] (blue badge)
+- Display as horizontal stat cards with icons and colored accents
+
+Make this feel like a modern SaaS product dashboard - clean, professional, and intuitive. Every element should have a clear purpose and proper visual weight.

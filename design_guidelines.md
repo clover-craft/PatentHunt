@@ -1,26 +1,26 @@
 # Design Guidelines: PatentHunt.AI
 
 ## Design Approach
-**Professional Patent Platform**: Drawing inspiration from sophisticated legal-tech platforms with a focus on patent authenticity through vintage patent imagery, clean typography, and a purple-blue professional color scheme that evokes trust and innovation.
+**Professional SaaS Patent Dashboard**: Modern, clean interface inspired by enterprise-grade SaaS products. Combines professional blue/purple branding with sophisticated patent management UI. Every element serves a clear purpose with proper visual weight.
 
 ## Core Design Elements
 
-### A. Color Palette
+### A. Color Palette (Updated Professional Theme)
 
 **Primary Colors:**
-- Primary Purple: `hsl(262 83% 58%)` - Main brand color for CTAs, links, active states
-- Secondary Blue: `hsl(217 91% 60%)` - Accent color for highlights and secondary actions
-- Success/Novelty: `hsl(160 84% 39%)` - Patent novelty indicators, positive metrics
-- Warning/Caution: `hsl(38 92% 50%)` - Medium scores, review needed states
-- Destructive/Error: `hsl(0 84% 60%)` - Low scores, risks, prior art conflicts
+- Primary Blue: `hsl(217 91% 60%)` (#2563EB) - Main brand color for CTAs, links, active states
+- Secondary Purple: `hsl(262 83% 58%)` (#7C3AED) - Accent color for highlights and secondary actions
+- Success Green: `hsl(142 76% 36%)` (#10B981) - Filed patents, positive metrics, success states
+- Warning Amber: `hsl(38 92% 50%)` (#F59E0B) - Pending review, medium priority items
+- Destructive Red: `hsl(0 84% 60%)` - Low scores, risks, critical issues
 
 **Neutral Colors (Light Mode):**
-- Background: `hsl(0 0% 100%)` - Clean white page background
-- Card Background: `hsl(0 0% 100%)` - White content cards
-- Foreground: `hsl(222 47% 11%)` - Dark text for maximum readability
-- Muted: `hsl(210 40% 96%)` - Subtle backgrounds for secondary elements
-- Muted Foreground: `hsl(215 16% 47%)` - Secondary text, less emphasis
-- Border: `hsl(214 32% 91%)` - Subtle separators
+- Background: `hsl(210 20% 98%)` (#F9FAFB) - Light gray page background
+- Card Background: `hsl(0 0% 100%)` (#FFFFFF) - Pure white content cards
+- Foreground: `hsl(222 47% 11%)` (#111827) - Dark text for headings
+- Body Text: `hsl(220 9% 46%)` (#4B5563) - Medium gray for body content
+- Metadata Text: `hsl(220 9% 63%)` (#9CA3AF) - Light gray for metadata, timestamps
+- Border: `hsl(214 32% 91%)` - Subtle separators and card borders
 
 **Neutral Colors (Dark Mode):**
 - Background: `hsl(222 47% 11%)` - Deep navy background
@@ -45,25 +45,24 @@
 - Adds authenticity without distraction
 - Mix-blend-mode in dark mode for proper integration
 
-### C. Typography
+### C. Typography (Professional SaaS Standards)
 
 **Font Families:**
-- Primary: Inter (clean, professional sans-serif)
+- Primary: Inter or SF Pro Display (modern, professional sans-serif)
 - Mono: JetBrains Mono / Fira Code (technical code/data)
 
 **Type Scale:**
-- Hero Heading: `text-3xl` to `text-6xl` with `font-bold`
-- Section Heading: `text-2xl` to `text-4xl` with `font-semibold`
-- Card Title: `text-xl` with `font-semibold`
-- Body Large: `text-lg`
-- Body: `text-base` (16px default)
-- Small: `text-sm`
-- Caption: `text-xs`
+- Page Title: `text-2xl` (24px) with `font-bold` - Main page headings
+- Patent Card Title: `text-lg` (18px) with `font-semibold` - Card headings
+- Body Text: `text-sm` (14px) with `font-normal` - Main content
+- Metadata/Tags: `text-xs` (12px) with `font-medium` - Timestamps, labels
+- Line Height: 1.6 for body text, 1.2 for headings
 
 **Text Hierarchy:**
-- Default: `text-foreground` - Primary content
-- Secondary: `text-muted-foreground` - Supporting information
-- Accent: Gradient text for hero headings using `bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent`
+- Headings: `text-[#111827]` (#111827) - Maximum contrast
+- Body: `text-[#4B5563]` (#4B5563) - Standard reading text
+- Metadata: `text-[#9CA3AF]` (#9CA3AF) - Secondary information
+- Text Truncation: Use `line-clamp-2` for descriptions (2 lines max with ...)
 
 ### D. Component Library
 
@@ -80,12 +79,17 @@
 - Clear labels and validation states
 - Primary CTAs with gradient hover effects
 
-**Patent Cards:**
-- White/elevated cards with hover shadows
-- Score badges with semantic colors
-- Expandable accordion sections
-- USPTO document generation CTAs
-- Industry tags with proper styling
+**Patent Cards (Redesigned):**
+- White background (#FFFFFF) with subtle shadow: `shadow-sm` (0 2px 8px rgba(0,0,0,0.06))
+- Hover effect: Lift with increased shadow (`hover:-translate-y-1 hover:shadow-lg` with 200ms transition)
+- Status badge in top-right corner with colored dot + text (Filed/Pending/In Progress)
+- Icon for patent type (AI, Blockchain, etc.) in top-left corner
+- Technology tags as rounded pills with light backgrounds (`bg-blue-50`, `bg-purple-50`)
+- Action buttons: "View Details" and "Export" as ghost buttons at bottom
+- Filed date displayed with calendar icon
+- Spacing: 24px between cards, 16px padding inside cards
+- Rounded corners: `rounded-lg` (12px)
+- Border: 1px solid rgba(0,0,0,0.08)
 
 **Tabs:**
 - Clean tab interface with glow effect on hover
@@ -130,19 +134,21 @@
 - Gradient accents in footers and hero sections
 - Decorative blur orbs for depth
 
-### F. Layout System
+### F. Layout System (SaaS Dashboard Layout)
 
 **Spacing:**
-- Consistent spacing scale: 2, 4, 6, 8, 12, 16
-- Section padding: `py-8` to `py-16`
-- Card padding: `p-4` to `p-8`
-- Gap spacing: `gap-4` to `gap-8`
+- Page margins: 40px (`px-10 py-10`)
+- Section spacing: 32px (`space-y-8`)
+- Card spacing: 24px between cards (`gap-6`)
+- Card padding: 16px inside (`p-4`)
+- Consistent spacing scale: 4, 8, 12, 16, 24, 32, 40
 
-**Grid System:**
-- Container: `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`
-- Patent Cards: `grid-cols-1 lg:grid-cols-2 gap-6`
-- Feature Highlights: `grid-cols-1 md:grid-cols-3 gap-4`
-- Responsive breakpoints: sm, md, lg, xl
+**Grid System (Responsive Masonry Layout):**
+- Desktop: 3-column card grid (`grid-cols-3 gap-6`)
+- Tablet: 2-column grid (`md:grid-cols-2 gap-6`)
+- Mobile: Single column (`grid-cols-1 gap-4`)
+- Container: `max-w-7xl mx-auto px-10`
+- Card heights: Auto-fit content (no fixed heights)
 
 **Page Layouts:**
 - Blueprint background on all major pages
