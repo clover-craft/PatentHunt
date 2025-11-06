@@ -6,7 +6,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 channel = "stable-24_05"
 
 [deployment]
-deploymentTarget = "gce"
+deploymentTarget = "autoscale"
 build = ["npm", "run", "build"]
 run = ["npm", "run", "start"]
 
@@ -15,15 +15,15 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 34621
-externalPort = 8099
+localPort = 33087
+externalPort = 8000
 
 [[ports]]
 localPort = 34995
 externalPort = 5000
 
 [[ports]]
-localPort = 37077
+localPort = 36749
 externalPort = 8008
 
 [[ports]]
@@ -35,16 +35,8 @@ localPort = 39627
 externalPort = 3002
 
 [[ports]]
-localPort = 39717
-externalPort = 9000
-
-[[ports]]
 localPort = 43021
 externalPort = 6800
-
-[[ports]]
-localPort = 43269
-externalPort = 8000
 
 [[ports]]
 localPort = 43801
@@ -53,10 +45,6 @@ externalPort = 3001
 [[ports]]
 localPort = 43805
 externalPort = 3003
-
-[[ports]]
-localPort = 44651
-externalPort = 8080
 
 [[ports]]
 localPort = 45597
@@ -69,10 +57,6 @@ externalPort = 3000
 [[ports]]
 localPort = 45931
 externalPort = 4200
-
-[[ports]]
-localPort = 46467
-externalPort = 8081
 
 [env]
 PORT = "5000"
