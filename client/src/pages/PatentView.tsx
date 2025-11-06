@@ -19,10 +19,12 @@ import { format } from "date-fns";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
 
 export default function PatentView() {
+  const { isAdmin } = useAuth();
   const [matchShared, paramsShared] = useRoute("/patents/shared/:shareToken");
   const [matchDirect, paramsDirect] = useRoute("/patents/:id");
   const { toast } = useToast();
@@ -362,8 +364,9 @@ export default function PatentView() {
                             )}
                           </Button>
                         )}
-                        {!isSharedRoute && (
+                        {!isSharedRoute && isAdmin && (
                           <Button
+                            variant="ghost"
                             size="sm"
                             onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
                             disabled={generatingUSPTO === idea.id}
@@ -378,7 +381,7 @@ export default function PatentView() {
                             ) : (
                               <>
                                 <Download className="mr-1.5 h-3.5 w-3.5" />
-                                Generate USPTO
+                                USPTO
                               </>
                             )}
                           </Button>
