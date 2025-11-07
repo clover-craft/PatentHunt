@@ -83,33 +83,39 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
                 {user.username}
               </span>
             )}
+            
+            <Button
+              variant="outline"
+              size="sm"
+              className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
+              data-testid="button-logout"
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Logout</span>
+              <span className="sm:hidden">Exit</span>
+            </Button>
+            
+            <Link href="/experts/opportunities" className="group hover:underline">
+              <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-expert-jobs">
+                <Briefcase className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <span className="hidden sm:inline">Expert Jobs</span>
+                <span className="sm:hidden">Jobs</span>
+              </Button>
+            </Link>
+            
             {isHomePage && (
-              <>
-                <Link href="/dashboard" className="group hover:underline">
-                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-view-dashboard">
-                    <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    <span className="hidden sm:inline">View Dashboard</span>
-                    <span className="sm:hidden">Dashboard</span>
-                  </Button>
-                </Link>
-                <Link href="/experts/opportunities" className="group hover:underline">
-                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-expert-jobs">
-                    <Briefcase className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    <span className="hidden sm:inline">Expert Jobs</span>
-                    <span className="sm:hidden">Jobs</span>
-                  </Button>
-                </Link>
-              </>
+              <Link href="/dashboard" className="group hover:underline">
+                <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-view-dashboard">
+                  <LayoutDashboard className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  <span className="hidden sm:inline">View Dashboard</span>
+                  <span className="sm:hidden">Dashboard</span>
+                </Button>
+              </Link>
             )}
             {isDashboardPage && (
               <>
-                <Link href="/experts/opportunities" className="group hover:underline">
-                  <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-expert-jobs">
-                    <Briefcase className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    <span className="hidden sm:inline">Expert Jobs</span>
-                    <span className="sm:hidden">Jobs</span>
-                  </Button>
-                </Link>
                 <Link href="/admin/feedback" className="group hover:underline">
                   <Button variant="outline" size="sm" className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid="button-feedback-admin">
                     <MessageSquare className="mr-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -153,18 +159,6 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
                 </Link>
               </>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-              data-testid="button-logout"
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              <span className="hidden sm:inline">Logout</span>
-              <span className="sm:hidden">Exit</span>
-            </Button>
           </div>
         </div>
       </div>
