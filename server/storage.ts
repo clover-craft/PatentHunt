@@ -406,6 +406,7 @@ export class DatabaseStorage implements IStorage {
       totalJobs: created.totalJobs,
       completedJobs: created.completedJobs,
       queries: created.queries as any,
+      contextNotes: created.contextNotes,
       createdAt: created.createdAt.toISOString(),
       updatedAt: created.updatedAt.toISOString(),
     };
@@ -427,6 +428,7 @@ export class DatabaseStorage implements IStorage {
       totalJobs: job.totalJobs,
       completedJobs: job.completedJobs,
       queries: job.queries as any,
+      contextNotes: job.contextNotes,
       createdAt: job.createdAt.toISOString(),
       updatedAt: job.updatedAt.toISOString(),
     }));
@@ -455,6 +457,7 @@ export class DatabaseStorage implements IStorage {
       totalJobs: job.totalJobs,
       completedJobs: job.completedJobs,
       queries: job.queries as any,
+      contextNotes: job.contextNotes,
       createdAt: job.createdAt.toISOString(),
       updatedAt: job.updatedAt.toISOString(),
     };

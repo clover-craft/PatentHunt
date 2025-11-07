@@ -67,7 +67,7 @@ export default function Home() {
     },
   });
 
-  const handleBatchImport = async (queries: PatentGenerationRequest[]) => {
+  const handleBatchImport = async (queries: PatentGenerationRequest[], contextNotes?: string) => {
     if (queries.length === 0) {
       toast({
         title: "No Queries",
@@ -82,6 +82,7 @@ export default function Home() {
         name: `Batch Import - ${new Date().toLocaleDateString()}`,
         totalJobs: queries.length,
         queries,
+        contextNotes,
       });
 
       if (!response.ok) {
