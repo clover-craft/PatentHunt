@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, ChevronUp, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -40,6 +40,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 // Share History Popover Component
 function ShareHistoryPopover({ industry }: { industry: string }) {
@@ -758,6 +763,22 @@ export default function Dashboard() {
                               </div>
                             </div>
                             <Progress value={progress} className="h-2" />
+                            
+                            {job.contextNotes && (
+                              <Collapsible>
+                                <CollapsibleTrigger className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                                  <FileText className="h-3 w-3" />
+                                  Context Notes
+                                  <ChevronDown className="h-3 w-3" />
+                                </CollapsibleTrigger>
+                                <CollapsibleContent className="mt-2">
+                                  <div className="text-xs text-muted-foreground whitespace-pre-wrap p-3 bg-background/50 rounded border max-h-32 overflow-y-auto">
+                                    {job.contextNotes}
+                                  </div>
+                                </CollapsibleContent>
+                              </Collapsible>
+                            )}
+                            
                             <p className="text-xs text-muted-foreground">
                               Auto-refreshing every 5s...
                             </p>
