@@ -71,6 +71,7 @@ export const batchJobs = pgTable("batch_jobs", {
   totalJobs: integer("total_jobs").notNull(),
   completedJobs: integer("completed_jobs").notNull().default(0),
   queries: jsonb("queries").notNull(),
+  contextNotes: text("context_notes"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (table) => [
@@ -575,6 +576,7 @@ export const batchJobSchema = z.object({
   totalJobs: z.number(),
   completedJobs: z.number(),
   queries: z.array(batchQuerySchema),
+  contextNotes: z.string().nullable().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
   patentIds: z.array(z.string()).optional(),
