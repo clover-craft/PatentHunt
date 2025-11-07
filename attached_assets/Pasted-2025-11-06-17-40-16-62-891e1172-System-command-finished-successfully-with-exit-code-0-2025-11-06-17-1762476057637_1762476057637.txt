@@ -1,0 +1,125 @@
+2025-11-06 17:40:16.62
+891e1172
+System
+command finished successfully with exit code 0
+
+2025-11-06 17:40:16.62
+891e1172
+System
+main done, exiting
+2025-11-06 17:40:25.71
+63deebc9
+System
+starting up user application
+2025-11-06 17:40:25.72
+63deebc9
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-06 17:40:25.72
+63deebc9
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-06 17:40:26.66
+891e1172
+System
+starting up user application
+2025-11-06 17:40:26.66
+891e1172
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-11-06 17:40:26.66
+891e1172
+System
+metasidecar: loaded enterprise status from environment is_enterprise=false
+2025-11-06 17:40:27.83
+891e1172
+User
+> rest-express@1.0.0 start
+2025-11-06 17:40:27.83
+891e1172
+User
+> NODE_ENV=production node dist/index.js
+2025-11-06 17:40:29.45
+891e1172
+User
+12:40:29 AM [express] Static file serving configured
+2025-11-06 17:40:29.45
+891e1172
+User
+12:40:29 AM [express] serving on port 5000
+2025-11-06 17:40:29.47
+891e1172
+User
+12:40:29 AM [express] Starting industries seed...
+2025-11-06 17:40:29.47
+891e1172
+User
+12:40:29 AM [express] Initializing batch job recovery system...
+2025-11-06 17:40:29.47
+891e1172
+User
+Checking for stuck batch jobs...
+2025-11-06 17:40:29.47
+891e1172
+User
+12:40:29 AM [express] Server fully initialized and ready
+2025-11-06 17:40:29.61
+891e1172
+User
+12:40:29 AM [express] Database initialization complete
+2025-11-06 17:40:29.61
+891e1172
+User
+User already has 9 profiles, skipping seed
+2025-11-06 17:40:29.61
+891e1172
+User
+12:40:29 AM [express] Profile seeding complete
+2025-11-06 17:40:29.63
+891e1172
+User
+12:40:29 AM [express] Industries already seeded (20 industries exist), skipping seed
+2025-11-06 17:40:29.63
+891e1172
+User
+12:40:29 AM [express] Industry seeding complete (20 industries)
+2025-11-06 17:40:29.63
+891e1172
+User
+User already has 9 profiles, skipping seed
+2025-11-06 17:40:29.65
+891e1172
+User
+npm notice
+2025-11-06 17:40:29.65
+891e1172
+User
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+2025-11-06 17:40:29.65
+891e1172
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+2025-11-06 17:40:29.65
+891e1172
+User
+npm notice To update run: npm install -g npm@11.6.2
+2025-11-06 17:40:29.65
+891e1172
+User
+npm notice
+2025-11-06 17:40:29.66
+891e1172
+System
+command finished successfully with exit code 0
+2025-11-06 17:40:29.66
+891e1172
+System
+main done, exiting
+2025-11-06 17:40:35.37
+63deebc9
+User
+> rest-express@1.0.0 start
+2025-11-06 17:40:35.37
+63deebc9
+User
+> NODE_ENV=production node dist/index.js
