@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import Papa from "papaparse";
-import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste } from "lucide-react";
+import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,11 +10,22 @@ import { useToast } from "@/hooks/use-toast";
 import type { PatentGenerationRequest } from "@shared/schema";
 
 interface CSVImportProps {
-  onQueriesImported: (queries: PatentGenerationRequest[]) => void;
+  onQueriesImported: (queries: PatentGenerationRequest[], contextNotes?: string) => void;
 }
 
-function parseCSV(text: string): PatentGenerationRequest[] {
+interface ParseResult {
+  queries: PatentGenerationRequest[];
+  contextNotes?: string;
+}
+
+function parseCSV(text: string): ParseResult {
   const queries: PatentGenerationRequest[] = [];
+  let contextNotes: string | undefined;
+  
+  // First, try to detect and separate table data from context notes
+  // Look for markdown headers or paragraph blocks after the table
+  const lines = text.split('\n');
+  let tableEndIndex = -1;
   
   // Let PapaParse auto-detect the delimiter
   // It's smart enough to distinguish between tabs and commas even when both are present
@@ -49,7 +60,29 @@ function parseCSV(text: string): PatentGenerationRequest[] {
     }
   }
   
-  return queries;
+  // Extract context notes from lines after the table
+  // Find where the table ends by looking for markdown headers or paragraph blocks
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    // Detect markdown headers like "### Deeper Analysis" or "## Summary"
+    if (line.match(/^#{1,6}\s+/)) {
+      tableEndIndex = i;
+      break;
+    }
+    // Detect paragraph blocks (lines starting with "- **" or just "**")
+    if (line.match(/^[-\*]\s+\*\*/) || (line.startsWith('**') && !line.includes('|'))) {
+      tableEndIndex = i;
+      break;
+    }
+  }
+  
+  // If we found context notes section, extract it
+  if (tableEndIndex !== -1) {
+    const contextLines = lines.slice(tableEndIndex);
+    contextNotes = contextLines.join('\n').trim();
+  }
+  
+  return { queries, contextNotes };
 }
 
 export function CSVImport({ onQueriesImported }: CSVImportProps) {
@@ -57,12 +90,13 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
   const [fileName, setFileName] = useState<string>("");
   const [pastedText, setPastedText] = useState<string>("");
+  const [contextNotes, setContextNotes] = useState<string | undefined>();
   const { toast } = useToast();
 
   const processImportedData = (text: string, sourceName: string) => {
     const parsed = parseCSV(text);
     
-    if (parsed.length === 0) {
+    if (parsed.queries.length === 0) {
       toast({
         title: "No Valid Queries Found",
         description: "Could not find valid patent queries. Ensure you have columns: Industry, Subdomain, Problem, Patentable Solution? (Problem must be at least 10 characters)",
@@ -71,12 +105,15 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
       return;
     }
 
-    setQueries(parsed);
-    setSelectedIndices(new Set(Array.from({ length: parsed.length }, (_, i) => i)));
+    setQueries(parsed.queries);
+    setContextNotes(parsed.contextNotes);
+    setSelectedIndices(new Set(Array.from({ length: parsed.queries.length }, (_, i) => i)));
     setFileName(sourceName);
+    
+    const contextInfo = parsed.contextNotes ? " (with context notes)" : "";
     toast({
       title: "Data Imported Successfully",
-      description: `Parsed ${parsed.length} patent ${parsed.length === 1 ? 'query' : 'queries'}`,
+      description: `Parsed ${parsed.queries.length} patent ${parsed.queries.length === 1 ? 'query' : 'queries'}${contextInfo}`,
     });
   };
 
@@ -172,7 +209,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
       return;
     }
     
-    onQueriesImported(selectedQueries);
+    onQueriesImported(selectedQueries, contextNotes);
   };
 
   const handleClear = () => {
@@ -180,6 +217,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     setSelectedIndices(new Set());
     setFileName("");
     setPastedText("");
+    setContextNotes(undefined);
   };
 
   const selectedCount = selectedIndices.size;
@@ -354,6 +392,25 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
                   ))}
                 </div>
               </div>
+
+              {contextNotes && (
+                <Card className="bg-muted/30">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <FileText className="h-4 w-4" />
+                      Context Notes
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Strategic analysis and summary for this batch
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-xs text-muted-foreground whitespace-pre-wrap max-h-48 overflow-y-auto p-3 bg-background rounded border">
+                      {contextNotes}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               <Button
                 onClick={handleSubmit}
