@@ -34,6 +34,8 @@ import {
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 import { ProfileWelcomeModal } from "@/components/ProfileWelcomeModal";
+import { StatusBadge } from "@/components/StatusBadge";
+import { PatentAssignmentModal } from "@/components/PatentAssignmentModal";
 import { type InventorProfile } from "@shared/schema";
 import {
   Popover,
@@ -99,6 +101,7 @@ export default function Dashboard() {
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "assigned" | "in_review" | "validated" | "rejected">("all");
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [showFormatModal, setShowFormatModal] = useState(false);
@@ -343,14 +346,22 @@ export default function Dashboard() {
     return Math.round(compositeScore * 10) / 10; // Round to 1 decimal
   }, []);
 
-  // Filter patents based on search query - memoized
+  // Filter patents based on search query and status - memoized
   const filteredPatents = useMemo(() => {
     if (!patents) return [];
-    if (!searchQuery.trim()) return patents;
+    
+    // First filter by status
+    let statusFiltered = patents;
+    if (statusFilter !== "all") {
+      statusFiltered = patents.filter(patent => patent.status === statusFilter);
+    }
+    
+    // Then filter by search query if provided
+    if (!searchQuery.trim()) return statusFiltered;
     
     const query = searchQuery.toLowerCase();
     
-    return patents.map(patent => ({
+    return statusFiltered.map(patent => ({
       ...patent,
       ideas: patent.ideas.filter(idea => {
         // Search in all text fields
@@ -384,7 +395,7 @@ export default function Dashboard() {
         return searchableText.includes(query);
       })
     })).filter(patent => patent.ideas.length > 0);
-  }, [patents, searchQuery]);
+  }, [patents, searchQuery, statusFilter]);
 
   // Group patents by industry and extract individual ideas with ranking
   type RankedIdea = {
@@ -1018,18 +1029,37 @@ export default function Dashboard() {
 
             {/* Sorting Controls */}
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <ArrowUpDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                <span className="text-sm font-medium">Sort by:</span>
-                <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as "newest" | "oldest")}>
-                  <SelectTrigger className="w-full sm:w-[140px] min-w-0" data-testid="select-sort-order">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="newest">Newest First</SelectItem>
-                    <SelectItem value="oldest">Oldest First</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <ArrowUpDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <span className="text-sm font-medium">Sort by:</span>
+                  <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as "newest" | "oldest")}>
+                    <SelectTrigger className="w-full sm:w-[140px] min-w-0" data-testid="select-sort-order">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Newest First</SelectItem>
+                      <SelectItem value="oldest">Oldest First</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">Status:</span>
+                  <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
+                    <SelectTrigger className="w-full sm:w-[140px] min-w-0" data-testid="select-status-filter">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      <SelectItem value="open">Open</SelectItem>
+                      <SelectItem value="assigned">Assigned</SelectItem>
+                      <SelectItem value="in_review">In Review</SelectItem>
+                      <SelectItem value="validated">Validated</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
 
@@ -1326,6 +1356,7 @@ export default function Dashboard() {
                                   </CardDescription>
                                 </div>
                                 <div className="flex flex-col gap-1">
+                                  <StatusBadge status={patent.status || "open"} />
                                   <Badge 
                                     variant={rank === 1 ? "default" : "secondary"} 
                                     className={rank === 1 ? "bg-accent text-accent-foreground" : ""}
