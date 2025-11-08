@@ -89,6 +89,12 @@ export function AppLayout({ children }: AppLayoutProps) {
           icon: Lightbulb,
           variant: "ghost" as const,
         },
+        {
+          label: "Expert Jobs",
+          href: "/experts/opportunities",
+          icon: Briefcase,
+          variant: "ghost" as const,
+        },
       ];
     }
 
