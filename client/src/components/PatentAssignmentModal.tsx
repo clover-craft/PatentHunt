@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -38,6 +38,13 @@ export function PatentAssignmentModal({
 }: PatentAssignmentModalProps) {
   const { toast } = useToast();
   const [selectedExpertId, setSelectedExpertId] = useState<string>(currentExpertId || "");
+
+  // Sync selectedExpertId when modal opens or patent/expert changes
+  useEffect(() => {
+    if (open) {
+      setSelectedExpertId(currentExpertId || "");
+    }
+  }, [open, currentExpertId, patentId]);
 
   const { data: experts, isLoading: expertsLoading } = useQuery<User[]>({
     queryKey: ["/api/experts"],
