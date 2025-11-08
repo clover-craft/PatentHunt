@@ -361,12 +361,14 @@ export class DatabaseStorage implements IStorage {
     
     return results.map(patent => ({
       id: patent.id,
-      userId: patent.userId || undefined,
+      userId: patent.userId,
       generatedAt: patent.generatedAt.toISOString(),
-      industry: patent.industry,
-      subdomain: patent.subdomain,
-      problem: patent.problem,
-      numIdeas: patent.numIdeas,
+      request: {
+        industry: patent.industry,
+        subdomain: patent.subdomain,
+        problem: patent.problem,
+        numIdeas: patent.numIdeas,
+      },
       ideas: patent.ideas as PatentIdea[],
       shareToken: patent.shareToken,
       assignedToExpert: patent.assignedToExpert,
@@ -388,12 +390,14 @@ export class DatabaseStorage implements IStorage {
     
     return results.map(patent => ({
       id: patent.id,
-      userId: patent.userId || undefined,
+      userId: patent.userId,
       generatedAt: patent.generatedAt.toISOString(),
-      industry: patent.industry,
-      subdomain: patent.subdomain,
-      problem: patent.problem,
-      numIdeas: patent.numIdeas,
+      request: {
+        industry: patent.industry,
+        subdomain: patent.subdomain,
+        problem: patent.problem,
+        numIdeas: patent.numIdeas,
+      },
       ideas: patent.ideas as PatentIdea[],
       shareToken: patent.shareToken,
       assignedToExpert: patent.assignedToExpert,

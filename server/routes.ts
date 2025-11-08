@@ -866,7 +866,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      if (expert.role !== "expert" || expert.expertStatus !== "approved") {
+      if (expert.role !== "expert" || !expert.isApproved) {
         res.status(400).json({ error: "User is not an approved expert" });
         return;
       }
@@ -899,6 +899,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in /api/experts:", error);
       res.status(500).json({ error: "Failed to fetch experts" });
+    }
+  });
+
+  // Update patent status - ADMIN or assigned EXPERT
+  app.patch("/api/patents/:id/status", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUserById(userId);
+      const { id } = req.params;
+      const { status, validationNotes } = req.body;
+      
+      if (!status) {
+        res.status(400).json({ error: "Status is required" });
+        return;
+      }
+
+      const validStatuses = ["open", "assigned", "in_review", "validated", "rejected"];
+      if (!validStatuses.includes(status)) {
+        res.status(400).json({ error: "Invalid status value" });
+        return;
+      }
+
+      // Verify patent exists
+      const patent = await storage.getPatentById(id);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Check permissions: must be admin OR the assigned expert
+      const isAdmin = user?.role === "admin";
+      const isAssignedExpert = patent.assignedToExpert === userId;
+      
+      if (!isAdmin && !isAssignedExpert) {
+        res.status(403).json({ error: "Access denied: Only admins or assigned experts can update status" });
+        return;
+      }
+
+      // Experts can only mark as in_review, validated, or rejected
+      if (!isAdmin && !["in_review", "validated", "rejected"].includes(status)) {
+        res.status(403).json({ error: "Experts can only update to in_review, validated, or rejected status" });
+        return;
+      }
+      
+      await storage.updatePatentStatus(id, status as any, userId, validationNotes);
+      res.json({ success: true, message: "Patent status updated successfully" });
+    } catch (error) {
+      console.error("Error in /api/patents/:id/status:", error);
+      res.status(500).json({ error: "Failed to update patent status" });
+    }
+  });
+
+  // Get patents assigned to current expert
+  app.get("/api/patents/expert/assigned", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUserById(userId);
+      
+      // Verify user is an expert
+      if (user?.role !== "expert") {
+        res.status(403).json({ error: "Access denied: Only experts can access this endpoint" });
+        return;
+      }
+
+      const patents = await storage.getPatentsByExpert(userId);
+      res.json(patents);
+    } catch (error) {
+      console.error("Error in /api/patents/expert/assigned:", error);
+      res.status(500).json({ error: "Failed to fetch assigned patents" });
+    }
+  });
+
+  // Get patents by status - ADMIN ONLY
+  app.get("/api/patents/status/:status", isAdmin, async (req, res) => {
+    try {
+      const { status } = req.params;
+      
+      const validStatuses = ["open", "assigned", "in_review", "validated", "rejected"];
+      if (!validStatuses.includes(status)) {
+        res.status(400).json({ error: "Invalid status value" });
+        return;
+      }
+
+      const patents = await storage.getPatentsByStatus(status as any);
+      res.json(patents);
+    } catch (error) {
+      console.error("Error in /api/patents/status/:status:", error);
+      res.status(500).json({ error: "Failed to fetch patents by status" });
     }
   });
 

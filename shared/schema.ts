@@ -552,6 +552,10 @@ export const savedPatentSchema = z.object({
   assignedToExpert: z.string().nullable().optional(),
   assignedExpertName: z.string().nullable().optional(),
   assignedAt: z.string().nullable().optional(),
+  status: z.enum(["open", "assigned", "in_review", "validated", "rejected"]).optional(),
+  statusUpdatedAt: z.string().nullable().optional(),
+  validatedAt: z.string().nullable().optional(),
+  validationNotes: z.string().nullable().optional(),
 });
 
 export type PatentClaim = z.infer<typeof patentClaimSchema>;
