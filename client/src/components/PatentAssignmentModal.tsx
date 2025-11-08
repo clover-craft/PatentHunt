@@ -39,12 +39,11 @@ export function PatentAssignmentModal({
   const { toast } = useToast();
   const [selectedExpertId, setSelectedExpertId] = useState<string>(currentExpertId || "");
 
-  // Sync selectedExpertId when modal opens or patent/expert changes
+  // Sync selectedExpertId whenever patent or current expert changes
+  // This ensures the modal reflects the correct expert even if patent switches while modal is open
   useEffect(() => {
-    if (open) {
-      setSelectedExpertId(currentExpertId || "");
-    }
-  }, [open, currentExpertId, patentId]);
+    setSelectedExpertId(currentExpertId || "");
+  }, [currentExpertId, patentId]);
 
   const { data: experts, isLoading: expertsLoading } = useQuery<User[]>({
     queryKey: ["/api/experts"],
