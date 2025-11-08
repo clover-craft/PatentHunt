@@ -22,6 +22,7 @@ import ExpertProfile from "@/pages/ExpertProfile";
 import ExpertHome from "@/pages/ExpertHome";
 import ExpertEarnings from "@/pages/ExpertEarnings";
 import ExpertReferrals from "@/pages/ExpertReferrals";
+import ExpertReviewDashboard from "@/pages/ExpertReviewDashboard";
 import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
 import PitchDeck from "@/pages/PitchDeck";
 import NotFound from "@/pages/not-found";
@@ -129,6 +130,7 @@ function Router() {
       <Route path="/home" component={ExpertHome} />
       <Route path="/earnings" component={ExpertEarnings} />
       <Route path="/referrals" component={ExpertReferrals} />
+      <Route path="/experts/review" component={ExpertReviewDashboard} />
       
       {/* Pitch Deck - public access */}
       <Route path="/pitch" component={PitchDeck} />
