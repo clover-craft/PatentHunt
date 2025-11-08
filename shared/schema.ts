@@ -108,6 +108,13 @@ export const patents = pgTable("patents", {
   assignedToExpert: varchar("assigned_to_expert").references(() => users.id), // Expert user ID
   assignedExpertName: text("assigned_expert_name"), // Expert name for display
   assignedAt: timestamp("assigned_at"), // When the patent was assigned
+  
+  // Patent status workflow
+  status: varchar("status", { enum: ["open", "assigned", "in_review", "validated", "rejected"] }).notNull().default("open"),
+  statusUpdatedAt: timestamp("status_updated_at"),
+  statusUpdatedBy: varchar("status_updated_by").references(() => users.id), // Who updated the status (admin or expert)
+  validatedAt: timestamp("validated_at"), // When expert marked as validated
+  validationNotes: text("validation_notes"), // Expert's validation notes
 }, (table) => [
   index("idx_patents_user_id").on(table.userId),
   index("idx_patents_generated_at").on(table.generatedAt),
@@ -116,6 +123,7 @@ export const patents = pgTable("patents", {
   index("idx_patents_is_public_pool").on(table.isPublicPool),
   index("idx_patents_public_pool_status").on(table.publicPoolStatus),
   index("idx_patents_assigned_to_expert").on(table.assignedToExpert),
+  index("idx_patents_status").on(table.status),
 ]);
 
 export const feedback = pgTable("feedback", {
