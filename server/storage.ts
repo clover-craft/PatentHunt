@@ -48,6 +48,9 @@ export interface IStorage {
   assignPatentToExpert(patentId: string, expertUserId: string, expertName: string): Promise<void>;
   unassignPatentFromExpert(patentId: string): Promise<void>;
   getApprovedExperts(): Promise<User[]>;
+  updatePatentStatus(patentId: string, status: "open" | "assigned" | "in_review" | "validated" | "rejected", updatedBy: string, validationNotes?: string): Promise<void>;
+  getPatentsByExpert(expertUserId: string): Promise<SavedPatent[]>;
+  getPatentsByStatus(status: "open" | "assigned" | "in_review" | "validated" | "rejected"): Promise<SavedPatent[]>;
   
   // Inventor Profile Management - Multiple profiles per user
   getInventorProfiles(userId: string): Promise<InventorProfile[]>;
@@ -195,6 +198,10 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: p.assignedToExpert,
       assignedExpertName: p.assignedExpertName,
       assignedAt: p.assignedAt?.toISOString(),
+      status: p.status,
+      statusUpdatedAt: p.statusUpdatedAt?.toISOString(),
+      validatedAt: p.validatedAt?.toISOString(),
+      validationNotes: p.validationNotes,
     }));
   }
 
@@ -220,6 +227,10 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
       assignedAt: patent.assignedAt?.toISOString(),
+      status: patent.status,
+      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
+      validatedAt: patent.validatedAt?.toISOString(),
+      validationNotes: patent.validationNotes,
     };
   }
 
@@ -258,6 +269,10 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
       assignedAt: patent.assignedAt?.toISOString(),
+      status: patent.status,
+      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
+      validatedAt: patent.validatedAt?.toISOString(),
+      validationNotes: patent.validationNotes,
     };
   }
 
@@ -286,6 +301,8 @@ export class DatabaseStorage implements IStorage {
         assignedToExpert: expertUserId,
         assignedExpertName: expertName,
         assignedAt: new Date(),
+        status: "assigned",
+        statusUpdatedAt: new Date(),
       })
       .where(eq(patents.id, patentId));
   }
@@ -308,6 +325,85 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(users.role, "expert"), eq(users.isApproved, true)));
     
     return experts;
+  }
+
+  async updatePatentStatus(
+    patentId: string, 
+    status: "open" | "assigned" | "in_review" | "validated" | "rejected", 
+    updatedBy: string, 
+    validationNotes?: string
+  ): Promise<void> {
+    const updateData: any = {
+      status,
+      statusUpdatedAt: new Date(),
+      statusUpdatedBy: updatedBy,
+    };
+    
+    if (status === "validated") {
+      updateData.validatedAt = new Date();
+      if (validationNotes) {
+        updateData.validationNotes = validationNotes;
+      }
+    }
+    
+    await db
+      .update(patents)
+      .set(updateData)
+      .where(eq(patents.id, patentId));
+  }
+
+  async getPatentsByExpert(expertUserId: string): Promise<SavedPatent[]> {
+    const results = await db
+      .select()
+      .from(patents)
+      .where(eq(patents.assignedToExpert, expertUserId))
+      .orderBy(desc(patents.assignedAt));
+    
+    return results.map(patent => ({
+      id: patent.id,
+      userId: patent.userId || undefined,
+      generatedAt: patent.generatedAt.toISOString(),
+      industry: patent.industry,
+      subdomain: patent.subdomain,
+      problem: patent.problem,
+      numIdeas: patent.numIdeas,
+      ideas: patent.ideas as PatentIdea[],
+      shareToken: patent.shareToken,
+      assignedToExpert: patent.assignedToExpert,
+      assignedExpertName: patent.assignedExpertName,
+      assignedAt: patent.assignedAt?.toISOString(),
+      status: patent.status,
+      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
+      validatedAt: patent.validatedAt?.toISOString(),
+      validationNotes: patent.validationNotes,
+    }));
+  }
+
+  async getPatentsByStatus(status: "open" | "assigned" | "in_review" | "validated" | "rejected"): Promise<SavedPatent[]> {
+    const results = await db
+      .select()
+      .from(patents)
+      .where(eq(patents.status, status))
+      .orderBy(desc(patents.generatedAt));
+    
+    return results.map(patent => ({
+      id: patent.id,
+      userId: patent.userId || undefined,
+      generatedAt: patent.generatedAt.toISOString(),
+      industry: patent.industry,
+      subdomain: patent.subdomain,
+      problem: patent.problem,
+      numIdeas: patent.numIdeas,
+      ideas: patent.ideas as PatentIdea[],
+      shareToken: patent.shareToken,
+      assignedToExpert: patent.assignedToExpert,
+      assignedExpertName: patent.assignedExpertName,
+      assignedAt: patent.assignedAt?.toISOString(),
+      status: patent.status,
+      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
+      validatedAt: patent.validatedAt?.toISOString(),
+      validationNotes: patent.validationNotes,
+    }));
   }
 
   async getInventorProfiles(userId: string): Promise<InventorProfile[]> {
