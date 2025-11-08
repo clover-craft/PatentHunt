@@ -811,12 +811,15 @@ export default function JobDetail() {
               transition={{ duration: 0.5 }}
             >
               <Card className="overflow-hidden">
-                <div 
-                  className="relative p-6 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-                  }}
-                >
+                <div className="relative p-6 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white">
+                  {/* Grid pattern - positioned behind content */}
+                  <div 
+                    className="absolute inset-0 opacity-5 pointer-events-none"
+                    style={{
+                      backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+                      zIndex: 0
+                    }}
+                  />
                   <div className="relative z-10">
                     <div className="flex items-start gap-4">
                       <div className="p-3 rounded-lg bg-white/20 backdrop-blur-sm">
@@ -1049,14 +1052,20 @@ export default function JobDetail() {
           transition={{ duration: 0.5 }}
           className="mt-12"
         >
-          <Card 
-            className="overflow-hidden"
-            style={{
-              backgroundImage: `linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-              backgroundBlendMode: 'overlay'
-            }}
-          >
-            <CardContent className="py-16 px-8 text-center text-white">
+          <Card className="overflow-hidden relative">
+            {/* Gradient background */}
+            <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
+            
+            {/* Grid pattern - positioned behind content */}
+            <div 
+              className="absolute inset-0 opacity-5 pointer-events-none"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+                zIndex: 0
+              }}
+            />
+            
+            <CardContent className="relative z-10 py-16 px-8 text-center text-white">
               <motion.div
                 initial={{ scale: 0.95 }}
                 animate={{ scale: 1 }}
