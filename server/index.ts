@@ -163,8 +163,8 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Step 1: Register health check endpoint FIRST (before any other routes)
-  // This endpoint is smart: returns JSON for health checks, passes browser requests through
+  // Step 1: Register lightweight health check endpoint FIRST
+  // This endpoint responds instantly without any database queries or expensive operations
   app.get("/", (req, res, next) => {
     const userAgent = req.get("User-Agent") || "";
     
@@ -177,38 +177,44 @@ app.use((req, res, next) => {
     }
     
     // Otherwise, respond with health check JSON (for deployment monitoring, curl, etc.)
+    // This returns immediately without any database queries
     res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
   });
 
-  // Step 2: Register API routes
+  // Step 2: Create HTTP server (fast - just registers route handlers)
   const server = await registerRoutes(app);
 
-  // Step 3: Setup Vite/static file serving (includes catch-all route)
-  // This MUST happen before server.listen() to ensure routes are ready
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-    log("Vite dev server configured");
-  } else {
-    serveStatic(app);
-    log("Static file serving configured");
-  }
-
-  // Step 4: Register error handler middleware (must be last)
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-    res.status(status).json({ message });
-    console.error("Error:", err);
-  });
-
-  // Step 5: NOW start listening - all routes are registered and ready
+  // Step 3: Start listening IMMEDIATELY - before setupVite/serveStatic
+  // Health checks will pass right away even if initialization is still in progress
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen({
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
+  }, async () => {
+    log(`serving on port ${port} - health checks ready`);
+    
+    // Step 4: Setup Vite/static file serving in background (after server is listening)
+    // This allows health checks to pass immediately while Vite initializes
+    try {
+      if (app.get("env") === "development") {
+        await setupVite(app, server);
+        log("Vite dev server configured");
+      } else {
+        serveStatic(app);
+        log("Static file serving configured");
+      }
+    } catch (error) {
+      console.error("Error setting up Vite/static serving:", error);
+    }
+
+    // Step 5: Register error handler middleware (after all routes are set up)
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
+      res.status(status).json({ message });
+      console.error("Error:", err);
+    });
     
     // Step 6: Run expensive operations in background AFTER server is listening
     // This allows health checks to pass immediately while initialization completes
