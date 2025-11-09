@@ -60,9 +60,9 @@ export function AppLayout({ children }: AppLayoutProps) {
       // Visitor navigation - only public pages
       return [
         {
-          label: "Try Free Generator",
-          href: "/visitor/generate",
-          icon: Lightbulb,
+          label: "Browse Expert Opportunities",
+          href: "/experts/opportunities",
+          icon: Briefcase,
           variant: "ghost" as const,
         },
       ];
