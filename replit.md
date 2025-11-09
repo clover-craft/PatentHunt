@@ -29,6 +29,8 @@ The frontend uses React 18, TypeScript, Tailwind CSS with Radix UI, and shadcn/u
 ### System Design Choices
 The backend is built with Node.js and Express, using TypeScript and ESM modules, providing RESTful APIs. Business logic is abstracted for AI integration, and request validation uses Zod schemas. Data is stored in a PostgreSQL Database via Neon serverless, managed with Drizzle ORM, with a schema optimized for performance. Authentication is token-based for admins and session-based for experts using `connect-pg-simple`. Server startup is optimized for health checks, listening on port 5000 before expensive operations.
 
+**Database Connection**: The application uses a unified database URL helper (`server/db-url.ts`) that supports both development and production environments. In development, it reads `DATABASE_URL` from environment variables. In production (deployed apps), it automatically reads from `/tmp/replitdb` file as per Replit's deployment architecture, ensuring seamless database connectivity across environments.
+
 ### Security & IP Protection
 All innovations are owned by AI Venture Holdings. Public-facing areas avoid "patent" terminology, using "innovation validation" instead. Expert job descriptions are confidential and do not reveal technical solutions. Access is controlled, requiring approval. All innovation data is private. The Job Board System ensures only one job posting per industry, consolidating patents. An admin endpoint allows regeneration of industry jobs.
 
