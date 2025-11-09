@@ -1,0 +1,3887 @@
+2025-11-09T11:07:43Z info: Deployment: b9e89c6b-2bfd-47e3-864e-55deaf66d3b0
+2025-11-09T11:07:43Z info: Build: b479b114-0c61-4372-90a3-ffeb7f1d69fb
+2025-11-09T11:07:43Z info: Connecting to builder
+2025-11-09T11:07:44Z info: Builder connected
+2025-11-09T11:07:44Z info: Installing packages
+2025-11-09T11:07:45Z info: Starting Build
+
+> rest-express@1.0.0 build
+> vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+
+
+vite v5.4.20 building for production...
+
+transforming...
+
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+
+
+/attached_assets/stock_images/vintage_patent_drawi_16ee5d4c.jpg referenced in /attached_assets/stock_images/vintage_patent_drawi_16ee5d4c.jpg didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+✓ 2934 modules transformed.
+
+rendering chunks...
+
+computing gzip size...
+
+../dist/public/index.html                                                                  0.96 kB │ gzip:   0.52 kB
+
+../dist/public/assets/edison_light_bulb_artistic_interpretation-D-Nj9TLu.mp4           4,112.30 kB
+../dist/public/assets/watt_steam_engine_artistic_interpretation-B4J1BgBC.mp4           6,396.20 kB
+
+../dist/public/assets/magnetic_tape_recorder_artistic_interpretation_v2-8kz3YUwU.mp4   6,880.52 kB
+
+../dist/public/assets/magnetic_tape_recorder_artistic_interpretation_v1-C1n3uxrH.mp4  10,178.22 kB
+
+../dist/public/assets/index-BBmxBJtD.css                                                 148.37 kB │ gzip:  21.94 kB
+
+../dist/public/assets/purify.es-sOfw8HaZ.js                                               22.67 kB │ gzip:   8.75 kB
+
+../dist/public/assets/index.es-C37N_qS0.js                                               150.60 kB │ gzip:  51.33 kB
+
+../dist/public/assets/html2canvas.esm-CBrSDip1.js                                        201.42 kB │ gzip:  47.70 kB
+
+../dist/public/assets/jspdf.es.min-Ctppt-fb.js                                           413.63 kB │ gzip: 133.51 kB
+
+../dist/public/assets/index-B7dup5ZV.js                                                1,103.98 kB │ gzip: 306.56 kB
+
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+✓ built in 13.78s
+
+
+  dist/index.js  216.5kb
+
+⚡ Done in 587ms
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+npm notice To update run: npm install -g npm@11.6.2
+npm notice
+
+2025-11-09T11:08:05Z info: Pushing pid1 binary layer...
+2025-11-09T11:08:06Z info: Pushing Repl layer...
+2025-11-09T11:08:06Z info: Pushing hosting layer...
+2025-11-09T11:08:07Z info: Created hosting layer
+2025-11-09T11:08:07Z info: Created pid1 binary layer
+2025-11-09T11:08:35Z info: Created Repl layer
+2025-11-09T11:08:38Z info: Pushed image manifest
+2025-11-09T11:08:40Z info: Pushed soci index manifest
+2025-11-09T11:08:43Z info: Creating Autoscale service
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+11:09:04 AM [express] Initializing batch job recovery system...
+> NODE_ENV=production node dist/index.js
+    _events: [Object: null prototype] {
+metasidecar: loaded enterprise status from environment is_enterprise=false
+Checking for stuck batch jobs...
+11:09:04 AM [express] Starting industries seed...
+    _sender: null,
+    _paused: false,
+      maxRequestsOnConnectionReached: false,
+11:09:04 AM [express] serving on port 5000 - health checks ready
+      shouldKeepAlive: true,
+    _closeMessage: <Buffer >,
+    _eventsCount: 4,
+forwarding local port 5000 to external port 80 (mapped as 1104)
+      chunkedEncoding: false,
+    _errorEmitted: true,
+    _socket: null,
+      socket: [TLSSocket],
+      error: [Function],
+      _hasBody: true,
+    _isServer: false,
+      _events: [Object: null prototype],
+      close: [Function],
+    _receiver: null,
+      _removedContLen: false,
+      _contentLength: 0,
+      _last: true,
+    _autoPong: true,
+  [Symbol(kTarget)]: WebSocket {
+      finished: true,
+starting up user application
+    _closeTimer: null,
+    _closeFrameReceived: false,
+> rest-express@1.0.0 start
+      message: [Function],
+      method: 'GET',
+    },
+      timeoutCb: null,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+    _maxListeners: undefined,
+      at TLSSocket.emit (node:events:524:28)
+      _headerSent: true,
+      _keepAliveTimeout: 0,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+  [Symbol(kType)]: 'error',
+      open: [Function]
+      outputSize: 0,
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+      _defaultKeepAlive: true,
+    _bufferedAmount: 0,
+      [Symbol(kHighWaterMark)]: 16384,
+    _req: ClientRequest {
+        '\r\n',
+    _redirects: 0,
+    _closeFrameSent: false,
+      destroyed: true,
+11:09:04 AM [express] Static file serving configured
+      insecureHTTPParser: undefined,
+      at Readable.push (node:internal/streams/readable:392:5)
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      outputData: [],
+  },
+    _paused: false,
+      at ClientRequest.emit (node:events:524:28)
+      [Symbol(kUniqueHeaders)]: null,
+    },
+      _defaultKeepAlive: true,
+      joinDuplicateHeaders: undefined,
+}
+      aborted: true,
+  [Symbol(kTarget)]: WebSocket {
+      outputData: [],
+      _onPendingData: [Function: nop],
+        'Upgrade: websocket\r\n' +
+    _extensions: {},
+    _isServer: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+        '\r\n',
+    _sender: null,
+      [Symbol(shapeMode)]: false,
+        'Host: kv.replit.com\r\n' +
+      close: [Function],
+      upgradeOrConnect: false,
+      maxRequestsOnConnectionReached: false,
+      protocol: 'https:',
+      _maxListeners: undefined,
+      [Symbol(kBytesWritten)]: 0,
+    _url: 'wss://kv.replit.com/v2',
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _redirects: 0,
+      _ended: true,
+      _contentLength: 0,
+      socket: [TLSSocket],
+      strictContentLength: false,
+      writable: true,
+      open: [Function]
+  },
+      message: [Function],
+    [Symbol(kCapture)]: false
+      res: [IncomingMessage],
+      writable: true,
+    _closeFrameSent: false,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      outputSize: 0,
+        'Host: kv.replit.com\r\n' +
+    _events: [Object: null prototype] {
+      at addChunk (node:internal/streams/readable:561:12)
+      error: [Function],
+      [Symbol(shapeMode)]: false,
+      _ended: true,
+      _eventsCount: 4,
+      insecureHTTPParser: undefined,
+    _maxListeners: undefined,
+    _errorEmitted: true,
+    _req: ClientRequest {
+      maxHeaderSize: undefined,
+    _receiver: null,
+      [Symbol(errored)]: null,
+      _removedContLen: false,
+      res: [IncomingMessage],
+      _removedConnection: false,
+    _redirects: 0,
+      writable: true,
+      method: 'GET',
+    _closeFrameSent: false,
+      strictContentLength: false,
+      sendDate: false,
+        'Sec-WebSocket-Version: 13\r\n' +
+    _binaryType: 'arraybuffer',
+        'Sec-WebSocket-Version: 13\r\n' +
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    [Symbol(shapeMode)]: false,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      reusedSocket: false,
+      chunkedEncoding: false,
+      host: 'kv.replit.com',
+      socketPath: undefined,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+    _isServer: false,
+    _binaryType: 'arraybuffer',
+        'Sec-WebSocket-Version: 13\r\n' +
+      [Symbol(kNeedDrain)]: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      parser: null,
+    [Symbol(shapeMode)]: false,
+      [Symbol(corked)]: 0,
+      parser: null,
+      error: [Function],
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      at addChunk (node:internal/streams/readable:561:12)
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      at TLSSocket.emit (node:events:524:28)
+      strictContentLength: false,
+    _protocol: '',
+    _paused: false,
+    _closeCode: 1006,
+      [Symbol(kBytesWritten)]: 0,
+        'Upgrade: websocket\r\n' +
+      maxHeadersCount: null,
+      [Symbol(errored)]: null,
+      _trailer: '',
+    _closeMessage: <Buffer >,
+      close: [Function],
+      useChunkedEncodingByDefault: false,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      error: [Function],
+      path: '/v2',
+    _protocol: '',
+      [Symbol(shapeMode)]: false,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      destroyed: true,
+    _protocol: '',
+    _autoPong: true,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      _closed: true,
+      _closed: true,
+      [Symbol(kCapture)]: false,
+  },
+        'Sec-WebSocket-Key: ubPn5j52KYIc1SrISP7BBA==\r\n' +
+        'Connection: Upgrade\r\n' +
+      [Symbol(kUniqueHeaders)]: null,
+      _eventsCount: 4,
+    _errorEmitted: true,
+      chunkedEncoding: false,
+      _removedConnection: false,
+Error initializing database: ErrorEvent {
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      _maxListeners: undefined,
+    _sender: null,
+      timeoutCb: null,
+11:09:04 AM [express] Database initialization complete
+      _events: [Object: null prototype],
+      parser: null,
+      [Symbol(kCapture)]: false,
+      [Symbol(errored)]: null,
+      _closed: true,
+    _closeCode: 1006,
+      message: [Function],
+11:09:04 AM [express] Industry seeding complete (0 industries)
+      _headerSent: true,
+      useChunkedEncodingByDefault: false,
+11:09:04 AM [express] Server fully initialized and ready
+      _trailer: '',
+      _trailer: '',
+      _onPendingData: [Function: nop],
+    _closeTimer: null,
+      method: 'GET',
+    _isServer: false,
+      res: [IncomingMessage],
+      insecureHTTPParser: undefined,
+      protocol: 'https:',
+      at Readable.push (node:internal/streams/readable:392:5)
+      outputSize: 0,
+      _maxListeners: undefined,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      _contentLength: 0,
+    },
+    _paused: false,
+    },
+      socket: [TLSSocket],
+      [Symbol(kNeedDrain)]: false,
+      maxRequestsOnConnectionReached: false,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _removedTE: false,
+      destroyed: true,
+      _keepAliveTimeout: 0,
+      _ended: true,
+  [Symbol(kType)]: 'error',
+    _readyState: 3,
+    _closeCode: 1006,
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+    [Symbol(shapeMode)]: false,
+        'Host: kv.replit.com\r\n' +
+      [Symbol(corked)]: 0,
+      [Symbol(kHighWaterMark)]: 16384,
+      open: [Function]
+      shouldKeepAlive: true,
+}
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      [Symbol(kAborted)]: true,
+      [Symbol(kBytesWritten)]: 0,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      finished: true,
+        '\r\n',
+    _socket: null,
+Error seeding profiles: ErrorEvent {
+      [Symbol(kError)]: undefined
+      agent: undefined,
+      method: 'GET',
+    _sender: null,
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+      reusedSocket: false,
+    _closeTimer: null,
+      at Readable.push (node:internal/streams/readable:392:5)
+      at ClientRequest.emit (node:events:524:28)
+main done, exiting
+}
+    },
+      [Symbol(kAborted)]: true,
+      path: '/v2',
+        'Connection: Upgrade\r\n' +
+    _url: 'wss://kv.replit.com/v2',
+    _closeFrameSent: false,
+      socketPath: undefined,
+    _req: ClientRequest {
+      _headerSent: true,
+      _removedTE: false,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _url: 'wss://kv.replit.com/v2',
+    _receiver: null,
+11:09:04 AM [express] Profile seeding complete
+      sendDate: false,
+      sendDate: false,
+    },
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _autoPong: true,
+      _removedContLen: false,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      message: [Function],
+        '\r\n',
+        'Sec-WebSocket-Version: 13\r\n' +
+      aborted: true,
+    [Symbol(shapeMode)]: false,
+      _ended: true,
+      _removedTE: false,
+    _autoPong: true,
+      outputData: [],
+}
+      _keepAliveTimeout: 0,
+    _errorEmitted: true,
+  [Symbol(kTarget)]: WebSocket {
+    _closeFrameReceived: false,
+      reusedSocket: false,
+    _eventsCount: 4,
+      [Symbol(kError)]: undefined
+      agent: undefined,
+      timeoutCb: null,
+      close: [Function],
+        'Host: kv.replit.com\r\n' +
+    [Symbol(kCapture)]: false
+    _socket: null,
+      finished: true,
+      _events: [Object: null prototype],
+      sendDate: false,
+      finished: true,
+      [Symbol(kUniqueHeaders)]: null,
+    _readyState: 3,
+    _maxListeners: undefined,
+      useChunkedEncodingByDefault: false,
+    _extensions: {},
+    _eventsCount: 4,
+      _removedTE: false,
+npm notice
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      _trailer: '',
+      _closed: true,
+    _redirects: 0,
+      _eventsCount: 4,
+      _onPendingData: [Function: nop],
+      path: '/v2',
+      maxHeaderSize: undefined,
+      _removedContLen: false,
+      at ClientRequest.emit (node:events:524:28)
+    _events: [Object: null prototype] {
+    _closeFrameReceived: false,
+      host: 'kv.replit.com',
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    [Symbol(kCapture)]: false
+      [Symbol(shapeMode)]: false,
+    _bufferedAmount: 0,
+      destroyed: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+Error seeding profiles: ErrorEvent {
+    _closeMessage: <Buffer >,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+  },
+    _events: [Object: null prototype] {
+  [Symbol(kTarget)]: WebSocket {
+      _events: [Object: null prototype],
+      _removedConnection: false,
+      socketPath: undefined,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      maxRequestsOnConnectionReached: false,
+      _last: true,
+      joinDuplicateHeaders: undefined,
+      _defaultKeepAlive: true,
+    _closeCode: 1006,
+      _keepAliveTimeout: 0,
+      maxHeaderSize: undefined,
+    _socket: null,
+      maxHeadersCount: null,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      useChunkedEncodingByDefault: false,
+      host: 'kv.replit.com',
+    _closeMessage: <Buffer >,
+    },
+      [Symbol(kNeedDrain)]: false,
+    _bufferedAmount: 0,
+    _binaryType: 'arraybuffer',
+npm notice To update run: npm install -g npm@11.6.2
+    _eventsCount: 4,
+      at ClientRequest.emit (node:events:524:28)
+      maxHeadersCount: null,
+      joinDuplicateHeaders: undefined,
+      _last: true,
+Error seeding industries: ErrorEvent {
+      _contentLength: 0,
+      parser: null,
+    _closeTimer: null,
+      socket: [TLSSocket],
+      reusedSocket: false,
+      shouldKeepAlive: true,
+        'Sec-WebSocket-Key: aNmfc0ySndT1KT4S4obvhg==\r\n' +
+    _maxListeners: undefined,
+      _hasBody: true,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      at addChunk (node:internal/streams/readable:561:12)
+      socketPath: undefined,
+      _headerSent: true,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      [Symbol(kCapture)]: false,
+        'Upgrade: websocket\r\n' +
+      upgradeOrConnect: false,
+      [Symbol(kNeedDrain)]: false,
+      aborted: true,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+npm notice
+    _readyState: 3,
+command finished successfully with exit code 0
+  [Symbol(kType)]: 'error',
+      aborted: true,
+      upgradeOrConnect: false,
+      protocol: 'https:',
+      [Symbol(kError)]: undefined
+        'Connection: Upgrade\r\n' +
+      [Symbol(corked)]: 0,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      [Symbol(kHighWaterMark)]: 16384,
+      upgradeOrConnect: false,
+    _readyState: 3,
+      shouldKeepAlive: true,
+    },
+      [Symbol(kError)]: undefined
+        'Sec-WebSocket-Key: yQucaq8zlUyfsbtfv0PpuQ==\r\n' +
+      _hasBody: true,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      _eventsCount: 4,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      _last: true,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+        'Connection: Upgrade\r\n' +
+      [Symbol(kAborted)]: true,
+    _req: ClientRequest {
+      outputData: [],
+      _removedConnection: false,
+      _maxListeners: undefined,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _protocol: '',
+      timeoutCb: null,
+      at addChunk (node:internal/streams/readable:561:12)
+      maxHeadersCount: null,
+      host: 'kv.replit.com',
+      chunkedEncoding: false,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      [Symbol(corked)]: 0,
+      open: [Function]
+    _binaryType: 'arraybuffer',
+      [Symbol(kUniqueHeaders)]: null,
+      [Symbol(kBytesWritten)]: 0,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+        'Upgrade: websocket\r\n' +
+      _onPendingData: [Function: nop],
+      joinDuplicateHeaders: undefined,
+      path: '/v2',
+      at TLSSocket.emit (node:events:524:28)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      protocol: 'https:',
+    _url: 'wss://kv.replit.com/v2',
+      agent: undefined,
+    _extensions: {},
+      [Symbol(kHighWaterMark)]: 16384,
+    _closeFrameReceived: false,
+      _defaultKeepAlive: true,
+  [Symbol(kType)]: 'error',
+      [Symbol(kAborted)]: true,
+      writable: true,
+        'Sec-WebSocket-Key: XZQ8Ugb3B5kLgb8DDdaXjA==\r\n' +
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _receiver: null,
+      maxHeaderSize: undefined,
+    _extensions: {},
+      outputSize: 0,
+      _hasBody: true,
+    _bufferedAmount: 0,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      strictContentLength: false,
+      agent: undefined,
+    [Symbol(kCapture)]: false
+      insecureHTTPParser: undefined,
+      [Symbol(kCapture)]: false,
+      res: [IncomingMessage],
+      at TLSSocket.emit (node:events:524:28)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      [Symbol(errored)]: null,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+11:09:13 AM [express] Static file serving configured
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+      close: [Function],
+> NODE_ENV=production node dist/index.js
+11:09:13 AM [express] Server fully initialized and ready
+starting up user application
+    _events: [Object: null prototype] {
+      open: [Function]
+      message: [Function],
+metasidecar: loaded enterprise status from environment is_enterprise=false
+11:09:13 AM [express] Starting industries seed...
+11:09:13 AM [express] Initializing batch job recovery system...
+11:09:13 AM [express] serving on port 5000 - health checks ready
+Checking for stuck batch jobs...
+      error: [Function],
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+> rest-express@1.0.0 start
+      useChunkedEncodingByDefault: false,
+    _receiver: null,
+    _sender: null,
+    _isServer: false,
+    _autoPong: true,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _maxListeners: undefined,
+    _redirects: 0,
+      chunkedEncoding: false,
+    _errorEmitted: true,
+      parser: null,
+    _binaryType: 'arraybuffer',
+forwarding local port 5000 to external port 80 (mapped as 1104)
+      upgradeOrConnect: false,
+      _events: [Object: null prototype],
+    _socket: null,
+    _closeFrameReceived: false,
+      host: 'kv.replit.com',
+      [Symbol(shapeMode)]: false,
+      _hasBody: true,
+      destroyed: true,
+  [Symbol(kTarget)]: WebSocket {
+      maxRequestsOnConnectionReached: false,
+      _onPendingData: [Function: nop],
+      _eventsCount: 4,
+    _closeCode: 1006,
+      _removedContLen: false,
+Error initializing database: ErrorEvent {
+      _closed: true,
+    _paused: false,
+    _eventsCount: 4,
+      aborted: true,
+      _last: true,
+      [Symbol(kHighWaterMark)]: 16384,
+        'Host: kv.replit.com\r\n' +
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+  },
+        'Sec-WebSocket-Version: 13\r\n' +
+      close: [Function],
+    _closeMessage: <Buffer >,
+      _defaultKeepAlive: true,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+        '\r\n',
+    },
+    _req: ClientRequest {
+  [Symbol(kError)]: Error: Unexpected server response: 404
+    _events: [Object: null prototype] {
+      [Symbol(errored)]: null,
+      sendDate: false,
+11:09:13 AM [express] Database initialization complete
+      _maxListeners: undefined,
+    _bufferedAmount: 0,
+      path: '/v2',
+    _url: 'wss://kv.replit.com/v2',
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      [Symbol(kUniqueHeaders)]: null,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      [Symbol(kError)]: undefined
+      _eventsCount: 4,
+    _errorEmitted: true,
+    _eventsCount: 4,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+    _sender: null,
+      strictContentLength: false,
+    _closeFrameSent: false,
+      outputData: [],
+      writable: true,
+      _trailer: '',
+      socket: [TLSSocket],
+    _receiver: null,
+      outputData: [],
+      _removedTE: false,
+      _removedConnection: false,
+        'Sec-WebSocket-Key: b1Gff/yC29hH8sEBTMwTnw==\r\n' +
+      upgradeOrConnect: false,
+      insecureHTTPParser: undefined,
+      _last: true,
+        'Upgrade: websocket\r\n' +
+      at ClientRequest.emit (node:events:524:28)
+      _removedConnection: false,
+    _protocol: '',
+      at addChunk (node:internal/streams/readable:561:12)
+      [Symbol(kNeedDrain)]: false,
+      shouldKeepAlive: true,
+        'Connection: Upgrade\r\n' +
+      protocol: 'https:',
+    [Symbol(shapeMode)]: false,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      maxHeaderSize: undefined,
+      _removedContLen: false,
+      _defaultKeepAlive: true,
+      message: [Function],
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      [Symbol(errored)]: null,
+      insecureHTTPParser: undefined,
+    },
+    },
+    },
+      _onPendingData: [Function: nop],
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+Error seeding industries: ErrorEvent {
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    [Symbol(kCapture)]: false
+      error: [Function],
+      [Symbol(corked)]: 0,
+      _keepAliveTimeout: 0,
+      socketPath: undefined,
+      _contentLength: 0,
+      reusedSocket: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+    _binaryType: 'arraybuffer',
+      chunkedEncoding: false,
+    _redirects: 0,
+  [Symbol(kTarget)]: WebSocket {
+  [Symbol(kType)]: 'error',
+      _last: true,
+      close: [Function],
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      outputSize: 0,
+      _hasBody: true,
+      method: 'GET',
+    _events: [Object: null prototype] {
+    _closeTimer: null,
+      maxHeaderSize: undefined,
+    _bufferedAmount: 0,
+      open: [Function]
+      timeoutCb: null,
+      _ended: true,
+        'Sec-WebSocket-Version: 13\r\n' +
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      shouldKeepAlive: true,
+      error: [Function],
+    _readyState: 3,
+      maxRequestsOnConnectionReached: false,
+    _closeFrameReceived: false,
+      at Readable.push (node:internal/streams/readable:392:5)
+        'Sec-WebSocket-Key: n/nf/xVlxC1mMboyFSRj3Q==\r\n' +
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+    _maxListeners: undefined,
+      _ended: true,
+      joinDuplicateHeaders: undefined,
+      [Symbol(shapeMode)]: false,
+        'Host: kv.replit.com\r\n' +
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    _extensions: {},
+    _closeFrameSent: false,
+      method: 'GET',
+    _receiver: null,
+      [Symbol(kCapture)]: false,
+    _extensions: {},
+      useChunkedEncodingByDefault: false,
+    [Symbol(shapeMode)]: false,
+      at TLSSocket.emit (node:events:524:28)
+      at TLSSocket.emit (node:events:524:28)
+      sendDate: false,
+      at Readable.push (node:internal/streams/readable:392:5)
+    _protocol: '',
+      method: 'GET',
+      strictContentLength: false,
+      finished: true,
+    _protocol: '',
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      _headerSent: true,
+      _removedTE: false,
+    _closeMessage: <Buffer >,
+      strictContentLength: false,
+    _url: 'wss://kv.replit.com/v2',
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+Error seeding profiles: ErrorEvent {
+      upgradeOrConnect: false,
+      open: [Function]
+      socketPath: undefined,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      _onPendingData: [Function: nop],
+      maxRequestsOnConnectionReached: false,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+    },
+        'Connection: Upgrade\r\n' +
+      outputData: [],
+      timeoutCb: null,
+    _readyState: 3,
+    _closeCode: 1006,
+      joinDuplicateHeaders: undefined,
+    _req: ClientRequest {
+    _extensions: {},
+      writable: true,
+      _trailer: '',
+    _isServer: false,
+      res: [IncomingMessage],
+      _headerSent: true,
+      finished: true,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      parser: null,
+      _closed: true,
+      socket: [TLSSocket],
+      at addChunk (node:internal/streams/readable:561:12)
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      res: [IncomingMessage],
+      outputSize: 0,
+      _events: [Object: null prototype],
+      [Symbol(shapeMode)]: false,
+      aborted: true,
+      [Symbol(corked)]: 0,
+    _closeCode: 1006,
+      outputSize: 0,
+      maxHeadersCount: null,
+    _readyState: 3,
+        'Upgrade: websocket\r\n' +
+    _paused: false,
+      useChunkedEncodingByDefault: false,
+      at ClientRequest.emit (node:events:524:28)
+      _defaultKeepAlive: true,
+      [Symbol(kAborted)]: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+}
+      [Symbol(kHighWaterMark)]: 16384,
+        'Sec-WebSocket-Key: 3pAnjypUCad2A9eaqo4xfQ==\r\n' +
+    _paused: false,
+      [Symbol(kError)]: undefined
+    _binaryType: 'arraybuffer',
+      [Symbol(kBytesWritten)]: 0,
+      [Symbol(kAborted)]: true,
+      [Symbol(corked)]: 0,
+11:09:13 AM [express] Industry seeding complete (0 industries)
+      at ClientRequest.emit (node:events:524:28)
+    _autoPong: true,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+  [Symbol(kTarget)]: WebSocket {
+    },
+      socketPath: undefined,
+        'Connection: Upgrade\r\n' +
+        '\r\n',
+      host: 'kv.replit.com',
+        'Sec-WebSocket-Version: 13\r\n' +
+  [Symbol(kType)]: 'error',
+      _maxListeners: undefined,
+      [Symbol(kAborted)]: true,
+      [Symbol(kBytesWritten)]: 0,
+      destroyed: true,
+    _url: 'wss://kv.replit.com/v2',
+      _hasBody: true,
+      _contentLength: 0,
+      [Symbol(kBytesWritten)]: 0,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _keepAliveTimeout: 0,
+      at TLSSocket.emit (node:events:524:28)
+      res: [IncomingMessage],
+      [Symbol(errored)]: null,
+    _closeMessage: <Buffer >,
+      sendDate: false,
+    _socket: null,
+      socket: [TLSSocket],
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      _eventsCount: 4,
+    [Symbol(shapeMode)]: false,
+      _contentLength: 0,
+      [Symbol(kUniqueHeaders)]: null,
+      [Symbol(kHighWaterMark)]: 16384,
+    _req: ClientRequest {
+      _removedConnection: false,
+      maxHeaderSize: undefined,
+      chunkedEncoding: false,
+      protocol: 'https:',
+    _sender: null,
+    [Symbol(kCapture)]: false
+npm notice
+      destroyed: true,
+}
+      [Symbol(kNeedDrain)]: false,
+      agent: undefined,
+    [Symbol(kCapture)]: false
+      _events: [Object: null prototype],
+    _closeTimer: null,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+    _isServer: false,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      _removedContLen: false,
+      host: 'kv.replit.com',
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      finished: true,
+command finished successfully with exit code 0
+  },
+        'Upgrade: websocket\r\n' +
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+        '\r\n',
+      aborted: true,
+npm notice To update run: npm install -g npm@11.6.2
+}
+  [Symbol(kType)]: 'error',
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+    _errorEmitted: true,
+      timeoutCb: null,
+      [Symbol(kUniqueHeaders)]: null,
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+      protocol: 'https:',
+      agent: undefined,
+      message: [Function],
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _redirects: 0,
+      shouldKeepAlive: true,
+npm notice
+    _autoPong: true,
+        'Host: kv.replit.com\r\n' +
+    _socket: null,
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+      _removedTE: false,
+      [Symbol(kCapture)]: false,
+      _keepAliveTimeout: 0,
+      parser: null,
+      [Symbol(kCapture)]: false,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      _closed: true,
+      _trailer: '',
+      agent: undefined,
+      insecureHTTPParser: undefined,
+  },
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _headerSent: true,
+      at addChunk (node:internal/streams/readable:561:12)
+      [Symbol(kError)]: undefined
+      path: '/v2',
+    _eventsCount: 4,
+      _ended: true,
+      [Symbol(kNeedDrain)]: false,
+    _maxListeners: undefined,
+      maxHeadersCount: null,
+    _closeTimer: null,
+      reusedSocket: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+    _bufferedAmount: 0,
+      _maxListeners: undefined,
+      writable: true,
+    _closeFrameReceived: false,
+      joinDuplicateHeaders: undefined,
+      reusedSocket: false,
+    _closeFrameSent: false,
+      path: '/v2',
+      maxHeadersCount: null,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+main done, exiting
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+11:09:22 AM [express] Static file serving configured
+      message: [Function],
+    _extensions: {},
+forwarding local port 5000 to external port 80 (mapped as 1104)
+> rest-express@1.0.0 start
+11:09:22 AM [express] Server fully initialized and ready
+  [Symbol(kTarget)]: WebSocket {
+metasidecar: loaded enterprise status from environment is_enterprise=false
+11:09:22 AM [express] serving on port 5000 - health checks ready
+11:09:22 AM [express] Initializing batch job recovery system...
+    _errorEmitted: true,
+      error: [Function],
+> NODE_ENV=production node dist/index.js
+      _maxListeners: undefined,
+Error seeding profiles: ErrorEvent {
+    _closeFrameReceived: false,
+    _paused: false,
+      writable: true,
+    _autoPong: true,
+      _events: [Object: null prototype],
+starting up user application
+    _url: 'wss://kv.replit.com/v2',
+    _socket: null,
+    _events: [Object: null prototype] {
+    _protocol: '',
+      _last: true,
+      useChunkedEncodingByDefault: false,
+      close: [Function],
+      open: [Function]
+      sendDate: false,
+      finished: true,
+    _closeMessage: <Buffer >,
+    },
+      maxRequestsOnConnectionReached: false,
+        'Sec-WebSocket-Key: AUo/dNzUqbxD4Mj7p3ShYA==\r\n' +
+    _redirects: 0,
+      _defaultKeepAlive: true,
+      socket: [TLSSocket],
+      chunkedEncoding: false,
+    _isServer: false,
+      reusedSocket: false,
+      socketPath: undefined,
+      _onPendingData: [Function: nop],
+      method: 'GET',
+      outputData: [],
+      maxHeadersCount: null,
+        '\r\n',
+  [Symbol(kType)]: 'error',
+      agent: undefined,
+      protocol: 'https:',
+      _contentLength: 0,
+      _eventsCount: 4,
+      [Symbol(kError)]: undefined
+      timeoutCb: null,
+      at addChunk (node:internal/streams/readable:561:12)
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      upgradeOrConnect: false,
+      [Symbol(kBytesWritten)]: 0,
+11:09:22 AM [express] Starting industries seed...
+      strictContentLength: false,
+npm notice
+      at TLSSocket.emit (node:events:524:28)
+      at Readable.push (node:internal/streams/readable:392:5)
+    _maxListeners: undefined,
+    _binaryType: 'arraybuffer',
+      [Symbol(errored)]: null,
+      [Symbol(kNeedDrain)]: false,
+      joinDuplicateHeaders: undefined,
+      _ended: true,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+}
+    [Symbol(shapeMode)]: false,
+      destroyed: true,
+    _bufferedAmount: 0,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      [Symbol(shapeMode)]: false,
+      host: 'kv.replit.com',
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+        'Connection: Upgrade\r\n' +
+      [Symbol(kCapture)]: false,
+      at ClientRequest.emit (node:events:524:28)
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+    _closeFrameSent: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      _closed: true,
+main done, exiting
+      _removedConnection: false,
+    _eventsCount: 4,
+        'Upgrade: websocket\r\n' +
+        'Sec-WebSocket-Version: 13\r\n' +
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      res: [IncomingMessage],
+      shouldKeepAlive: true,
+      path: '/v2',
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+command finished successfully with exit code 0
+      insecureHTTPParser: undefined,
+      [Symbol(kUniqueHeaders)]: null,
+      _removedContLen: false,
+    [Symbol(kCapture)]: false
+    _closeTimer: null,
+    _readyState: 3,
+      _trailer: '',
+Checking for stuck batch jobs...
+      [Symbol(kHighWaterMark)]: 16384,
+      aborted: true,
+  },
+      [Symbol(kAborted)]: true,
+    _closeCode: 1006,
+      parser: null,
+      outputSize: 0,
+    _sender: null,
+      _removedTE: false,
+    _receiver: null,
+      [Symbol(corked)]: 0,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _headerSent: true,
+        'Host: kv.replit.com\r\n' +
+    _req: ClientRequest {
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      maxHeaderSize: undefined,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _hasBody: true,
+    },
+      _keepAliveTimeout: 0,
+npm notice
+npm notice To update run: npm install -g npm@11.6.2
+> NODE_ENV=production node dist/index.js
+> rest-express@1.0.0 start
+starting up user application
+forwarding local port 5000 to external port 80 (mapped as 1104)
+metasidecar: loaded enterprise status from environment is_enterprise=false
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+Error initializing database: ErrorEvent {
+      close: [Function],
+    },
+11:09:31 AM [express] Server fully initialized and ready
+11:09:31 AM [express] Starting industries seed...
+    _binaryType: 'arraybuffer',
+11:09:31 AM [express] Initializing batch job recovery system...
+    _eventsCount: 4,
+    _closeFrameReceived: false,
+      error: [Function],
+    _events: [Object: null prototype] {
+11:09:31 AM [express] serving on port 5000 - health checks ready
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+    _maxListeners: undefined,
+      message: [Function],
+    _url: 'wss://kv.replit.com/v2',
+      chunkedEncoding: false,
+    _protocol: '',
+    _closeCode: 1006,
+    _autoPong: true,
+Checking for stuck batch jobs...
+    _closeFrameSent: false,
+      outputData: [],
+      shouldKeepAlive: true,
+    _socket: null,
+    _bufferedAmount: 0,
+      _defaultKeepAlive: true,
+    _receiver: null,
+  [Symbol(kTarget)]: WebSocket {
+      writable: true,
+      _maxListeners: undefined,
+      outputSize: 0,
+      open: [Function]
+    _closeMessage: <Buffer >,
+    _isServer: false,
+      strictContentLength: false,
+    _redirects: 0,
+      sendDate: false,
+    _sender: null,
+      _events: [Object: null prototype],
+    _extensions: {},
+      _last: true,
+      _removedContLen: false,
+      destroyed: true,
+    _paused: false,
+      maxRequestsOnConnectionReached: false,
+      useChunkedEncodingByDefault: false,
+      _contentLength: 0,
+      _removedTE: false,
+      _headerSent: true,
+        'Sec-WebSocket-Key: QMKE/3fz5aJEM8/3Hvo4eg==\r\n' +
+      _hasBody: true,
+      _keepAliveTimeout: 0,
+      _closed: true,
+      _trailer: '',
+      socket: [TLSSocket],
+        'Sec-WebSocket-Version: 13\r\n' +
+      agent: undefined,
+      _onPendingData: [Function: nop],
+        'Connection: Upgrade\r\n' +
+      method: 'GET',
+      finished: true,
+      [Symbol(kCapture)]: false,
+      maxHeaderSize: undefined,
+        'Upgrade: websocket\r\n' +
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      [Symbol(corked)]: 0,
+      [Symbol(kNeedDrain)]: false,
+    [Symbol(shapeMode)]: false,
+      upgradeOrConnect: false,
+    _events: [Object: null prototype] {
+      insecureHTTPParser: undefined,
+      host: 'kv.replit.com',
+      [Symbol(kAborted)]: true,
+      at TLSSocket.emit (node:events:524:28)
+      [Symbol(kUniqueHeaders)]: null,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      socketPath: undefined,
+    _errorEmitted: true,
+    _redirects: 0,
+      [Symbol(kBytesWritten)]: 0,
+        'Host: kv.replit.com\r\n' +
+    },
+      _ended: true,
+      at addChunk (node:internal/streams/readable:561:12)
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      path: '/v2',
+      outputData: [],
+    _readyState: 3,
+    _closeTimer: null,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      _events: [Object: null prototype],
+    _url: 'wss://kv.replit.com/v2',
+      reusedSocket: false,
+      [Symbol(kHighWaterMark)]: 16384,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    [Symbol(kCapture)]: false
+      close: [Function],
+      error: [Function],
+      aborted: true,
+      maxHeadersCount: null,
+        '\r\n',
+      [Symbol(shapeMode)]: false,
+      aborted: true,
+    _binaryType: 'arraybuffer',
+      [Symbol(errored)]: null,
+      maxRequestsOnConnectionReached: false,
+  },
+      shouldKeepAlive: true,
+      _hasBody: true,
+    _eventsCount: 4,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      [Symbol(kError)]: undefined
+    _extensions: {},
+    _receiver: null,
+      writable: true,
+        '\r\n',
+      agent: undefined,
+      _last: true,
+    _paused: false,
+      _closed: true,
+      _eventsCount: 4,
+    _closeFrameSent: false,
+}
+    },
+    _closeMessage: <Buffer >,
+      _onPendingData: [Function: nop],
+      _removedContLen: false,
+    _paused: false,
+      _defaultKeepAlive: true,
+      _trailer: '',
+    _events: [Object: null prototype] {
+      parser: null,
+    _protocol: '',
+      outputSize: 0,
+      agent: undefined,
+    _autoPong: true,
+        'Sec-WebSocket-Version: 13\r\n' +
+      outputData: [],
+      _last: true,
+      [Symbol(corked)]: 0,
+      at Readable.push (node:internal/streams/readable:392:5)
+      path: '/v2',
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      host: 'kv.replit.com',
+      [Symbol(shapeMode)]: false,
+      [Symbol(kCapture)]: false,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      insecureHTTPParser: undefined,
+    _closeFrameSent: false,
+      _removedConnection: false,
+      maxHeadersCount: null,
+      chunkedEncoding: false,
+Error seeding profiles: ErrorEvent {
+      [Symbol(kAborted)]: true,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+}
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _removedTE: false,
+      _onPendingData: [Function: nop],
+      [Symbol(errored)]: null,
+      sendDate: false,
+        'Upgrade: websocket\r\n' +
+    _closeCode: 1006,
+    },
+      _removedConnection: false,
+      at addChunk (node:internal/streams/readable:561:12)
+        'Connection: Upgrade\r\n' +
+      [Symbol(kNeedDrain)]: false,
+      [Symbol(kAborted)]: true,
+      insecureHTTPParser: undefined,
+    _closeMessage: <Buffer >,
+      chunkedEncoding: false,
+      res: [IncomingMessage],
+  [Symbol(kType)]: 'error',
+    _protocol: '',
+      method: 'GET',
+  },
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      joinDuplicateHeaders: undefined,
+      [Symbol(kUniqueHeaders)]: null,
+      _hasBody: true,
+      [Symbol(kCapture)]: false,
+      chunkedEncoding: false,
+11:09:31 AM [express] Profile seeding complete
+      res: [IncomingMessage],
+      [Symbol(errored)]: null,
+      useChunkedEncodingByDefault: false,
+    _bufferedAmount: 0,
+      upgradeOrConnect: false,
+    _socket: null,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      timeoutCb: null,
+      [Symbol(kUniqueHeaders)]: null,
+11:09:31 AM [express] Database initialization complete
+    _url: 'wss://kv.replit.com/v2',
+        '\r\n',
+    },
+        'Sec-WebSocket-Version: 13\r\n' +
+    _isServer: false,
+      at ClientRequest.emit (node:events:524:28)
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    _maxListeners: undefined,
+      error: [Function],
+11:09:31 AM [express] Batch job recovery complete
+    _closeMessage: <Buffer >,
+      _contentLength: 0,
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+      _hasBody: true,
+    _closeFrameReceived: false,
+      message: [Function],
+      reusedSocket: false,
+    [Symbol(shapeMode)]: false,
+      joinDuplicateHeaders: undefined,
+      parser: null,
+npm notice To update run: npm install -g npm@11.6.2
+      _removedConnection: false,
+}
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      maxHeadersCount: null,
+      _trailer: '',
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      parser: null,
+    _maxListeners: undefined,
+      [Symbol(kError)]: undefined
+      finished: true,
+      _ended: true,
+        'Sec-WebSocket-Key: y0rMQwI35jYlX9Ms5e3XLA==\r\n' +
+      open: [Function]
+      maxHeaderSize: undefined,
+    _errorEmitted: true,
+      at addChunk (node:internal/streams/readable:561:12)
+    _closeCode: 1006,
+      protocol: 'https:',
+      res: [IncomingMessage],
+      _contentLength: 0,
+      _events: [Object: null prototype],
+      [Symbol(kHighWaterMark)]: 16384,
+      socket: [TLSSocket],
+      _eventsCount: 4,
+      [Symbol(kAborted)]: true,
+      socketPath: undefined,
+      maxHeaderSize: undefined,
+        'Sec-WebSocket-Version: 13\r\n' +
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _redirects: 0,
+    _maxListeners: undefined,
+      open: [Function]
+      protocol: 'https:',
+      _removedContLen: false,
+      socket: [TLSSocket],
+    _readyState: 3,
+      [Symbol(kBytesWritten)]: 0,
+      host: 'kv.replit.com',
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+    _sender: null,
+      at ClientRequest.emit (node:events:524:28)
+    _sender: null,
+      _closed: true,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      _removedContLen: false,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _closeCode: 1006,
+      strictContentLength: false,
+    _errorEmitted: true,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      upgradeOrConnect: false,
+      [Symbol(kNeedDrain)]: false,
+      [Symbol(shapeMode)]: false,
+  },
+      [Symbol(errored)]: null,
+      protocol: 'https:',
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      [Symbol(kBytesWritten)]: 0,
+    _req: ClientRequest {
+      at TLSSocket.emit (node:events:524:28)
+        'Upgrade: websocket\r\n' +
+      timeoutCb: null,
+    _req: ClientRequest {
+    _protocol: '',
+      protocol: 'https:',
+        'Host: kv.replit.com\r\n' +
+    _closeFrameSent: false,
+}
+      shouldKeepAlive: true,
+      close: [Function],
+      open: [Function]
+    [Symbol(shapeMode)]: false,
+      [Symbol(corked)]: 0,
+      socketPath: undefined,
+      at TLSSocket.emit (node:events:524:28)
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+  [Symbol(kTarget)]: WebSocket {
+      useChunkedEncodingByDefault: false,
+      agent: undefined,
+npm notice
+    _socket: null,
+      [Symbol(corked)]: 0,
+        'Connection: Upgrade\r\n' +
+      message: [Function],
+      shouldKeepAlive: true,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _closeFrameReceived: false,
+      path: '/v2',
+      _onPendingData: [Function: nop],
+      _events: [Object: null prototype],
+    _autoPong: true,
+      method: 'GET',
+      joinDuplicateHeaders: undefined,
+      at ClientRequest.emit (node:events:524:28)
+      [Symbol(kError)]: undefined
+      outputSize: 0,
+      destroyed: true,
+      maxHeadersCount: null,
+    _closeFrameReceived: false,
+      destroyed: true,
+      _maxListeners: undefined,
+11:09:31 AM [express] Static file serving configured
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    _events: [Object: null prototype] {
+        'Connection: Upgrade\r\n' +
+    [Symbol(shapeMode)]: false,
+      _eventsCount: 4,
+        'Upgrade: websocket\r\n' +
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      _keepAliveTimeout: 0,
+      sendDate: false,
+npm notice
+      socketPath: undefined,
+  [Symbol(kTarget)]: WebSocket {
+      parser: null,
+      _headerSent: true,
+      host: 'kv.replit.com',
+      strictContentLength: false,
+      upgradeOrConnect: false,
+      res: [IncomingMessage],
+    _eventsCount: 4,
+      reusedSocket: false,
+    _closeTimer: null,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      timeoutCb: null,
+      at TLSSocket.emit (node:events:524:28)
+      [Symbol(kNeedDrain)]: false,
+      at addChunk (node:internal/streams/readable:561:12)
+    [Symbol(kCapture)]: false
+    _isServer: false,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+  [Symbol(kType)]: 'error',
+    },
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _removedTE: false,
+    _closeTimer: null,
+        '\r\n',
+command finished successfully with exit code 0
+  [Symbol(kTarget)]: WebSocket {
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      path: '/v2',
+    _url: 'wss://kv.replit.com/v2',
+  [Symbol(kType)]: 'error',
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    _paused: false,
+      finished: true,
+    _extensions: {},
+      _contentLength: 0,
+      [Symbol(kError)]: undefined
+      destroyed: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+    _errorEmitted: true,
+      joinDuplicateHeaders: undefined,
+    _closeTimer: null,
+    _autoPong: true,
+      _keepAliveTimeout: 0,
+        'Host: kv.replit.com\r\n' +
+    _binaryType: 'arraybuffer',
+      _last: true,
+    _bufferedAmount: 0,
+    _binaryType: 'arraybuffer',
+    _sender: null,
+      outputData: [],
+      at Readable.push (node:internal/streams/readable:392:5)
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      writable: true,
+      _defaultKeepAlive: true,
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      insecureHTTPParser: undefined,
+        'Sec-WebSocket-Key: beOw0L8C7ozLEmgTgD2Erg==\r\n' +
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+  [Symbol(kError)]: Error: Unexpected server response: 404
+    _req: ClientRequest {
+      _removedTE: false,
+      socket: [TLSSocket],
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+Error seeding profiles: ErrorEvent {
+    _extensions: {},
+    _bufferedAmount: 0,
+      reusedSocket: false,
+      _maxListeners: undefined,
+    _readyState: 3,
+      _maxListeners: undefined,
+      method: 'GET',
+    },
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+        'Sec-WebSocket-Key: IM+XwTkJ1uS9LnDWpLlvDQ==\r\n' +
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      finished: true,
+      _closed: true,
+main done, exiting
+      _keepAliveTimeout: 0,
+Error checking for stuck batch jobs: ErrorEvent {
+      _headerSent: true,
+      _eventsCount: 4,
+    _req: ClientRequest {
+      timeoutCb: null,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+    _readyState: 3,
+      [Symbol(kBytesWritten)]: 0,
+    _redirects: 0,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      strictContentLength: false,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    [Symbol(kCapture)]: false
+      [Symbol(kHighWaterMark)]: 16384,
+      _trailer: '',
+        'Host: kv.replit.com\r\n' +
+      aborted: true,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    },
+      [Symbol(kCapture)]: false,
+      _removedConnection: false,
+      at ClientRequest.emit (node:events:524:28)
+      outputSize: 0,
+      at Readable.push (node:internal/streams/readable:392:5)
+      message: [Function],
+  [Symbol(kType)]: 'error',
+      _defaultKeepAlive: true,
+      [Symbol(kHighWaterMark)]: 16384,
+      [Symbol(kUniqueHeaders)]: null,
+      useChunkedEncodingByDefault: false,
+      maxHeaderSize: undefined,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      maxRequestsOnConnectionReached: false,
+      [Symbol(shapeMode)]: false,
+      _ended: true,
+      error: [Function],
+    [Symbol(kCapture)]: false
+      maxRequestsOnConnectionReached: false,
+      sendDate: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      aborted: true,
+    _receiver: null,
+  },
+    _socket: null,
+    _receiver: null,
+      _headerSent: true,
+      writable: true,
+      close: [Function],
+      _ended: true,
+    _eventsCount: 4,
+    _isServer: false,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+Error seeding profiles: ErrorEvent {
+      error: [Function],
+Checking for stuck batch jobs...
+forwarding local port 5000 to external port 80 (mapped as 1104)
+11:09:38 AM [express] Starting industries seed...
+11:09:38 AM [express] serving on port 5000 - health checks ready
+      close: [Function],
+11:09:38 AM [express] Server fully initialized and ready
+    },
+    _closeTimer: null,
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+    _closeCode: 1006,
+    _closeFrameSent: false,
+> NODE_ENV=production node dist/index.js
+    _sender: null,
+starting up user application
+    _protocol: '',
+      message: [Function],
+      outputData: [],
+      [Symbol(errored)]: null,
+    _closeMessage: <Buffer >,
+      outputSize: 0,
+    _binaryType: 'arraybuffer',
+      strictContentLength: false,
+    _autoPong: true,
+      _removedContLen: false,
+      shouldKeepAlive: true,
+> rest-express@1.0.0 start
+    _isServer: false,
+      writable: true,
+    _redirects: 0,
+    _binaryType: 'arraybuffer',
+      _maxListeners: undefined,
+      insecureHTTPParser: undefined,
+      destroyed: true,
+      [Symbol(corked)]: 0,
+    _bufferedAmount: 0,
+    _errorEmitted: true,
+      path: '/v2',
+Error initializing database: ErrorEvent {
+      _removedConnection: false,
+      _trailer: '',
+      _events: [Object: null prototype],
+      reusedSocket: false,
+  [Symbol(kTarget)]: WebSocket {
+      _removedTE: false,
+      res: [IncomingMessage],
+      maxHeaderSize: undefined,
+    _socket: null,
+      joinDuplicateHeaders: undefined,
+    _eventsCount: 4,
+      _defaultKeepAlive: true,
+      chunkedEncoding: false,
+      maxHeadersCount: null,
+      _eventsCount: 4,
+    },
+      _ended: true,
+      _closed: true,
+        'Sec-WebSocket-Version: 13\r\n' +
+      open: [Function]
+11:09:38 AM [express] Initializing batch job recovery system...
+    _protocol: '',
+      at ClientRequest.emit (node:events:524:28)
+      _keepAliveTimeout: 0,
+    _paused: false,
+        'Host: kv.replit.com\r\n' +
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      [Symbol(kError)]: undefined
+      socket: [TLSSocket],
+      _hasBody: true,
+    _closeFrameReceived: false,
+  },
+}
+      [Symbol(kBytesWritten)]: 0,
+      outputSize: 0,
+    _readyState: 3,
+      [Symbol(kAborted)]: true,
+    _closeFrameReceived: false,
+    [Symbol(shapeMode)]: false,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      sendDate: false,
+        'Connection: Upgrade\r\n' +
+      maxRequestsOnConnectionReached: false,
+    _receiver: null,
+    [Symbol(kCapture)]: false
+    _errorEmitted: true,
+      [Symbol(kHighWaterMark)]: 16384,
+      [Symbol(kError)]: undefined
+    _readyState: 3,
+      agent: undefined,
+      [Symbol(kNeedDrain)]: false,
+      at TLSSocket.emit (node:events:524:28)
+    _paused: false,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+    },
+      insecureHTTPParser: undefined,
+    _url: 'wss://kv.replit.com/v2',
+      _last: true,
+      upgradeOrConnect: false,
+      _trailer: '',
+        'Host: kv.replit.com\r\n' +
+    _closeFrameSent: false,
+    _closeTimer: null,
+11:09:39 AM [express] Profile seeding complete
+      _closed: true,
+      error: [Function],
+11:09:39 AM [express] Database initialization complete
+      [Symbol(kUniqueHeaders)]: null,
+    },
+      method: 'GET',
+      at TLSSocket.emit (node:events:524:28)
+    _events: [Object: null prototype] {
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      [Symbol(kAborted)]: true,
+      _onPendingData: [Function: nop],
+      _hasBody: true,
+    _events: [Object: null prototype] {
+    _redirects: 0,
+      _keepAliveTimeout: 0,
+    _protocol: '',
+      _removedConnection: false,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+    _req: ClientRequest {
+    _isServer: false,
+    _closeFrameSent: false,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      at Readable.push (node:internal/streams/readable:392:5)
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      parser: null,
+Error checking for stuck batch jobs: ErrorEvent {
+    _isServer: false,
+      _contentLength: 0,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      open: [Function]
+      outputData: [],
+      at addChunk (node:internal/streams/readable:561:12)
+      close: [Function],
+      res: [IncomingMessage],
+      timeoutCb: null,
+    _closeCode: 1006,
+        'Connection: Upgrade\r\n' +
+      maxRequestsOnConnectionReached: false,
+        '\r\n',
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _extensions: {},
+}
+      _last: true,
+    _paused: false,
+    _req: ClientRequest {
+    _closeCode: 1006,
+      [Symbol(kHighWaterMark)]: 16384,
+      message: [Function],
+      host: 'kv.replit.com',
+      agent: undefined,
+      _removedTE: false,
+      _eventsCount: 4,
+      socketPath: undefined,
+      at Readable.push (node:internal/streams/readable:392:5)
+      agent: undefined,
+  [Symbol(kTarget)]: WebSocket {
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    _sender: null,
+      timeoutCb: null,
+      message: [Function],
+      _events: [Object: null prototype],
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    _readyState: 3,
+      sendDate: false,
+      agent: undefined,
+      _headerSent: true,
+      chunkedEncoding: false,
+      useChunkedEncodingByDefault: false,
+  },
+      useChunkedEncodingByDefault: false,
+      _maxListeners: undefined,
+      finished: true,
+        'Sec-WebSocket-Key: 0B5albQ8kSyMG04cRgcisg==\r\n' +
+    _extensions: {},
+      writable: true,
+    [Symbol(kCapture)]: false
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _maxListeners: undefined,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    [Symbol(kCapture)]: false
+      _removedContLen: false,
+      _hasBody: true,
+  [Symbol(kTarget)]: WebSocket {
+      insecureHTTPParser: undefined,
+    _url: 'wss://kv.replit.com/v2',
+      _ended: true,
+    _errorEmitted: true,
+      [Symbol(kCapture)]: false,
+      error: [Function],
+      [Symbol(kNeedDrain)]: false,
+      at ClientRequest.emit (node:events:524:28)
+    _autoPong: true,
+      [Symbol(shapeMode)]: false,
+      path: '/v2',
+Error seeding profiles: ErrorEvent {
+      at addChunk (node:internal/streams/readable:561:12)
+      _removedTE: false,
+      _onPendingData: [Function: nop],
+      parser: null,
+      outputData: [],
+    _closeFrameSent: false,
+      [Symbol(kBytesWritten)]: 0,
+        'Upgrade: websocket\r\n' +
+      chunkedEncoding: false,
+    _events: [Object: null prototype] {
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      [Symbol(errored)]: null,
+      message: [Function],
+      destroyed: true,
+      maxHeadersCount: null,
+      socket: [TLSSocket],
+      _removedContLen: false,
+      upgradeOrConnect: false,
+    _receiver: null,
+      _contentLength: 0,
+      _removedTE: false,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    _bufferedAmount: 0,
+    _redirects: 0,
+      strictContentLength: false,
+      [Symbol(kBytesWritten)]: 0,
+      upgradeOrConnect: false,
+      aborted: true,
+      [Symbol(shapeMode)]: false,
+      sendDate: false,
+    _protocol: '',
+      shouldKeepAlive: true,
+      finished: true,
+    [Symbol(shapeMode)]: false,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      destroyed: true,
+      _onPendingData: [Function: nop],
+      _keepAliveTimeout: 0,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      socketPath: undefined,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _socket: null,
+      useChunkedEncodingByDefault: false,
+    _req: ClientRequest {
+      [Symbol(errored)]: null,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    _url: 'wss://kv.replit.com/v2',
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      _defaultKeepAlive: true,
+    _errorEmitted: true,
+    _socket: null,
+    },
+      maxHeadersCount: null,
+    _closeTimer: null,
+      timeoutCb: null,
+      destroyed: true,
+      socketPath: undefined,
+      [Symbol(corked)]: 0,
+    _events: [Object: null prototype] {
+  [Symbol(kType)]: 'error',
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+11:09:39 AM [express] Batch job recovery complete
+      _events: [Object: null prototype],
+      parser: null,
+      path: '/v2',
+      sendDate: false,
+      _headerSent: true,
+    _sender: null,
+      error: [Function],
+      _headerSent: true,
+    _closeFrameReceived: false,
+      socket: [TLSSocket],
+    _closeCode: 1006,
+    _autoPong: true,
+      outputSize: 0,
+      at TLSSocket.emit (node:events:524:28)
+      [Symbol(kNeedDrain)]: false,
+      writable: true,
+      _maxListeners: undefined,
+        'Upgrade: websocket\r\n' +
+      protocol: 'https:',
+    _extensions: {},
+command finished successfully with exit code 0
+      socketPath: undefined,
+      _last: true,
+    _binaryType: 'arraybuffer',
+      [Symbol(kCapture)]: false,
+  [Symbol(kType)]: 'error',
+      parser: null,
+      strictContentLength: false,
+    _closeFrameReceived: false,
+      _last: true,
+      [Symbol(shapeMode)]: false,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      open: [Function]
+      joinDuplicateHeaders: undefined,
+metasidecar: loaded enterprise status from environment is_enterprise=false
+      maxHeaderSize: undefined,
+      _ended: true,
+      socket: [TLSSocket],
+      host: 'kv.replit.com',
+      reusedSocket: false,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      _contentLength: 0,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+        'Sec-WebSocket-Version: 13\r\n' +
+    },
+      _defaultKeepAlive: true,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+}
+  [Symbol(kType)]: 'error',
+        'Upgrade: websocket\r\n' +
+}
+      [Symbol(kCapture)]: false,
+      aborted: true,
+    _readyState: 3,
+11:09:38 AM [express] Static file serving configured
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+  },
+      _ended: true,
+      [Symbol(kAborted)]: true,
+      at ClientRequest.emit (node:events:524:28)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    _isServer: false,
+      at Readable.push (node:internal/streams/readable:392:5)
+      maxRequestsOnConnectionReached: false,
+      [Symbol(errored)]: null,
+      at addChunk (node:internal/streams/readable:561:12)
+      _eventsCount: 4,
+        'Sec-WebSocket-Key: ZIsadWF1ai1XPBWCmcjSFg==\r\n' +
+      useChunkedEncodingByDefault: false,
+    },
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+    },
+      [Symbol(kNeedDrain)]: false,
+    _sender: null,
+      [Symbol(kUniqueHeaders)]: null,
+    [Symbol(shapeMode)]: false,
+      at TLSSocket.emit (node:events:524:28)
+    _bufferedAmount: 0,
+      shouldKeepAlive: true,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _redirects: 0,
+      at addChunk (node:internal/streams/readable:561:12)
+      _defaultKeepAlive: true,
+        'Connection: Upgrade\r\n' +
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      method: 'GET',
+      [Symbol(corked)]: 0,
+      _trailer: '',
+      path: '/v2',
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      [Symbol(kCapture)]: false,
+      close: [Function],
+      _trailer: '',
+        'Sec-WebSocket-Key: 4U2YR+BIcsn1mw+VxpcT7g==\r\n' +
+      res: [IncomingMessage],
+        'Sec-WebSocket-Version: 13\r\n' +
+      aborted: true,
+    _eventsCount: 4,
+    _eventsCount: 4,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      insecureHTTPParser: undefined,
+    _receiver: null,
+    _bufferedAmount: 0,
+      [Symbol(kBytesWritten)]: 0,
+      host: 'kv.replit.com',
+      reusedSocket: false,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      maxHeadersCount: null,
+      open: [Function]
+npm notice
+  [Symbol(kType)]: 'error',
+    _autoPong: true,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+        'Host: kv.replit.com\r\n' +
+        'Sec-WebSocket-Version: 13\r\n' +
+npm notice
+    _binaryType: 'arraybuffer',
+      upgradeOrConnect: false,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      finished: true,
+      aborted: true,
+      [Symbol(kAborted)]: true,
+      outputData: [],
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      _contentLength: 0,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      timeoutCb: null,
+    _eventsCount: 4,
+    _extensions: {},
+        '\r\n',
+      maxHeaderSize: undefined,
+    _maxListeners: undefined,
+      [Symbol(kHighWaterMark)]: 16384,
+    _maxListeners: undefined,
+      _removedContLen: false,
+      _removedConnection: false,
+      [Symbol(kError)]: undefined
+      finished: true,
+        'Host: kv.replit.com\r\n' +
+    _socket: null,
+      strictContentLength: false,
+      close: [Function],
+      writable: true,
+      _events: [Object: null prototype],
+      _closed: true,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      at Readable.push (node:internal/streams/readable:392:5)
+      joinDuplicateHeaders: undefined,
+      chunkedEncoding: false,
+    _req: ClientRequest {
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _maxListeners: undefined,
+    _closeTimer: null,
+        'Connection: Upgrade\r\n' +
+    _closeMessage: <Buffer >,
+      maxHeaderSize: undefined,
+    _closeMessage: <Buffer >,
+        '\r\n',
+      [Symbol(kUniqueHeaders)]: null,
+      _closed: true,
+      shouldKeepAlive: true,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      protocol: 'https:',
+      _eventsCount: 4,
+    _closeMessage: <Buffer >,
+npm notice To update run: npm install -g npm@11.6.2
+      res: [IncomingMessage],
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      _removedConnection: false,
+      maxRequestsOnConnectionReached: false,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+    _maxListeners: undefined,
+      method: 'GET',
+    [Symbol(shapeMode)]: false,
+      joinDuplicateHeaders: undefined,
+      _keepAliveTimeout: 0,
+      protocol: 'https:',
+      reusedSocket: false,
+      _headerSent: true,
+main done, exiting
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+        'Sec-WebSocket-Key: bGfh1Mr7JPboKrISV/IVLQ==\r\n' +
+        '\r\n',
+        'Upgrade: websocket\r\n' +
+      [Symbol(corked)]: 0,
+      method: 'GET',
+  [Symbol(kTarget)]: WebSocket {
+    [Symbol(kCapture)]: false
+    _paused: false,
+    _receiver: null,
+      protocol: 'https:',
+      [Symbol(kHighWaterMark)]: 16384,
+      outputSize: 0,
+    _url: 'wss://kv.replit.com/v2',
+      _hasBody: true,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      [Symbol(shapeMode)]: false,
+      at ClientRequest.emit (node:events:524:28)
+      _onPendingData: [Function: nop],
+      [Symbol(kError)]: undefined
+      host: 'kv.replit.com',
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+  },
+      [Symbol(kUniqueHeaders)]: null,
+starting up user application
+11:09:39 AM [express] serving on port 5000 - health checks ready
+metasidecar: loaded enterprise status from environment is_enterprise=false
+  [Symbol(kTarget)]: WebSocket {
+    },
+11:09:39 AM [express] Starting industries seed...
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+> NODE_ENV=production node dist/index.js
+      open: [Function]
+    _maxListeners: undefined,
+    _extensions: {},
+      error: [Function],
+    _bufferedAmount: 0,
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+> rest-express@1.0.0 start
+11:09:39 AM [express] Server fully initialized and ready
+forwarding local port 5000 to external port 80 (mapped as 1104)
+Checking for stuck batch jobs...
+11:09:39 AM [express] Initializing batch job recovery system...
+    _closeMessage: <Buffer >,
+      close: [Function],
+    _sender: null,
+    _isServer: false,
+    _binaryType: 'arraybuffer',
+      _contentLength: 0,
+    _readyState: 3,
+    _receiver: null,
+        'Upgrade: websocket\r\n' +
+      _maxListeners: undefined,
+      insecureHTTPParser: undefined,
+      maxHeaderSize: undefined,
+      method: 'GET',
+      destroyed: true,
+      _removedContLen: false,
+        'Sec-WebSocket-Key: PhQn7MpM8YbzzowLMcSvug==\r\n' +
+        'Sec-WebSocket-Version: 13\r\n' +
+  },
+      _ended: true,
+      [Symbol(shapeMode)]: false,
+      useChunkedEncodingByDefault: false,
+      [Symbol(kCapture)]: false,
+      message: [Function],
+11:09:39 AM [express] Static file serving configured
+      shouldKeepAlive: true,
+      message: [Function],
+    _closeFrameSent: false,
+  [Symbol(kType)]: 'error',
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _defaultKeepAlive: true,
+      maxRequestsOnConnectionReached: false,
+    _protocol: '',
+      upgradeOrConnect: false,
+    _events: [Object: null prototype] {
+    _redirects: 0,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _events: [Object: null prototype],
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+    _closeCode: 1006,
+      maxHeadersCount: null,
+    _errorEmitted: true,
+    [Symbol(kCapture)]: false
+      [Symbol(kHighWaterMark)]: 16384,
+    _events: [Object: null prototype] {
+      chunkedEncoding: false,
+      [Symbol(kUniqueHeaders)]: null,
+    _socket: null,
+      strictContentLength: false,
+    _closeTimer: null,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      aborted: true,
+      at ClientRequest.emit (node:events:524:28)
+      socketPath: undefined,
+      [Symbol(kNeedDrain)]: false,
+      sendDate: false,
+    _url: 'wss://kv.replit.com/v2',
+    _eventsCount: 4,
+      _contentLength: 0,
+      _maxListeners: undefined,
+      open: [Function]
+    _events: [Object: null prototype] {
+    _req: ClientRequest {
+      _closed: true,
+    _autoPong: true,
+      finished: true,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      writable: true,
+  [Symbol(kTarget)]: WebSocket {
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _paused: false,
+    _eventsCount: 4,
+      close: [Function],
+      joinDuplicateHeaders: undefined,
+      [Symbol(corked)]: 0,
+      shouldKeepAlive: true,
+        '\r\n',
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      outputData: [],
+      error: [Function],
+    _autoPong: true,
+      maxRequestsOnConnectionReached: false,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      chunkedEncoding: false,
+      _events: [Object: null prototype],
+      agent: undefined,
+      _defaultKeepAlive: true,
+      socketPath: undefined,
+      _hasBody: true,
+      finished: true,
+Error seeding industries: ErrorEvent {
+      _removedTE: false,
+    _bufferedAmount: 0,
+    _paused: false,
+      outputSize: 0,
+    _paused: false,
+      at TLSSocket.emit (node:events:524:28)
+      reusedSocket: false,
+      method: 'GET',
+      _removedConnection: false,
+      [Symbol(kHighWaterMark)]: 16384,
+      _trailer: '',
+      protocol: 'https:',
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      at TLSSocket.emit (node:events:524:28)
+      _last: true,
+      joinDuplicateHeaders: undefined,
+  },
+      _removedConnection: false,
+      _eventsCount: 4,
+      [Symbol(kError)]: undefined
+      _headerSent: true,
+      at addChunk (node:internal/streams/readable:561:12)
+    },
+      _maxListeners: undefined,
+    _closeMessage: <Buffer >,
+    _extensions: {},
+      _headerSent: true,
+      reusedSocket: false,
+      agent: undefined,
+    _closeFrameReceived: false,
+      [Symbol(kBytesWritten)]: 0,
+      at Readable.push (node:internal/streams/readable:392:5)
+    _url: 'wss://kv.replit.com/v2',
+    _isServer: false,
+command finished successfully with exit code 0
+    _closeTimer: null,
+      timeoutCb: null,
+      res: [IncomingMessage],
+}
+    _closeCode: 1006,
+    _readyState: 3,
+      [Symbol(kError)]: undefined
+      insecureHTTPParser: undefined,
+        'Sec-WebSocket-Key: wvqhBULyRywBk70XX7WBPQ==\r\n' +
+npm notice
+      _keepAliveTimeout: 0,
+      finished: true,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _closeFrameReceived: false,
+    _socket: null,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      sendDate: false,
+      _eventsCount: 4,
+  [Symbol(kTarget)]: WebSocket {
+    },
+      _hasBody: true,
+    _closeTimer: null,
+      _onPendingData: [Function: nop],
+      socket: [TLSSocket],
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _trailer: '',
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    _binaryType: 'arraybuffer',
+        'Upgrade: websocket\r\n' +
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+        'Host: kv.replit.com\r\n' +
+    _url: 'wss://kv.replit.com/v2',
+        'Connection: Upgrade\r\n' +
+      _trailer: '',
+    [Symbol(shapeMode)]: false,
+    _redirects: 0,
+    _req: ClientRequest {
+      host: 'kv.replit.com',
+    _sender: null,
+    _receiver: null,
+      path: '/v2',
+      [Symbol(kCapture)]: false,
+      [Symbol(kNeedDrain)]: false,
+    [Symbol(kCapture)]: false
+      chunkedEncoding: false,
+      [Symbol(kCapture)]: false,
+    _bufferedAmount: 0,
+      maxRequestsOnConnectionReached: false,
+Error seeding profiles: ErrorEvent {
+      [Symbol(kAborted)]: true,
+npm notice
+    _errorEmitted: true,
+      useChunkedEncodingByDefault: false,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+        'Host: kv.replit.com\r\n' +
+    _protocol: '',
+        'Upgrade: websocket\r\n' +
+    _socket: null,
+      timeoutCb: null,
+      _defaultKeepAlive: true,
+11:09:39 AM [express] Profile seeding complete
+      outputSize: 0,
+    _closeFrameSent: false,
+      at TLSSocket.emit (node:events:524:28)
+}
+    _closeFrameReceived: false,
+      _onPendingData: [Function: nop],
+        'Connection: Upgrade\r\n' +
+      outputData: [],
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      timeoutCb: null,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      path: '/v2',
+      _closed: true,
+      [Symbol(kUniqueHeaders)]: null,
+      host: 'kv.replit.com',
+      _hasBody: true,
+        '\r\n',
+    [Symbol(shapeMode)]: false,
+      upgradeOrConnect: false,
+      _last: true,
+      _contentLength: 0,
+    _closeMessage: <Buffer >,
+      _last: true,
+    _receiver: null,
+      reusedSocket: false,
+    _binaryType: 'arraybuffer',
+      strictContentLength: false,
+    [Symbol(shapeMode)]: false,
+      socket: [TLSSocket],
+      [Symbol(errored)]: null,
+      [Symbol(shapeMode)]: false,
+      at ClientRequest.emit (node:events:524:28)
+    _extensions: {},
+    _autoPong: true,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      [Symbol(errored)]: null,
+      host: 'kv.replit.com',
+        'Sec-WebSocket-Key: H0AfzxYGDBE4Xvtz37oJUQ==\r\n' +
+      [Symbol(kError)]: undefined
+      method: 'GET',
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    },
+      [Symbol(errored)]: null,
+      maxHeadersCount: null,
+    _sender: null,
+      _keepAliveTimeout: 0,
+      [Symbol(kBytesWritten)]: 0,
+  [Symbol(kType)]: 'error',
+      res: [IncomingMessage],
+      shouldKeepAlive: true,
+      parser: null,
+      useChunkedEncodingByDefault: false,
+      socket: [TLSSocket],
+      writable: true,
+      error: [Function],
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+        'Sec-WebSocket-Version: 13\r\n' +
+    _eventsCount: 4,
+11:09:39 AM [express] Industry seeding complete (0 industries)
+      aborted: true,
+      open: [Function]
+    _maxListeners: undefined,
+      at addChunk (node:internal/streams/readable:561:12)
+      insecureHTTPParser: undefined,
+      agent: undefined,
+      _closed: true,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      path: '/v2',
+      outputSize: 0,
+      res: [IncomingMessage],
+      _ended: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+    _readyState: 3,
+      protocol: 'https:',
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+        'Connection: Upgrade\r\n' +
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      outputData: [],
+      [Symbol(shapeMode)]: false,
+      at addChunk (node:internal/streams/readable:561:12)
+      _removedContLen: false,
+      destroyed: true,
+      [Symbol(corked)]: 0,
+      [Symbol(kBytesWritten)]: 0,
+Error seeding profiles: ErrorEvent {
+    _maxListeners: undefined,
+      at ClientRequest.emit (node:events:524:28)
+      close: [Function],
+      aborted: true,
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+  [Symbol(kError)]: Error: Unexpected server response: 404
+    _redirects: 0,
+      _removedContLen: false,
+      message: [Function],
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+    [Symbol(kCapture)]: false
+      destroyed: true,
+      writable: true,
+      sendDate: false,
+  [Symbol(kType)]: 'error',
+    _closeCode: 1006,
+      _removedTE: false,
+      _events: [Object: null prototype],
+      _headerSent: true,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    },
+      parser: null,
+      _onPendingData: [Function: nop],
+    _closeFrameSent: false,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      _ended: true,
+        'Host: kv.replit.com\r\n' +
+      upgradeOrConnect: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+    _errorEmitted: true,
+    },
+      [Symbol(kAborted)]: true,
+      strictContentLength: false,
+      [Symbol(kAborted)]: true,
+npm notice To update run: npm install -g npm@11.6.2
+      _eventsCount: 4,
+        'Sec-WebSocket-Version: 13\r\n' +
+      protocol: 'https:',
+}
+    _isServer: false,
+        '\r\n',
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      socketPath: undefined,
+      parser: null,
+  },
+      maxHeaderSize: undefined,
+      [Symbol(kHighWaterMark)]: 16384,
+      [Symbol(kNeedDrain)]: false,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _removedConnection: false,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      joinDuplicateHeaders: undefined,
+      [Symbol(kUniqueHeaders)]: null,
+main done, exiting
+      at Readable.push (node:internal/streams/readable:392:5)
+    _protocol: '',
+    _req: ClientRequest {
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      _removedTE: false,
+      maxHeaderSize: undefined,
+      _keepAliveTimeout: 0,
+      maxHeadersCount: null,
+      [Symbol(corked)]: 0,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+11:09:49 AM [express] Server fully initialized and ready
+> NODE_ENV=production node dist/index.js
+      close: [Function],
+11:09:49 AM [express] serving on port 5000 - health checks ready
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+    },
+      _eventsCount: 4,
+forwarding local port 5000 to external port 80 (mapped as 1104)
+    _closeMessage: <Buffer >,
+    _eventsCount: 4,
+> rest-express@1.0.0 start
+Checking for stuck batch jobs...
+      open: [Function]
+Error initializing database: ErrorEvent {
+starting up user application
+      _removedTE: false,
+11:09:49 AM [express] Static file serving configured
+11:09:49 AM [express] Initializing batch job recovery system...
+      error: [Function],
+    _closeFrameSent: false,
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+    _events: [Object: null prototype] {
+      _removedContLen: false,
+      outputSize: 0,
+  [Symbol(kTarget)]: WebSocket {
+    _readyState: 3,
+      _ended: true,
+    _paused: false,
+    _url: 'wss://kv.replit.com/v2',
+      _closed: true,
+        'Connection: Upgrade\r\n' +
+    _receiver: null,
+    _bufferedAmount: 0,
+      [Symbol(kUniqueHeaders)]: null,
+      protocol: 'https:',
+    _protocol: '',
+    _sender: null,
+      socketPath: undefined,
+11:09:49 AM [express] Database initialization complete
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      message: [Function],
+      sendDate: false,
+    _socket: null,
+      at ClientRequest.emit (node:events:524:28)
+    _closeCode: 1006,
+      shouldKeepAlive: true,
+11:09:49 AM [express] Starting industries seed...
+      maxRequestsOnConnectionReached: false,
+      [Symbol(kBytesWritten)]: 0,
+      agent: undefined,
+    _redirects: 0,
+  },
+      chunkedEncoding: false,
+      at addChunk (node:internal/streams/readable:561:12)
+      _headerSent: true,
+        'Host: kv.replit.com\r\n' +
+      at TLSSocket.emit (node:events:524:28)
+    _errorEmitted: true,
+      close: [Function],
+      _hasBody: true,
+        'Sec-WebSocket-Version: 13\r\n' +
+    _url: 'wss://kv.replit.com/v2',
+    _maxListeners: undefined,
+      outputSize: 0,
+      host: 'kv.replit.com',
+      finished: true,
+    _binaryType: 'arraybuffer',
+      joinDuplicateHeaders: undefined,
+    _closeTimer: null,
+      _events: [Object: null prototype],
+    _protocol: '',
+  [Symbol(kTarget)]: WebSocket {
+      _ended: true,
+      res: [IncomingMessage],
+    _paused: false,
+      aborted: true,
+      [Symbol(errored)]: null,
+      method: 'GET',
+    _socket: null,
+}
+      _headerSent: true,
+      _trailer: '',
+        '\r\n',
+    _extensions: {},
+    _closeFrameReceived: false,
+      [Symbol(shapeMode)]: false,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+        'Upgrade: websocket\r\n' +
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      maxHeadersCount: null,
+      socket: [TLSSocket],
+      [Symbol(kCapture)]: false,
+      upgradeOrConnect: false,
+      open: [Function]
+    _closeTimer: null,
+    _binaryType: 'arraybuffer',
+      destroyed: true,
+    _isServer: false,
+    _isServer: false,
+      _onPendingData: [Function: nop],
+      _trailer: '',
+    _sender: null,
+    _autoPong: true,
+Error seeding profiles: ErrorEvent {
+      _keepAliveTimeout: 0,
+      useChunkedEncodingByDefault: false,
+    [Symbol(shapeMode)]: false,
+      timeoutCb: null,
+    _errorEmitted: true,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+    _bufferedAmount: 0,
+    _events: [Object: null prototype] {
+      at ClientRequest.emit (node:events:524:28)
+      [Symbol(kNeedDrain)]: false,
+        'Upgrade: websocket\r\n' +
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      outputData: [],
+      parser: null,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    [Symbol(kCapture)]: false
+      _defaultKeepAlive: true,
+    _autoPong: true,
+      upgradeOrConnect: false,
+      strictContentLength: false,
+    _extensions: {},
+}
+      _removedContLen: false,
+      _onPendingData: [Function: nop],
+      _removedConnection: false,
+      _removedConnection: false,
+      [Symbol(kBytesWritten)]: 0,
+    _maxListeners: undefined,
+        'Connection: Upgrade\r\n' +
+      _events: [Object: null prototype],
+      method: 'GET',
+      aborted: true,
+      maxRequestsOnConnectionReached: false,
+      at Readable.push (node:internal/streams/readable:392:5)
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+    _redirects: 0,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+        'Sec-WebSocket-Key: 5Mx4cX9iU2rVgRhAYZAxEw==\r\n' +
+  [Symbol(kType)]: 'error',
+      [Symbol(shapeMode)]: false,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+    [Symbol(shapeMode)]: false,
+      [Symbol(kAborted)]: true,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      reusedSocket: false,
+      maxHeaderSize: undefined,
+      _closed: true,
+      _maxListeners: undefined,
+  [Symbol(kType)]: 'error',
+      [Symbol(kError)]: undefined
+      path: '/v2',
+      timeoutCb: null,
+      finished: true,
+      [Symbol(corked)]: 0,
+npm notice
+      error: [Function],
+      res: [IncomingMessage],
+      sendDate: false,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      [Symbol(kCapture)]: false,
+      strictContentLength: false,
+command finished successfully with exit code 0
+    },
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+metasidecar: loaded enterprise status from environment is_enterprise=false
+      socketPath: undefined,
+      outputData: [],
+    [Symbol(kCapture)]: false
+      [Symbol(kHighWaterMark)]: 16384,
+        'Sec-WebSocket-Version: 13\r\n' +
+    _eventsCount: 4,
+      maxHeadersCount: null,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+      [Symbol(errored)]: null,
+main done, exiting
+    _req: ClientRequest {
+        'Sec-WebSocket-Key: 4kG7iak+5XSVM8mVyjOnMQ==\r\n' +
+      [Symbol(kAborted)]: true,
+      _keepAliveTimeout: 0,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      [Symbol(kError)]: undefined
+    _closeCode: 1006,
+      destroyed: true,
+      shouldKeepAlive: true,
+      _defaultKeepAlive: true,
+      _contentLength: 0,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    _req: ClientRequest {
+        '\r\n',
+npm notice
+      _contentLength: 0,
+      _hasBody: true,
+    },
+      _last: true,
+npm notice To update run: npm install -g npm@11.6.2
+      path: '/v2',
+      agent: undefined,
+  },
+      message: [Function],
+      joinDuplicateHeaders: undefined,
+    },
+      [Symbol(kNeedDrain)]: false,
+      chunkedEncoding: false,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      insecureHTTPParser: undefined,
+      host: 'kv.replit.com',
+      _removedTE: false,
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+      [Symbol(corked)]: 0,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      parser: null,
+      protocol: 'https:',
+    _receiver: null,
+      maxHeaderSize: undefined,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      useChunkedEncodingByDefault: false,
+      writable: true,
+        'Host: kv.replit.com\r\n' +
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      at addChunk (node:internal/streams/readable:561:12)
+      [Symbol(kUniqueHeaders)]: null,
+      reusedSocket: false,
+      socket: [TLSSocket],
+      _eventsCount: 4,
+      at TLSSocket.emit (node:events:524:28)
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _closeMessage: <Buffer >,
+      insecureHTTPParser: undefined,
+    _closeFrameReceived: false,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _closeFrameSent: false,
+    _readyState: 3,
+      _maxListeners: undefined,
+      at Readable.push (node:internal/streams/readable:392:5)
+      writable: true,
+      _last: true,
+      [Symbol(kHighWaterMark)]: 16384,
+Checking for stuck batch jobs...
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+metasidecar: loaded enterprise status from environment is_enterprise=false
+    _closeMessage: <Buffer >,
+  [Symbol(kTarget)]: WebSocket {
+starting up user application
+forwarding local port 5000 to external port 80 (mapped as 1104)
+    _closeFrameSent: false,
+11:10:00 AM [express] serving on port 5000 - health checks ready
+    _events: [Object: null prototype] {
+    _bufferedAmount: 0,
+      maxHeaderSize: undefined,
+> rest-express@1.0.0 start
+    _closeTimer: null,
+11:10:00 AM [express] Server fully initialized and ready
+      chunkedEncoding: false,
+    _sender: null,
+    _req: ClientRequest {
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+11:10:00 AM [express] Initializing batch job recovery system...
+    _protocol: '',
+    _closeFrameReceived: false,
+    _errorEmitted: true,
+> NODE_ENV=production node dist/index.js
+    },
+      [Symbol(kAborted)]: true,
+11:10:00 AM [express] Static file serving configured
+      outputSize: 0,
+      aborted: true,
+    _extensions: {},
+      maxRequestsOnConnectionReached: false,
+      path: '/v2',
+    _redirects: 0,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+11:10:01 AM [express] Database initialization complete
+      destroyed: true,
+      open: [Function]
+    _readyState: 3,
+      outputData: [],
+    _maxListeners: undefined,
+      [Symbol(kBytesWritten)]: 0,
+      _events: [Object: null prototype],
+      _hasBody: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+      agent: undefined,
+      socket: [TLSSocket],
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      _removedContLen: false,
+    _isServer: false,
+    _closeTimer: null,
+      socketPath: undefined,
+      insecureHTTPParser: undefined,
+      _removedTE: false,
+      strictContentLength: false,
+      _ended: true,
+        'Connection: Upgrade\r\n' +
+      _maxListeners: undefined,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      at addChunk (node:internal/streams/readable:561:12)
+    _closeMessage: <Buffer >,
+        'Sec-WebSocket-Version: 13\r\n' +
+      at TLSSocket.emit (node:events:524:28)
+    _url: 'wss://kv.replit.com/v2',
+    _paused: false,
+      _onPendingData: [Function: nop],
+      sendDate: false,
+    _binaryType: 'arraybuffer',
+      [Symbol(kCapture)]: false,
+      _last: true,
+    _receiver: null,
+      maxHeadersCount: null,
+      method: 'GET',
+      _trailer: '',
+      _headerSent: true,
+      protocol: 'https:',
+      [Symbol(kUniqueHeaders)]: null,
+    _req: ClientRequest {
+  },
+      timeoutCb: null,
+    _isServer: false,
+    _autoPong: true,
+      [Symbol(corked)]: 0,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+    _extensions: {},
+      error: [Function],
+    _eventsCount: 4,
+      maxRequestsOnConnectionReached: false,
+11:10:00 AM [express] Starting industries seed...
+  },
+      host: 'kv.replit.com',
+      chunkedEncoding: false,
+      [Symbol(kNeedDrain)]: false,
+  [Symbol(kType)]: 'error',
+    _sender: null,
+  [Symbol(kType)]: 'error',
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      _events: [Object: null prototype],
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      _contentLength: 0,
+        '\r\n',
+      _hasBody: true,
+      message: [Function],
+      [Symbol(kUniqueHeaders)]: null,
+      _maxListeners: undefined,
+      _defaultKeepAlive: true,
+      writable: true,
+      _eventsCount: 4,
+    _req: ClientRequest {
+      path: '/v2',
+      error: [Function],
+    _url: 'wss://kv.replit.com/v2',
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      host: 'kv.replit.com',
+      message: [Function],
+    _eventsCount: 4,
+    _closeMessage: <Buffer >,
+      host: 'kv.replit.com',
+      reusedSocket: false,
+      _trailer: '',
+      finished: true,
+      _removedTE: false,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _closed: true,
+      _last: true,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      outputData: [],
+      writable: true,
+      _headerSent: true,
+      at ClientRequest.emit (node:events:524:28)
+      _contentLength: 0,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+  [Symbol(kTarget)]: WebSocket {
+        'Upgrade: websocket\r\n' +
+      shouldKeepAlive: true,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+        'Host: kv.replit.com\r\n' +
+    _readyState: 3,
+    _bufferedAmount: 0,
+      _removedConnection: false,
+    _errorEmitted: true,
+      maxHeadersCount: null,
+      at ClientRequest.emit (node:events:524:28)
+    [Symbol(shapeMode)]: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      sendDate: false,
+    },
+      _closed: true,
+      useChunkedEncodingByDefault: false,
+Error checking for stuck batch jobs: ErrorEvent {
+11:10:01 AM [express] Industry seeding complete (0 industries)
+        'Sec-WebSocket-Key: dgtIO2y0dX2W23Dz/M6DwA==\r\n' +
+      upgradeOrConnect: false,
+    _events: [Object: null prototype] {
+    _isServer: false,
+    _closeFrameReceived: false,
+      method: 'GET',
+    _closeCode: 1006,
+      open: [Function]
+      [Symbol(kUniqueHeaders)]: null,
+  },
+      [Symbol(errored)]: null,
+      at addChunk (node:internal/streams/readable:561:12)
+      protocol: 'https:',
+      socketPath: undefined,
+    [Symbol(shapeMode)]: false,
+      _keepAliveTimeout: 0,
+Error seeding industries: ErrorEvent {
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      _defaultKeepAlive: true,
+      _onPendingData: [Function: nop],
+      _removedContLen: false,
+      useChunkedEncodingByDefault: false,
+      message: [Function],
+    _maxListeners: undefined,
+        'Host: kv.replit.com\r\n' +
+      useChunkedEncodingByDefault: false,
+      insecureHTTPParser: undefined,
+      [Symbol(shapeMode)]: false,
+    _socket: null,
+      sendDate: false,
+      shouldKeepAlive: true,
+    _url: 'wss://kv.replit.com/v2',
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      [Symbol(errored)]: null,
+    _extensions: {},
+    _sender: null,
+        '\r\n',
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      aborted: true,
+      [Symbol(shapeMode)]: false,
+      res: [IncomingMessage],
+      _ended: true,
+      [Symbol(kHighWaterMark)]: 16384,
+      destroyed: true,
+      joinDuplicateHeaders: undefined,
+      method: 'GET',
+      maxRequestsOnConnectionReached: false,
+      _events: [Object: null prototype],
+    _extensions: {},
+      close: [Function],
+      outputData: [],
+      close: [Function],
+    _redirects: 0,
+      _headerSent: true,
+        'Sec-WebSocket-Key: ctH3SE2hOJUiniQO4QTa+Q==\r\n' +
+        'Host: kv.replit.com\r\n' +
+    _receiver: null,
+    [Symbol(kCapture)]: false
+    _eventsCount: 4,
+      error: [Function],
+      _removedConnection: false,
+      shouldKeepAlive: true,
+    _sender: null,
+      [Symbol(corked)]: 0,
+    _events: [Object: null prototype] {
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+    _closeFrameReceived: false,
+      chunkedEncoding: false,
+      aborted: true,
+      finished: true,
+      [Symbol(shapeMode)]: false,
+    [Symbol(kCapture)]: false
+      _events: [Object: null prototype],
+      joinDuplicateHeaders: undefined,
+    _closeFrameSent: false,
+11:10:01 AM [express] Profile seeding complete
+      timeoutCb: null,
+      _contentLength: 0,
+Error initializing database: ErrorEvent {
+      _hasBody: true,
+      outputSize: 0,
+      _removedTE: false,
+      useChunkedEncodingByDefault: false,
+    _receiver: null,
+      chunkedEncoding: false,
+      agent: undefined,
+      sendDate: false,
+    [Symbol(shapeMode)]: false,
+      error: [Function],
+      _removedConnection: false,
+    _closeTimer: null,
+      error: [Function],
+11:10:01 AM [express] Batch job recovery complete
+      [Symbol(kNeedDrain)]: false,
+    },
+      [Symbol(kBytesWritten)]: 0,
+      upgradeOrConnect: false,
+      socket: [TLSSocket],
+      strictContentLength: false,
+      [Symbol(kUniqueHeaders)]: null,
+      maxHeaderSize: undefined,
+      [Symbol(kNeedDrain)]: false,
+    _receiver: null,
+      strictContentLength: false,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _trailer: '',
+      _hasBody: true,
+      [Symbol(kHighWaterMark)]: 16384,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    _autoPong: true,
+    _closeCode: 1006,
+    _closeFrameReceived: false,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      _keepAliveTimeout: 0,
+    _readyState: 3,
+      finished: true,
+      _eventsCount: 4,
+    },
+      _hasBody: true,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _autoPong: true,
+Error seeding profiles: ErrorEvent {
+      maxRequestsOnConnectionReached: false,
+      aborted: true,
+    _errorEmitted: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      _contentLength: 0,
+      open: [Function]
+    _eventsCount: 4,
+      outputSize: 0,
+      _eventsCount: 4,
+      [Symbol(kNeedDrain)]: false,
+      reusedSocket: false,
+    _redirects: 0,
+      _defaultKeepAlive: true,
+      _defaultKeepAlive: true,
+      upgradeOrConnect: false,
+      outputSize: 0,
+        'Sec-WebSocket-Key: M1Z+BIRlfXLnpQO8BO0SdA==\r\n' +
+    _socket: null,
+        'Connection: Upgrade\r\n' +
+    _paused: false,
+      _closed: true,
+      _headerSent: true,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+    _binaryType: 'arraybuffer',
+      outputData: [],
+    _closeFrameSent: false,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      useChunkedEncodingByDefault: false,
+      socketPath: undefined,
+      destroyed: true,
+    },
+      [Symbol(kError)]: undefined
+      _headerSent: true,
+      at addChunk (node:internal/streams/readable:561:12)
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      timeoutCb: null,
+      _closed: true,
+      _ended: true,
+    _socket: null,
+      writable: true,
+      insecureHTTPParser: undefined,
+      [Symbol(kHighWaterMark)]: 16384,
+}
+  [Symbol(kType)]: 'error',
+      _removedTE: false,
+      upgradeOrConnect: false,
+      parser: null,
+    _extensions: {},
+      _removedTE: false,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      [Symbol(kError)]: undefined
+        '\r\n',
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+        'Sec-WebSocket-Version: 13\r\n' +
+      socket: [TLSSocket],
+      outputSize: 0,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      maxHeaderSize: undefined,
+    _binaryType: 'arraybuffer',
+      message: [Function],
+      [Symbol(kHighWaterMark)]: 16384,
+      aborted: true,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+  [Symbol(kTarget)]: WebSocket {
+      at Readable.push (node:internal/streams/readable:392:5)
+  [Symbol(kType)]: 'error',
+      res: [IncomingMessage],
+      [Symbol(kCapture)]: false,
+      close: [Function],
+      parser: null,
+    _closeFrameReceived: false,
+      reusedSocket: false,
+      res: [IncomingMessage],
+    _bufferedAmount: 0,
+    _events: [Object: null prototype] {
+    [Symbol(kCapture)]: false
+    _closeMessage: <Buffer >,
+      path: '/v2',
+        'Upgrade: websocket\r\n' +
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      protocol: 'https:',
+      at ClientRequest.emit (node:events:524:28)
+      at TLSSocket.emit (node:events:524:28)
+    _autoPong: true,
+      _maxListeners: undefined,
+    _closeFrameSent: false,
+    _closeMessage: <Buffer >,
+    _paused: false,
+        'Sec-WebSocket-Key: NEBGYd53Gf8xYBVaBeUPSA==\r\n' +
+      agent: undefined,
+      _last: true,
+      [Symbol(shapeMode)]: false,
+      _onPendingData: [Function: nop],
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      insecureHTTPParser: undefined,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      at TLSSocket.emit (node:events:524:28)
+      [Symbol(kHighWaterMark)]: 16384,
+      _keepAliveTimeout: 0,
+      maxHeadersCount: null,
+      finished: true,
+      reusedSocket: false,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _closeCode: 1006,
+        'Upgrade: websocket\r\n' +
+      [Symbol(kNeedDrain)]: false,
+npm notice To update run: npm install -g npm@11.6.2
+    _protocol: '',
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      _ended: true,
+      _keepAliveTimeout: 0,
+      [Symbol(errored)]: null,
+      protocol: 'https:',
+    _bufferedAmount: 0,
+    _maxListeners: undefined,
+}
+  },
+      agent: undefined,
+    _errorEmitted: true,
+    },
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      _onPendingData: [Function: nop],
+      _maxListeners: undefined,
+    _eventsCount: 4,
+      [Symbol(corked)]: 0,
+        'Connection: Upgrade\r\n' +
+    _protocol: '',
+      reusedSocket: false,
+        '\r\n',
+    },
+      maxRequestsOnConnectionReached: false,
+    _socket: null,
+      shouldKeepAlive: true,
+      res: [IncomingMessage],
+      at addChunk (node:internal/streams/readable:561:12)
+      [Symbol(kBytesWritten)]: 0,
+    _redirects: 0,
+        'Upgrade: websocket\r\n' +
+      _onPendingData: [Function: nop],
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+    _socket: null,
+      _trailer: '',
+      at TLSSocket.emit (node:events:524:28)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      [Symbol(kBytesWritten)]: 0,
+      [Symbol(kCapture)]: false,
+      parser: null,
+    [Symbol(kCapture)]: false
+        'Sec-WebSocket-Version: 13\r\n' +
+    _closeTimer: null,
+      method: 'GET',
+      insecureHTTPParser: undefined,
+      _removedConnection: false,
+      joinDuplicateHeaders: undefined,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      [Symbol(kAborted)]: true,
+      timeoutCb: null,
+npm notice
+    _sender: null,
+        'Upgrade: websocket\r\n' +
+    },
+      at ClientRequest.emit (node:events:524:28)
+      writable: true,
+      res: [IncomingMessage],
+      close: [Function],
+    _binaryType: 'arraybuffer',
+      [Symbol(kAborted)]: true,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+    [Symbol(shapeMode)]: false,
+        'Sec-WebSocket-Key: LwNbXltHmWGrhcruOwFomw==\r\n' +
+      _defaultKeepAlive: true,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+    _readyState: 3,
+      close: [Function],
+      _eventsCount: 4,
+    _closeCode: 1006,
+    },
+    _paused: false,
+      _trailer: '',
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      [Symbol(corked)]: 0,
+      _maxListeners: undefined,
+Error seeding profiles: ErrorEvent {
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+        'Sec-WebSocket-Version: 13\r\n' +
+    _closeFrameSent: false,
+      finished: true,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+}
+    _maxListeners: undefined,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+command finished successfully with exit code 0
+        'Host: kv.replit.com\r\n' +
+        '\r\n',
+    _paused: false,
+    _protocol: '',
+    _isServer: false,
+      path: '/v2',
+    _receiver: null,
+    _url: 'wss://kv.replit.com/v2',
+      [Symbol(kBytesWritten)]: 0,
+      [Symbol(corked)]: 0,
+      _removedContLen: false,
+      agent: undefined,
+      [Symbol(kCapture)]: false,
+      _events: [Object: null prototype],
+        'Sec-WebSocket-Version: 13\r\n' +
+      socket: [TLSSocket],
+    _errorEmitted: true,
+      _keepAliveTimeout: 0,
+}
+      destroyed: true,
+      joinDuplicateHeaders: undefined,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    [Symbol(kCapture)]: false
+      maxHeadersCount: null,
+      protocol: 'https:',
+      parser: null,
+    _maxListeners: undefined,
+      _removedContLen: false,
+    _req: ClientRequest {
+    _url: 'wss://kv.replit.com/v2',
+      open: [Function]
+      [Symbol(kAborted)]: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+      _last: true,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _closed: true,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      joinDuplicateHeaders: undefined,
+      [Symbol(errored)]: null,
+      [Symbol(kError)]: undefined
+      upgradeOrConnect: false,
+      outputData: [],
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+    _closeTimer: null,
+      strictContentLength: false,
+      chunkedEncoding: false,
+      parser: null,
+      sendDate: false,
+      at ClientRequest.emit (node:events:524:28)
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    _bufferedAmount: 0,
+      [Symbol(kError)]: undefined
+      [Symbol(kUniqueHeaders)]: null,
+      at TLSSocket.emit (node:events:524:28)
+      maxHeaderSize: undefined,
+      [Symbol(kCapture)]: false,
+      maxHeadersCount: null,
+  [Symbol(kType)]: 'error',
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+  [Symbol(kTarget)]: WebSocket {
+    _binaryType: 'arraybuffer',
+}
+    _req: ClientRequest {
+    _closeCode: 1006,
+        'Host: kv.replit.com\r\n' +
+      writable: true,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      strictContentLength: false,
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+      [Symbol(kError)]: undefined
+    _readyState: 3,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      host: 'kv.replit.com',
+      socketPath: undefined,
+      _ended: true,
+      _last: true,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      socketPath: undefined,
+    _redirects: 0,
+      timeoutCb: null,
+    _events: [Object: null prototype] {
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      method: 'GET',
+      host: 'kv.replit.com',
+        'Connection: Upgrade\r\n' +
+        'Connection: Upgrade\r\n' +
+      destroyed: true,
+      path: '/v2',
+    [Symbol(shapeMode)]: false,
+  },
+npm notice
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      _removedConnection: false,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      at addChunk (node:internal/streams/readable:561:12)
+      shouldKeepAlive: true,
+      [Symbol(errored)]: null,
+    _autoPong: true,
+      maxHeaderSize: undefined,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      [Symbol(kAborted)]: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+      message: [Function],
+      _removedContLen: false,
+      open: [Function]
+    _protocol: '',
+  [Symbol(kTarget)]: WebSocket {
+      _contentLength: 0,
+      socket: [TLSSocket],
+      [Symbol(shapeMode)]: false,
+main done, exiting
+    },
+    _isServer: false,
+      _eventsCount: 4,
+11:10:11 AM [express] serving on port 5000 - health checks ready
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+starting up user application
+> NODE_ENV=production node dist/index.js
+    _maxListeners: undefined,
+forwarding local port 5000 to external port 80 (mapped as 1104)
+      error: [Function],
+11:10:11 AM [express] Starting industries seed...
+      _headerSent: true,
+  [Symbol(kTarget)]: WebSocket {
+Checking for stuck batch jobs...
+    _readyState: 3,
+11:10:11 AM [express] Server fully initialized and ready
+    _socket: null,
+    _events: [Object: null prototype] {
+    _closeCode: 1006,
+    _receiver: null,
+      maxHeaderSize: undefined,
+      useChunkedEncodingByDefault: false,
+    _closeTimer: null,
+    _eventsCount: 4,
+    _paused: false,
+    _errorEmitted: true,
+      _last: true,
+      agent: undefined,
+      [Symbol(kCapture)]: false,
+    _closeMessage: <Buffer >,
+    _extensions: {},
+    _binaryType: 'arraybuffer',
+      message: [Function],
+        'Connection: Upgrade\r\n' +
+> rest-express@1.0.0 start
+Error initializing database: ErrorEvent {
+      _ended: true,
+      timeoutCb: null,
+      insecureHTTPParser: undefined,
+      reusedSocket: false,
+    _closeFrameSent: false,
+      destroyed: true,
+    _bufferedAmount: 0,
+    _events: [Object: null prototype] {
+      sendDate: false,
+      joinDuplicateHeaders: undefined,
+    _sender: null,
+      outputSize: 0,
+    _redirects: 0,
+      _maxListeners: undefined,
+    _eventsCount: 4,
+      strictContentLength: false,
+      [Symbol(kUniqueHeaders)]: null,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      [Symbol(kBytesWritten)]: 0,
+11:10:11 AM [express] Initializing batch job recovery system...
+11:10:11 AM [express] Database initialization complete
+    _isServer: false,
+      open: [Function]
+      finished: true,
+        '\r\n',
+    _closeMessage: <Buffer >,
+      joinDuplicateHeaders: undefined,
+    _closeCode: 1006,
+      close: [Function],
+    _extensions: {},
+      _trailer: '',
+      _events: [Object: null prototype],
+    _closeFrameReceived: false,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      writable: true,
+    _protocol: '',
+      _defaultKeepAlive: true,
+    },
+  [Symbol(kTarget)]: WebSocket {
+      chunkedEncoding: false,
+    _binaryType: 'arraybuffer',
+      at ClientRequest.emit (node:events:524:28)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+        'Sec-WebSocket-Version: 13\r\n' +
+    _closeTimer: null,
+      at TLSSocket.emit (node:events:524:28)
+      protocol: 'https:',
+      maxHeadersCount: null,
+      _closed: true,
+      finished: true,
+      socket: [TLSSocket],
+      _defaultKeepAlive: true,
+  },
+      _events: [Object: null prototype],
+    _errorEmitted: true,
+        'Sec-WebSocket-Version: 13\r\n' +
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      [Symbol(kAborted)]: true,
+    _receiver: null,
+      _closed: true,
+    _protocol: '',
+      res: [IncomingMessage],
+      res: [IncomingMessage],
+      open: [Function]
+      [Symbol(errored)]: null,
+      _contentLength: 0,
+    _events: [Object: null prototype] {
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      [Symbol(shapeMode)]: false,
+      outputData: [],
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    [Symbol(shapeMode)]: false,
+    _closeFrameReceived: false,
+      _eventsCount: 4,
+      _keepAliveTimeout: 0,
+      method: 'GET',
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+    _closeCode: 1006,
+      maxRequestsOnConnectionReached: false,
+      [Symbol(kUniqueHeaders)]: null,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+    _receiver: null,
+      shouldKeepAlive: true,
+    _req: ClientRequest {
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+  },
+    _url: 'wss://kv.replit.com/v2',
+      _trailer: '',
+      finished: true,
+      _onPendingData: [Function: nop],
+        'Host: kv.replit.com\r\n' +
+      useChunkedEncodingByDefault: false,
+    _socket: null,
+      agent: undefined,
+      _ended: true,
+      maxRequestsOnConnectionReached: false,
+11:10:11 AM [express] Static file serving configured
+11:10:11 AM [express] Industry seeding complete (0 industries)
+      _eventsCount: 4,
+      [Symbol(shapeMode)]: false,
+    },
+    _closeFrameSent: false,
+      aborted: true,
+      at ClientRequest.emit (node:events:524:28)
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+    _maxListeners: undefined,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+        'Sec-WebSocket-Key: NS6ZpoDygS7oUFoUv5JqaQ==\r\n' +
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      at Readable.push (node:internal/streams/readable:392:5)
+      _removedConnection: false,
+      outputData: [],
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      reusedSocket: false,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      [Symbol(kNeedDrain)]: false,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _readyState: 3,
+      writable: true,
+      writable: true,
+  [Symbol(kType)]: 'error',
+        'Upgrade: websocket\r\n' +
+    _sender: null,
+    _extensions: {},
+      writable: true,
+    _sender: null,
+    _extensions: {},
+Error seeding industries: ErrorEvent {
+    _errorEmitted: true,
+    _autoPong: true,
+      _onPendingData: [Function: nop],
+      at addChunk (node:internal/streams/readable:561:12)
+      _removedConnection: false,
+    _redirects: 0,
+    _closeMessage: <Buffer >,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      agent: undefined,
+      _hasBody: true,
+      [Symbol(kCapture)]: false,
+    },
+      path: '/v2',
+      timeoutCb: null,
+    _maxListeners: undefined,
+      destroyed: true,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+    },
+      _removedConnection: false,
+      _headerSent: true,
+        'Sec-WebSocket-Key: OBGp+VlpKbmJvPTtDyutqA==\r\n' +
+      outputData: [],
+      [Symbol(kNeedDrain)]: false,
+      outputSize: 0,
+      at ClientRequest.emit (node:events:524:28)
+      upgradeOrConnect: false,
+      _maxListeners: undefined,
+      upgradeOrConnect: false,
+        'Connection: Upgrade\r\n' +
+    _autoPong: true,
+      _onPendingData: [Function: nop],
+      _defaultKeepAlive: true,
+    _closeFrameReceived: false,
+      error: [Function],
+      aborted: true,
+      useChunkedEncodingByDefault: false,
+      _removedContLen: false,
+    _maxListeners: undefined,
+      outputData: [],
+      error: [Function],
+    [Symbol(kCapture)]: false
+        'Sec-WebSocket-Version: 13\r\n' +
+    _events: [Object: null prototype] {
+      chunkedEncoding: false,
+        'Connection: Upgrade\r\n' +
+      close: [Function],
+      maxHeadersCount: null,
+    _autoPong: true,
+      method: 'GET',
+  [Symbol(kError)]: Error: Unexpected server response: 404
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      parser: null,
+      chunkedEncoding: false,
+      _eventsCount: 4,
+      message: [Function],
+    _paused: false,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _sender: null,
+      _closed: true,
+    _binaryType: 'arraybuffer',
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      insecureHTTPParser: undefined,
+      socket: [TLSSocket],
+    _sender: null,
+      [Symbol(kHighWaterMark)]: 16384,
+      [Symbol(shapeMode)]: false,
+    _closeFrameSent: false,
+      close: [Function],
+    _url: 'wss://kv.replit.com/v2',
+      _keepAliveTimeout: 0,
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+  },
+      maxHeaderSize: undefined,
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+        '\r\n',
+      [Symbol(kNeedDrain)]: false,
+      _last: true,
+      protocol: 'https:',
+    _isServer: false,
+      [Symbol(corked)]: 0,
+      agent: undefined,
+  },
+      aborted: true,
+      timeoutCb: null,
+        'Sec-WebSocket-Key: Bx+yxCrjHT959Mj1ymiXpw==\r\n' +
+    _url: 'wss://kv.replit.com/v2',
+      _trailer: '',
+      strictContentLength: false,
+    _closeCode: 1006,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+    _closeMessage: <Buffer >,
+      [Symbol(corked)]: 0,
+      chunkedEncoding: false,
+      path: '/v2',
+      _hasBody: true,
+    _redirects: 0,
+      method: 'GET',
+    _protocol: '',
+      at ClientRequest.emit (node:events:524:28)
+      [Symbol(kHighWaterMark)]: 16384,
+    _bufferedAmount: 0,
+    _redirects: 0,
+      _hasBody: true,
+      [Symbol(kAborted)]: true,
+    _autoPong: true,
+      error: [Function],
+    _paused: false,
+      insecureHTTPParser: undefined,
+      [Symbol(corked)]: 0,
+      _events: [Object: null prototype],
+      strictContentLength: false,
+    _socket: null,
+      _contentLength: 0,
+      joinDuplicateHeaders: undefined,
+    _bufferedAmount: 0,
+        'Sec-WebSocket-Version: 13\r\n' +
+    _req: ClientRequest {
+      [Symbol(kError)]: undefined
+    _autoPong: true,
+      [Symbol(kError)]: undefined
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      [Symbol(kNeedDrain)]: false,
+        'Upgrade: websocket\r\n' +
+    _protocol: '',
+      [Symbol(kAborted)]: true,
+      agent: undefined,
+      [Symbol(kError)]: undefined
+  [Symbol(kTarget)]: WebSocket {
+      _eventsCount: 4,
+      _last: true,
+      shouldKeepAlive: true,
+      [Symbol(kBytesWritten)]: 0,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      at TLSSocket.emit (node:events:524:28)
+}
+      path: '/v2',
+        '\r\n',
+      _maxListeners: undefined,
+    _errorEmitted: true,
+      [Symbol(kUniqueHeaders)]: null,
+      at addChunk (node:internal/streams/readable:561:12)
+  [Symbol(kTarget)]: WebSocket {
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      _defaultKeepAlive: true,
+      _headerSent: true,
+      sendDate: false,
+    _url: 'wss://kv.replit.com/v2',
+    },
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      _contentLength: 0,
+    _closeFrameReceived: false,
+      open: [Function]
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+        'Host: kv.replit.com\r\n' +
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      socketPath: undefined,
+    },
+      _removedTE: false,
+      parser: null,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      insecureHTTPParser: undefined,
+      method: 'GET',
+      _ended: true,
+      _removedTE: false,
+        'Sec-WebSocket-Key: tG1WcxCuy/rVMDSxvglH7w==\r\n' +
+      socket: [TLSSocket],
+    _bufferedAmount: 0,
+    _paused: false,
+      _hasBody: true,
+    _readyState: 3,
+      protocol: 'https:',
+      [Symbol(shapeMode)]: false,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      protocol: 'https:',
+      host: 'kv.replit.com',
+      timeoutCb: null,
+      [Symbol(kHighWaterMark)]: 16384,
+}
+      path: '/v2',
+      _ended: true,
+      [Symbol(kError)]: undefined
+    _binaryType: 'arraybuffer',
+    [Symbol(shapeMode)]: false,
+      at Readable.push (node:internal/streams/readable:392:5)
+npm notice
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      parser: null,
+      maxRequestsOnConnectionReached: false,
+      [Symbol(kNeedDrain)]: false,
+      protocol: 'https:',
+      maxHeadersCount: null,
+    _eventsCount: 4,
+Error checking for stuck batch jobs: ErrorEvent {
+11:10:11 AM [express] Batch job recovery complete
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+    },
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+      host: 'kv.replit.com',
+      [Symbol(kUniqueHeaders)]: null,
+      sendDate: false,
+      error: [Function],
+        'Upgrade: websocket\r\n' +
+    _closeFrameSent: false,
+      upgradeOrConnect: false,
+      _removedTE: false,
+    _closeCode: 1006,
+      at TLSSocket.emit (node:events:524:28)
+      socket: [TLSSocket],
+    [Symbol(shapeMode)]: false,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+    _extensions: {},
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    [Symbol(kCapture)]: false
+      aborted: true,
+    },
+      writable: true,
+      destroyed: true,
+    [Symbol(kCapture)]: false
+      maxHeaderSize: undefined,
+    _eventsCount: 4,
+}
+    [Symbol(shapeMode)]: false,
+      at addChunk (node:internal/streams/readable:561:12)
+        'Upgrade: websocket\r\n' +
+    _maxListeners: undefined,
+      at addChunk (node:internal/streams/readable:561:12)
+    _isServer: false,
+      _last: true,
+      at TLSSocket.emit (node:events:524:28)
+11:10:11 AM [express] Profile seeding complete
+      [Symbol(kCapture)]: false,
+      outputData: [],
+      _removedContLen: false,
+    _eventsCount: 4,
+    [Symbol(kCapture)]: false
+      _removedTE: false,
+      timeoutCb: null,
+    _closeTimer: null,
+      _headerSent: true,
+      sendDate: false,
+      message: [Function],
+metasidecar: loaded enterprise status from environment is_enterprise=false
+      method: 'GET',
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      socketPath: undefined,
+  [Symbol(kType)]: 'error',
+      _contentLength: 0,
+    _req: ClientRequest {
+      at Readable.push (node:internal/streams/readable:392:5)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+      maxRequestsOnConnectionReached: false,
+      res: [IncomingMessage],
+    _closeTimer: null,
+    _isServer: false,
+      [Symbol(errored)]: null,
+    _events: [Object: null prototype] {
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+        'Connection: Upgrade\r\n' +
+      [Symbol(corked)]: 0,
+      [Symbol(corked)]: 0,
+    _socket: null,
+      [Symbol(kAborted)]: true,
+      _removedConnection: false,
+      [Symbol(errored)]: null,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      at TLSSocket.emit (node:events:524:28)
+    _req: ClientRequest {
+    _isServer: false,
+      outputSize: 0,
+  [Symbol(kTarget)]: WebSocket {
+      [Symbol(kError)]: undefined
+      reusedSocket: false,
+      _ended: true,
+  },
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      shouldKeepAlive: true,
+      useChunkedEncodingByDefault: false,
+      [Symbol(kUniqueHeaders)]: null,
+        '\r\n',
+      shouldKeepAlive: true,
+      at Readable.push (node:internal/streams/readable:392:5)
+    _req: ClientRequest {
+      _headerSent: true,
+      _eventsCount: 4,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      _keepAliveTimeout: 0,
+      _onPendingData: [Function: nop],
+      maxHeaderSize: undefined,
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      _events: [Object: null prototype],
+        'Connection: Upgrade\r\n' +
+      close: [Function],
+    _readyState: 3,
+      message: [Function],
+      [Symbol(kBytesWritten)]: 0,
+      _events: [Object: null prototype],
+      _closed: true,
+Error seeding profiles: ErrorEvent {
+      _closed: true,
+      reusedSocket: false,
+  [Symbol(kError)]: Error: Unexpected server response: 404
+        '\r\n',
+      _removedContLen: false,
+    },
+      destroyed: true,
+      _removedTE: false,
+      parser: null,
+      joinDuplicateHeaders: undefined,
+      _last: true,
+      _defaultKeepAlive: true,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+Error seeding profiles: ErrorEvent {
+      _keepAliveTimeout: 0,
+}
+      maxRequestsOnConnectionReached: false,
+      strictContentLength: false,
+      maxHeadersCount: null,
+      _trailer: '',
+      upgradeOrConnect: false,
+  [Symbol(kType)]: 'error',
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+        'Host: kv.replit.com\r\n' +
+      _trailer: '',
+      close: [Function],
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      finished: true,
+      parser: null,
+      open: [Function]
+      _removedConnection: false,
+      maxHeaderSize: undefined,
+      finished: true,
+      socketPath: undefined,
+      [Symbol(kCapture)]: false,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+        'Host: kv.replit.com\r\n' +
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      _keepAliveTimeout: 0,
+    _closeTimer: null,
+    _readyState: 3,
+      [Symbol(errored)]: null,
+      host: 'kv.replit.com',
+      _removedContLen: false,
+    _bufferedAmount: 0,
+  [Symbol(kType)]: 'error',
+    _receiver: null,
+      res: [IncomingMessage],
+      at ClientRequest.emit (node:events:524:28)
+    },
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      _removedContLen: false,
+  [Symbol(kType)]: 'error',
+    _closeFrameSent: false,
+      _onPendingData: [Function: nop],
+npm notice To update run: npm install -g npm@11.6.2
+        'Sec-WebSocket-Key: Vu/Gk9iasXAv6nqOucw1JA==\r\n' +
+      open: [Function]
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+        'Host: kv.replit.com\r\n' +
+    _protocol: '',
+      host: 'kv.replit.com',
+    _errorEmitted: true,
+      reusedSocket: false,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      _maxListeners: undefined,
+        'Sec-WebSocket-Version: 13\r\n' +
+      [Symbol(errored)]: null,
+      useChunkedEncodingByDefault: false,
+}
+      host: 'kv.replit.com',
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+      insecureHTTPParser: undefined,
+      [Symbol(kAborted)]: true,
+      chunkedEncoding: false,
+    _closeFrameReceived: false,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+    _closeMessage: <Buffer >,
+      at Readable.push (node:internal/streams/readable:392:5)
+main done, exiting
+    _receiver: null,
+    _paused: false,
+    _socket: null,
+      at addChunk (node:internal/streams/readable:561:12)
+      outputSize: 0,
+      strictContentLength: false,
+    _redirects: 0,
+      _hasBody: true,
+      [Symbol(kHighWaterMark)]: 16384,
+      _maxListeners: undefined,
+      joinDuplicateHeaders: undefined,
+      aborted: true,
+      shouldKeepAlive: true,
+      socketPath: undefined,
+      socket: [TLSSocket],
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      path: '/v2',
+      [Symbol(kBytesWritten)]: 0,
+      [Symbol(kBytesWritten)]: 0,
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      res: [IncomingMessage],
+      socketPath: undefined,
+      maxHeadersCount: null,
+      [Symbol(kCapture)]: false,
+    [Symbol(kCapture)]: false
+      message: [Function],
+      [Symbol(kHighWaterMark)]: 16384,
+    _binaryType: 'arraybuffer',
+      upgradeOrConnect: false,
+      outputSize: 0,
+npm notice
+    [Symbol(shapeMode)]: false,
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      _contentLength: 0,
+      [Symbol(shapeMode)]: false,
+      destroyed: true,
+        'Upgrade: websocket\r\n' +
+      sendDate: false,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    _url: 'wss://kv.replit.com/v2',
+command finished successfully with exit code 0
+starting up user application
+forwarding local port 5000 to external port 80 (mapped as 1104)
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+[db-url] Using DATABASE_URL from /tmp/replitdb (production)
+11:10:21 AM [express] Static file serving configured
+metasidecar: loaded enterprise status from environment is_enterprise=false
+      _maxListeners: undefined,
+> NODE_ENV=production node dist/index.js
+    _receiver: null,
+    _closeMessage: <Buffer >,
+      message: [Function],
+    _closeFrameSent: false,
+      outputData: [],
+> rest-express@1.0.0 start
+11:10:21 AM [express] serving on port 5000 - health checks ready
+    _events: [Object: null prototype] {
+    _closeTimer: null,
+      error: [Function],
+11:10:21 AM [express] Starting industries seed...
+      maxRequestsOnConnectionReached: false,
+    _req: ClientRequest {
+    _eventsCount: 4,
+    _readyState: 3,
+    _maxListeners: undefined,
+    _closeCode: 1006,
+    _redirects: 0,
+      strictContentLength: false,
+  [Symbol(kTarget)]: WebSocket {
+    },
+    _binaryType: 'arraybuffer',
+11:10:21 AM [express] Server fully initialized and ready
+Checking for stuck batch jobs...
+    _closeFrameReceived: false,
+      _keepAliveTimeout: 0,
+    _errorEmitted: true,
+      method: 'GET',
+      _eventsCount: 4,
+    _paused: false,
+    _extensions: {},
+      _defaultKeepAlive: true,
+  },
+      upgradeOrConnect: false,
+    _sender: null,
+11:10:21 AM [express] Initializing batch job recovery system...
+      _contentLength: 0,
+    [Symbol(shapeMode)]: false,
+      at Readable.push (node:internal/streams/readable:392:5)
+      finished: true,
+      agent: undefined,
+    },
+    _socket: null,
+npm notice
+      useChunkedEncodingByDefault: false,
+      _trailer: '',
+      _removedContLen: false,
+      destroyed: true,
+      maxHeaderSize: undefined,
+      res: [IncomingMessage],
+      _onPendingData: [Function: nop],
+      at TLSSocket.emit (node:events:524:28)
+      socketPath: undefined,
+    _url: 'wss://kv.replit.com/v2',
+    _protocol: '',
+      maxHeadersCount: null,
+        'Upgrade: websocket\r\n' +
+        'Host: kv.replit.com\r\n' +
+        '\r\n',
+      shouldKeepAlive: true,
+      [Symbol(kError)]: undefined
+      _last: true,
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:191:23),
+      sendDate: false,
+Error seeding profiles: ErrorEvent {
+      at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+npm notice To update run: npm install -g npm@11.6.2
+      at HTTPParser.parserOnIncomingClient (node:_http_client:702:27)
+      [Symbol(kNeedDrain)]: false,
+      at addChunk (node:internal/streams/readable:561:12)
+        'Sec-WebSocket-Key: fvWdbaKVaHSxiubbSiqU6g==\r\n' +
+      _removedConnection: false,
+      _header: 'GET /v2 HTTP/1.1\r\n' +
+      [Symbol(kBytesWritten)]: 0,
+        'Connection: Upgrade\r\n' +
+    _isServer: false,
+      close: [Function],
+      _removedTE: false,
+      [Symbol(shapeMode)]: false,
+      socket: [TLSSocket],
+    _autoPong: true,
+      _headerSent: true,
+      protocol: 'https:',
+      outputSize: 0,
+command finished successfully with exit code 0
+      _hasBody: true,
+      [Symbol(errored)]: null,
+  [Symbol(kType)]: 'error',
+npm notice New major version of npm available! 10.8.2 -> 11.6.2
+      aborted: true,
+      insecureHTTPParser: undefined,
+      _closed: true,
+npm notice
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+      at ClientRequest.<anonymous> (/home/runner/workspace/node_modules/ws/lib/websocket.js:913:7)
+      host: 'kv.replit.com',
+      timeoutCb: null,
+      [Symbol(kRejectNonStandardBodyWrites)]: false,
+      path: '/v2',
+      joinDuplicateHeaders: undefined,
+      [Symbol(kAborted)]: true,
+      [Symbol(kCapture)]: false,
+}
+    [Symbol(kCapture)]: false
+      open: [Function]
+    _bufferedAmount: 0,
+        'Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits\r\n' +
+      at HTTPParser.parserOnHeadersComplete (node:_http_common:118:17)
+  [Symbol(kError)]: Error: Unexpected server response: 404
+      _events: [Object: null prototype],
+      at TLSSocket.socketOnData (node:_http_client:544:22)
+      writable: true,
+      _ended: true,
+      chunkedEncoding: false,
+      parser: null,
+  [Symbol(kMessage)]: 'Unexpected server response: 404'
+      reusedSocket: false,
+      at ClientRequest.emit (node:events:524:28)
+        'Sec-WebSocket-Version: 13\r\n' +
+      [Symbol(kOutHeaders)]: [Object: null prototype],
+      [Symbol(kHighWaterMark)]: 16384,
+main done, exiting
+      [Symbol(corked)]: 0,
+      [Symbol(kUniqueHeaders)]: null,
+2025-11-09T11:10:30Z error: The deployment is failing health checks. This can happen if the application isn't responding, responds with an error, or doesn't respond in time. Health checks are sent to the / endpoint by default and must respond as soon as possible. Make sure that the / endpoint is implemented and returns a 200 status code in a timely manner. Avoid doing expensive or long running operations on the / endpoint, prefer deferring them to a different route. Check the logs for more information.
