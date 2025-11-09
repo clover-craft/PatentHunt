@@ -122,10 +122,10 @@ export default function LandingPage() {
             transition={{ duration: 0.8 }}
           >
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-              Transform Inventions Into<br />Protected IP
+              Join the Elite Network of<br />Innovation Validators
             </h1>
             <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto">
-              World-class domain experts. AI-powered automation. USPTO-ready patents.
+              Review breakthrough innovations. Get paid $50-150/hr. Work remotely on your schedule.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
@@ -134,11 +134,11 @@ export default function LandingPage() {
                 whileTap={{ scale: 0.98 }}
                 className="relative inline-block"
               >
-                <Link href="/visitor/generate">
+                <Link href="/experts/opportunities">
                   <Button 
                     size="lg" 
                     className="relative bg-white text-[#6366f1] hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-600 hover:text-white shadow-2xl text-lg px-8 py-6 h-auto border-white overflow-hidden group transition-all duration-300"
-                    data-testid="button-try-free-generator"
+                    data-testid="button-browse-opportunities"
                   >
                     <span 
                       className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
@@ -147,7 +147,7 @@ export default function LandingPage() {
                       }} 
                     />
                     <span className="relative z-10 flex items-center">
-                      Try Free Patent Generator
+                      Browse Expert Opportunities
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </span>
                   </Button>
@@ -164,7 +164,7 @@ export default function LandingPage() {
                     size="lg" 
                     variant="outline" 
                     className="relative bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-cyan-600 hover:backdrop-blur-xl text-lg px-8 py-6 h-auto overflow-hidden group transition-all duration-300"
-                    data-testid="button-register-hero"
+                    data-testid="button-register-expert"
                   >
                     <span 
                       className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
@@ -173,7 +173,7 @@ export default function LandingPage() {
                       }} 
                     />
                     <span className="relative z-10 flex items-center">
-                      Create Free Account
+                      Apply as Expert
                     </span>
                   </Button>
                 </Link>
@@ -181,7 +181,7 @@ export default function LandingPage() {
             </div>
 
             <p className="text-white/80 text-sm md:text-base">
-              Trusted by experts from MIT, Stanford, NASA, Google Research
+              Join experts from MIT, Stanford, NASA, Google Research in validating breakthrough innovations
             </p>
           </motion.div>
 
