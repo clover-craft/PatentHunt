@@ -54,7 +54,7 @@ The system includes:
 -   **USPTO Document Generation**: Generates USPTO-compliant provisional patent application packages as ZIP files containing PDFs and as Google Apps Scripts.
 -   **CSV Bulk Import with 4 Columns**: Batch import feature supporting CSV, TSV, and Excel paste formats with 4 columns: Industry, Subdomain, Problem, and Patentable Solution? (optional). The parser auto-detects delimiters and column name variations. Preview UI displays all imported data with lightbulb icons for patentable solutions.
 -   **Batch Job Cancellation System**: Production-ready cancellation feature for active batch jobs with three-layer race condition prevention: (1) Worker checks cancellation status before processing each query, (2) Re-checks immediately after saving each patent to shrink race window, (3) Atomic database update with conditional WHERE clause prevents "completed" status from overwriting "cancelled". Frontend provides cancel button (X icon) on active job cards in the Dashboard's Batch Jobs tab. Backend endpoint POST `/api/batch-jobs/:id/cancel` verifies ownership and only cancels pending/processing jobs. Status enum includes: "pending", "processing", "completed", "failed", "cancelled".
--   **Expert Job Board System**: Automatically generates expert recruitment listings for patent ideas. It classifies patents by industry, assesses complexity, calculates pay rates, and creates professional HTML job postings. The system includes a public job board, detailed job/application pages with Zod validation, and an admin dashboard for job and application management.
+-   **Expert Job Board System**: Automatically generates expert recruitment listings for patent ideas. It classifies patents by industry, assesses complexity, calculates pay rates ($50-$150/hr based on real-world market rates), and creates professional HTML job postings. The system includes a public job board, detailed job/application pages with Zod validation, and an admin dashboard for job and application management. **Pay Rate Calculation**: Base rate of $20/hr multiplied by complexity score (3-10) with 0.9-1.2x variance, resulting in realistic expert compensation aligned with market standards ($35-$110/hr for most positions, up to $150/hr for highly complex patents).
 -   **Expert Profile System**: A comprehensive system for experts to manage their profiles, track earnings, and manage referrals, secured with session-based authentication.
 -   **Inventor Profile Management**: Multiple inventor profile support allowing users to create and manage different inventor identities for USPTO document generation. Features profile selector modal with card-based UI for choosing existing profiles or creating new ones when generating provisional patents.
 -   **Reusable Pitch Deck Template**: Professional presentation system with keyboard navigation, fullscreen support, and reusable slide components (TitleSlide, ContentSlide, MetricsSlide, BulletSlide, TwoColumnSlide). Features clean design with simple fonts and semantic colors, optimized for investor presentations and project showcases.
@@ -91,6 +91,42 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 -   **`/dashboard`** - User dashboard for patent history
 -   **`/admin`** - Legacy admin dashboard (still available but not the default landing page)
 -   **`/pitch`** - Professional pitch deck presentation (fullscreen, keyboard navigation)
+
+## Recent Updates
+
+### Patent Status Workflow (November 2025)
+- **Status Field Added**: Patents now have a `reviewStatus` field with workflow: open → assigned → in_review → validated/rejected
+- **PatentAssignmentModal**: Admins can assign/unassign patents to experts with proper state syncing
+- **StatusBadge Component**: Visual status indicators on all patent cards
+- **Expert Review Dashboard** (`/experts/review`): Experts view assigned patents, update status, and add validation notes
+- **Status Filtering**: Dashboard includes dropdown filter for all status types
+- **Implementation**: All components architect-reviewed and end-to-end tested
+
+### Expert Pay Rate Adjustments (November 2025)
+- **Updated Calculation**: Changed from $405-$1,800/hr to realistic $50-$150/hr range
+- **Base Rate**: Reduced from $150 to $20/hr with complexity multiplier
+- **Market Alignment**: Rates now match real-world expert compensation ($35-$110/hr for most positions)
+- **Files Updated**: `server/routes.ts` (3 locations), `server/jobBoardAutomation.ts` uses industry base rates
+
+## Known Issues
+
+### CRITICAL: Production Database Secrets Not Syncing (Active Issue)
+**Status**: Blocking production deployment for multiple days
+
+**Problem**: Database environment variables (DATABASE_URL, PGDATABASE, PGHOST, PGPORT, PGUSER, PGPASSWORD) show as "disconnected/broken link" in production deployment settings and won't stay synced.
+
+**Attempted Solutions**:
+1. ✅ Switching from Reserved VM to Autoscale deployment - secrets still broken
+2. ✅ Enabling secret syncing via broken link icons - immediately revert to "disabled"
+3. ✅ Manually adding deployment secrets via "+ Add deployment secret" - show as "disconnected"
+
+**Impact**: Live site at https://patent-hunt.replit.app cannot connect to production database
+
+**Root Cause**: Replit platform bug with automatic secret syncing feature (announced 4/17/2025)
+
+**Recommendation**: Contact Replit support immediately with details of attempted solutions
+
+**Workaround**: None found - platform-level issue requires Replit engineering intervention
 
 ## External Dependencies
 

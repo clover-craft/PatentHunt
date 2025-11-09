@@ -2017,17 +2017,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             continue;
           }
 
-          // Calculate pay based on complexity and market value
-          const basePayMin = 100 + (complexityScore * 5); // $100-$150/hr base
-          const basePayMax = basePayMin + 50;
+          // Calculate pay based on complexity (aligned with real-world expert rates)
+          const basePayMin = 50 + (complexityScore * 3); // $50-$80/hr base
+          const basePayMax = basePayMin + 30;
           
-          // Market value multiplier
+          // Market value multiplier (modest adjustment)
           const marketMultiplier = marketValue.includes('M') 
-            ? parseInt(marketValue.replace(/[^0-9]/g, '')) / 10 
+            ? Math.min(parseInt(marketValue.replace(/[^0-9]/g, '')) / 20, 1.5) 
             : 1;
           
-          const payMin = Math.round(basePayMin * Math.min(marketMultiplier, 2)); // Cap at 2x
-          const payMax = Math.round(basePayMax * Math.min(marketMultiplier, 2));
+          const payMin = Math.round(basePayMin * marketMultiplier);
+          const payMax = Math.round(basePayMax * marketMultiplier);
 
           // Create job posting
           const jobNumber = `JOB-PAT-${Date.now()}-${patent.id.substring(0, 8)}`;
@@ -2290,13 +2290,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
             industryId = firstIndustry?.id || "default-industry";
           }
 
-          // Calculate complexity and pay
+          // Calculate complexity and pay (aligned with real-world expert rates)
           const complexityScore = Math.min(
             Math.max(idea.scores?.defensibility || 5, 3),
             10
           );
           
-          const baseRate = 150;
+          // Base rate adjusted to market reality ($50-$150/hr range)
+          const baseRate = 20;
           const payMin = Math.round(baseRate * complexityScore * 0.9);
           const payMax = Math.round(baseRate * complexityScore * 1.2);
 
