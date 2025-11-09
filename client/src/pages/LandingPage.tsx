@@ -38,7 +38,7 @@ const testimonials = [
     role: "Ph.D. Computer Vision",
     org: "MIT",
     avatar: "SC",
-    quote: "PatentHunt connected me with cutting-edge AI inventions that perfectly matched my expertise. The quality is exceptional.",
+    quote: "PatentHunt connected me with breakthrough innovations that perfectly matched my expertise. The compensation and flexibility are exceptional.",
     rating: 5
   },
   {
@@ -46,7 +46,7 @@ const testimonials = [
     role: "Aerospace Engineering",
     org: "Stanford",
     avatar: "MR",
-    quote: "As a NASA consultant, I value precision. PatentHunt's automation and expert matching are game-changing.",
+    quote: "As a NASA consultant, I value precision. PatentHunt's expert matching and project quality are game-changing.",
     rating: 5
   },
   {
@@ -54,7 +54,7 @@ const testimonials = [
     role: "Biotechnology",
     org: "Google Research",
     avatar: "JP",
-    quote: "I've reviewed 12 patent applications through PatentHunt. The compensation is fair and the work is intellectually stimulating.",
+    quote: "I've validated 12 innovation projects through PatentHunt. The compensation is fair and the work is intellectually stimulating.",
     rating: 5
   }
 ];
@@ -276,11 +276,11 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Patent Development, Reimagined</h2>
-            <p className="text-xl text-muted-foreground">A streamlined process powered by AI and human expertise</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">How It Works for Experts</h2>
+            <p className="text-xl text-muted-foreground">A simple, transparent process to start earning</p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -292,11 +292,11 @@ export default function LandingPage() {
                   <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center cursor-pointer">
                     <Lightbulb className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
-                  <CardTitle className="text-2xl">Submit Your Invention</CardTitle>
+                  <CardTitle className="text-2xl">Browse Opportunities</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Describe your innovation using our AI-guided form. Our system analyzes your idea and identifies the perfect domain experts.
+                    Explore innovation validation projects across 20+ industries. Find opportunities that match your expertise and interests.
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -313,11 +313,11 @@ export default function LandingPage() {
                   <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center cursor-pointer">
                     <Network className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
-                  <CardTitle className="text-2xl">Expert Matching</CardTitle>
+                  <CardTitle className="text-2xl">Apply in Minutes</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Our AI matches your project with vetted experts from top institutions. Get responses from qualified specialists in 48 hours.
+                    Simple application process. Share your background and domain expertise. Get approved within 48 hours.
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -331,14 +331,35 @@ export default function LandingPage() {
             >
               <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-3">
                 <CardHeader>
-                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#6366f1] flex items-center justify-center cursor-pointer">
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#8b5cf6] flex items-center justify-center cursor-pointer">
                     <Shield className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
-                  <CardTitle className="text-2xl">USPTO-Ready Patents</CardTitle>
+                  <CardTitle className="text-2xl">Review Innovations</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Receive professionally drafted patent applications ready for USPTO filing. Built by experts who understand the process.
+                    Validate technical feasibility and assess IP protectability. Work remotely on your own schedule.
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+            >
+              <Card className="text-center h-full hover-elevate" data-testid="card-how-it-works-4">
+                <CardHeader>
+                  <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#06b6d4] flex items-center justify-center cursor-pointer">
+                    <DollarSign className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
+                  </div>
+                  <CardTitle className="text-2xl">Get Paid</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">
+                    Earn $50-150/hr for your expertise. Fast, reliable payments. Build a consistent income stream.
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -536,7 +557,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 7. FOR COMPANIES SECTION */}
+      {/* 7. WHY JOIN AS AN EXPERT */}
       <section className="py-20 bg-gradient-to-b from-slate-50 to-background dark:from-slate-900/50 dark:to-background">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <motion.div
@@ -545,8 +566,8 @@ export default function LandingPage() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Hire World-Class Technical Experts</h2>
-            <p className="text-xl text-muted-foreground">Enterprise solutions for companies seeking top talent</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">Why Join as an Expert?</h2>
+            <p className="text-xl text-muted-foreground">Competitive pay, flexible work, cutting-edge innovations</p>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
@@ -556,16 +577,16 @@ export default function LandingPage() {
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
             >
-              <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-1">
+              <Card className="text-center h-full hover-elevate" data-testid="card-expert-benefit-1">
                 <CardHeader>
                   <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#10b981] to-[#06b6d4] flex items-center justify-center cursor-pointer">
-                    <Award className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
+                    <DollarSign className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
-                  <CardTitle className="text-2xl">Pre-Vetted Specialists</CardTitle>
+                  <CardTitle className="text-2xl">Premium Compensation</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Access a curated network of Ph.D.s and industry veterans from leading institutions. Every expert is verified and background-checked.
+                    Earn $50-150/hr based on complexity and expertise. Build a consistent income stream with fast, reliable payments.
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -577,16 +598,16 @@ export default function LandingPage() {
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
             >
-              <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-2">
+              <Card className="text-center h-full hover-elevate" data-testid="card-expert-benefit-2">
                 <CardHeader>
                   <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] flex items-center justify-center cursor-pointer">
-                    <Zap className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
+                    <Clock className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
-                  <CardTitle className="text-2xl">AI-Powered Matching</CardTitle>
+                  <CardTitle className="text-2xl">Work on Your Schedule</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Our intelligent system analyzes your requirements and matches you with experts who have proven track records in your domain.
+                    100% remote work with flexible hours. Choose projects that fit your availability and interests.
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -598,16 +619,16 @@ export default function LandingPage() {
               viewport={{ once: true }}
               transition={{ delay: 0.3 }}
             >
-              <Card className="text-center h-full hover-elevate" data-testid="card-company-benefit-3">
+              <Card className="text-center h-full hover-elevate" data-testid="card-expert-benefit-3">
                 <CardHeader>
                   <div className="group mx-auto mb-4 h-16 w-16 rounded-full bg-gradient-to-r from-[#06b6d4] to-[#10b981] flex items-center justify-center cursor-pointer">
-                    <Users className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
+                    <Lightbulb className="h-8 w-8 text-white transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.9)]" />
                   </div>
-                  <CardTitle className="text-2xl">Flexible Engagement</CardTitle>
+                  <CardTitle className="text-2xl">Breakthrough Innovations</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Hire for one-time projects or ongoing partnerships. Scale your team up or down based on your needs with no long-term commitments.
+                    Work with cutting-edge technology across 20+ industries. Stay at the forefront of innovation in your field.
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -616,8 +637,8 @@ export default function LandingPage() {
 
           <div className="text-center">
             <Link href="/experts/opportunities">
-              <Button size="lg" className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white border-0 text-lg px-8" data-testid="button-partner">
-                Partner With Us
+              <Button size="lg" className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white border-0 text-lg px-8" data-testid="button-view-opportunities">
+                View All Opportunities
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
@@ -673,10 +694,10 @@ export default function LandingPage() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
-              Ready to Protect Your Innovation?
+              Ready to Start Earning?
             </h2>
             <p className="text-xl text-white/90 mb-12">
-              Join 500+ experts building the future of intellectual property
+              Join 500+ experts validating breakthrough innovations and building consistent income streams
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -710,12 +731,12 @@ export default function LandingPage() {
                 whileTap={{ scale: 0.98 }}
                 className="relative inline-block"
               >
-                <Link href="/generate">
+                <Link href="/register">
                   <Button 
                     size="lg" 
                     variant="outline" 
                     className="relative bg-white/10 backdrop-blur-lg border-white/30 text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-cyan-600 hover:backdrop-blur-xl text-lg px-8 py-6 h-auto overflow-hidden group transition-all duration-300"
-                    data-testid="button-generate-patent-cta"
+                    data-testid="button-apply-expert-cta"
                   >
                     <span 
                       className="absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow" 
@@ -724,7 +745,7 @@ export default function LandingPage() {
                       }} 
                     />
                     <span className="relative z-10 flex items-center">
-                      Generate Patent
+                      Apply as Expert
                     </span>
                   </Button>
                 </Link>
