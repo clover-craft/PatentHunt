@@ -1,8 +1,11 @@
 import { neon, neonConfig, Pool } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
+import { drizzle as drizzleHttp } from 'drizzle-orm/neon-http';
+import { drizzle as drizzleWs } from 'drizzle-orm/neon-serverless';
 import ws from "ws";
 import * as schema from "@shared/schema";
 import { getDatabaseUrl } from './db-url';
+
+const databaseUrl = getDatabaseUrl();
 
 // Configure Neon for Cloud Run compatibility
 if (process.env.NODE_ENV === 'production') {
@@ -11,20 +14,17 @@ if (process.env.NODE_ENV === 'production') {
   neonConfig.useSecureWebSocket = true;
   neonConfig.pipelineConnect = false;
 } else {
-  // Development: Allow WebSockets
+  // Development: Allow WebSockets for better performance
   neonConfig.webSocketConstructor = ws;
   neonConfig.fetchConnectionCache = true;
 }
 
-const databaseUrl = getDatabaseUrl();
+// Create database client based on environment
+export const db = process.env.NODE_ENV === 'production'
+  ? drizzleHttp(neon(databaseUrl), { schema })
+  : drizzleWs({ client: new Pool({ connectionString: databaseUrl }), schema });
 
-// Use HTTP-based connection pool for Cloud Run
-export const pool = new Pool({ 
-  connectionString: databaseUrl,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined
-});
-
-// Export neon SQL client for HTTP-based queries
-export const sql = neon(databaseUrl);
-
-export const db = drizzle({ client: pool, schema });
+// Export pool only for development (not used in production)
+export const pool = process.env.NODE_ENV !== 'production' 
+  ? new Pool({ connectionString: databaseUrl }) 
+  : null;
