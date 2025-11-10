@@ -1,0 +1,170 @@
+# Remove db-url.ts Helper and Fix Database Connection
+
+## Problem Analysis
+The `server/db-url.ts` helper is causing deployment failures:
+- Reading from `/tmp/replitdb` file that doesn't exist in Cloud Run
+- Validating DATABASE_URL format incorrectly
+- Adding unnecessary complexity
+
+DATABASE_URL secret is already available as `process.env.DATABASE_URL` in Replit deployments.
+
+## Required Changes
+
+### 1. Delete Unnecessary Helper
+**ACTION:** Delete the file `server/db-url.ts` entirely.
+
+This file is not needed. Replit Deployments automatically inject secrets as environment variables.
+
+### 2. Simplify Database Connection (server/db.ts)
+
+**Replace the entire file with this clean implementation:**
+```typescript
+import { drizzle } from 'drizzle-orm/neon-http';
+import { neon } from '@neondatabase/serverless';
+import * as schema from '../db/schema';
+
+// Get DATABASE_URL directly from environment
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL environment variable is not set');
+}
+
+// Create HTTP-only Neon connection (Cloud Run compatible)
+const sql = neon(databaseUrl, {
+  fetchOptions: {
+    cache: 'no-store'
+  }
+});
+
+// Initialize Drizzle with HTTP adapter
+export const db = drizzle(sql, { schema });
+
+console.log('✅ Database connection initialized (HTTP mode)');
+```
+
+**Key points:**
+- Use `process.env.DATABASE_URL` directly (no helper)
+- Use `drizzle-orm/neon-http` adapter (not `neon-serverless`)
+- Remove ALL WebSocket-related code
+- No `Pool`, no `ws` import, no `neonConfig.webSocketConstructor`
+
+### 3. Update All Imports
+
+**Search and replace across ALL files:**
+
+**Find:** `import { getDatabaseUrl } from './db-url'` or similar
+**Replace:** Remove these imports entirely
+
+**Find:** `const databaseUrl = getDatabaseUrl();`
+**Replace:** `const databaseUrl = process.env.DATABASE_URL!;`
+
+### 4. Make Server Startup Resilient (server/index.ts)
+
+Ensure server starts even if database connection has issues:
+```typescript
+const PORT = process.env.PORT || 5000;
+
+async function startServer() {
+  // Start Express server first (so health checks work)
+  const server = app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
+  });
+
+  // Try database operations after server is listening
+  try {
+    await seedProfiles();
+    console.log('✅ Database seeded successfully');
+  } catch (error) {
+    console.error('⚠️ Database seeding failed (non-fatal):', error);
+    console.log('Server will continue running');
+  }
+
+  return server;
+}
+
+// Start immediately
+startServer().catch(error => {
+  console.error('❌ Fatal server error:', error);
+  process.exit(1);
+});
+```
+
+### 5. Add Health Checks (if not present)
+
+In your routes file, add at the TOP:
+```typescript
+app.get('/', (req, res) => {
+  res.status(200).json({ 
+    status: 'ok',
+    service: 'TaxScan AI API',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({ 
+    status: 'healthy',
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString()
+  });
+});
+```
+
+## Verification Steps
+
+### Step 1: Check Replit Secrets
+In Replit UI, verify your DATABASE_URL secret is set correctly:
+- Go to Tools → Secrets
+- Confirm DATABASE_URL exists and starts with `postgresql://`
+
+### Step 2: Verify Dependencies
+Ensure `package.json` has:
+```json
+"dependencies": {
+  "@neondatabase/serverless": "^0.10.4",
+  "drizzle-orm": "^0.36.4"
+}
+```
+
+Run `npm install` if needed.
+
+### Step 3: Build and Test
+```bash
+npm run build
+npm start
+```
+
+Should see:
+- ✅ Database connection initialized (HTTP mode)
+- 🚀 Server running on port 5000
+- No WebSocket errors
+
+## Files to Modify
+1. **DELETE:** `server/db-url.ts` (entire file)
+2. **REPLACE:** `server/db.ts` (with simplified version above)
+3. **UPDATE:** `server/index.ts` (resilient startup logic)
+4. **UPDATE:** Any file importing `getDatabaseUrl` (remove imports)
+5. **ADD:** Health check endpoints if missing
+
+## Critical Requirements
+- ✅ Use `process.env.DATABASE_URL` directly (no helper functions)
+- ✅ Use `drizzle-orm/neon-http` adapter only
+- ✅ Remove ALL WebSocket code (`ws`, `Pool`, `webSocketConstructor`)
+- ✅ Server starts and responds to health checks BEFORE database operations
+- ✅ Database errors are logged but don't crash the server
+
+## Success Criteria
+- ✅ No "invalid DATABASE_URL format" errors
+- ✅ No references to `/tmp/replitdb`
+- ✅ Server responds to health checks within 5 seconds
+- ✅ Cloud Run deployment shows green status
+- ✅ Database queries work via HTTP fetch
+
+## Why This Fixes The Problem
+1. **Removes complexity** - No custom helper reading from files
+2. **Uses standard pattern** - Environment variables work everywhere
+3. **Cloud Run compatible** - HTTP connections only, no WebSockets
+4. **Fail-safe startup** - Server starts even if DB has issues
+5. **Proper adapter** - `neon-http` is designed for serverless environments
