@@ -1,0 +1,86 @@
+# Fix Cloud Run Deployment - WebSocket to HTTP Connection
+
+## Context
+Our Neon database connection is failing in Google Cloud Run production because WebSocket connections aren't supported in that serverless environment. The app is also exiting prematurely when database seeding fails, preventing health checks from responding.
+
+## Objectives
+1. Configure Neon to use HTTP/fetch-based connections in production (Cloud Run)
+2. Make server startup resilient - continue even if database seeding fails
+3. Add proper health check endpoints that always respond
+4. Ensure server stays running to pass Cloud Run health checks
+
+## Technical Requirements
+
+### 1. Update Neon Configuration (server/index.ts)
+- Use HTTP fetch connections in production (no WebSockets)
+- Enable `fetchConnectionCache` for connection pooling
+- Configure SSL for production Neon connections
+- Keep WebSocket support for local development only
+- Replace Pool configuration to be Cloud Run compatible
+
+**Implementation:**
+- Check `process.env.NODE_ENV === 'production'` to toggle connection mode
+- Set `neonConfig.fetchConnectionCache = true` for production
+- Set `neonConfig.pipelineConnect = false` for production
+- Only use `ws` WebSocket constructor in development
+- Add SSL configuration to Pool: `ssl: { rejectUnauthorized: false }` in production
+
+### 2. Make Database Seeding Non-Fatal (server/seed.ts)
+- Wrap seeding execution in try-catch that logs errors but doesn't crash
+- If seeding fails, log warning and continue server startup
+- Exit with code 0 even on seeding failure
+- Add clear console messages: "Seeding completed" vs "Seeding failed, continuing"
+
+### 3. Add Health Check Endpoints (server/routes.ts)
+Add these endpoints at the TOP of the routes file (before other routes):
+
+**GET /** - Root health check
+- Return status 200 with JSON: `{ status: 'ok', service: 'TaxScan AI API', timestamp }`
+
+**GET /health** - Detailed health check
+- Return status 200 with JSON including database connection status
+- Format: `{ status: 'healthy', database: 'connected', timestamp }`
+
+### 4. Fix Server Startup Logic (server/index.ts)
+- Create async `startServer()` function that:
+  - Attempts to seed database in try-catch (non-fatal)
+  - Starts Express server with `app.listen()` regardless of seed outcome
+  - Logs clear success/error messages with emojis
+  - Only exits on actual server startup failure
+- Call `startServer()` immediately (don't await at top level)
+- Server must start even if database connection fails
+
+## Code Style Requirements
+- Use TypeScript with proper types
+- Include descriptive console.log messages with emojis (✅, ⚠️, ❌, 🚀, 📍)
+- Use template literals for log messages
+- Keep existing import structure intact
+- Maintain existing Express middleware and route structure
+
+## Files to Modify
+1. **server/index.ts** - Neon config, Pool setup, startServer function
+2. **server/seed.ts** - Error handling for seeding execution
+3. **server/routes.ts** - Add health check endpoints at top
+
+## Validation
+After changes:
+- Server should start and stay running even if DB connection fails
+- GET / should return 200 status with JSON response
+- GET /health should return database connection status
+- Cloud Run health checks should pass within 5 seconds
+- Console should show "Server running on port {PORT}" message
+- No "main done, exiting" message that kills the server
+
+## Success Criteria
+- ✅ No WebSocket errors in Cloud Run logs
+- ✅ Server responds to health checks within 5 seconds
+- ✅ Server stays running after startup (no premature exit)
+- ✅ Deployment shows "Green" status in Cloud Run console
+- ✅ Database operations work using HTTP connections
+
+## Important Notes
+- Do NOT break existing API endpoints or functionality
+- Keep all existing routes and middleware intact
+- Only modify connection configuration and startup logic
+- Preserve environment variable usage (DATABASE_URL, PORT, NODE_ENV)
+- Test that development mode still works with WebSockets

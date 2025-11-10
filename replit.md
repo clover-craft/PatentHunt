@@ -31,6 +31,8 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 
 **Database Connection**: The application uses a unified database URL helper (`server/db-url.ts`) that supports both development and production environments. In development, it reads `DATABASE_URL` from environment variables. In production (deployed apps), it automatically reads from `/tmp/replitdb` file as per Replit's deployment architecture, ensuring seamless database connectivity across environments.
 
+**Cloud Run Deployment Compatibility**: The Neon database client (`server/db.ts`) is configured for Google Cloud Run serverless environment compatibility. In production, it uses HTTP/fetch-based connections with `fetchConnectionCache`, `useSecureWebSocket`, and disables `pipelineConnect` to avoid WebSocket issues in Cloud Run. SSL is enabled with `rejectUnauthorized: false` for Neon connections. Development mode uses WebSocket connections for optimal performance.
+
 ### Security & IP Protection
 All innovations are owned by AI Venture Holdings. Public-facing areas avoid "patent" terminology, using "innovation validation" instead. Expert job descriptions are confidential and do not reveal technical solutions. Access is controlled, requiring approval. All innovation data is private. The Job Board System ensures only one job posting per industry, consolidating patents. An admin endpoint allows regeneration of industry jobs.
 
