@@ -645,7 +645,7 @@ export class DatabaseStorage implements IStorage {
       const industryList = await db
         .select()
         .from(industries)
-        .orderBy(industries.name);
+        .orderBy(desc(industries.createdAt));
       
       return industryList;
     } catch (error) {
