@@ -25,10 +25,10 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: "Logged out",
-        description: "You have been logged out successfully",
+        description: "Thank you for using PatentHunt.AI",
       });
-      // Redirect to login page after successful logout
-      setLocation("/login");
+      // Redirect to homepage after successful logout
+      setLocation("/");
     },
     onError: (error: Error) => {
       toast({
