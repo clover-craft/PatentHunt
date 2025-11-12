@@ -16,13 +16,16 @@ import {
   Briefcase,
   Gavel,
   UserCheck,
-  X
+  X,
+  Calendar,
+  Clock
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
 
 interface PatentCardProps {
   idea: PatentIdea;
@@ -32,10 +35,12 @@ interface PatentCardProps {
   onGenerateUSPTO?: (patentId: string, ideaId: string) => void;
   assignedToExpert?: string | null;
   assignedExpertName?: string | null;
+  assignedAt?: string | null;
+  estimatedCompletionDate?: string | null;
   isAdmin?: boolean;
 }
 
-export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSPTO, assignedToExpert, assignedExpertName, isAdmin }: PatentCardProps) {
+export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSPTO, assignedToExpert, assignedExpertName, assignedAt, estimatedCompletionDate, isAdmin }: PatentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { toast } = useToast();
   
@@ -159,23 +164,39 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
         {isAdmin && patentId && (
           <div className="border-t pt-3 space-y-2">
             {isAssigned ? (
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <UserCheck className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">
-                    Assigned to: <span className="text-primary font-semibold">{assignedExpertName}</span>
-                  </span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <UserCheck className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium">
+                      Assigned to: <span className="text-primary font-semibold">{assignedExpertName}</span>
+                    </span>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleUnassign}
+                    disabled={isAnyMutationPending}
+                    data-testid={`button-unassign-${idea.id}`}
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    {isAnyMutationPending ? "Processing..." : "Unassign"}
+                  </Button>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleUnassign}
-                  disabled={isAnyMutationPending}
-                  data-testid={`button-unassign-${idea.id}`}
-                >
-                  <X className="h-4 w-4 mr-1" />
-                  {isAnyMutationPending ? "Processing..." : "Unassign"}
-                </Button>
+                <div className="flex items-center gap-4 text-xs text-muted-foreground pl-6">
+                  {assignedAt && (
+                    <div className="flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      <span>Assigned {format(new Date(assignedAt), "MMM d, yyyy")}</span>
+                    </div>
+                  )}
+                  {estimatedCompletionDate && (
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      <span>Due {format(new Date(estimatedCompletionDate), "MMM d, yyyy")}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="flex items-center gap-3">

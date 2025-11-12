@@ -108,6 +108,7 @@ export const patents = pgTable("patents", {
   assignedToExpert: varchar("assigned_to_expert").references(() => users.id), // Expert user ID
   assignedExpertName: text("assigned_expert_name"), // Expert name for display
   assignedAt: timestamp("assigned_at"), // When the patent was assigned
+  estimatedCompletionDate: timestamp("estimated_completion_date"), // Expected review completion date (default 7 days from assignment)
   
   // Patent status workflow
   status: varchar("status", { enum: ["open", "assigned", "in_review", "validated", "rejected"] }).notNull().default("open"),
@@ -552,6 +553,7 @@ export const savedPatentSchema = z.object({
   assignedToExpert: z.string().nullable().optional(),
   assignedExpertName: z.string().nullable().optional(),
   assignedAt: z.string().nullable().optional(),
+  estimatedCompletionDate: z.string().nullable().optional(),
   status: z.enum(["open", "assigned", "in_review", "validated", "rejected"]).optional(),
   statusUpdatedAt: z.string().nullable().optional(),
   validatedAt: z.string().nullable().optional(),

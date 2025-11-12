@@ -198,6 +198,7 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: p.assignedToExpert,
       assignedExpertName: p.assignedExpertName,
       assignedAt: p.assignedAt?.toISOString(),
+      estimatedCompletionDate: p.estimatedCompletionDate?.toISOString(),
       status: p.status,
       statusUpdatedAt: p.statusUpdatedAt?.toISOString(),
       validatedAt: p.validatedAt?.toISOString(),
@@ -227,6 +228,7 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
       assignedAt: patent.assignedAt?.toISOString(),
+      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
       status: patent.status,
       statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
       validatedAt: patent.validatedAt?.toISOString(),
@@ -269,6 +271,7 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
       assignedAt: patent.assignedAt?.toISOString(),
+      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
       status: patent.status,
       statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
       validatedAt: patent.validatedAt?.toISOString(),
@@ -295,14 +298,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async assignPatentToExpert(patentId: string, expertUserId: string, expertName: string): Promise<void> {
+    const assignedDate = new Date();
+    // Calculate estimated completion date (7 days from assignment)
+    const estimatedCompletion = new Date(assignedDate);
+    estimatedCompletion.setDate(estimatedCompletion.getDate() + 7);
+    
     await db
       .update(patents)
       .set({
         assignedToExpert: expertUserId,
         assignedExpertName: expertName,
-        assignedAt: new Date(),
-        status: "assigned",
-        statusUpdatedAt: new Date(),
+        assignedAt: assignedDate,
+        estimatedCompletionDate: estimatedCompletion,
+        status: "in_review", // Changed from "assigned" to "in_review" to show "Under Expert Review"
+        statusUpdatedAt: assignedDate,
       })
       .where(eq(patents.id, patentId));
   }
@@ -314,6 +323,9 @@ export class DatabaseStorage implements IStorage {
         assignedToExpert: null,
         assignedExpertName: null,
         assignedAt: null,
+        estimatedCompletionDate: null,
+        status: "open",
+        statusUpdatedAt: new Date(),
       })
       .where(eq(patents.id, patentId));
   }
@@ -374,6 +386,7 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
       assignedAt: patent.assignedAt?.toISOString(),
+      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
       status: patent.status,
       statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
       validatedAt: patent.validatedAt?.toISOString(),
@@ -403,6 +416,7 @@ export class DatabaseStorage implements IStorage {
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
       assignedAt: patent.assignedAt?.toISOString(),
+      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
       status: patent.status,
       statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
       validatedAt: patent.validatedAt?.toISOString(),

@@ -20,7 +20,7 @@ const STATUS_CONFIG: Record<PatentStatus, { label: string; variant: "default" | 
     icon: Clock,
   },
   in_review: {
-    label: "In Review",
+    label: "Under Expert Review",
     variant: "default",
     icon: Eye,
   },

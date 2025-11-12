@@ -12,10 +12,12 @@ interface PatentResultsProps {
   onGenerateUSPTO?: (patentId: string, ideaId: string) => void;
   assignedToExpert?: string | null;
   assignedExpertName?: string | null;
+  assignedAt?: string | null;
+  estimatedCompletionDate?: string | null;
   isAdmin?: boolean;
 }
 
-export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, onReset, onGenerateUSPTO, assignedToExpert, assignedExpertName, isAdmin }: PatentResultsProps) {
+export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, onReset, onGenerateUSPTO, assignedToExpert, assignedExpertName, assignedAt, estimatedCompletionDate, isAdmin }: PatentResultsProps) {
   const totalMarketValue = ideas.reduce((sum, idea) => {
     const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
     return sum + (isNaN(value) ? 0 : value);
@@ -81,6 +83,8 @@ export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, o
             onGenerateUSPTO={patentId && onGenerateUSPTO ? onGenerateUSPTO : undefined}
             assignedToExpert={assignedToExpert}
             assignedExpertName={assignedExpertName}
+            assignedAt={assignedAt}
+            estimatedCompletionDate={estimatedCompletionDate}
             isAdmin={isAdmin}
           />
         ))}
