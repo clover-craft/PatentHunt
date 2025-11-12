@@ -125,7 +125,7 @@ export default function LandingPage() {
               Join the Elite Network of<br />Innovation Validators
             </h1>
             <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto">
-              Review breakthrough innovations. Get paid $50-150/hr. Work remotely on your schedule.
+              Review breakthrough innovations. Get paid $45-120/hr. Work remotely on your schedule.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
@@ -359,7 +359,7 @@ export default function LandingPage() {
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Earn $50-150/hr for your expertise. Fast, reliable payments. Build a consistent income stream.
+                    Earn $45-120/hr for your expertise. Fast, reliable payments. Build a consistent income stream.
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -586,7 +586,7 @@ export default function LandingPage() {
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    Earn $50-150/hr based on complexity and expertise. Build a consistent income stream with fast, reliable payments.
+                    Earn $45-120/hr based on complexity and expertise. Build a consistent income stream with fast, reliable payments.
                   </CardDescription>
                 </CardContent>
               </Card>
