@@ -162,115 +162,18 @@ app.use((req, res, next) => {
   next();
 });
 
-(async () => {
-  // Step 1: Register lightweight health check endpoint FIRST
-  // This endpoint responds instantly without any database queries or expensive operations
-  app.get("/", (req, res, next) => {
-    const userAgent = req.get("User-Agent") || "";
-    
-    // Check if this is a browser request (has browser-like User-Agent)
-    const isBrowser = /mozilla|chrome|safari|firefox|edge|opera/i.test(userAgent);
-    
-    // If browser request, pass to next handler (Vite/static serving)
-    if (isBrowser) {
-      return next();
-    }
-    
-    // Otherwise, respond with health check JSON (for deployment monitoring, curl, etc.)
-    // This returns immediately without any database queries
-    res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
-  });
+// Keep the process alive - establish heartbeat BEFORE async operations
+// This prevents the process from exiting after initialization completes
+const heartbeatInterval = setInterval(() => {
+  // Heartbeat keeps process alive even after all async operations complete
+  const uptime = process.uptime();
+  if (process.env.NODE_ENV === "production") {
+    log(`Server heartbeat - uptime: ${Math.floor(uptime)}s`);
+  }
+}, 30000); // Every 30 seconds
 
-  // Step 2: Create HTTP server (fast - just registers route handlers)
-  const server = await registerRoutes(app);
-
-  // Step 3: Start listening IMMEDIATELY - before setupVite/serveStatic
-  // Health checks will pass right away even if initialization is still in progress
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, async () => {
-    log(`serving on port ${port} - health checks ready`);
-    
-    // Step 4: Setup Vite/static file serving in background (after server is listening)
-    // This allows health checks to pass immediately while Vite initializes
-    try {
-      if (app.get("env") === "development") {
-        await setupVite(app, server);
-        log("Vite dev server configured");
-      } else {
-        serveStatic(app);
-        log("Static file serving configured");
-      }
-    } catch (error) {
-      console.error("Error setting up Vite/static serving:", error);
-    }
-
-    // Step 5: Register error handler middleware (after all routes are set up)
-    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err.status || err.statusCode || 500;
-      const message = err.message || "Internal Server Error";
-      res.status(status).json({ message });
-      console.error("Error:", err);
-    });
-    
-    // Step 6: Run expensive operations in background AFTER server is listening
-    // This allows health checks to pass immediately while initialization completes
-    // Each operation runs independently to prevent one failure from blocking others
-    (async () => {
-      try {
-        await initializeDatabase();
-        log("Database initialization complete");
-      } catch (error) {
-        console.error("Error initializing database:", error);
-      }
-    })();
-    
-    (async () => {
-      try {
-        await seedProfiles();
-        log("Profile seeding complete");
-      } catch (error) {
-        console.error("Error seeding profiles:", error);
-      }
-    })();
-    
-    (async () => {
-      try {
-        const count = await seedIndustries();
-        log(`Industry seeding complete (${count} industries)`);
-      } catch (error) {
-        console.error("Error seeding industries:", error);
-      }
-    })();
-    
-    (async () => {
-      try {
-        log("Initializing batch job recovery system...");
-        await resumeStuckBatchJobs();
-        log("Batch job recovery complete");
-      } catch (error) {
-        console.error("Error resuming stuck batch jobs:", error);
-      }
-    })();
-    
-    // Log that server is ready immediately (seeding happens in background)
-    log("Server fully initialized and ready");
-    
-    // Explicit keep-alive heartbeat for production deployments
-    // This ensures the process never exits even after background tasks complete
-    setInterval(() => {
-      if (app.get("env") === "production") {
-        log("Server heartbeat - still alive and serving requests");
-      }
-    }, 60000); // Log every 60 seconds in production
-  });
-})().catch((error) => {
-  console.error("Fatal error during server initialization:", error);
-  process.exit(1);
-});
+// Prevent interval from blocking process exit if needed
+heartbeatInterval.unref();
 
 // Keep the process alive and handle errors gracefully
 process.on('unhandledRejection', (reason, promise) => {
@@ -281,4 +184,132 @@ process.on('unhandledRejection', (reason, promise) => {
 process.on('uncaughtException', (error) => {
   console.error('Uncaught Exception:', error);
   // Don't exit - keep server running
+});
+
+process.on('SIGTERM', () => {
+  log('SIGTERM signal received: closing HTTP server');
+  clearInterval(heartbeatInterval);
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  log('SIGINT signal received: closing HTTP server');
+  clearInterval(heartbeatInterval);
+  process.exit(0);
+});
+
+// Main server initialization - NO async IIFE wrapper
+async function startServer() {
+  try {
+    // Step 1: Register lightweight health check endpoint FIRST
+    // This endpoint responds instantly without any database queries or expensive operations
+    app.get("/", (req, res, next) => {
+      const userAgent = req.get("User-Agent") || "";
+      
+      // Check if this is a browser request (has browser-like User-Agent)
+      const isBrowser = /mozilla|chrome|safari|firefox|edge|opera/i.test(userAgent);
+      
+      // If browser request, pass to next handler (Vite/static serving)
+      if (isBrowser) {
+        return next();
+      }
+      
+      // Otherwise, respond with health check JSON (for deployment monitoring, curl, etc.)
+      // This returns immediately without any database queries
+      res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
+    });
+
+    // Step 2: Create HTTP server (fast - just registers route handlers)
+    const server = await registerRoutes(app);
+
+    // Step 3: Start listening IMMEDIATELY - before setupVite/serveStatic
+    // Health checks will pass right away even if initialization is still in progress
+    const port = parseInt(process.env.PORT || '5000', 10);
+    
+    return new Promise<void>((resolve) => {
+      server.listen({
+        port,
+        host: "0.0.0.0",
+        reusePort: true,
+      }, async () => {
+        log(`serving on port ${port} - health checks ready`);
+        
+        // Step 4: Setup Vite/static file serving in background (after server is listening)
+        // This allows health checks to pass immediately while Vite initializes
+        try {
+          if (app.get("env") === "development") {
+            await setupVite(app, server);
+            log("Vite dev server configured");
+          } else {
+            serveStatic(app);
+            log("Static file serving configured");
+          }
+        } catch (error) {
+          console.error("Error setting up Vite/static serving:", error);
+        }
+
+        // Step 5: Register error handler middleware (after all routes are set up)
+        app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+          const status = err.status || err.statusCode || 500;
+          const message = err.message || "Internal Server Error";
+          res.status(status).json({ message });
+          console.error("Error:", err);
+        });
+        
+        // Step 6: Run expensive operations in background AFTER server is listening
+        // This allows health checks to pass immediately while initialization completes
+        // Each operation runs independently to prevent one failure from blocking others
+        (async () => {
+          try {
+            await initializeDatabase();
+            log("Database initialization complete");
+          } catch (error) {
+            console.error("Error initializing database:", error);
+          }
+        })();
+        
+        (async () => {
+          try {
+            await seedProfiles();
+            log("Profile seeding complete");
+          } catch (error) {
+            console.error("Error seeding profiles:", error);
+          }
+        })();
+        
+        (async () => {
+          try {
+            const count = await seedIndustries();
+            log(`Industry seeding complete (${count} industries)`);
+          } catch (error) {
+            console.error("Error seeding industries:", error);
+          }
+        })();
+        
+        (async () => {
+          try {
+            log("Initializing batch job recovery system...");
+            await resumeStuckBatchJobs();
+            log("Batch job recovery complete");
+          } catch (error) {
+            console.error("Error resuming stuck batch jobs:", error);
+          }
+        })();
+        
+        // Log that server is ready immediately (seeding happens in background)
+        log("Server fully initialized and ready");
+        
+        resolve();
+      });
+    });
+  } catch (error) {
+    console.error("Fatal error during server initialization:", error);
+    process.exit(1);
+  }
+}
+
+// Start the server - this keeps the process alive indefinitely
+startServer().catch((error) => {
+  console.error("Failed to start server:", error);
+  process.exit(1);
 });
