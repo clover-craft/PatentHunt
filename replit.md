@@ -13,9 +13,9 @@ Performance priority: Speed and responsiveness are key user concerns.
 The frontend uses React 18, TypeScript, Tailwind CSS with Radix UI, and shadcn/ui components, featuring a card-based layout, professional color palette with semantic coding, and responsive design. Performance is optimized with `useMemo` and `useCallback`. Key UI elements include batch job tracking, sorting controls, industry dropdowns, and visually superior job board/application pages with gradient styling and professional badges.
 
 ### Technical Implementations
-- **World-Class Marketing Homepage**: A production-ready expert recruitment landing page at `/` focused on "innovation validation" and "consulting opportunities," built with Framer Motion, TanStack Query, and responsive design.
+- **World-Class Marketing Homepage**: A production-ready expert recruitment landing page at `/` focused on "innovation validation" and "consulting opportunities," built with Framer Motion, TanStack Query, and responsive design. Expert hourly rates adjusted to market-reasonable $45-120/hr range.
 - **AI Chat Assistant**: A global, floating chat powered by OpenAI GPT-5 for real-time patent, USPTO, and IP strategy assistance.
-- **Industry Summary Download**: Authenticated users can download comprehensive PDF reports of patent ideas within industries via `jsPDF`.
+- **Industry Summary Download**: Authenticated users can download comprehensive PDF reports of patent ideas within industries via `jsPDF`. Enhanced PDF generation includes proper spacing (80mm required space per entry, 0.42 line height multiplier), complete patent information (full solution, market opportunity, ROI, differentiators, development estimates, next steps), and 5-score display (Novelty, Defensibility, Speed to Claim, Market Value, Composite).
 - **Expert Feedback System**: Allows subject matter experts to review and rate patent ideas, with an admin panel for management.
 - **USPTO Document Generation**: Generates USPTO-compliant provisional patent application packages as ZIP files containing PDFs and Google Apps Scripts.
 - **CSV Bulk Import**: Supports batch import of innovation ideas with 4 columns (Industry, Subdomain, Problem, Patentable Solution?), auto-detecting delimiters and column names.

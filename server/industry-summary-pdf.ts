@@ -34,12 +34,12 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     return false;
   };
 
-  // Helper function for text wrapping
+  // Helper function for text wrapping with better line height
   const addWrappedText = (text: string, x: number, y: number, maxWidth: number, fontSize: number): number => {
     doc.setFontSize(fontSize);
     const lines = doc.splitTextToSize(text, maxWidth);
     doc.text(lines, x, y);
-    return lines.length * (fontSize * 0.35); // Approximate line height
+    return lines.length * (fontSize * 0.42); // Increased from 0.35 to 0.42 for better spacing
   };
 
   // Helper function to format market value for display
@@ -201,7 +201,8 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   const topIdeas = allIdeas; // Include ALL ideas, not just top 10
   
   topIdeas.forEach((rankedIdea, index) => {
-    const requiredSpace = 45;
+    // Calculate required space dynamically based on content
+    const requiredSpace = 80; // Increased from 45 to prevent overlap
     checkPageBreak(requiredSpace);
 
     // Rank badge
@@ -216,37 +217,120 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     // Title
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.text(rankedIdea.idea.title, margin + 15, yPos + 5);
-    yPos += 8;
+    const titleLines = doc.splitTextToSize(rankedIdea.idea.title, contentWidth - 15);
+    doc.text(titleLines, margin + 15, yPos + 5);
+    yPos += titleLines.length * 5 + 3;
 
     // Problem area (subdomain)
     doc.setFontSize(9);
     doc.setFont("helvetica", "italic");
     doc.setTextColor(100, 100, 100);
     doc.text(`Problem Area: ${rankedIdea.patent.request.subdomain}`, margin + 15, yPos);
-    yPos += 6;
+    yPos += 7;
     doc.setTextColor(0, 0, 0);
 
-    // Solution (truncated)
+    // Full solution description (not truncated)
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
-    const solutionText = rankedIdea.idea.solution.length > 200 
-      ? rankedIdea.idea.solution.substring(0, 200) + "..." 
-      : rankedIdea.idea.solution;
-    yPos += addWrappedText(solutionText, margin + 15, yPos, contentWidth - 15, 9);
-    yPos += 5;
+    const solutionHeight = addWrappedText(rankedIdea.idea.solution, margin + 15, yPos, contentWidth - 15, 9);
+    yPos += solutionHeight + 7;
 
-    // Scores grid
+    // Check for page break before additional sections
+    checkPageBreak(40);
+
+    // Market Opportunity (if available)
+    if (rankedIdea.idea.marketOpportunity && rankedIdea.idea.marketOpportunity.trim()) {
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("Market Opportunity:", margin + 15, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      const marketHeight = addWrappedText(rankedIdea.idea.marketOpportunity, margin + 15, yPos, contentWidth - 15, 9);
+      yPos += marketHeight + 6;
+    }
+
+    // ROI Information (if available)
+    if (rankedIdea.idea.roi && rankedIdea.idea.roi.trim()) {
+      checkPageBreak(15);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("ROI Analysis:", margin + 15, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      const roiHeight = addWrappedText(rankedIdea.idea.roi, margin + 15, yPos, contentWidth - 15, 9);
+      yPos += roiHeight + 6;
+    }
+
+    // Prior Art Gaps (competitive advantages)
+    if (rankedIdea.idea.priorArtGaps && rankedIdea.idea.priorArtGaps.length > 0) {
+      checkPageBreak(20);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("Key Differentiators:", margin + 15, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      rankedIdea.idea.priorArtGaps.slice(0, 3).forEach((gap: string) => {
+        checkPageBreak(10);
+        const gapHeight = addWrappedText(`• ${gap}`, margin + 18, yPos, contentWidth - 18, 9);
+        yPos += gapHeight + 3;
+      });
+      yPos += 3;
+    }
+
+    // MVP Cost and Timeframe
+    if (rankedIdea.idea.mvpCost || rankedIdea.idea.mvpTimeframe) {
+      checkPageBreak(15);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("Development Estimates:", margin + 15, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      const devInfo: string[] = [];
+      if (rankedIdea.idea.mvpCost) devInfo.push(`MVP Cost: ${rankedIdea.idea.mvpCost}`);
+      if (rankedIdea.idea.mvpTimeframe) devInfo.push(`Timeframe: ${rankedIdea.idea.mvpTimeframe}`);
+      if (rankedIdea.idea.provisionalPatentCost) devInfo.push(`Patent Filing: ${rankedIdea.idea.provisionalPatentCost}`);
+      
+      const devHeight = addWrappedText(devInfo.join(" | "), margin + 15, yPos, contentWidth - 15, 9);
+      yPos += devHeight + 6;
+    }
+
+    // Next steps (if available)
+    if (rankedIdea.idea.nextSteps && rankedIdea.idea.nextSteps.length > 0) {
+      checkPageBreak(15);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.text("Next Steps:", margin + 15, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      const nextStepsHeight = addWrappedText(
+        rankedIdea.idea.nextSteps.slice(0, 2).join("; "),
+        margin + 15,
+        yPos,
+        contentWidth - 15,
+        9
+      );
+      yPos += nextStepsHeight + 6;
+    }
+
+    // Scores grid (now includes Speed to Claim)
+    checkPageBreak(20);
     const scoreX = margin + 15;
-    const scoreWidth = (contentWidth - 15) / 4;
+    const scoreWidth = (contentWidth - 15) / 5;
     
     const novelty = rankedIdea.idea.scores?.novelty || 0;
     const defensibility = rankedIdea.idea.scores?.defensibility || 0;
+    const speedToClaim = rankedIdea.idea.scores?.speedToClaim || 0;
     const marketValue = rankedIdea.idea.scores?.marketValue || "$0";
     
     const scores = [
       { label: "Novelty", value: `${novelty}/10`, color: novelty >= 7 ? [34, 197, 94] : [245, 158, 11] },
       { label: "Defensibility", value: `${defensibility}/10`, color: [34, 197, 94] },
+      { label: "Speed to Claim", value: `${speedToClaim}/10`, color: [59, 130, 246] },
       { label: "Market Value", value: marketValue, color: [37, 99, 235] },
       { label: "Composite", value: `${rankedIdea.compositeScore.toFixed(1)}/100`, color: [139, 92, 246] },
     ];
@@ -258,19 +342,19 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
       doc.setTextColor(100, 100, 100);
       doc.text(score.label, x, yPos);
       
-      doc.setFontSize(10);
+      doc.setFontSize(9);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...score.color as [number, number, number]);
       doc.text(score.value, x, yPos + 5);
     });
     
     doc.setTextColor(0, 0, 0);
-    yPos += 10;
+    yPos += 12;
 
-    // Separator line
+    // Separator line with more spacing
     doc.setDrawColor(220, 220, 220);
     doc.line(margin, yPos, pageWidth - margin, yPos);
-    yPos += 5;
+    yPos += 8;
   });
 
   // === FINAL PAGE: NEXT STEPS & CONTACT ===
