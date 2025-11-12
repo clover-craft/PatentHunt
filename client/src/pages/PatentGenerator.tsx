@@ -448,7 +448,7 @@ export default function Home() {
                             size="sm"
                             data-testid={`button-view-patent-${patent.id}`}
                           >
-                            <Link href={`/patents/${patent.id}`}>
+                            <Link href={`/patents/${patent.id}?from=/generate`}>
                               <Eye className="h-4 w-4 mr-2" />
                               View Details
                             </Link>

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { type SavedPatent } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +27,7 @@ export default function PatentView() {
   const { isAdmin } = useAuth();
   const [matchShared, paramsShared] = useRoute("/patents/shared/:shareToken");
   const [matchDirect, paramsDirect] = useRoute("/patents/:id");
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
@@ -37,6 +38,12 @@ export default function PatentView() {
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
+  
+  // Get referrer from query parameter (safe default for shared links)
+  // SECURITY: Validate 'from' to prevent open redirects - only allow internal paths
+  const urlParams = new URLSearchParams(window.location.search);
+  const fromParam = urlParams.get('from') || '/';
+  const from = (fromParam.startsWith('/') && !fromParam.startsWith('//')) ? fromParam : '/';
   
   // Determine which endpoint to use based on the route
   const isSharedRoute = matchShared;
@@ -167,6 +174,10 @@ export default function PatentView() {
   }
 
   if (error || !patent) {
+    // Differentiate between 403 (access denied) and other errors using status code
+    const errorStatus = (error as any)?.status || (error as any)?.response?.status || 0;
+    const is403 = errorStatus === 403;
+    
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b">
@@ -186,16 +197,38 @@ export default function PatentView() {
         <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
           <Card className="border-destructive" data-testid="container-error-patent">
             <CardHeader>
-              <CardTitle className="text-destructive text-base sm:text-lg">Patent Not Found</CardTitle>
-              <CardDescription className="text-sm">The patent you're looking for doesn't exist or has been removed.</CardDescription>
+              <CardTitle className="text-destructive text-base sm:text-lg">
+                {is403 ? 'Access Denied' : 'Patent Not Found'}
+              </CardTitle>
+              <CardDescription className="text-sm">
+                {is403 
+                  ? "You don't have permission to view this patent. It may belong to another user or have restricted access."
+                  : "The patent you're looking for doesn't exist or has been removed."
+                }
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <Link href="/">
-                <Button size="sm">
-                  <Home className="mr-2 h-4 w-4" />
-                  Go to Home
-                </Button>
-              </Link>
+            <CardContent className="space-y-3">
+              <Button 
+                onClick={() => {
+                  // Try to use browser history if available
+                  if (window.history.length > 1 && document.referrer.includes(window.location.host)) {
+                    window.history.back();
+                  } else {
+                    // Fallback to the from parameter (safe default for shared links)
+                    setLocation(from || '/');
+                  }
+                }} 
+                variant="outline" 
+                size="sm"
+              >
+                <Home className="mr-2 h-4 w-4" />
+                Go Back
+              </Button>
+              {is403 && (
+                <p className="text-xs text-muted-foreground">
+                  If you believe you should have access to this patent, please contact your administrator.
+                </p>
+              )}
             </CardContent>
           </Card>
         </main>
@@ -233,7 +266,7 @@ export default function PatentView() {
                 <BreadcrumbSeparator className="hidden sm:inline" />
                 <BreadcrumbItem className="hidden sm:inline">
                   <BreadcrumbLink asChild>
-                    <Link href="/dashboard">My Patents</Link>
+                    <Link href={from}>{from === '/generate' ? 'Patent Generator' : 'My Patents'}</Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
@@ -256,18 +289,25 @@ export default function PatentView() {
                 </p>
               </div>
             </div>
-            <Link href="/dashboard">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                data-testid="button-go-dashboard" 
-                className="flex-shrink-0"
-                aria-label="Back to Dashboard"
-              >
-                <Home className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Back to Dashboard</span>
-              </Button>
-            </Link>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              data-testid="button-go-back" 
+              className="flex-shrink-0"
+              aria-label="Go Back"
+              onClick={() => {
+                // Try to use browser history if available
+                if (window.history.length > 1 && document.referrer.includes(window.location.host)) {
+                  window.history.back();
+                } else {
+                  // Fallback to the from parameter
+                  setLocation(from);
+                }
+              }}
+            >
+              <Home className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Back</span>
+            </Button>
           </div>
         </div>
       </header>

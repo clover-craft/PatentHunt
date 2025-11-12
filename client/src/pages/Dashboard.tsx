@@ -1189,7 +1189,7 @@ export default function Dashboard() {
                                       </>
                                     )}
                                   </Button>
-                                  <Link href={`/patents/${patent.id}`} className="flex-1 min-w-0">
+                                  <Link href={`/patents/${patent.id}?from=/dashboard`} className="flex-1 min-w-0">
                                     <Button variant="outline" size="sm" className="w-full" data-testid={`button-view-top-${patent.id}-${idea.id}`}>
                                       <ExternalLink className="mr-2 h-3 w-3" />
                                       Details
@@ -1478,7 +1478,7 @@ export default function Dashboard() {
                                       </>
                                     )}
                                   </Button>
-                                  <Link href={`/patents/${patent.id}`} className="flex-1 min-w-0 group hover:underline">
+                                  <Link href={`/patents/${patent.id}?from=/dashboard`} className="flex-1 min-w-0 group hover:underline">
                                     <Button variant="outline" size="sm" className="w-full transition-all duration-300 hover:bg-transparent hover:text-blue-400 hover:border-blue-400 hover:shadow-[0_0_20px_rgba(59,130,246,0.5)]" data-testid={`button-view-idea-${patent.id}-${idea.id}`}>
                                       <ExternalLink className="mr-2 h-3 w-3 transition-transform group-hover:translate-x-1" />
                                       Details
