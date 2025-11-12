@@ -227,11 +227,7 @@ async function startServer() {
     const port = parseInt(process.env.PORT || '5000', 10);
     
     return new Promise<void>((resolve) => {
-      server.listen({
-        port,
-        host: "0.0.0.0",
-        reusePort: true,
-      }, async () => {
+      server.listen(port, "0.0.0.0", async () => {
         log(`serving on port ${port} - health checks ready`);
         
         // Step 4: Setup Vite/static file serving in background (after server is listening)
