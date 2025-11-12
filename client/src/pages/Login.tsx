@@ -12,18 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Lightbulb, Eye, EyeOff } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
-// Historic patent videos - artistic interpretations paying homage to great inventors
-import edisonLightBulbVideo from "@assets/edison_light_bulb_artistic_interpretation.mp4";
-import wattSteamEngineVideo from "@assets/watt_steam_engine_artistic_interpretation.mp4";
-import magneticTapeRecorderVideo1 from "@assets/magnetic_tape_recorder_artistic_interpretation_v1.mp4";
-import magneticTapeRecorderVideo2 from "@assets/magnetic_tape_recorder_artistic_interpretation_v2.mp4";
-
-// Carousel items - artistic video interpretations only
+// Carousel items - artistic video interpretations paying homage to great inventors
+// Videos are served from the public folder for reliable production deployment
 const patentMedia = [
-  { src: edisonLightBulbVideo, type: "video", inventor: "Thomas Edison", invention: "Incandescent Light Bulb", year: "1880" },
-  { src: wattSteamEngineVideo, type: "video", inventor: "James Watt", invention: "Steam Engine", year: "1769" },
-  { src: magneticTapeRecorderVideo1, type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Tape Recorder", year: "1928" },
-  { src: magneticTapeRecorderVideo2, type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Recording", year: "1928" },
+  { src: "/videos/edison_light_bulb_artistic_interpretation.mp4", type: "video", inventor: "Thomas Edison", invention: "Incandescent Light Bulb", year: "1880" },
+  { src: "/videos/watt_steam_engine_artistic_interpretation.mp4", type: "video", inventor: "James Watt", invention: "Steam Engine", year: "1769" },
+  { src: "/videos/magnetic_tape_recorder_artistic_interpretation_v1.mp4", type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Tape Recorder", year: "1928" },
+  { src: "/videos/magnetic_tape_recorder_artistic_interpretation_v2.mp4", type: "video", inventor: "Fritz Pfleumer", invention: "Magnetic Recording", year: "1928" },
 ];
 
 const loginSchema = z.object({
