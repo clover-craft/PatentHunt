@@ -65,6 +65,22 @@ const WORKFLOW_STAGES = [
 ] as const;
 
 export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: WorkflowPipelineProps) {
+  // Map legacy statuses to new workflow statuses
+  const normalizeStatus = (status: string | null | undefined): "cold" | "warm" | "hot" | "won" | "rejected" => {
+    const statusMap: Record<string, "cold" | "warm" | "hot" | "won" | "rejected"> = {
+      "open": "cold",
+      "assigned": "warm",
+      "in_review": "warm",
+      "validated": "hot",
+      "cold": "cold",
+      "warm": "warm",
+      "hot": "hot",
+      "won": "won",
+      "rejected": "rejected"
+    };
+    return statusMap[status || ""] || "cold";
+  };
+
   const patentsByStage = useMemo(() => {
     const grouped: Record<string, SavedPatent[]> = {
       cold: [],
@@ -75,10 +91,8 @@ export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: Wor
     };
 
     patents.forEach((patent) => {
-      const status = patent.status || "cold";
-      if (grouped[status]) {
-        grouped[status].push(patent);
-      }
+      const normalizedStatus = normalizeStatus(patent.status);
+      grouped[normalizedStatus].push(patent);
     });
 
     return grouped;

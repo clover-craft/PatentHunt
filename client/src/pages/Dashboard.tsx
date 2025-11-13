@@ -251,6 +251,23 @@ export default function Dashboard() {
     updateStatusMutation.mutate({ patentId, status: newStatus });
   }, [updateStatusMutation]);
 
+  // Map legacy statuses to new workflow statuses
+  const normalizeStatus = useCallback((status: string | null | undefined): "cold" | "warm" | "hot" | "won" | "rejected" => {
+    const statusMap: Record<string, "cold" | "warm" | "hot" | "won" | "rejected"> = {
+      "open": "cold",
+      "assigned": "warm",
+      "in_review": "warm",
+      "validated": "hot",
+      // New statuses map to themselves
+      "cold": "cold",
+      "warm": "warm",
+      "hot": "hot",
+      "won": "won",
+      "rejected": "rejected"
+    };
+    return statusMap[status || ""] || "cold";
+  }, []);
+
   const handlePriorArtSearch = async (patentId: string, ideaId: string) => {
     const key = `${patentId}-${ideaId}`;
     if (searchingPriorArt.has(key)) return;
@@ -379,10 +396,10 @@ export default function Dashboard() {
   const filteredPatents = useMemo(() => {
     if (!patents) return [];
     
-    // First filter by status
+    // First filter by status (with normalization for legacy statuses)
     let statusFiltered = patents;
     if (statusFilter !== "all") {
-      statusFiltered = patents.filter(patent => patent.status === statusFilter);
+      statusFiltered = patents.filter(patent => normalizeStatus(patent.status) === statusFilter);
     }
     
     // Then filter by search query if provided
@@ -424,7 +441,7 @@ export default function Dashboard() {
         return searchableText.includes(query);
       })
     })).filter(patent => patent.ideas.length > 0);
-  }, [patents, searchQuery, statusFilter]);
+  }, [patents, searchQuery, statusFilter, normalizeStatus]);
 
   // Group patents by industry and extract individual ideas with ranking
   type RankedIdea = {
@@ -1090,10 +1107,10 @@ export default function Dashboard() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Statuses</SelectItem>
-                      <SelectItem value="open">Open</SelectItem>
-                      <SelectItem value="assigned">Assigned</SelectItem>
-                      <SelectItem value="in_review">In Review</SelectItem>
-                      <SelectItem value="validated">Validated</SelectItem>
+                      <SelectItem value="cold">Cold</SelectItem>
+                      <SelectItem value="warm">Warm</SelectItem>
+                      <SelectItem value="hot">Hot</SelectItem>
+                      <SelectItem value="won">Won</SelectItem>
                       <SelectItem value="rejected">Rejected</SelectItem>
                     </SelectContent>
                   </Select>
@@ -1101,6 +1118,35 @@ export default function Dashboard() {
               </div>
             </div>
 
+            {/* View Toggle */}
+            <div className="flex items-center justify-center gap-2 mt-4 mb-4">
+              <Button
+                variant={viewMode === "pipeline" ? "default" : "outline"}
+                onClick={() => setViewMode("pipeline")}
+                data-testid="button-view-pipeline"
+                size="sm"
+              >
+                Pipeline View
+              </Button>
+              <Button
+                variant={viewMode === "list" ? "default" : "outline"}
+                onClick={() => setViewMode("list")}
+                data-testid="button-view-list"
+                size="sm"
+              >
+                List View
+              </Button>
+            </div>
+
+            {/* Conditional View: Pipeline or List */}
+            {viewMode === "pipeline" ? (
+              <div className="mt-6">
+                <WorkflowPipeline 
+                  patents={filteredPatents} 
+                  onStatusChange={handleStatusChange}
+                />
+              </div>
+            ) : (
             <Accordion type="multiple" defaultValue={[]} className="space-y-8 mt-6">
               {/* Top 10 Ideas Overall - Across All Industries */}
               {(() => {
@@ -1589,6 +1635,7 @@ export default function Dashboard() {
                 </AccordionItem>
               ))}
             </Accordion>
+            )}
           </div>
         )}
       </main>
