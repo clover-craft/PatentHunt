@@ -146,6 +146,27 @@ export default function Dashboard() {
     },
   });
 
+  // Update patent status mutation
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ patentId, status }: { patentId: string; status: string }) => {
+      return await apiRequest("PATCH", `/api/patents/${patentId}/status`, { status });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Status Updated",
+        description: "Patent status has been successfully updated.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/patents"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Update",
+        description: error.message || "Could not update patent status. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Fetch inventor profiles to check if any exist
   const { data: profiles = [] } = useQuery<InventorProfile[]>({
     queryKey: ["/api/inventor-profiles"],
@@ -224,6 +245,11 @@ export default function Dashboard() {
       });
     }
   };
+
+  // Memoized status change handler for workflow pipeline
+  const handleStatusChange = useCallback((patentId: string, newStatus: string) => {
+    updateStatusMutation.mutate({ patentId, status: newStatus });
+  }, [updateStatusMutation]);
 
   const handlePriorArtSearch = async (patentId: string, ideaId: string) => {
     const key = `${patentId}-${ideaId}`;
