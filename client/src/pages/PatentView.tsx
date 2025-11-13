@@ -389,7 +389,7 @@ export default function PatentView() {
                             onClick={() => handlePriorArtSearch(patent.id, idea.id)}
                             disabled={searchingPriorArt.has(`${patent.id}-${idea.id}`)}
                             data-testid={`button-prior-art-${index}`}
-                            className="text-xs font-medium"
+                            className="text-xs font-medium transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105"
                           >
                             {searchingPriorArt.has(`${patent.id}-${idea.id}`) ? (
                               <>
@@ -411,7 +411,7 @@ export default function PatentView() {
                             onClick={() => handleGenerateUSPTO(patent.id, idea.id)}
                             disabled={generatingUSPTO === idea.id}
                             data-testid={`button-generate-uspto-${index}`}
-                            className="text-xs font-medium"
+                            className="text-xs font-medium transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105"
                           >
                             {generatingUSPTO === idea.id ? (
                               <>
@@ -431,7 +431,7 @@ export default function PatentView() {
                           size="sm"
                           onClick={() => handleOpenFeedback(patent.id, idea.id, idea.title)}
                           data-testid={`button-feedback-${index}`}
-                          className="text-xs font-medium"
+                          className="text-xs font-medium transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105"
                         >
                           <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
                           Expert Feedback
