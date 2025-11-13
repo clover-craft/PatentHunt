@@ -2310,8 +2310,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             10
           );
           
-          // Reasonable market rates for expert consulting ($45-$120/hr range)
-          const baseRate = 10;
+          // Realistic market rates for expert consulting ($25-60/hr range)
+          const baseRate = 5;
           const payMin = Math.round(baseRate * complexityScore * 0.9);
           const payMax = Math.round(baseRate * complexityScore * 1.2);
 
