@@ -447,14 +447,25 @@ export default function AdminDashboard() {
                               <span>Posted {format(new Date(job.postedAt), "MMM d, yyyy")}</span>
                               <span>{job.yearsExperience}+ years exp required</span>
                             </div>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => setLocation(`/experts/job/${job.id}`)}
-                              data-testid={`button-view-opportunity-${job.id}`}
-                            >
-                              View Details
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => setLocation(`/experts/job/${job.id}`)}
+                                data-testid={`button-view-opportunity-${job.id}`}
+                              >
+                                View Details
+                              </Button>
+                              <Button 
+                                size="sm"
+                                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+                                onClick={() => setLocation(`/experts/job/${job.id}`)}
+                                data-testid={`button-claim-opportunity-${job.id}`}
+                              >
+                                <UserCheck className="h-4 w-4 mr-1" />
+                                Claim Opportunity
+                              </Button>
+                            </div>
                           </div>
                         </CardContent>
                       </Card>
