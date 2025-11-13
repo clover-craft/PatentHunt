@@ -305,11 +305,11 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 patent-texture">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
-            <TabsTrigger value="generate" data-testid="tab-generate-patent" className="flex items-center gap-2">
+            <TabsTrigger value="generate" data-testid="tab-generate-patent" className="flex items-center gap-2 transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
               <Lightbulb className="h-4 w-4" />
               Generate Patent
             </TabsTrigger>
-            <TabsTrigger value="ideas" data-testid="tab-all-patent-ideas" className="flex items-center gap-2">
+            <TabsTrigger value="ideas" data-testid="tab-all-patent-ideas" className="flex items-center gap-2 transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
               <FileText className="h-4 w-4" />
               {isAdmin ? "All Patent Ideas" : "My Patent Ideas"}
             </TabsTrigger>
@@ -331,11 +331,11 @@ export default function Home() {
               <div className="max-w-4xl mx-auto space-y-8">
                 <EmptyState />
                 <Tabs defaultValue="single" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 transition-shadow duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.3)] dark:hover:shadow-[0_0_20px_rgba(139,92,246,0.4)]">
-                    <TabsTrigger value="single" data-testid="tab-single-query">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="single" data-testid="tab-single-query" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
                       Single Query
                     </TabsTrigger>
-                    <TabsTrigger value="batch" data-testid="tab-batch-import">
+                    <TabsTrigger value="batch" data-testid="tab-batch-import" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
                       Batch CSV Import
                     </TabsTrigger>
                   </TabsList>
