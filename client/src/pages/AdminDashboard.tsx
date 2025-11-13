@@ -77,6 +77,12 @@ export default function AdminDashboard() {
   // Fetch data
   const { data: jobs = [], isLoading: loadingJobs } = useQuery<JobPosting[]>({
     queryKey: ["/api/admin/jobs"],
+    queryFn: async () => {
+      const headers = getAdminHeaders();
+      const response = await fetch("/api/admin/jobs", { headers });
+      if (!response.ok) throw new Error("Failed to fetch jobs");
+      return response.json();
+    },
   });
 
   const { data: industries = [] } = useQuery<Industry[]>({
