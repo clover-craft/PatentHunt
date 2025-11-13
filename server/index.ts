@@ -172,8 +172,8 @@ const heartbeatInterval = setInterval(() => {
   }
 }, 30000); // Every 30 seconds
 
-// Prevent interval from blocking process exit if needed
-heartbeatInterval.unref();
+// DO NOT unref() - the interval must keep the process alive for deployments
+// heartbeatInterval.unref(); // REMOVED: This was causing deployment failures
 
 // Keep the process alive and handle errors gracefully
 process.on('unhandledRejection', (reason, promise) => {
