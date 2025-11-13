@@ -347,7 +347,7 @@ export default function PatentView() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 space-y-3">
                       {/* Patent Title - Professional Typography */}
-                      <CardTitle className="text-lg font-semibold leading-tight" data-testid={`text-idea-title-${index}`}>
+                      <CardTitle className="text-3xl font-semibold leading-tight" data-testid={`text-idea-title-${index}`}>
                         {idea.title}
                       </CardTitle>
                       
