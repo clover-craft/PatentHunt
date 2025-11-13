@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface AppHeaderProps {
   searchQuery?: string;
@@ -83,6 +84,8 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
                 {user.username}
               </span>
             )}
+            
+            <ThemeToggle />
             
             <Button
               variant="outline"

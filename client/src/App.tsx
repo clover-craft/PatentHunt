@@ -3,6 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppLayout } from "@/components/AppLayout";
@@ -150,17 +151,19 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        {shouldUseLayout ? (
-          <AppLayout>
+      <ThemeProvider defaultTheme="light" storageKey="patenthunt-ui-theme">
+        <TooltipProvider>
+          <Toaster />
+          {shouldUseLayout ? (
+            <AppLayout>
+              <Router />
+            </AppLayout>
+          ) : (
             <Router />
-          </AppLayout>
-        ) : (
-          <Router />
-        )}
-        <AIChatAssistant />
-      </TooltipProvider>
+          )}
+          <AIChatAssistant />
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
