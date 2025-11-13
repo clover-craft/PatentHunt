@@ -162,10 +162,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             {/* Logo */}
             <Link href="/">
               <div
-                className="flex items-center gap-1.5 md:gap-2 hover-elevate active-elevate-2 px-2 md:px-3 py-1.5 md:py-2 rounded-md cursor-pointer"
+                className="group flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 md:py-2 rounded-md cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.6)] hover:scale-105"
                 data-testid="link-home"
               >
-                <Lightbulb className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+                <Lightbulb className="h-5 w-5 md:h-6 md:w-6 text-primary transition-transform duration-300 group-hover:rotate-12" />
                 <span className="font-bold text-base md:text-lg">PatentHunt.AI</span>
               </div>
             </Link>
