@@ -1073,7 +1073,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <Accordion type="multiple" defaultValue={[]} className="space-y-6 mt-6">
+            <Accordion type="multiple" defaultValue={[]} className="space-y-8 mt-6">
               {/* Top 10 Ideas Overall - Across All Industries */}
               {(() => {
                 // Collect all ideas across all industries
@@ -1090,7 +1090,7 @@ export default function Dashboard() {
                 
                 return (
                   <AccordionItem value="top-10-overall" className="border rounded-lg">
-                    <AccordionTrigger className="px-3 sm:px-6 py-4 hover:no-underline hover-elevate" data-testid="industry-top-10">
+                    <AccordionTrigger className="px-4 sm:px-8 py-6 hover:no-underline hover-elevate" data-testid="industry-top-10">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
                         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                           <div className="flex items-center gap-2">
@@ -1248,7 +1248,7 @@ export default function Dashboard() {
               {industryGroups.map((group) => (
                 <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
                   <div className="relative">
-                    <AccordionTrigger className="px-3 sm:px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
+                    <AccordionTrigger className="px-4 sm:px-8 py-6 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="text-lg sm:text-2xl font-bold">
@@ -1268,7 +1268,7 @@ export default function Dashboard() {
                         </div>
                       </div>
                     </AccordionTrigger>
-                    <div className="absolute right-3 sm:right-6 top-3.5 z-10 flex gap-2">
+                    <div className="absolute right-4 sm:right-8 top-5 z-10 flex gap-3">
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
@@ -1338,7 +1338,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   
-                  <AccordionContent className="px-6 pb-6">
+                  <AccordionContent className="px-4 sm:px-8 pb-8">
                     {/* Sort controls for this industry */}
                     <div className="flex items-center gap-3 pb-4 border-b">
                       <span className="text-sm font-medium text-muted-foreground">Sort by:</span>
