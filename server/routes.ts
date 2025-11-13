@@ -915,7 +915,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      const validStatuses = ["open", "assigned", "in_review", "validated", "rejected"];
+      const validStatuses = ["cold", "warm", "hot", "won", "rejected"];
       if (!validStatuses.includes(status)) {
         res.status(400).json({ error: "Invalid status value" });
         return;
@@ -937,9 +937,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      // Experts can only mark as in_review, validated, or rejected
-      if (!isAdmin && !["in_review", "validated", "rejected"].includes(status)) {
-        res.status(403).json({ error: "Experts can only update to in_review, validated, or rejected status" });
+      // Experts can only mark as warm, hot, or rejected
+      if (!isAdmin && !["warm", "hot", "rejected"].includes(status)) {
+        res.status(403).json({ error: "Experts can only update to warm, hot, or rejected status" });
         return;
       }
       
@@ -976,7 +976,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { status } = req.params;
       
-      const validStatuses = ["open", "assigned", "in_review", "validated", "rejected"];
+      const validStatuses = ["cold", "warm", "hot", "won", "rejected"];
       if (!validStatuses.includes(status)) {
         res.status(400).json({ error: "Invalid status value" });
         return;

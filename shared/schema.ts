@@ -110,12 +110,14 @@ export const patents = pgTable("patents", {
   assignedAt: timestamp("assigned_at"), // When the patent was assigned
   estimatedCompletionDate: timestamp("estimated_completion_date"), // Expected review completion date (default 7 days from assignment)
   
-  // Patent status workflow
-  status: varchar("status", { enum: ["open", "assigned", "in_review", "validated", "rejected"] }).notNull().default("open"),
+  // Patent status workflow: cold (new idea) → warm (assigned/in review) → hot (validated) → won (filed)
+  status: varchar("status", { enum: ["cold", "warm", "hot", "won", "rejected"] }).notNull().default("cold"),
   statusUpdatedAt: timestamp("status_updated_at"),
   statusUpdatedBy: varchar("status_updated_by").references(() => users.id), // Who updated the status (admin or expert)
   validatedAt: timestamp("validated_at"), // When expert marked as validated
   validationNotes: text("validation_notes"), // Expert's validation notes
+  filedAt: timestamp("filed_at"), // When patent was filed with USPTO
+  filingReference: text("filing_reference"), // USPTO filing reference number or confirmation
 }, (table) => [
   index("idx_patents_user_id").on(table.userId),
   index("idx_patents_generated_at").on(table.generatedAt),

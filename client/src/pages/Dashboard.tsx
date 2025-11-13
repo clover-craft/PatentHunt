@@ -36,6 +36,7 @@ import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 import { ProfileWelcomeModal } from "@/components/ProfileWelcomeModal";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PatentAssignmentModal } from "@/components/PatentAssignmentModal";
+import { WorkflowPipeline } from "@/components/WorkflowPipeline";
 import { type InventorProfile } from "@shared/schema";
 import {
   Popover,
@@ -101,7 +102,8 @@ export default function Dashboard() {
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
-  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "assigned" | "in_review" | "validated" | "rejected">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "cold" | "warm" | "hot" | "won" | "rejected">("all");
+  const [viewMode, setViewMode] = useState<"pipeline" | "list">("pipeline");
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [showFormatModal, setShowFormatModal] = useState(false);
@@ -1390,7 +1392,7 @@ export default function Dashboard() {
                                   </CardDescription>
                                 </div>
                                 <div className="flex flex-col gap-1">
-                                  <StatusBadge status={patent.status || "open"} />
+                                  <StatusBadge status={patent.status || "cold"} />
                                   <Badge 
                                     variant={rank === 1 ? "default" : "secondary"} 
                                     className={rank === 1 ? "bg-accent text-accent-foreground" : ""}
