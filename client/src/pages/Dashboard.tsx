@@ -113,6 +113,7 @@ export default function Dashboard() {
   const [generatingJobs, setGeneratingJobs] = useState(false);
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
   const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue">>({});
+  const [industryDownloadCount, setIndustryDownloadCount] = useState<Record<string, string>>({});
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -617,12 +618,21 @@ export default function Dashboard() {
     try {
       setDownloadingIndustrySummary(industry);
       
+      const countValue = industryDownloadCount[industry] || "all";
+      const displayCount = countValue === "all" ? "all" : `top ${countValue}`;
+      
       toast({
         title: "Generating Report",
-        description: "Creating industry portfolio summary...",
+        description: `Creating industry portfolio summary (${displayCount})...`,
       });
 
-      const response = await fetch(`/api/industry-summary/${encodeURIComponent(industry)}`, {
+      // Build URL with optional count parameter
+      let url = `/api/industry-summary/${encodeURIComponent(industry)}`;
+      if (countValue !== "all") {
+        url += `?count=${countValue}`;
+      }
+
+      const response = await fetch(url, {
         credentials: "include",
       });
       
@@ -631,13 +641,13 @@ export default function Dashboard() {
       }
 
       const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
+      const blobUrl = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
+      a.href = blobUrl;
       a.download = `${industry.replace(/[^a-zA-Z0-9]/g, '_')}_Portfolio_Summary.pdf`;
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(url);
+      window.URL.revokeObjectURL(blobUrl);
       document.body.removeChild(a);
 
       toast({
@@ -1276,6 +1286,30 @@ export default function Dashboard() {
                         </PopoverContent>
                       </Popover>
                       
+                      <Select 
+                        value={industryDownloadCount[group.industry] || "all"} 
+                        onValueChange={(value) => {
+                          setIndustryDownloadCount(prev => ({ 
+                            ...prev, 
+                            [group.industry]: value 
+                          }));
+                        }}
+                      >
+                        <SelectTrigger 
+                          className="w-[90px] h-8 text-xs border-r-0 rounded-r-none" 
+                          data-testid={`select-download-count-${group.industry}`}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All</SelectItem>
+                          <SelectItem value="10">Top 10</SelectItem>
+                          <SelectItem value="20">Top 20</SelectItem>
+                          <SelectItem value="50">Top 50</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      
                       <Button
                         variant="outline"
                         size="sm"
@@ -1285,7 +1319,7 @@ export default function Dashboard() {
                         }}
                         disabled={downloadingIndustrySummary === group.industry}
                         data-testid={`button-download-summary-${group.industry}`}
-                        className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 whitespace-nowrap"
+                        className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 whitespace-nowrap rounded-l-none"
                       >
                         {downloadingIndustrySummary === group.industry ? (
                           <>
@@ -1296,7 +1330,7 @@ export default function Dashboard() {
                         ) : (
                           <>
                             <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
-                            <span className="hidden sm:inline">Download Summary</span>
+                            <span className="hidden sm:inline">Download</span>
                             <span className="sm:hidden">PDF</span>
                           </>
                         )}

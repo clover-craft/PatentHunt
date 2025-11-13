@@ -1280,6 +1280,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const isAdminUser = (req.session as any).isAdmin === true;
       const { industry } = req.params;
       
+      // Parse and validate optional count parameter
+      let count: number | null = null;
+      if (req.query.count) {
+        const countParam = parseInt(req.query.count as string);
+        if (isNaN(countParam) || countParam <= 0 || countParam > 1000) {
+          res.status(400).json({ 
+            error: "Invalid count parameter. Must be a positive integer between 1 and 1000." 
+          });
+          return;
+        }
+        count = countParam;
+      }
+      
       // Admins can see all patents, regular users see only their own
       const allPatents = isAdminUser 
         ? await storage.getPatents() 
@@ -1309,7 +1322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return num; // Assume millions if no suffix
       };
       
-      // Calculate aggregate metrics
+      // Calculate aggregate metrics (always based on all ideas)
       const ideas = industryPatents.flatMap(p => p.ideas);
       const totalIdeas = ideas.length;
       
@@ -1332,6 +1345,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         avgDefensibility: avgDefensibility.toFixed(1),
         avgSpeedToClaim: avgSpeedToClaim.toFixed(1),
         totalMarketValue,
+        count, // Pass the count to the PDF generator
       });
       
       // Send PDF

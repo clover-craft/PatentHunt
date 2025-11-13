@@ -9,6 +9,7 @@ interface IndustrySummaryData {
   avgDefensibility: string;
   avgSpeedToClaim: string;
   totalMarketValue: number;
+  count?: number | null; // Optional count to limit number of ideas in PDF
 }
 
 export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Promise<Buffer> {
@@ -183,12 +184,19 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   // Sort by composite score (highest first)
   allIdeas.sort((a, b) => b.compositeScore - a.compositeScore);
 
-  // Display all patent opportunities
+  // Apply count filter if specified
+  const topIdeas = data.count && data.count > 0 ? allIdeas.slice(0, data.count) : allIdeas;
+  const isSubset = data.count && data.count > 0 && data.count < allIdeas.length;
+
+  // Display patent opportunities section
   checkPageBreak(60);
   yPos += 10;
   doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.text(`All Patent Opportunities (${allIdeas.length} Ideas)`, margin, yPos);
+  const sectionTitle = isSubset 
+    ? `Top ${data.count} Patent Opportunities (of ${allIdeas.length} Total Ideas)`
+    : `All Patent Opportunities (${allIdeas.length} Ideas)`;
+  doc.text(sectionTitle, margin, yPos);
   yPos += 8;
 
   doc.setFontSize(9);
@@ -197,8 +205,6 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   doc.text("Ranked by composite score (Novelty 35%, Defensibility 35%, Speed to Claim 20%, Market Value 10%)", margin, yPos);
   yPos += 10;
   doc.setTextColor(0, 0, 0);
-
-  const topIdeas = allIdeas; // Include ALL ideas, not just top 10
   
   topIdeas.forEach((rankedIdea, index) => {
     // Calculate required space dynamically based on content
