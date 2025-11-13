@@ -11,10 +11,10 @@ export function EmptyState() {
 
       {/* Main icon with glow effect */}
       <div className="flex justify-center relative z-10">
-        <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/30 to-purple-600/30 blur-2xl rounded-xl animate-pulse"></div>
-          <div className="relative p-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl shadow-2xl backdrop-blur-sm">
-            <Lightbulb className="h-16 w-16 text-white" />
+        <div className="relative group cursor-pointer">
+          <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/30 to-purple-600/30 blur-2xl rounded-xl animate-pulse group-hover:from-indigo-600/50 group-hover:to-purple-600/50 transition-all duration-300"></div>
+          <div className="relative p-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl shadow-2xl backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-[0_0_40px_rgba(99,102,241,0.8)]">
+            <Lightbulb className="h-16 w-16 text-white transition-transform duration-300 group-hover:scale-110" />
           </div>
         </div>
       </div>
