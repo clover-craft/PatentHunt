@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -35,6 +35,7 @@ export default function PatentView() {
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [feedbackTarget, setFeedbackTarget] = useState<{ patentId: string; ideaId: string; ideaTitle: string } | null>(null);
+  const [downloadingPDF, setDownloadingPDF] = useState(false);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -142,6 +143,50 @@ export default function PatentView() {
   const handleOpenFeedback = (patentId: string, ideaId: string, ideaTitle: string) => {
     setFeedbackTarget({ patentId, ideaId, ideaTitle });
     setShowFeedbackModal(true);
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!patent?.id) return;
+    
+    try {
+      setDownloadingPDF(true);
+      
+      toast({
+        title: "Generating PDF",
+        description: "Creating patent analysis report for expert review...",
+      });
+
+      const response = await fetch(`/api/patents/${patent.id}/pdf`, {
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to generate PDF");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Patent_${patent.request.industry.replace(/[^a-zA-Z0-9]/g, '_')}_${patent.id.substring(0, 8)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "Download Complete",
+        description: "Patent report ready to share with experts",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF report",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingPDF(false);
+    }
   };
 
   if (isLoading) {
@@ -314,6 +359,32 @@ export default function PatentView() {
 
       <main className="max-w-7xl mx-auto px-10 py-10">
         <div className="space-y-8">
+          {/* Convert to PDF Button */}
+          {!isSharedRoute && (
+            <div className="flex justify-end">
+              <Button
+                variant="default"
+                size="default"
+                onClick={handleDownloadPDF}
+                disabled={downloadingPDF}
+                data-testid="button-download-pdf"
+                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
+              >
+                {downloadingPDF ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Generating PDF...
+                  </>
+                ) : (
+                  <>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    Convert to PDF for Experts
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
+          
           {/* Patent Context Card - Professional Design */}
           <Card data-testid="card-patent-context" className="shadow-sm hover-elevate transition-all duration-200">
             <CardHeader className="space-y-2">

@@ -1373,6 +1373,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate PDF for a single patent
+  app.get("/api/patents/:id/pdf", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
+      const { id } = req.params;
+      
+      // Get the specific patent
+      const patent = await storage.getPatentById(id);
+      
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+      
+      // Check if user has access to this patent (admins can see all, users can see their own)
+      if (!isAdminUser && patent.userId !== userId) {
+        res.status(403).json({ error: "Unauthorized" });
+        return;
+      }
+      
+      // Generate PDF
+      const { generatePatentDetailPDF } = await import("./patent-detail-pdf");
+      const pdfBuffer = await generatePatentDetailPDF(patent);
+      
+      // Send PDF
+      const filename = `Patent_${patent.request.industry.replace(/[^a-zA-Z0-9]/g, '_')}_${patent.id.substring(0, 8)}.pdf`;
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send(pdfBuffer);
+      
+    } catch (error) {
+      console.error("Error in /api/patents/:id/pdf:", error);
+      res.status(500).json({ error: "Failed to generate patent PDF" });
+    }
+  });
+
   // Get PDF share history for a specific industry
   app.get("/api/pdf-share-history/:industry", isAuthenticated, async (req, res) => {
     try {
