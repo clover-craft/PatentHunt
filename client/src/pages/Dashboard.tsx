@@ -49,6 +49,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 // Share History Popover Component
 function ShareHistoryPopover({ industry }: { industry: string }) {
@@ -117,6 +125,7 @@ export default function Dashboard() {
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
   const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue">>({});
   const [industryDownloadCount, setIndustryDownloadCount] = useState<Record<string, string>>({});
+  const [selectedPatentForIdeas, setSelectedPatentForIdeas] = useState<SavedPatent | null>(null);
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -1176,42 +1185,15 @@ export default function Dashboard() {
                                       onStatusChange={handleStatusChange}
                                       disabled={updateStatusMutation.isPending}
                                     />
-                                    <Popover>
-                                      <PopoverTrigger asChild>
-                                        <Badge 
-                                          variant="secondary" 
-                                          className="text-xs cursor-pointer hover-elevate"
-                                          data-testid={`badge-ideas-count-${patent.id}`}
-                                        >
-                                          <Lightbulb className="h-3 w-3 mr-1" />
-                                          {ideasCount} ideas
-                                        </Badge>
-                                      </PopoverTrigger>
-                                      <PopoverContent className="w-80" align="end">
-                                        <div className="space-y-3">
-                                          <h4 className="font-semibold text-sm flex items-center gap-2">
-                                            <Lightbulb className="h-4 w-4 text-primary" />
-                                            Patent Ideas ({ideasCount})
-                                          </h4>
-                                          <div className="space-y-2 max-h-64 overflow-y-auto">
-                                            {Array.isArray(patent.ideas) ? patent.ideas.map((idea, index) => (
-                                              <div 
-                                                key={idea.id || index}
-                                                className="p-2 rounded bg-muted/50 hover-elevate text-xs"
-                                                data-testid={`idea-item-${index}`}
-                                              >
-                                                <div className="flex items-start gap-2">
-                                                  <span className="font-semibold text-primary flex-shrink-0">#{index + 1}</span>
-                                                  <span className="flex-1">{idea.title || "Untitled Idea"}</span>
-                                                </div>
-                                              </div>
-                                            )) : (
-                                              <p className="text-xs text-muted-foreground">No ideas available</p>
-                                            )}
-                                          </div>
-                                        </div>
-                                      </PopoverContent>
-                                    </Popover>
+                                    <Badge 
+                                      variant="secondary" 
+                                      className="text-xs cursor-pointer hover-elevate"
+                                      data-testid={`badge-ideas-count-${patent.id}`}
+                                      onClick={() => setSelectedPatentForIdeas(patent)}
+                                    >
+                                      <Lightbulb className="h-3 w-3 mr-1" />
+                                      {ideasCount} ideas
+                                    </Badge>
                                   </div>
                                 </div>
                               </CardContent>
@@ -1816,6 +1798,147 @@ export default function Dashboard() {
           profileId={selectedProfileId}
         />
       )}
+
+      {/* Patent Ideas Dialog */}
+      <Dialog open={selectedPatentForIdeas !== null} onOpenChange={(open) => !open && setSelectedPatentForIdeas(null)}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lightbulb className="h-5 w-5 text-primary" />
+              Patent Ideas - {selectedPatentForIdeas?.request.industry}
+            </DialogTitle>
+            <DialogDescription>
+              {selectedPatentForIdeas?.request.subdomain} • {Array.isArray(selectedPatentForIdeas?.ideas) ? selectedPatentForIdeas.ideas.length : 0} ideas
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+            {selectedPatentForIdeas && Array.isArray(selectedPatentForIdeas.ideas) && selectedPatentForIdeas.ideas.map((idea, index) => {
+              const compositeScore = ((idea.scores?.novelty || 0) * 30) + 
+                                      ((idea.scores?.defensibility || 0) * 30) + 
+                                      ((idea.scores?.speedToClaim || 0) * 20) + 
+                                      (Math.min(parseInt((idea.scores?.marketValue || "$0").replace(/[^0-9]/g, '')) / 10, 20));
+              const marketValue = parseInt((idea.scores?.marketValue || "$0").replace(/[^0-9]/g, '')) || 0;
+              
+              return (
+                <Card key={idea.id || index} className="hover-elevate" data-testid={`dialog-idea-card-${index}`}>
+                  <CardHeader className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1">
+                        <CardTitle className="text-base leading-tight flex items-center gap-2">
+                          <span className="font-bold text-primary">#{index + 1}</span>
+                          {idea.title}
+                        </CardTitle>
+                      </div>
+                      <Badge variant="default" className="bg-accent text-accent-foreground">
+                        {Math.round(compositeScore)}/100
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground mb-1">Problem:</p>
+                      <p className="text-sm line-clamp-2">{idea.problem}</p>
+                    </div>
+                    
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground mb-1">Solution:</p>
+                      <p className="text-sm line-clamp-2">{idea.solution}</p>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1 text-xs">
+                          <Lightbulb className="h-3 w-3 text-secondary" />
+                          <span className="text-muted-foreground">Novelty</span>
+                        </div>
+                        <span className="text-xs font-bold">{idea.scores?.novelty || 0}/10</span>
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1 text-xs">
+                          <Shield className="h-3 w-3 text-green-600" />
+                          <span className="text-muted-foreground">Defense</span>
+                        </div>
+                        <span className="text-xs font-bold">{idea.scores?.defensibility || 0}/10</span>
+                      </div>
+                      
+                      {idea.scores?.speedToClaim && (
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1 text-xs">
+                            <Clock className="h-3 w-3 text-blue-600" />
+                            <span className="text-muted-foreground">Speed</span>
+                          </div>
+                          <span className="text-xs font-bold">{idea.scores.speedToClaim}/10</span>
+                        </div>
+                      )}
+                      
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1 text-xs">
+                          <DollarSign className="h-3 w-3 text-accent" />
+                          <span className="text-muted-foreground">Market</span>
+                        </div>
+                        <span className="text-xs font-bold">${marketValue}M+</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => {
+                          if (selectedPatentForIdeas) {
+                            handlePriorArtSearch(selectedPatentForIdeas.id, idea.id);
+                          }
+                        }}
+                        disabled={searchingPriorArt.has(`${selectedPatentForIdeas?.id}-${idea.id}`)}
+                        data-testid={`button-prior-art-dialog-${index}`}
+                      >
+                        {searchingPriorArt.has(`${selectedPatentForIdeas?.id}-${idea.id}`) ? (
+                          <>
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                            Searching...
+                          </>
+                        ) : (
+                          <>
+                            <Search className="mr-1 h-3 w-3" />
+                            Prior Art
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="flex-1 bg-gradient-to-r from-purple-400 to-blue-400"
+                        onClick={() => {
+                          if (selectedPatentForIdeas) {
+                            handleGenerateUSPTO(selectedPatentForIdeas.id, idea.id);
+                            setSelectedPatentForIdeas(null);
+                          }
+                        }}
+                        disabled={generatingUSPTO === `${selectedPatentForIdeas?.id}-${idea.id}`}
+                        data-testid={`button-uspto-dialog-${index}`}
+                      >
+                        {generatingUSPTO === `${selectedPatentForIdeas?.id}-${idea.id}` ? (
+                          <>
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                            Generating...
+                          </>
+                        ) : (
+                          <>
+                            <Gavel className="mr-1 h-3 w-3" />
+                            USPTO
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
