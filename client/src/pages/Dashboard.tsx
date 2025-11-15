@@ -1170,9 +1170,42 @@ export default function Dashboard() {
                                   
                                   <div className="flex flex-col gap-1 flex-shrink-0">
                                     <StatusBadge status={normalizeStatus(patent.status)} />
-                                    <Badge variant="secondary" className="text-xs">
-                                      {ideasCount} ideas
-                                    </Badge>
+                                    <Popover>
+                                      <PopoverTrigger asChild>
+                                        <Badge 
+                                          variant="secondary" 
+                                          className="text-xs cursor-pointer hover-elevate"
+                                          data-testid={`badge-ideas-count-${patent.id}`}
+                                        >
+                                          <Lightbulb className="h-3 w-3 mr-1" />
+                                          {ideasCount} ideas
+                                        </Badge>
+                                      </PopoverTrigger>
+                                      <PopoverContent className="w-80" align="end">
+                                        <div className="space-y-3">
+                                          <h4 className="font-semibold text-sm flex items-center gap-2">
+                                            <Lightbulb className="h-4 w-4 text-primary" />
+                                            Patent Ideas ({ideasCount})
+                                          </h4>
+                                          <div className="space-y-2 max-h-64 overflow-y-auto">
+                                            {Array.isArray(patent.ideas) ? patent.ideas.map((idea, index) => (
+                                              <div 
+                                                key={idea.id || index}
+                                                className="p-2 rounded bg-muted/50 hover-elevate text-xs"
+                                                data-testid={`idea-item-${index}`}
+                                              >
+                                                <div className="flex items-start gap-2">
+                                                  <span className="font-semibold text-primary flex-shrink-0">#{index + 1}</span>
+                                                  <span className="flex-1">{idea.title || "Untitled Idea"}</span>
+                                                </div>
+                                              </div>
+                                            )) : (
+                                              <p className="text-xs text-muted-foreground">No ideas available</p>
+                                            )}
+                                          </div>
+                                        </div>
+                                      </PopoverContent>
+                                    </Popover>
                                   </div>
                                 </div>
                               </CardContent>
