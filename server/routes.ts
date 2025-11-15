@@ -296,11 +296,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      // Set session (regular user)
-      (req.session as any).userId = user.id;
-      (req.session as any).isAdmin = false;
+      // Check if user has admin role
+      const isUserAdmin = user.role === "admin";
 
-      res.json({ id: user.id, username: user.username, isAdmin: false });
+      // Set session
+      (req.session as any).userId = user.id;
+      (req.session as any).isAdmin = isUserAdmin;
+
+      res.json({ id: user.id, username: user.username, isAdmin: isUserAdmin });
     } catch (error) {
       console.error("Error in /api/auth/login:", error);
       if (error instanceof z.ZodError) {
@@ -759,6 +762,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/patents/:id", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
       const { id } = req.params;
       
       const patent = await storage.getPatentById(id);
@@ -768,9 +772,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
 
-      // CRITICAL: Verify patent belongs to user (unless accessing via share token)
+      // CRITICAL: Verify patent belongs to user or user is admin
       // Note: patents table has userId column that may be null for legacy patents
-      if (patent.userId && patent.userId !== userId) {
+      if (patent.userId && patent.userId !== userId && !isAdminUser) {
         res.status(403).json({ error: "Access denied" });
         return;
       }
