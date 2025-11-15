@@ -1807,8 +1807,10 @@ export default function Dashboard() {
               <Lightbulb className="h-5 w-5 text-primary" />
               Patent Ideas - {selectedPatentForIdeas?.request.industry}
             </DialogTitle>
-            <DialogDescription>
-              {selectedPatentForIdeas?.request.subdomain} • {Array.isArray(selectedPatentForIdeas?.ideas) ? selectedPatentForIdeas.ideas.length : 0} ideas
+            <DialogDescription className="flex items-center gap-2">
+              <span>{selectedPatentForIdeas?.request.subdomain}</span>
+              <span>•</span>
+              <span>{Array.isArray(selectedPatentForIdeas?.ideas) ? selectedPatentForIdeas.ideas.length : 0} ideas</span>
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
