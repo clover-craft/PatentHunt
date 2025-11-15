@@ -1125,7 +1125,7 @@ export default function Dashboard() {
                         }
 
                         return sortedByDate.map((patent) => {
-                          const ideasCount = getIdeasCount(patent);
+                          const ideasCount = Array.isArray(patent.ideas) ? patent.ideas.length : 0;
                           const isNew = isNewPatent(patent.generatedAt);
                           
                           return (
