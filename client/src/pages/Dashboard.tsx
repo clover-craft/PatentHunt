@@ -1082,6 +1082,110 @@ export default function Dashboard() {
               </Card>
             </div>
 
+            {/* Latest Patents Section - Shows newest patents regardless of status */}
+            <Collapsible defaultOpen={true}>
+              <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-accent/5">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-primary/10">
+                        <Sparkles className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">Latest Patents</CardTitle>
+                        <CardDescription>Your 20 most recent ideas across all statuses</CardDescription>
+                      </div>
+                    </div>
+                    <CollapsibleTrigger asChild>
+                      <Button variant="ghost" size="sm" data-testid="button-toggle-latest">
+                        <ChevronDown className="h-4 w-4" />
+                      </Button>
+                    </CollapsibleTrigger>
+                  </div>
+                </CardHeader>
+                <CollapsibleContent>
+                  <CardContent className="pt-0">
+                    <div className="space-y-2 max-h-[600px] overflow-y-auto">
+                      {(() => {
+                        // Get 20 most recent patents across all statuses
+                        const sortedByDate = [...filteredPatents]
+                          .sort((a, b) => {
+                            const dateA = new Date(a.generatedAt || 0).getTime();
+                            const dateB = new Date(b.generatedAt || 0).getTime();
+                            return dateB - dateA; // Newest first
+                          })
+                          .slice(0, 20);
+
+                        if (sortedByDate.length === 0) {
+                          return (
+                            <div className="text-center py-8 text-muted-foreground">
+                              No patents found
+                            </div>
+                          );
+                        }
+
+                        return sortedByDate.map((patent) => {
+                          const ideasCount = getIdeasCount(patent);
+                          const isNew = isNewPatent(patent.generatedAt);
+                          
+                          return (
+                            <Card 
+                              key={patent.id}
+                              className="hover-elevate cursor-pointer"
+                              onClick={() => {
+                                const industryGroup = industryGroups.find(
+                                  g => g.industry === patent.request?.industry
+                                );
+                                if (industryGroup) {
+                                  const element = document.getElementById(`industry-${patent.request.industry.toLowerCase().replace(/\s+/g, '-')}`);
+                                  element?.scrollIntoView({ behavior: 'smooth' });
+                                }
+                              }}
+                              data-testid={`latest-patent-${patent.id}`}
+                            >
+                              <CardContent className="p-4">
+                                <div className="flex items-start justify-between gap-4">
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <h4 className="font-semibold text-sm line-clamp-1">
+                                        {patent.request?.industry || "Unknown Industry"}
+                                      </h4>
+                                      {isNew ? (
+                                        <Badge variant="default" className="bg-green-500 text-white text-xs">
+                                          <Sparkles className="h-3 w-3 mr-1" />
+                                          New
+                                        </Badge>
+                                      ) : null}
+                                    </div>
+                                    <p className="text-xs text-muted-foreground line-clamp-1">
+                                      {patent.request?.subdomain || "General"}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
+                                      {patent.request?.problem || "No problem statement"}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                      {new Date(patent.generatedAt || "").toLocaleDateString()} at {new Date(patent.generatedAt || "").toLocaleTimeString()}
+                                    </p>
+                                  </div>
+                                  
+                                  <div className="flex flex-col gap-1 flex-shrink-0">
+                                    <StatusBadge status={normalizeStatus(patent.status)} />
+                                    <Badge variant="secondary" className="text-xs">
+                                      {ideasCount} ideas
+                                    </Badge>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          );
+                        });
+                      })()}
+                    </div>
+                  </CardContent>
+                </CollapsibleContent>
+              </Card>
+            </Collapsible>
+
             {/* Sorting Controls */}
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-4">
@@ -1464,7 +1568,7 @@ export default function Dashboard() {
                                   </CardDescription>
                                 </div>
                                 <div className="flex flex-col gap-1">
-                                  <StatusBadge status={patent.status || "cold"} />
+                                  <StatusBadge status={normalizeStatus(patent.status)} />
                                   <Badge 
                                     variant={rank === 1 ? "default" : "secondary"} 
                                     className={rank === 1 ? "bg-accent text-accent-foreground" : ""}
