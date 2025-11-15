@@ -35,6 +35,7 @@ import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 import { ProfileWelcomeModal } from "@/components/ProfileWelcomeModal";
 import { StatusBadge } from "@/components/StatusBadge";
+import { StatusSelector } from "@/components/StatusSelector";
 import { PatentAssignmentModal } from "@/components/PatentAssignmentModal";
 import { WorkflowPipeline } from "@/components/WorkflowPipeline";
 import { type InventorProfile } from "@shared/schema";
@@ -1169,7 +1170,12 @@ export default function Dashboard() {
                                   </div>
                                   
                                   <div className="flex flex-col gap-1 flex-shrink-0">
-                                    <StatusBadge status={normalizeStatus(patent.status)} />
+                                    <StatusSelector
+                                      patentId={patent.id}
+                                      currentStatus={normalizeStatus(patent.status)}
+                                      onStatusChange={handleStatusChange}
+                                      disabled={updateStatusMutation.isPending}
+                                    />
                                     <Popover>
                                       <PopoverTrigger asChild>
                                         <Badge 
