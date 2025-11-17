@@ -242,6 +242,25 @@ export default function ExpertOpportunities() {
   const FilterContent = () => (
     <div className="space-y-6">
       <div className="space-y-3">
+        <Label className="text-sm font-semibold">Search</Label>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Job title, industry, keywords..."
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            className="pl-10"
+            data-testid="input-filter-search"
+          />
+        </div>
+      </div>
+      
+      <div className="space-y-3">
         <Label className="text-sm font-semibold">Industry</Label>
         <div className="max-h-64 overflow-y-auto space-y-2 pr-2">
           {industries.map((industry) => (
@@ -999,7 +1018,7 @@ function JobCard({ job, industry, isFeatured, isSaved, demand, onSave, onQuickAp
               </div>
 
               <div className="pt-2 border-t text-xs text-muted-foreground">
-                <p className="font-medium mb-1">Top Requirement:</p>
+                <p className="font-bold text-sm mb-1">Top Requirement:</p>
                 <p>Ph.D. in {industry?.name || "relevant field"} with 5+ years experience</p>
               </div>
             </div>
