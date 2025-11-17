@@ -182,9 +182,17 @@ export default function ExpertOpportunities() {
     } else if (sortBy === "pay") {
       jobs.sort((a, b) => b.payMax - a.payMax);
     } else if (sortBy === "applications") {
-      jobs.sort((a, b) => b.applicantCount - a.applicantCount);
+      jobs.sort((a, b) => {
+        const totalA = (a.baseApplicantCount || 0) + a.applicantCount;
+        const totalB = (b.baseApplicantCount || 0) + b.applicantCount;
+        return totalB - totalA;
+      });
     } else if (sortBy === "relevance") {
-      jobs.sort((a, b) => (b.applicantCount + b.viewCount) - (a.applicantCount + a.viewCount));
+      jobs.sort((a, b) => {
+        const scoreA = (a.baseApplicantCount || 0) + a.applicantCount + a.viewCount;
+        const scoreB = (b.baseApplicantCount || 0) + b.applicantCount + b.viewCount;
+        return scoreB - scoreA;
+      });
     }
 
     return jobs;
@@ -741,9 +749,10 @@ export default function ExpertOpportunities() {
                 >
                   {paginatedJobs.map((job) => {
                     const industry = industryMap.get(job.industryId);
-                    const isFeatured = job.viewCount > 50 || job.applicantCount > 10;
+                    const totalApplicants = (job.baseApplicantCount || 0) + job.applicantCount;
+                    const isFeatured = job.viewCount > 50 || totalApplicants > 10;
                     const isSaved = savedJobs.has(job.id);
-                    const demand = job.applicantCount > 20 ? "high" : job.applicantCount > 10 ? "medium" : "low";
+                    const demand = totalApplicants > 20 ? "high" : totalApplicants > 10 ? "medium" : "low";
                     
                     return (
                       <JobCard
@@ -958,7 +967,7 @@ function JobCard({ job, industry, isFeatured, isSaved, demand, onSave, onQuickAp
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <span className="font-medium">{job.applicantCount} applications</span>
+                <span className="font-medium">{(job.baseApplicantCount || 0) + job.applicantCount} applications</span>
               </div>
               <div className="flex items-center gap-1 text-emerald-600 font-semibold">
                 <DollarSign className="h-4 w-4" />
