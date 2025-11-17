@@ -26,6 +26,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { 
   DollarSign, 
   Clock, 
@@ -451,7 +454,7 @@ export default function JobDetail() {
                           <DollarSign className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Compensation</p>
+                          <p className="text-xs text-muted-foreground mb-2 whitespace-nowrap">Compensation</p>
                           <p className="text-base sm:text-lg font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent break-words">
                             <AnimatedCounter value={job.payMin} prefix="$" />-<AnimatedCounter value={job.payMax} />/hr
                           </p>
@@ -472,7 +475,7 @@ export default function JobDetail() {
                           <Clock className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Commitment</p>
+                          <p className="text-xs text-muted-foreground mb-2 whitespace-nowrap">Commitment</p>
                           <p className="text-base sm:text-lg font-bold text-blue-700 dark:text-blue-300 break-words">
                             {job.estimatedHours || 15}-25 hrs/wk
                           </p>
@@ -493,7 +496,7 @@ export default function JobDetail() {
                           <MapPin className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Location</p>
+                          <p className="text-xs text-muted-foreground mb-2 whitespace-nowrap">Location</p>
                           <p className="text-base sm:text-lg font-bold text-purple-700 dark:text-purple-300">
                             Remote
                           </p>
@@ -514,7 +517,7 @@ export default function JobDetail() {
                           <Users className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-muted-foreground mb-1 whitespace-nowrap">Interest</p>
+                          <p className="text-xs text-muted-foreground mb-2 whitespace-nowrap">Interest</p>
                           <p className="text-base sm:text-lg font-bold text-orange-700 dark:text-orange-300 break-words">
                             <AnimatedCounter value={job.applicantCount} /> applicants
                           </p>
@@ -1108,15 +1111,15 @@ export default function JobDetail() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-2xl bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Apply to {job?.title}
+              {job?.title} - Apply Here
             </DialogTitle>
             <DialogDescription>
-              Complete your application to join this premium patent project. Typical response time: 48 hours.
+              Complete your application to join this premium innovation validation project. Typical response time: 48 hours.
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-6 py-4">
-            {/* Application Form Placeholder */}
+            {/* Application Form */}
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">Full Name</label>
@@ -1149,6 +1152,66 @@ export default function JobDetail() {
               </div>
               
               <div>
+                <label className="text-sm font-medium mb-2 block">How did you hear about us?</label>
+                <Select>
+                  <SelectTrigger data-testid="select-apply-source">
+                    <SelectValue placeholder="Select an option" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="linkedin">LinkedIn</SelectItem>
+                    <SelectItem value="referral">Referral from colleague</SelectItem>
+                    <SelectItem value="google">Google Search</SelectItem>
+                    <SelectItem value="job-board">Job Board</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">What is your superpower?</label>
+                <Textarea 
+                  data-testid="textarea-apply-superpower"
+                  placeholder="Describe your unique expertise or differentiator that makes you exceptional for this role..."
+                  rows={3}
+                  className="resize-none"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-2 block">Weekly Availability</label>
+                <Select>
+                  <SelectTrigger data-testid="select-apply-availability">
+                    <SelectValue placeholder="Select hours per week" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1-5">1-5 hours/week</SelectItem>
+                    <SelectItem value="5-10">5-10 hours/week</SelectItem>
+                    <SelectItem value="10-20">10-20 hours/week</SelectItem>
+                    <SelectItem value="20-40">20-40 hours/week</SelectItem>
+                    <SelectItem value="40+">40+ hours/week</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium mb-3 block">Compensation Preference</label>
+                <RadioGroup defaultValue="hourly" data-testid="radio-apply-compensation">
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="hourly" id="hourly" />
+                    <Label htmlFor="hourly" className="font-normal cursor-pointer">Hourly rate only</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="equity" id="equity" />
+                    <Label htmlFor="equity" className="font-normal cursor-pointer">Equity upside preferred</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="both" id="both" />
+                    <Label htmlFor="both" className="font-normal cursor-pointer">Both hourly + equity</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+              
+              <div>
                 <label className="text-sm font-medium mb-2 block">Why are you interested in this opportunity?</label>
                 <Textarea 
                   data-testid="textarea-apply-interest"
@@ -1161,6 +1224,29 @@ export default function JobDetail() {
               <div>
                 <label className="text-sm font-medium mb-2 block">Resume / CV (Optional)</label>
                 <Input data-testid="input-apply-resume" type="file" accept=".pdf,.doc,.docx" />
+              </div>
+              
+              <div className="flex items-start space-x-2 pt-2">
+                <Checkbox id="nda" data-testid="checkbox-apply-nda" />
+                <Label 
+                  htmlFor="nda" 
+                  className="text-sm font-normal cursor-pointer leading-relaxed"
+                >
+                  I agree to sign an NDA and maintain confidentiality about this project{" "}
+                  <span className="text-destructive">*</span>
+                </Label>
+              </div>
+              
+              <div className="p-4 rounded-lg bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 border border-indigo-200 dark:border-indigo-800">
+                <div className="flex items-start gap-3">
+                  <DollarSign className="h-5 w-5 text-indigo-600 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">💰 Refer Experts, Earn $750</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Know someone perfect for this role? Refer qualified experts and earn $750 for each successful hire!
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
             
