@@ -30,6 +30,10 @@ externalPort = 3001
 localPort = 45317
 externalPort = 3003
 
+[[ports]]
+localPort = 45573
+externalPort = 4200
+
 [env]
 
 [workflows]
