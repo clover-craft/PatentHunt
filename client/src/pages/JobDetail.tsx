@@ -404,7 +404,7 @@ export default function JobDetail() {
                       data-testid="text-job-title"
                       className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent leading-tight"
                     >
-                      {job.title}
+                      {job.title.replace(/^Subject Matter Expert - /i, '')}
                     </h1>
                     <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
                       <div className="flex items-center gap-2">

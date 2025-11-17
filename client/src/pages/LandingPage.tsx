@@ -428,7 +428,9 @@ export default function LandingPage() {
                           {job.applicantCount || 0}
                         </Badge>
                       </div>
-                      <CardTitle className="text-xl line-clamp-2">{job.title}</CardTitle>
+                      <CardTitle className="text-xl line-clamp-2">
+                        {job.title?.replace(/^Subject Matter Expert - /i, '') || job.title}
+                      </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold bg-gradient-to-r from-[#10b981] to-[#06b6d4] bg-clip-text text-transparent mb-3" data-testid={`text-pay-${job.id}`}>

@@ -920,7 +920,9 @@ function JobCard({ job, industry, isFeatured, isSaved, demand, onSave, onQuickAp
           </div>
 
           <div>
-            <h3 className="text-lg font-bold mb-1 line-clamp-2">{job.title}</h3>
+            <h3 className="text-lg font-bold mb-1 line-clamp-2">
+              {job.title.replace(/^Subject Matter Expert - /i, '')}
+            </h3>
             
             <div className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
               ${job.payMin}-${job.payMax}/hr
