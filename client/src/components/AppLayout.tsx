@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Lightbulb,
   Database,
@@ -221,6 +222,9 @@ export function AppLayout({ children }: AppLayoutProps) {
                   </Button>
                 </>
               )}
+              
+              {/* Theme Toggle */}
+              <ThemeToggle />
             </nav>
 
             {/* Mobile Menu Button */}
@@ -297,6 +301,11 @@ export function AppLayout({ children }: AppLayoutProps) {
                   </Button>
                 </div>
               )}
+              
+              {/* Theme Toggle for Mobile */}
+              <div className="pt-2 border-t mt-2 flex justify-center">
+                <ThemeToggle />
+              </div>
             </div>
           )}
         </div>

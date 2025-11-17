@@ -330,7 +330,7 @@ Project Context (CONFIDENTIAL - use only for tone/positioning):
 
 Generate a job listing JSON object with this EXACT structure:
 {
-  "title": "Subject Matter Expert - [Intriguing domain without specifics]",
+  "title": "[Intriguing domain without specifics] Expert",
   "description": "Brief 2-3 paragraph HTML description (max 600 chars) that:\n- Opens with excitement about breakthrough innovation in [domain]\n- Hints at market size/opportunity\n- Describes WHAT KIND of expert is needed (not what they'll do)\n- Creates urgency without revealing details\n- Mentions competitive compensation\n- Maintains complete confidentiality about the project",
   "requiredExpertise": ["Expertise area 1", "Expertise area 2", "Expertise area 3", "Expertise area 4"]
 }
@@ -345,7 +345,7 @@ EXAMPLES OF GOOD vs BAD:
 ❌ BAD (too technical): "A system comprising sensors and processors for real-time monitoring wherein data is analyzed using machine learning"
 ✅ GOOD (safe language): "Seeking IoT and ML expert to validate groundbreaking monitoring technology for confidential project. Experience with sensor systems and data analytics essential."
 
-Make the title professional (e.g., "Subject Matter Expert - Healthcare Innovation" or "Technical Validator - Industrial Automation").
+Make the title professional by putting "Expert" at the END (e.g., "Healthcare Innovation Expert" or "Industrial Automation Expert").
 
 Keep the description brief (under 600 characters), professional, and completely confidential. Focus ONLY on expertise type needed, market opportunity, and compensation - NEVER on what the innovation does or how it works. Frame it as a "confidential consulting project" or "innovation validation engagement".`;
 
