@@ -33,6 +33,12 @@ The backend is built with Node.js and Express, using TypeScript and ESM modules,
 
 **Cloud Run Deployment Compatibility**: The Neon database client (`server/db.ts`) uses the `drizzle-orm/neon-http` adapter exclusively, providing HTTP/fetch-based connections that are fully compatible with Google Cloud Run and other serverless environments. This eliminates WebSocket dependencies and ensures reliable database connectivity in production. The connection uses `fetchOptions: { cache: 'no-store' }` for optimal performance.
 
+**Health Check Endpoints**: Two health check endpoints are available for deployment monitoring:
+- `/healthz` - Dedicated health check endpoint that ALWAYS returns 200 immediately (recommended for Cloud Run)
+- `/` - Root endpoint with intelligent routing: returns health check for monitoring systems, falls back to static serving for browsers
+
+Server binds to `0.0.0.0` on the PORT environment variable and responds to health checks before running expensive initialization operations, ensuring Cloud Run deployment success.
+
 ### Security & IP Protection
 All innovations are owned by AI Venture Holdings. Public-facing areas avoid "patent" terminology, using "innovation validation" instead. Expert job descriptions are confidential and do not reveal technical solutions. Access is controlled, requiring approval. All innovation data is private. The Job Board System ensures only one job posting per industry, consolidating patents. An admin endpoint allows regeneration of industry jobs.
 

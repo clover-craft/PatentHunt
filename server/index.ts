@@ -201,10 +201,29 @@ process.on('SIGINT', () => {
 // Main server initialization - NO async IIFE wrapper
 async function startServer() {
   try {
-    // Step 1: Register lightweight health check endpoint FIRST
-    // This endpoint responds instantly without any database queries or expensive operations
+    // Step 1: Register lightweight health check endpoints FIRST
+    // These endpoints respond instantly without any database queries or expensive operations
+    
+    // Dedicated health check endpoint for Cloud Run and monitoring systems
+    // ALWAYS returns 200 immediately - no user-agent checks
+    app.get("/healthz", (_req, res) => {
+      res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
+    });
+    
+    // Root endpoint also serves as health check, but with fallback to static serving
     app.get("/", (req, res, next) => {
       const userAgent = req.get("User-Agent") || "";
+      
+      // Cloud Run health checks and curl requests: return health check immediately
+      // Check for common health check patterns BEFORE checking for browsers
+      const isHealthCheck = 
+        !userAgent || // No user agent (curl without -A)
+        /^curl|wget|healthcheck|googlehc|cloud-run/i.test(userAgent) || // Explicit health checkers
+        req.headers.accept === '*/*'; // Generic accept header (health checks)
+      
+      if (isHealthCheck) {
+        return res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
+      }
       
       // Check if this is a browser request (has browser-like User-Agent)
       const isBrowser = /mozilla|chrome|safari|firefox|edge|opera/i.test(userAgent);
@@ -214,8 +233,7 @@ async function startServer() {
         return next();
       }
       
-      // Otherwise, respond with health check JSON (for deployment monitoring, curl, etc.)
-      // This returns immediately without any database queries
+      // For any other case, return health check
       res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
     });
 
