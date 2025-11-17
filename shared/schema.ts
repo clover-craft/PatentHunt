@@ -175,6 +175,7 @@ export const jobPostings = pgTable("job_postings", {
   complexityMultiplier: integer("complexity_multiplier").notNull(),
   confidenceScore: integer("confidence_score").notNull(),
   applicantCount: integer("applicant_count").notNull().default(0),
+  baseApplicantCount: integer("base_applicant_count").notNull().default(0), // Fake applicant count for engagement metrics (0-10)
   viewCount: integer("view_count").notNull().default(0),
   patentCount: integer("patent_count").notNull().default(1), // Track how many patents this industry job represents
   postedAt: timestamp("posted_at").notNull().defaultNow(),

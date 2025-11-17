@@ -519,7 +519,7 @@ export default function JobDetail() {
                         <div className="min-w-0 flex-1">
                           <p className="text-xs text-muted-foreground mb-2 whitespace-nowrap">Interest</p>
                           <p className="text-base sm:text-lg font-bold text-orange-700 dark:text-orange-300 break-words">
-                            <AnimatedCounter value={job.applicantCount} /> applicants
+                            <AnimatedCounter value={(job.baseApplicantCount || 0) + job.applicantCount} /> applicants
                           </p>
                         </div>
                       </div>
@@ -1023,7 +1023,7 @@ export default function JobDetail() {
                                 </p>
                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                   <Users className="h-3 w-3" />
-                                  <span>{similarJob.applicantCount} applicants</span>
+                                  <span>{(similarJob.baseApplicantCount || 0) + similarJob.applicantCount} applicants</span>
                                 </div>
                               </CardContent>
                             </Card>

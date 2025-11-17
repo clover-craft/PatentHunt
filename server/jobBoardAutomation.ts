@@ -489,6 +489,9 @@ async function generateJobPosting(
   // Determine status
   const status = "open";
   
+  // Generate random base applicant count for engagement metrics (0-10)
+  const baseApplicantCount = Math.floor(Math.random() * 11); // 0-10 inclusive
+  
   // Create job posting
   const jobPosting = await storage.createJobPosting({
     jobNumber,
@@ -499,6 +502,7 @@ async function generateJobPosting(
     htmlContent,
     payMin,
     payMax,
+    baseApplicantCount,
     yearsExperience: complexity.yearsExperience,
     complexityScore: complexity.complexityScore,
     complexityMultiplier: Math.round(complexity.payMultiplier * 100),
@@ -518,6 +522,7 @@ async function generateJobPosting(
     htmlContent: `<p>This is a reference entry linking patent ${patentId} to industry job ${jobPosting.id}</p>`,
     payMin,
     payMax,
+    baseApplicantCount: 0, // Reference entry, no fake applicants
     estimatedHours: 40,
     yearsExperience: complexity.yearsExperience,
     complexityScore: complexity.complexityScore,
