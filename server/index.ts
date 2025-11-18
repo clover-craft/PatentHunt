@@ -313,7 +313,9 @@ async function startServer() {
         // Log that server is ready immediately (seeding happens in background)
         log("Server fully initialized and ready");
         
-        resolve();
+        // Don't resolve - keep the promise pending to prevent process exit
+        // The heartbeat interval and HTTP server will keep the process alive
+        // resolve(); // REMOVED: Resolving allows the main script to complete and exit
       });
     });
   } catch (error) {
@@ -322,7 +324,8 @@ async function startServer() {
   }
 }
 
-// Start the server - this keeps the process alive indefinitely
+// Start the server - the promise never resolves, keeping the process alive indefinitely
+// The HTTP server and heartbeat interval maintain the event loop
 startServer().catch((error) => {
   console.error("Failed to start server:", error);
   process.exit(1);
