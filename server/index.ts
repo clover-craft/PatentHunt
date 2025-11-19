@@ -330,3 +330,8 @@ startServer().catch((error) => {
   console.error("Failed to start server:", error);
   process.exit(1);
 });
+
+// Keep the process alive in production by preventing the event loop from exiting
+// This is critical for Cloud Run deployments where the process must stay alive
+// to respond to health checks and incoming requests
+process.stdin.resume();

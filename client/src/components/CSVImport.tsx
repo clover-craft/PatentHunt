@@ -18,68 +18,179 @@ interface ParseResult {
   contextNotes?: string;
 }
 
+function parseMarkdownTable(text: string): { rows: any[], tableEndIndex: number } {
+  const lines = text.split('\n');
+  const rows: any[] = [];
+  let headers: string[] = [];
+  let tableStartIndex = -1;
+  let tableEndIndex = -1;
+  
+  // Find the markdown table
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    
+    // Look for header row with pipes
+    if (line.includes('|') && !line.startsWith('|---') && !line.startsWith('|-') && tableStartIndex === -1) {
+      // Extract headers
+      headers = line
+        .split('|')
+        .map(h => h.trim())
+        .filter(h => h.length > 0)
+        .map(h => h.toLowerCase());
+      
+      if (headers.length > 0) {
+        tableStartIndex = i;
+        continue;
+      }
+    }
+    
+    // Skip alignment row (e.g., |---|---|)
+    if (tableStartIndex !== -1 && line.match(/^\|?[\s-:|]+\|[\s-:|]+/)) {
+      continue;
+    }
+    
+    // Parse data rows
+    if (tableStartIndex !== -1 && line.includes('|')) {
+      const cells = line
+        .split('|')
+        .map(c => c.trim())
+        .filter((_, idx, arr) => {
+          // Filter out empty cells at the start/end (from leading/trailing pipes)
+          return idx > 0 && idx < arr.length - 1 || arr.length === headers.length;
+        });
+      
+      if (cells.length === headers.length) {
+        const row: any = {};
+        headers.forEach((header, idx) => {
+          row[header] = cells[idx];
+        });
+        rows.push(row);
+      }
+    } else if (tableStartIndex !== -1 && rows.length > 0) {
+      // Table ended
+      tableEndIndex = i;
+      break;
+    }
+  }
+  
+  return { rows, tableEndIndex: tableEndIndex === -1 ? lines.length : tableEndIndex };
+}
+
 function parseCSV(text: string): ParseResult {
   const queries: PatentGenerationRequest[] = [];
   let contextNotes: string | undefined;
+  let additionalContext: string[] = [];
   
-  // First, try to detect and separate table data from context notes
-  // Look for markdown headers or paragraph blocks after the table
   const lines = text.split('\n');
   let tableEndIndex = -1;
   
-  // Let PapaParse auto-detect the delimiter
-  // It's smart enough to distinguish between tabs and commas even when both are present
-  const result = Papa.parse(text, {
-    header: true,
-    skipEmptyLines: true,
-    // No delimiter specified - PapaParse will auto-detect
-    transformHeader: (header) => header.toLowerCase().trim(),
-  });
-
-  if (result.errors.length > 0) {
-    console.warn("CSV parsing warnings:", result.errors);
-  }
-
-  for (const row of result.data) {
-    const rowData = row as any;
+  // Check if this is a markdown table (has pipe delimiters)
+  const hasMarkdownTable = lines.some(line => 
+    line.includes('|') && 
+    (line.toLowerCase().includes('industry') || line.toLowerCase().includes('subdomain'))
+  );
+  
+  if (hasMarkdownTable) {
+    // Parse markdown table
+    const { rows, tableEndIndex: mdTableEnd } = parseMarkdownTable(text);
+    tableEndIndex = mdTableEnd;
     
-    // Try different column name variations
-    const industry = rowData.industry || rowData['industry'] || '';
-    const subdomain = rowData.subdomain || rowData['sub-domain'] || rowData['sub domain'] || rowData['subdomain'] || '';
-    const problem = rowData.problem || rowData['problem description'] || rowData['problem_description'] || rowData['description'] || '';
-    const patentableSolution = rowData['patentable solution?'] || rowData['patentable solution'] || rowData['patentablesolution'] || rowData['solution'] || '';
-    
-    if (industry && subdomain && problem && problem.length >= 10) {
-      queries.push({
-        industry: industry.trim(),
-        subdomain: subdomain.trim(),
-        problem: problem.trim(),
-        patentableSolution: patentableSolution ? patentableSolution.trim() : undefined,
-        numIdeas: 5,
-      });
+    for (const row of rows) {
+      // Try different column name variations
+      const industry = row.industry || row['industry'] || '';
+      const subdomain = row.subdomain || row['sub-domain'] || row['sub domain'] || '';
+      const problem = row.problem || row['problem description'] || '';
+      const patentableSolution = row['patentable solution?'] || row['patentable solution'] || '';
+      const whyValued = row["why he'd value it"] || row['why valued'] || row['value'] || '';
+      
+      if (industry && subdomain && problem && problem.length >= 10) {
+        // Build enhanced problem description with "Why He'd Value It" context
+        let enhancedProblem = problem.trim();
+        if (whyValued) {
+          additionalContext.push(`**${industry} - ${subdomain}**: ${whyValued}`);
+        }
+        
+        queries.push({
+          industry: industry.trim(),
+          subdomain: subdomain.trim(),
+          problem: enhancedProblem,
+          patentableSolution: patentableSolution ? patentableSolution.trim() : undefined,
+          numIdeas: 5,
+        });
+      }
+    }
+  } else {
+    // Use PapaParse for CSV/TSV
+    const result = Papa.parse(text, {
+      header: true,
+      skipEmptyLines: true,
+      transformHeader: (header) => header.toLowerCase().trim(),
+    });
+
+    if (result.errors.length > 0) {
+      console.warn("CSV parsing warnings:", result.errors);
+    }
+
+    for (const row of result.data) {
+      const rowData = row as any;
+      
+      // Try different column name variations
+      const industry = rowData.industry || rowData['industry'] || '';
+      const subdomain = rowData.subdomain || rowData['sub-domain'] || rowData['sub domain'] || '';
+      const problem = rowData.problem || rowData['problem description'] || rowData['problem_description'] || rowData['description'] || '';
+      const patentableSolution = rowData['patentable solution?'] || rowData['patentable solution'] || rowData['patentablesolution'] || rowData['solution'] || '';
+      
+      if (industry && subdomain && problem && problem.length >= 10) {
+        queries.push({
+          industry: industry.trim(),
+          subdomain: subdomain.trim(),
+          problem: problem.trim(),
+          patentableSolution: patentableSolution ? patentableSolution.trim() : undefined,
+          numIdeas: 5,
+        });
+      }
     }
   }
   
   // Extract context notes from lines after the table
   // Find where the table ends by looking for markdown headers or paragraph blocks
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
-    // Detect markdown headers like "### Deeper Analysis" or "## Summary"
-    if (line.match(/^#{1,6}\s+/)) {
-      tableEndIndex = i;
-      break;
-    }
-    // Detect paragraph blocks (lines starting with "- **" or just "**")
-    if (line.match(/^[-\*]\s+\*\*/) || (line.startsWith('**') && !line.includes('|'))) {
-      tableEndIndex = i;
-      break;
+  if (tableEndIndex === -1) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      // Detect markdown headers like "### Deeper Analysis" or "## Summary"
+      if (line.match(/^#{1,6}\s+/)) {
+        tableEndIndex = i;
+        break;
+      }
+      // Detect paragraph blocks (lines starting with "- **" or just "**")
+      if (line.match(/^[-\*]\s+\*\*/) || (line.startsWith('**') && !line.includes('|'))) {
+        tableEndIndex = i;
+        break;
+      }
     }
   }
   
-  // If we found context notes section, extract it
+  // Build context notes
+  let contextParts: string[] = [];
+  
+  // Add "Why He'd Value It" context if available
+  if (additionalContext.length > 0) {
+    contextParts.push('### Strategic Value Context\n');
+    contextParts.push(additionalContext.join('\n\n'));
+    contextParts.push('\n');
+  }
+  
+  // Add extracted context notes from the document
   if (tableEndIndex !== -1) {
     const contextLines = lines.slice(tableEndIndex);
-    contextNotes = contextLines.join('\n').trim();
+    const extractedContext = contextLines.join('\n').trim();
+    if (extractedContext) {
+      contextParts.push(extractedContext);
+    }
+  }
+  
+  if (contextParts.length > 0) {
+    contextNotes = contextParts.join('\n').trim();
   }
   
   return { queries, contextNotes };
@@ -232,6 +343,8 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
           </CardTitle>
           <CardDescription>
             Upload a file or paste data with columns: <strong>Industry, Subdomain, Problem, Patentable Solution?</strong>
+            <br />
+            <span className="text-xs">Supports CSV, TSV, and Markdown tables with context notes</span>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -446,9 +559,21 @@ Quantum Computing       Encryption      Need quantum-resistant cryptography High
 Healthcare      Diagnostics     Real-time AI medical imaging analysis  Medium - needs differentiation
             </pre>
           </div>
+          <div>
+            <p className="text-xs font-medium mb-1">Markdown Table (from career analysis tools):</p>
+            <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
+| Industry | Subdomain | Problem | Patentable Solution? | Why He'd Value It |
+|----------|-----------|---------|----------------------|-------------------|
+| Finance | Wealth Management | 30% lack real-time tax optimization | Yes | Enhances client value |
+| Healthcare | Diagnostics | 40% misunderstand social security options | Yes | Boosts impact |
+
+### Deeper Analysis
+Additional context and strategic insights...
+            </pre>
+          </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          <strong>Pro tip:</strong> Select cells in Excel or Google Sheets (including header row), copy (Ctrl+C), and paste directly into the "Paste Data" tab!
+          <strong>Pro tip:</strong> Copy entire output from career analysis tools (including tables and context notes), or select cells in Excel/Sheets and paste directly into the "Paste Data" tab!
         </p>
       </div>
     </div>
