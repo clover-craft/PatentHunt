@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD)
 # PatentHunt.ai - AI-Powered Patent Discovery Platform
 
-**Version:** 2.0  
-**Last Updated:** November 2, 2025  
+**Version:** 2.1  
+**Last Updated:** November 18, 2025  
 **Status:** Production Active
 
 ---
@@ -272,24 +272,61 @@ Composite = (Novelty × 0.35) + (Defensibility × 0.35) +
 
 ---
 
-### 8. CSV Batch Import
+### 8. CSV Batch Import (Enhanced)
 **Status:** ✅ Production
 
-**Description:** Bulk patent generation from CSV files or pasted data.
+**Description:** Bulk patent generation from multiple data formats including CSV, TSV, and Markdown tables with contextual analysis.
+
+**Supported Formats:**
+
+#### A. CSV (Comma-separated)
+```csv
+Industry,Subdomain,Problem,Patentable Solution?
+Finance,Wealth Management,30% lack tax optimization,Yes
+```
+
+#### B. TSV (Tab-separated from Excel/Sheets)
+```
+Industry    Subdomain    Problem    Patentable Solution?
+Finance    Wealth Management    30% lack tax optimization    Yes
+```
+
+#### C. Markdown Tables (NEW)
+```markdown
+| Industry | Subdomain | Problem | Patentable Solution? | Why He'd Value It |
+|----------|-----------|---------|----------------------|-------------------|
+| Finance | Wealth Management | 30% lack tax optimization | Yes | Enhances client value |
+
+### Deeper Analysis
+Strategic insights and context...
+```
+
+**Markdown Table Features:**
+- **Automatic Detection:** Identifies markdown tables by pipe delimiters
+- **Extra Columns:** Extracts "Why He'd Value It" and similar context columns
+- **Context Preservation:** Maintains all markdown sections after table (headers, analysis, conclusions)
+- **Strategic Value Section:** Automatically builds "Strategic Value Context" from context columns
+- **Flexible Headers:** Supports variations like "Sub-domain", "Sub domain", etc.
 
 **Workflow:**
-1. **Upload/Paste:** CSV with industry, subdomain, problem columns
-2. **Preview & Edit:** Review parsed data in table format
-3. **Select Ideas:** Checkbox selection for specific entries
-4. **Generate:** Create batch job for selected patents
-5. **Track Progress:** Real-time completion monitoring
+1. **Upload/Paste:** CSV, TSV, or complete markdown output from career analysis tools
+2. **Auto-Parse:** System detects format and extracts table data + context notes
+3. **Preview & Edit:** Review parsed data with context notes displayed
+4. **Select Ideas:** Checkbox selection for specific entries
+5. **Generate:** Create batch job with enriched context for better AI generation
+6. **Track Progress:** Real-time completion monitoring
 
 **Specifications:**
 - Maximum: 1000 entries per batch
 - Required columns: Industry, Subdomain, Problem
-- Optional: Custom industries supported
+- Optional columns: Patentable Solution?, Why He'd Value It (or similar)
+- Supports full markdown documents with embedded tables
+- Context notes displayed in dedicated card UI
 - Format validation with error highlighting
 - Progress tracking with percentage completion
+
+**Use Case:**
+Perfect for users with career analysis tools that output rich markdown reports. Simply copy the entire report, paste it into PatentHunt, and the system intelligently extracts the table while preserving all strategic context for enhanced AI patent generation.
 
 ---
 
@@ -647,14 +684,23 @@ Composite = (Novelty × 0.35) + (Defensibility × 0.35) +
 ## Deployment & Operations
 
 ### Deployment Platform
-**Replit Deployments**
+**Replit Deployments / Google Cloud Run**
 - Automatic builds on git push
 - Zero-downtime deployments
-- Health check endpoint: `GET /`
+- Health check endpoint: `GET /healthz` and `GET /`
 - Environment variable management
+- Cloud Run compatible (serverless)
+
+### Production Stability
+**Process Management:**
+- `process.stdin.resume()` keeps Node.js process alive
+- Prevents premature exit in serverless environments
+- Critical for Cloud Run health check completion
+- Heartbeat logging every 60 seconds
 
 ### Health Monitoring
 ```json
+GET /healthz → { "status": "healthy" }
 GET / → { "status": "ok", "service": "patenthunt.ai" }
 ```
 
@@ -770,6 +816,17 @@ GET / → { "status": "ok", "service": "patenthunt.ai" }
 
 ## Change Log
 
+### Version 2.1 (November 18, 2025)
+- **Enhanced CSV Import:** Added markdown table parsing support
+  - Automatically detects and extracts markdown tables from pasted content
+  - Supports additional context columns ("Why He'd Value It", etc.)
+  - Preserves markdown sections and context notes for enriched AI generation
+  - Ideal for career analysis tool outputs with embedded tables
+- **Deployment Fix:** Added `process.stdin.resume()` for Cloud Run compatibility
+  - Prevents premature process exit in serverless environments
+  - Ensures health checks complete successfully
+  - Improves production stability and reliability
+
 ### Version 2.0 (November 2, 2025)
 - Fixed deployment health check issues
 - Added graceful error handling
@@ -789,8 +846,8 @@ GET / → { "status": "ok", "service": "patenthunt.ai" }
 ---
 
 **Document Owner:** Product Team  
-**Last Review:** November 2, 2025  
-**Next Review:** December 1, 2025
+**Last Review:** November 18, 2025  
+**Next Review:** December 15, 2025
 
 ---
 
