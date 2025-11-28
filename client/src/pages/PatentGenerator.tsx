@@ -516,122 +516,140 @@ export default function Home() {
                   </Select>
                 </div>
 
-                {/* Patents Grouped by Industry */}
+                {/* ALL Patent Ideas Grouped by Industry */}
                 {(() => {
-                  const sortedPatents = [...allPatents].sort((a, b) => {
-                    const dateA = new Date(a.generatedAt).getTime();
-                    const dateB = new Date(b.generatedAt).getTime();
-                    return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
-                  });
+                  type FlattenedIdea = {
+                    idea: PatentIdea;
+                    patent: SavedPatent;
+                    compositeScore: number;
+                  };
 
-                  const industryMap = new Map<string, SavedPatent[]>();
-                  sortedPatents.forEach(patent => {
+                  const industryIdeasMap = new Map<string, FlattenedIdea[]>();
+                  
+                  allPatents.forEach(patent => {
                     const industry = patent.request.industry;
-                    if (!industryMap.has(industry)) {
-                      industryMap.set(industry, []);
+                    if (!industryIdeasMap.has(industry)) {
+                      industryIdeasMap.set(industry, []);
                     }
-                    industryMap.get(industry)!.push(patent);
+                    patent.ideas.forEach(idea => {
+                      const novelty = idea.scores?.novelty || 0;
+                      const defensibility = idea.scores?.defensibility || 0;
+                      const speedToClaim = idea.scores?.speedToClaim || 0;
+                      const marketValueStr = idea.scores?.marketValue || "$0";
+                      const marketValue = parseInt(marketValueStr.replace(/[^0-9]/g, '')) || 0;
+                      const compositeScore = Math.round(
+                        (novelty * 0.3 + defensibility * 0.25 + speedToClaim * 0.2) * 10 + 
+                        Math.min(marketValue / 10, 25)
+                      );
+                      
+                      industryIdeasMap.get(industry)!.push({
+                        idea,
+                        patent,
+                        compositeScore
+                      });
+                    });
                   });
 
-                  const industries = Array.from(industryMap.entries())
-                    .map(([industry, patents]) => ({
-                      industry,
-                      patents,
-                      totalIdeas: patents.reduce((sum, p) => sum + p.ideas.length, 0),
-                      avgNovelty: patents.reduce((sum, p) => 
-                        sum + p.ideas.reduce((s, i) => s + (i.scores?.novelty || 0), 0), 0
-                      ) / patents.reduce((sum, p) => sum + p.ideas.length, 0),
-                    }))
+                  const industries = Array.from(industryIdeasMap.entries())
+                    .map(([industry, ideas]) => {
+                      const sortedIdeas = [...ideas].sort((a, b) => {
+                        if (sortOrder === "newest") {
+                          return new Date(b.patent.generatedAt).getTime() - new Date(a.patent.generatedAt).getTime();
+                        }
+                        return new Date(a.patent.generatedAt).getTime() - new Date(b.patent.generatedAt).getTime();
+                      });
+                      
+                      const avgNovelty = ideas.reduce((sum, i) => sum + (i.idea.scores?.novelty || 0), 0) / ideas.length;
+                      const avgDefense = ideas.reduce((sum, i) => sum + (i.idea.scores?.defensibility || 0), 0) / ideas.length;
+                      
+                      return {
+                        industry,
+                        ideas: sortedIdeas,
+                        totalIdeas: ideas.length,
+                        avgNovelty,
+                        avgDefense
+                      };
+                    })
                     .sort((a, b) => b.totalIdeas - a.totalIdeas);
 
                   return (
                     <Accordion type="multiple" defaultValue={industries.slice(0, 3).map(i => i.industry)} className="space-y-4">
-                      {industries.map(({ industry, patents, totalIdeas, avgNovelty }) => (
+                      {industries.map(({ industry, ideas, totalIdeas, avgNovelty, avgDefense }) => (
                         <AccordionItem key={industry} value={industry} className="border rounded-lg">
                           <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-accordion-${industry}`}>
-                            <div className="flex items-center gap-3 flex-1">
-                              <h3 className="text-xl font-bold">{industry}</h3>
-                              <Badge variant="secondary" className="text-sm">
-                                {patents.length} {patents.length === 1 ? 'patent' : 'patents'}
-                              </Badge>
-                              <Badge variant="outline" className="text-sm">
+                            <div className="flex flex-wrap items-center gap-2 sm:gap-3 flex-1">
+                              <h3 className="text-lg sm:text-xl font-bold">{industry}</h3>
+                              <Badge variant="default" className="bg-primary text-primary-foreground text-sm">
                                 {totalIdeas} {totalIdeas === 1 ? 'idea' : 'ideas'}
                               </Badge>
-                              <Badge variant="default" className="bg-green-500/20 text-green-700 dark:text-green-400 text-sm">
-                                Avg: {avgNovelty.toFixed(1)}/10
+                              <Badge variant="secondary" className="text-xs sm:text-sm">
+                                Novelty: {avgNovelty.toFixed(1)}/10
+                              </Badge>
+                              <Badge variant="outline" className="text-xs sm:text-sm">
+                                Defense: {avgDefense.toFixed(1)}/10
                               </Badge>
                             </div>
                           </AccordionTrigger>
-                          <AccordionContent className="px-6 pb-6">
-                            <div className="space-y-4">
-                              {patents.map((patent) => {
+                          <AccordionContent className="px-4 sm:px-6 pb-6">
+                            <div className="space-y-3 max-h-[600px] overflow-y-auto">
+                              {ideas.map(({ idea, patent, compositeScore }, index) => {
                                 const isNew = (new Date().getTime() - new Date(patent.generatedAt).getTime()) / (1000 * 60 * 60) <= 24;
                                 
                                 return (
-                                  <Card key={patent.id} className="transition-all duration-300 hover:shadow-md border">
-                                    <CardHeader className="pb-3">
-                                      <div className="flex items-start justify-between gap-4">
-                                        <div className="flex-1 space-y-2">
-                                          <div className="flex items-center gap-2 flex-wrap">
+                                  <Card key={`${patent.id}-${idea.id}`} className="hover-elevate border">
+                                    <CardContent className="p-4">
+                                      <div className="flex items-start justify-between gap-3">
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex items-center gap-2 flex-wrap mb-2">
+                                            <span className="text-xs font-bold text-muted-foreground">#{index + 1}</span>
+                                            <h4 className="font-semibold text-sm line-clamp-1">{idea.title}</h4>
                                             {isNew && (
-                                              <Badge variant="default" className="bg-green-500 text-white">
-                                                <Sparkles className="h-3 w-3 mr-1" />
+                                              <Badge variant="default" className="bg-green-500 text-white text-xs">
+                                                <Sparkles className="h-2.5 w-2.5 mr-0.5" />
                                                 New
                                               </Badge>
                                             )}
-                                            {patent.request.subdomain && (
-                                              <Badge variant="secondary" className="text-sm">{patent.request.subdomain}</Badge>
-                                            )}
                                           </div>
-                                          <CardDescription className="text-base leading-relaxed">
-                                            <span className="font-semibold text-foreground">Problem:</span> {patent.request.problem}
-                                          </CardDescription>
-                                          {patent.request.patentableSolution && (
-                                            <CardDescription className="text-sm leading-relaxed text-muted-foreground">
-                                              <span className="font-semibold">Focus:</span> {patent.request.patentableSolution}
-                                            </CardDescription>
-                                          )}
-                                        </div>
-                                        <div className="text-right flex flex-col items-end gap-2">
-                                          <Badge variant="outline" className="flex items-center gap-1 px-2 py-1">
-                                            <Award className="h-3 w-3" />
-                                            {patent.ideas.length} {patent.ideas.length === 1 ? "Idea" : "Ideas"}
-                                          </Badge>
-                                          <span className="text-xs text-muted-foreground">
-                                            {new Date(patent.generatedAt).toLocaleDateString()}
-                                          </span>
-                                          {isAdmin && patent.userId && (
-                                            <Badge variant="secondary" className="text-xs">
-                                              User: {patent.userId.substring(0, 8)}...
+                                          <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
+                                            {idea.problem}
+                                          </p>
+                                          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                                            <Badge variant="outline" className="text-xs">
+                                              {patent.request.subdomain || 'General'}
                                             </Badge>
-                                          )}
+                                            <span>•</span>
+                                            <span>{new Date(patent.generatedAt).toLocaleDateString()}</span>
+                                          </div>
                                         </div>
-                                      </div>
-                                    </CardHeader>
-                                    <CardContent className="pt-0">
-                                      <div className="flex flex-wrap gap-2">
-                                        <Button
-                                          asChild
-                                          variant="default"
-                                          size="sm"
-                                          data-testid={`button-view-patent-${patent.id}`}
-                                        >
-                                          <Link href={`/patents/${patent.id}?from=/generate`}>
-                                            <Eye className="h-4 w-4 mr-2" />
-                                            View Full Details
-                                          </Link>
-                                        </Button>
-                                        <Button
-                                          asChild
-                                          variant="outline"
-                                          size="sm"
-                                          data-testid={`button-dashboard-patent-${patent.id}`}
-                                        >
-                                          <Link href="/dashboard">
-                                            <Layers className="h-4 w-4 mr-2" />
-                                            Manage in Dashboard
-                                          </Link>
-                                        </Button>
+                                        
+                                        <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                                          <div className="flex gap-2">
+                                            <div className="text-center px-2 py-1 bg-muted/50 rounded">
+                                              <p className="text-[10px] text-muted-foreground">Nov</p>
+                                              <p className="text-xs font-bold">{idea.scores?.novelty || 0}</p>
+                                            </div>
+                                            <div className="text-center px-2 py-1 bg-muted/50 rounded">
+                                              <p className="text-[10px] text-muted-foreground">Def</p>
+                                              <p className="text-xs font-bold">{idea.scores?.defensibility || 0}</p>
+                                            </div>
+                                            <div className="text-center px-2 py-1 bg-accent/20 rounded">
+                                              <p className="text-[10px] text-muted-foreground">Mkt</p>
+                                              <p className="text-xs font-bold text-accent">{idea.scores?.marketValue || "$0"}</p>
+                                            </div>
+                                          </div>
+                                          <Button
+                                            asChild
+                                            variant="outline"
+                                            size="sm"
+                                            className="text-xs h-7"
+                                            data-testid={`button-view-idea-${patent.id}-${idea.id}`}
+                                          >
+                                            <Link href={`/patents/${patent.id}?from=/generate`}>
+                                              <Eye className="h-3 w-3 mr-1" />
+                                              Details
+                                            </Link>
+                                          </Button>
+                                        </div>
                                       </div>
                                     </CardContent>
                                   </Card>
