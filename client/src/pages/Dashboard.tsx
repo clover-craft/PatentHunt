@@ -112,7 +112,7 @@ export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [statusFilter, setStatusFilter] = useState<"all" | "cold" | "warm" | "hot" | "won" | "rejected">("all");
-  const [viewMode, setViewMode] = useState<"pipeline" | "list">("pipeline");
+  const [viewMode, setViewMode] = useState<"pipeline" | "list">("list");
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [showFormatModal, setShowFormatModal] = useState(false);
