@@ -516,89 +516,134 @@ export default function Home() {
                   </Select>
                 </div>
 
-                {/* Patents List */}
-                <div className="grid gap-6">
-                  {[...allPatents]
-                    .sort((a, b) => {
-                      const dateA = new Date(a.generatedAt).getTime();
-                      const dateB = new Date(b.generatedAt).getTime();
-                      return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
-                    })
-                    .map((patent) => {
-                      const isNew = (new Date().getTime() - new Date(patent.generatedAt).getTime()) / (1000 * 60 * 60) <= 24;
-                      
-                      return (
-                        <Card key={patent.id} className="transition-all duration-300 hover:scale-[1.01] hover:shadow-lg border-2">
-                          <CardHeader className="pb-4">
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="flex-1 space-y-3">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <CardTitle className="text-2xl">{patent.request.industry}</CardTitle>
-                                  {isNew && (
-                                    <Badge variant="default" className="bg-green-500 text-white">
-                                      <Sparkles className="h-3 w-3 mr-1" />
-                                      New
-                                    </Badge>
-                                  )}
-                                  {patent.request.subdomain && (
-                                    <Badge variant="secondary" className="text-sm">{patent.request.subdomain}</Badge>
-                                  )}
-                                </div>
-                                <CardDescription className="text-base leading-relaxed">
-                                  <span className="font-semibold text-foreground">Problem:</span> {patent.request.problem}
-                                </CardDescription>
-                                {patent.request.patentableSolution && (
-                                  <CardDescription className="text-base leading-relaxed">
-                                    <span className="font-semibold text-foreground">Focus:</span> {patent.request.patentableSolution}
-                                  </CardDescription>
-                                )}
-                              </div>
-                              <div className="text-right flex flex-col items-end gap-2">
-                                <Badge variant="outline" className="flex items-center gap-1 text-base px-3 py-1">
-                                  <Award className="h-4 w-4" />
-                                  {patent.ideas.length} {patent.ideas.length === 1 ? "Idea" : "Ideas"}
-                                </Badge>
-                                <span className="text-sm text-muted-foreground">
-                                  {new Date(patent.generatedAt).toLocaleDateString()}
-                                </span>
-                                {isAdmin && patent.userId && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    User: {patent.userId.substring(0, 8)}...
-                                  </Badge>
-                                )}
-                              </div>
+                {/* Patents Grouped by Industry */}
+                {(() => {
+                  const sortedPatents = [...allPatents].sort((a, b) => {
+                    const dateA = new Date(a.generatedAt).getTime();
+                    const dateB = new Date(b.generatedAt).getTime();
+                    return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
+                  });
+
+                  const industryMap = new Map<string, SavedPatent[]>();
+                  sortedPatents.forEach(patent => {
+                    const industry = patent.request.industry;
+                    if (!industryMap.has(industry)) {
+                      industryMap.set(industry, []);
+                    }
+                    industryMap.get(industry)!.push(patent);
+                  });
+
+                  const industries = Array.from(industryMap.entries())
+                    .map(([industry, patents]) => ({
+                      industry,
+                      patents,
+                      totalIdeas: patents.reduce((sum, p) => sum + p.ideas.length, 0),
+                      avgNovelty: patents.reduce((sum, p) => 
+                        sum + p.ideas.reduce((s, i) => s + (i.scores?.novelty || 0), 0), 0
+                      ) / patents.reduce((sum, p) => sum + p.ideas.length, 0),
+                    }))
+                    .sort((a, b) => b.totalIdeas - a.totalIdeas);
+
+                  return (
+                    <Accordion type="multiple" defaultValue={industries.slice(0, 3).map(i => i.industry)} className="space-y-4">
+                      {industries.map(({ industry, patents, totalIdeas, avgNovelty }) => (
+                        <AccordionItem key={industry} value={industry} className="border rounded-lg">
+                          <AccordionTrigger className="px-6 py-4 hover:no-underline hover-elevate" data-testid={`industry-accordion-${industry}`}>
+                            <div className="flex items-center gap-3 flex-1">
+                              <h3 className="text-xl font-bold">{industry}</h3>
+                              <Badge variant="secondary" className="text-sm">
+                                {patents.length} {patents.length === 1 ? 'patent' : 'patents'}
+                              </Badge>
+                              <Badge variant="outline" className="text-sm">
+                                {totalIdeas} {totalIdeas === 1 ? 'idea' : 'ideas'}
+                              </Badge>
+                              <Badge variant="default" className="bg-green-500/20 text-green-700 dark:text-green-400 text-sm">
+                                Avg: {avgNovelty.toFixed(1)}/10
+                              </Badge>
                             </div>
-                          </CardHeader>
-                          <CardContent className="pt-0">
-                            <div className="flex flex-wrap gap-2">
-                              <Button
-                                asChild
-                                variant="default"
-                                size="sm"
-                                data-testid={`button-view-patent-${patent.id}`}
-                              >
-                                <Link href={`/patents/${patent.id}?from=/generate`}>
-                                  <Eye className="h-4 w-4 mr-2" />
-                                  View Full Details
-                                </Link>
-                              </Button>
-                              <Button
-                                asChild
-                                variant="outline"
-                                size="sm"
-                                data-testid={`button-dashboard-patent-${patent.id}`}
-                              >
-                                <Link href="/dashboard">
-                                  <Layers className="h-4 w-4 mr-2" />
-                                  Manage in Dashboard
-                                </Link>
-                              </Button>
+                          </AccordionTrigger>
+                          <AccordionContent className="px-6 pb-6">
+                            <div className="space-y-4">
+                              {patents.map((patent) => {
+                                const isNew = (new Date().getTime() - new Date(patent.generatedAt).getTime()) / (1000 * 60 * 60) <= 24;
+                                
+                                return (
+                                  <Card key={patent.id} className="transition-all duration-300 hover:shadow-md border">
+                                    <CardHeader className="pb-3">
+                                      <div className="flex items-start justify-between gap-4">
+                                        <div className="flex-1 space-y-2">
+                                          <div className="flex items-center gap-2 flex-wrap">
+                                            {isNew && (
+                                              <Badge variant="default" className="bg-green-500 text-white">
+                                                <Sparkles className="h-3 w-3 mr-1" />
+                                                New
+                                              </Badge>
+                                            )}
+                                            {patent.request.subdomain && (
+                                              <Badge variant="secondary" className="text-sm">{patent.request.subdomain}</Badge>
+                                            )}
+                                          </div>
+                                          <CardDescription className="text-base leading-relaxed">
+                                            <span className="font-semibold text-foreground">Problem:</span> {patent.request.problem}
+                                          </CardDescription>
+                                          {patent.request.patentableSolution && (
+                                            <CardDescription className="text-sm leading-relaxed text-muted-foreground">
+                                              <span className="font-semibold">Focus:</span> {patent.request.patentableSolution}
+                                            </CardDescription>
+                                          )}
+                                        </div>
+                                        <div className="text-right flex flex-col items-end gap-2">
+                                          <Badge variant="outline" className="flex items-center gap-1 px-2 py-1">
+                                            <Award className="h-3 w-3" />
+                                            {patent.ideas.length} {patent.ideas.length === 1 ? "Idea" : "Ideas"}
+                                          </Badge>
+                                          <span className="text-xs text-muted-foreground">
+                                            {new Date(patent.generatedAt).toLocaleDateString()}
+                                          </span>
+                                          {isAdmin && patent.userId && (
+                                            <Badge variant="secondary" className="text-xs">
+                                              User: {patent.userId.substring(0, 8)}...
+                                            </Badge>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </CardHeader>
+                                    <CardContent className="pt-0">
+                                      <div className="flex flex-wrap gap-2">
+                                        <Button
+                                          asChild
+                                          variant="default"
+                                          size="sm"
+                                          data-testid={`button-view-patent-${patent.id}`}
+                                        >
+                                          <Link href={`/patents/${patent.id}?from=/generate`}>
+                                            <Eye className="h-4 w-4 mr-2" />
+                                            View Full Details
+                                          </Link>
+                                        </Button>
+                                        <Button
+                                          asChild
+                                          variant="outline"
+                                          size="sm"
+                                          data-testid={`button-dashboard-patent-${patent.id}`}
+                                        >
+                                          <Link href="/dashboard">
+                                            <Layers className="h-4 w-4 mr-2" />
+                                            Manage in Dashboard
+                                          </Link>
+                                        </Button>
+                                      </div>
+                                    </CardContent>
+                                  </Card>
+                                );
+                              })}
                             </div>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  );
+                })()}
               </div>
             )}
           </TabsContent>
