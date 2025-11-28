@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, ChevronUp, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, ChevronUp, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X, Eye, AlertTriangle, Target, ArrowRight, Coins, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -126,6 +126,7 @@ export default function Dashboard() {
   const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue">>({});
   const [industryDownloadCount, setIndustryDownloadCount] = useState<Record<string, string>>({});
   const [selectedPatentForIdeas, setSelectedPatentForIdeas] = useState<SavedPatent | null>(null);
+  const [selectedIdeaForDetails, setSelectedIdeaForDetails] = useState<PatentIdea | null>(null);
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -1885,6 +1886,16 @@ export default function Dashboard() {
                     
                     <div className="flex flex-wrap gap-2 pt-2">
                       <Button
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => setSelectedIdeaForDetails(idea)}
+                        data-testid={`button-view-full-${index}`}
+                      >
+                        <Eye className="mr-1 h-3 w-3" />
+                        View Full
+                      </Button>
+                      <Button
                         variant="outline"
                         size="sm"
                         className="flex-1"
@@ -1939,6 +1950,286 @@ export default function Dashboard() {
               );
             })}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Patent Idea Full Details Dialog */}
+      <Dialog open={selectedIdeaForDetails !== null} onOpenChange={(open) => !open && setSelectedIdeaForDetails(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lightbulb className="h-5 w-5 text-primary" />
+              {selectedIdeaForDetails?.title}
+            </DialogTitle>
+            <DialogDescription>
+              Full patent idea details and specifications
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedIdeaForDetails && (
+            <div className="space-y-6 mt-4">
+              {/* Scores Summary */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Lightbulb className="h-4 w-4 text-secondary" />
+                      <span className="text-xs font-medium text-muted-foreground">Novelty</span>
+                    </div>
+                    <p className="text-2xl font-bold">{selectedIdeaForDetails.scores?.novelty || 0}/10</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Shield className="h-4 w-4 text-green-600" />
+                      <span className="text-xs font-medium text-muted-foreground">Defensibility</span>
+                    </div>
+                    <p className="text-2xl font-bold">{selectedIdeaForDetails.scores?.defensibility || 0}/10</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Clock className="h-4 w-4 text-blue-600" />
+                      <span className="text-xs font-medium text-muted-foreground">Speed to Claim</span>
+                    </div>
+                    <p className="text-2xl font-bold">{selectedIdeaForDetails.scores?.speedToClaim || 0}/10</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <DollarSign className="h-4 w-4 text-accent" />
+                      <span className="text-xs font-medium text-muted-foreground">Market Value</span>
+                    </div>
+                    <p className="text-2xl font-bold">{selectedIdeaForDetails.scores?.marketValue || "$0"}</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Problem & Solution */}
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <AlertTriangle className="h-4 w-4 text-orange-500" />
+                    Problem Statement
+                  </h4>
+                  <p className="text-sm text-muted-foreground bg-muted/30 p-4 rounded-lg">
+                    {selectedIdeaForDetails.problem}
+                  </p>
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <Lightbulb className="h-4 w-4 text-primary" />
+                    Proposed Solution
+                  </h4>
+                  <p className="text-sm text-muted-foreground bg-muted/30 p-4 rounded-lg">
+                    {selectedIdeaForDetails.solution}
+                  </p>
+                </div>
+              </div>
+
+              {/* Market Opportunity */}
+              <div>
+                <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                  <Target className="h-4 w-4 text-green-500" />
+                  Market Opportunity
+                </h4>
+                <p className="text-sm text-muted-foreground bg-muted/30 p-4 rounded-lg">
+                  {selectedIdeaForDetails.marketOpportunity}
+                </p>
+              </div>
+
+              {/* Claims */}
+              {selectedIdeaForDetails.claims && (
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <FileText className="h-4 w-4 text-purple-500" />
+                    Patent Claims
+                  </h4>
+                  <div className="space-y-3 bg-muted/30 p-4 rounded-lg">
+                    {selectedIdeaForDetails.claims.method && (
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase">Method Claim</p>
+                        <p className="text-sm mt-1">{selectedIdeaForDetails.claims.method}</p>
+                      </div>
+                    )}
+                    {selectedIdeaForDetails.claims.device && (
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase">Device Claim</p>
+                        <p className="text-sm mt-1">{selectedIdeaForDetails.claims.device}</p>
+                      </div>
+                    )}
+                    {selectedIdeaForDetails.claims.system && (
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase">System Claim</p>
+                        <p className="text-sm mt-1">{selectedIdeaForDetails.claims.system}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ROI */}
+              {selectedIdeaForDetails.roi && (
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <TrendingUp className="h-4 w-4 text-green-500" />
+                    ROI Analysis
+                  </h4>
+                  <p className="text-sm text-muted-foreground bg-muted/30 p-4 rounded-lg">
+                    {selectedIdeaForDetails.roi}
+                  </p>
+                </div>
+              )}
+
+              {/* Prior Art Gaps */}
+              {selectedIdeaForDetails.priorArtGaps && selectedIdeaForDetails.priorArtGaps.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <Search className="h-4 w-4 text-blue-500" />
+                    Prior Art Gaps / Differentiators
+                  </h4>
+                  <ul className="space-y-2 bg-muted/30 p-4 rounded-lg">
+                    {selectedIdeaForDetails.priorArtGaps.map((gap, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm">
+                        <ArrowRight className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground">{gap}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Risks */}
+              {selectedIdeaForDetails.risks && selectedIdeaForDetails.risks.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <AlertTriangle className="h-4 w-4 text-red-500" />
+                    Risks & Challenges
+                  </h4>
+                  <ul className="space-y-2 bg-muted/30 p-4 rounded-lg">
+                    {selectedIdeaForDetails.risks.map((risk, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm">
+                        <AlertTriangle className="h-4 w-4 text-orange-400 flex-shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground">{risk}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Next Steps */}
+              {selectedIdeaForDetails.nextSteps && selectedIdeaForDetails.nextSteps.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <ArrowRight className="h-4 w-4 text-primary" />
+                    Recommended Next Steps
+                  </h4>
+                  <ol className="space-y-2 bg-muted/30 p-4 rounded-lg">
+                    {selectedIdeaForDetails.nextSteps.map((step, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm">
+                        <Badge variant="outline" className="h-5 w-5 p-0 flex items-center justify-center flex-shrink-0 text-xs">
+                          {idx + 1}
+                        </Badge>
+                        <span className="text-muted-foreground">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {/* Development Estimates */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Coins className="h-4 w-4 text-yellow-500" />
+                      <span className="text-xs font-medium text-muted-foreground">MVP Cost</span>
+                    </div>
+                    <p className="text-lg font-bold">{selectedIdeaForDetails.mvpCost}</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Clock className="h-4 w-4 text-blue-500" />
+                      <span className="text-xs font-medium text-muted-foreground">MVP Timeframe</span>
+                    </div>
+                    <p className="text-lg font-bold">{selectedIdeaForDetails.mvpTimeframe}</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Gavel className="h-4 w-4 text-purple-500" />
+                      <span className="text-xs font-medium text-muted-foreground">Provisional Patent Cost</span>
+                    </div>
+                    <p className="text-lg font-bold">{selectedIdeaForDetails.provisionalPatentCost}</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Prior Art Results (if available) */}
+              {selectedIdeaForDetails.priorArt && (
+                <div>
+                  <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                    <Search className="h-4 w-4 text-purple-500" />
+                    Prior Art Search Results
+                  </h4>
+                  <div className="bg-muted/30 p-4 rounded-lg space-y-4">
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground mb-1">Summary</p>
+                      <p className="text-sm">{selectedIdeaForDetails.priorArt.summary}</p>
+                    </div>
+                    {selectedIdeaForDetails.priorArt.similarPatents && selectedIdeaForDetails.priorArt.similarPatents.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground mb-2">Similar Patents Found</p>
+                        <div className="space-y-3">
+                          {selectedIdeaForDetails.priorArt.similarPatents.map((patent, idx) => (
+                            <div key={idx} className="bg-background/50 p-3 rounded border">
+                              <p className="font-medium text-sm">{patent.title}</p>
+                              {patent.number && (
+                                <p className="text-xs text-muted-foreground">Patent #{patent.number}</p>
+                              )}
+                              <p className="text-xs text-muted-foreground mt-1">Similarity: {patent.similarity}</p>
+                              {patent.differentiators && patent.differentiators.length > 0 && (
+                                <div className="mt-2">
+                                  <p className="text-xs font-medium">Key Differentiators:</p>
+                                  <ul className="text-xs text-muted-foreground mt-1">
+                                    {patent.differentiators.map((diff, didx) => (
+                                      <li key={didx} className="flex items-start gap-1">
+                                        <span className="text-primary">•</span> {diff}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Searched on: {new Date(selectedIdeaForDetails.priorArt.searchedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Close Button */}
+              <div className="flex justify-end pt-4">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setSelectedIdeaForDetails(null)}
+                  data-testid="button-close-details"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
