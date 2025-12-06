@@ -1,5 +1,4 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
   patentGenerationRequestSchema, 
@@ -196,7 +195,7 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(app: Express): Promise<void> {
   // Session middleware
   app.use(getSession());
 
@@ -2461,7 +2460,5 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  const httpServer = createServer(app);
-
-  return httpServer;
+  // Routes registered - no need to return httpServer, created in index.ts
 }

@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import { createServer } from "http";
 import { registerRoutes, resumeStuckBatchJobs } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { db } from "./db";
@@ -15,6 +16,7 @@ app.set('trust proxy', true);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Request logging middleware
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -45,7 +47,7 @@ app.use((req, res, next) => {
 
 // ============================================
 // HEALTH CHECK ENDPOINTS - Register FIRST
-// Critical for Cloud Run health checks
+// Critical for Cloud Run - respond immediately
 // ============================================
 app.get("/healthz", (_req, res) => {
   res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
@@ -54,7 +56,6 @@ app.get("/healthz", (_req, res) => {
 app.get("/", (req, res, next) => {
   const userAgent = req.get("User-Agent") || "";
   
-  // Health check detection
   const isHealthCheck = 
     !userAgent ||
     /^curl|wget|healthcheck|googlehc|cloud-run/i.test(userAgent) ||
@@ -64,7 +65,6 @@ app.get("/", (req, res, next) => {
     return res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
   }
   
-  // Browser requests go to Vite/static serving
   const isBrowser = /mozilla|chrome|safari|firefox|edge|opera/i.test(userAgent);
   if (isBrowser) {
     return next();
@@ -74,7 +74,7 @@ app.get("/", (req, res, next) => {
 });
 
 // ============================================
-// DATABASE INITIALIZATION (runs in background)
+// DATABASE INITIALIZATION (background)
 // ============================================
 async function initializeDatabase() {
   try {
@@ -169,28 +169,44 @@ async function initializeDatabase() {
 // ============================================
 async function startServer() {
   try {
-    // Step 1: Register API routes
-    const server = await registerRoutes(app);
+    // Step 1: Register ALL routes BEFORE listening (synchronous route wiring)
+    await registerRoutes(app);
+    log("API routes registered");
 
-    // Step 2: Start listening IMMEDIATELY (health checks pass right away)
-    server.listen(PORT, "0.0.0.0", async () => {
+    // Step 2: Create HTTP server
+    const httpServer = createServer(app);
+
+    // Handle server errors explicitly
+    httpServer.on("error", (error: NodeJS.ErrnoException) => {
+      if (error.code === "EADDRINUSE") {
+        console.error(`❌ Port ${PORT} is already in use`);
+      } else if (error.code === "EACCES") {
+        console.error(`❌ Permission denied for port ${PORT}`);
+      } else {
+        console.error("❌ Server error:", error);
+      }
+      process.exit(1);
+    });
+
+    // Step 3: Start listening - health checks now work immediately
+    httpServer.listen(PORT, "0.0.0.0", async () => {
       log(`✅ Server running on port ${PORT}`);
       log(`📍 Health check: http://localhost:${PORT}/healthz`);
       
-      // Step 3: Setup Vite/static serving (after listening)
+      // Step 4: Setup Vite/static serving (after listening)
       try {
         if (process.env.NODE_ENV === "production") {
           serveStatic(app);
           log("Static file serving configured");
         } else {
-          await setupVite(app, server);
+          await setupVite(app, httpServer);
           log("Vite dev server configured");
         }
       } catch (error) {
         console.error("Error setting up Vite/static serving:", error);
       }
 
-      // Step 4: Error handler middleware
+      // Step 5: Error handler middleware (after all routes)
       app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
         const status = err.status || err.statusCode || 500;
         const message = err.message || "Internal Server Error";
@@ -198,7 +214,9 @@ async function startServer() {
         console.error("Error:", err);
       });
 
-      // Step 5: Background initialization (non-blocking)
+      log("🚀 Server fully initialized and ready");
+
+      // Step 6: Background initialization (non-blocking, after server ready)
       setImmediate(async () => {
         try {
           log("Starting background initialization...");
@@ -236,14 +254,12 @@ async function startServer() {
           console.error("Error resuming stuck batch jobs:", error);
         }
       });
-
-      log("🚀 Server fully initialized and ready");
     });
 
-    // Graceful shutdown
+    // Graceful shutdown handlers
     process.on("SIGTERM", () => {
       log("SIGTERM received, shutting down gracefully");
-      server.close(() => {
+      httpServer.close(() => {
         log("Server closed");
         process.exit(0);
       });
@@ -251,7 +267,7 @@ async function startServer() {
 
     process.on("SIGINT", () => {
       log("SIGINT received, shutting down gracefully");
-      server.close(() => {
+      httpServer.close(() => {
         log("Server closed");
         process.exit(0);
       });
@@ -279,11 +295,11 @@ startServer().catch((error) => {
 });
 
 // ============================================
-// CRITICAL FIX: Keep process alive for Cloud Run
+// CRITICAL: Keep process alive for Cloud Run
 // ============================================
 process.stdin.resume();
 
-// Heartbeat logging (confirms server stays alive)
+// Heartbeat logging (production only)
 setInterval(() => {
   if (process.env.NODE_ENV === "production") {
     log(`[Heartbeat] Server alive - ${new Date().toISOString()}`);
