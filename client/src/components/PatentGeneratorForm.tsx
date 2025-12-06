@@ -251,11 +251,15 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent className="max-h-[60vh]">
-                    <SelectItem value="1" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">1 idea</SelectItem>
-                    <SelectItem value="2" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">2 ideas</SelectItem>
-                    <SelectItem value="3" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">3 ideas</SelectItem>
-                    <SelectItem value="4" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">4 ideas</SelectItem>
-                    <SelectItem value="5" className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer">5 ideas</SelectItem>
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                      <SelectItem 
+                        key={num} 
+                        value={num.toString()} 
+                        className="min-h-[44px] py-3 px-4 touch-manipulation cursor-pointer"
+                      >
+                        {num} {num === 1 ? 'idea' : 'ideas'}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <FormMessage />

@@ -1,11 +1,13 @@
 import { useState, type ChangeEvent } from "react";
 import Papa from "papaparse";
-import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste, FileText } from "lucide-react";
+import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste, FileText, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import type { PatentGenerationRequest } from "@shared/schema";
 
@@ -115,7 +117,7 @@ function parseCSV(text: string): ParseResult {
           subdomain: subdomain.trim(),
           problem: enhancedProblem,
           patentableSolution: patentableSolution ? patentableSolution.trim() : undefined,
-          numIdeas: 5,
+          numIdeas: 5, // Default, will be overridden at submission with user's selection
         });
       }
     }
@@ -146,7 +148,7 @@ function parseCSV(text: string): ParseResult {
           subdomain: subdomain.trim(),
           problem: problem.trim(),
           patentableSolution: patentableSolution ? patentableSolution.trim() : undefined,
-          numIdeas: 5,
+          numIdeas: 5, // Default, will be overridden at submission with user's selection
         });
       }
     }
@@ -202,6 +204,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
   const [fileName, setFileName] = useState<string>("");
   const [pastedText, setPastedText] = useState<string>("");
   const [contextNotes, setContextNotes] = useState<string | undefined>();
+  const [ideasPerQuery, setIdeasPerQuery] = useState<number>(5);
   const { toast } = useToast();
 
   const processImportedData = (text: string, sourceName: string) => {
@@ -309,7 +312,12 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
   };
 
   const handleSubmit = () => {
-    const selectedQueries = queries.filter((_, index) => selectedIndices.has(index));
+    const selectedQueries = queries
+      .filter((_, index) => selectedIndices.has(index))
+      .map(query => ({
+        ...query,
+        numIdeas: ideasPerQuery,
+      }));
     
     if (selectedQueries.length === 0) {
       toast({
@@ -426,11 +434,36 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
 
           {queries.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium">
                   <span data-testid="text-selected-count">{selectedCount}</span> of {queries.length} selected
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2 px-2 py-1 bg-muted/50 rounded-md">
+                    <Lightbulb className="h-4 w-4 text-muted-foreground" />
+                    <Label htmlFor="ideas-per-query" className="text-xs text-muted-foreground whitespace-nowrap">
+                      Ideas per question:
+                    </Label>
+                    <Select
+                      value={ideasPerQuery.toString()}
+                      onValueChange={(value) => setIdeasPerQuery(parseInt(value, 10))}
+                    >
+                      <SelectTrigger 
+                        id="ideas-per-query"
+                        className="w-20 h-8"
+                        data-testid="select-ideas-per-query"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                          <SelectItem key={num} value={num.toString()}>
+                            {num}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <Button
                     variant="outline"
                     size="sm"
@@ -533,7 +566,7 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
                 data-testid="button-process-batch"
               >
                 <Check className="mr-2 h-5 w-5" />
-                Process {selectedCount} Selected {selectedCount === 1 ? 'Query' : 'Queries'} as Batch
+                Process {selectedCount} {selectedCount === 1 ? 'Query' : 'Queries'} ({selectedCount * ideasPerQuery} ideas total)
               </Button>
             </div>
           )}

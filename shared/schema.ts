@@ -543,7 +543,7 @@ export const patentGenerationRequestSchema = z.object({
   subdomain: z.string().min(1, "Subdomain is required"),
   problem: z.string().min(10, "Problem description must be at least 10 characters"),
   patentableSolution: z.string().optional(),
-  numIdeas: z.number().min(1).max(5).default(5),
+  numIdeas: z.number().min(1).max(10).default(5),
 });
 
 export const savedPatentSchema = z.object({
