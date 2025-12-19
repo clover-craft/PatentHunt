@@ -34,6 +34,9 @@ import {
   Settings,
   HelpCircle,
   ChevronRight,
+  ChevronLeft,
+  PanelLeftClose,
+  PanelLeft,
   Home,
   Sparkles,
   MessageSquare,
@@ -43,7 +46,7 @@ export function AppSidebar() {
   const [location, setLocation] = useLocation();
   const { user, isAuthenticated, isAdmin, role } = useAuth();
   const { toast } = useToast();
-  const { state } = useSidebar();
+  const { state, toggleSidebar } = useSidebar();
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
@@ -359,6 +362,28 @@ export function AppSidebar() {
       {/* Footer */}
       <SidebarFooter className="border-t">
         <SidebarMenu>
+          {/* Collapse/Expand Button */}
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={toggleSidebar}
+              id="sidebar-toggle-collapse"
+              tooltip={state === "expanded" ? "Collapse sidebar (⌘B)" : "Expand sidebar (⌘B)"}
+              className="justify-center"
+            >
+              {state === "expanded" ? (
+                <>
+                  <PanelLeftClose className="size-4" />
+                  <span>Collapse</span>
+                </>
+              ) : (
+                <PanelLeft className="size-4" />
+              )}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+
+          <SidebarSeparator />
+
+          {/* Theme and User */}
           <SidebarMenuItem>
             <div className="flex items-center justify-between px-2 py-1">
               <ThemeToggle />
