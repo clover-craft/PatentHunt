@@ -231,7 +231,6 @@ export function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-
       <SidebarContent>
         {/* Quick Actions */}
         {isAuthenticated && (role === "inventor" || role === "admin") && (
@@ -247,7 +246,7 @@ export function AppSidebar() {
                   >
                     <Link href="/generate">
                       <Plus className="size-4" />
-                      <span>New Patent</span>
+                      <span>New Patent Ideas</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -358,7 +357,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-
       {/* Footer */}
       <SidebarFooter className="border-t">
         <SidebarMenu>
