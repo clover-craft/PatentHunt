@@ -393,6 +393,97 @@ export const idsDocuments = pgTable("ids_documents", {
   index("idx_ids_documents_user_id").on(table.userId),
 ]);
 
+// USPTO Applications - tracks patent application status from USPTO
+export const usptoApplications = pgTable("uspto_applications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  applicationNumber: text("application_number").notNull(),
+  patentNumber: text("patent_number"),
+  status: varchar("status", { length: 50 }).notNull(),
+  statusDescription: text("status_description").notNull(),
+  filingDate: timestamp("filing_date").notNull(),
+  statusDate: timestamp("status_date").notNull(),
+  examinerName: text("examiner_name"),
+  artUnit: varchar("art_unit", { length: 10 }),
+  title: text("title"),
+  inventors: jsonb("inventors").$type<string[]>(),
+  pendingActions: jsonb("pending_actions").$type<{
+    type: string;
+    dueDate: string;
+    daysRemaining: number;
+    description: string;
+    priority: "urgent" | "high" | "medium" | "low";
+  }[]>(),
+  prosecutionHistory: jsonb("prosecution_history").$type<{
+    date: string;
+    code: string;
+    action: string;
+    description: string;
+    documentUrl?: string;
+  }[]>(),
+  maintenanceFees: jsonb("maintenance_fees").$type<{
+    window: string;
+    dueDate: string;
+    gracePeriodEnd?: string;
+    amount: number;
+    surchargeAmount?: number;
+    status: "upcoming" | "due" | "paid" | "overdue" | "grace";
+  }[]>(),
+  lastSyncedAt: timestamp("last_synced_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_uspto_applications_user_id").on(table.userId),
+  index("idx_uspto_applications_application_number").on(table.applicationNumber),
+  index("idx_uspto_applications_status").on(table.status),
+  uniqueIndex("idx_uspto_applications_unique").on(table.userId, table.applicationNumber),
+]);
+
+// Competitor Alerts - tracks user-defined competitor monitoring alerts
+export const competitorAlerts = pgTable("competitor_alerts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  alertType: varchar("alert_type", { enum: ["assignee", "inventor", "technology", "citation"] }).notNull(),
+  target: text("target").notNull(), // Company name, inventor name, technology keyword, or patent number
+  frequency: varchar("frequency", { enum: ["daily", "weekly", "monthly"] }).notNull().default("weekly"),
+  keywords: jsonb("keywords").$type<string[]>(),
+  ipcCodes: jsonb("ipc_codes").$type<string[]>(),
+  lastChecked: timestamp("last_checked"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_competitor_alerts_user_id").on(table.userId),
+  index("idx_competitor_alerts_alert_type").on(table.alertType),
+  index("idx_competitor_alerts_is_active").on(table.isActive),
+]);
+
+// Competitor Filings - tracks discovered competitor patent filings
+export const competitorFilings = pgTable("competitor_filings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  alertId: varchar("alert_id").references(() => competitorAlerts.id).notNull(),
+  patentNumber: text("patent_number"),
+  applicationNumber: text("application_number").notNull(),
+  title: text("title").notNull(),
+  abstract: text("abstract"),
+  filingDate: timestamp("filing_date").notNull(),
+  publicationDate: timestamp("publication_date"),
+  assignee: text("assignee").notNull(),
+  inventors: jsonb("inventors").$type<string[]>(),
+  ipcCodes: jsonb("ipc_codes").$type<string[]>(),
+  relevanceScore: integer("relevance_score").notNull(), // 0-100
+  matchedKeywords: jsonb("matched_keywords").$type<string[]>(),
+  matchedIpcCodes: jsonb("matched_ipc_codes").$type<string[]>(),
+  status: varchar("status", { enum: ["new", "viewed", "dismissed", "flagged"] }).notNull().default("new"),
+  discoveredAt: timestamp("discovered_at").notNull().defaultNow(),
+  viewedAt: timestamp("viewed_at"),
+}, (table) => [
+  index("idx_competitor_filings_alert_id").on(table.alertId),
+  index("idx_competitor_filings_status").on(table.status),
+  index("idx_competitor_filings_relevance_score").on(table.relevanceScore),
+  index("idx_competitor_filings_discovered_at").on(table.discoveredAt),
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
@@ -400,6 +491,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   ndaAgreements: many(ndaAgreements),
   patentAssignments: many(patentAssignments),
   subscriptionAgreements: many(subscriptionAgreements),
+  usptoApplications: many(usptoApplications),
+  competitorAlerts: many(competitorAlerts),
 }));
 
 export const inventorProfilesRelations = relations(inventorProfiles, ({ one }) => ({
@@ -506,6 +599,28 @@ export const subscriptionAgreementsRelations = relations(subscriptionAgreements,
   user: one(users, {
     fields: [subscriptionAgreements.userId],
     references: [users.id],
+  }),
+}));
+
+export const usptoApplicationsRelations = relations(usptoApplications, ({ one }) => ({
+  user: one(users, {
+    fields: [usptoApplications.userId],
+    references: [users.id],
+  }),
+}));
+
+export const competitorAlertsRelations = relations(competitorAlerts, ({ one, many }) => ({
+  user: one(users, {
+    fields: [competitorAlerts.userId],
+    references: [users.id],
+  }),
+  filings: many(competitorFilings),
+}));
+
+export const competitorFilingsRelations = relations(competitorFilings, ({ one }) => ({
+  alert: one(competitorAlerts, {
+    fields: [competitorFilings.alertId],
+    references: [competitorAlerts.id],
   }),
 }));
 
@@ -869,3 +984,41 @@ export const insertPdfShareHistorySchema = createInsertSchema(pdfShareHistory).o
 
 export type InsertPdfShareHistory = z.infer<typeof insertPdfShareHistorySchema>;
 export type PdfShareHistory = typeof pdfShareHistory.$inferSelect;
+
+// USPTO Applications schemas
+export const insertUsptoApplicationSchema = createInsertSchema(usptoApplications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastSyncedAt: true,
+});
+
+export const updateUsptoApplicationSchema = insertUsptoApplicationSchema.partial();
+
+export type InsertUsptoApplication = z.infer<typeof insertUsptoApplicationSchema>;
+export type UpdateUsptoApplication = z.infer<typeof updateUsptoApplicationSchema>;
+export type UsptoApplication = typeof usptoApplications.$inferSelect;
+
+// Competitor Alerts schemas
+export const insertCompetitorAlertSchema = createInsertSchema(competitorAlerts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastChecked: true,
+});
+
+export const updateCompetitorAlertSchema = insertCompetitorAlertSchema.partial();
+
+export type InsertCompetitorAlert = z.infer<typeof insertCompetitorAlertSchema>;
+export type UpdateCompetitorAlert = z.infer<typeof updateCompetitorAlertSchema>;
+export type CompetitorAlert = typeof competitorAlerts.$inferSelect;
+
+// Competitor Filings schemas
+export const insertCompetitorFilingSchema = createInsertSchema(competitorFilings).omit({
+  id: true,
+  discoveredAt: true,
+  viewedAt: true,
+});
+
+export type InsertCompetitorFiling = z.infer<typeof insertCompetitorFilingSchema>;
+export type CompetitorFiling = typeof competitorFilings.$inferSelect;

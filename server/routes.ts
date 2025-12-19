@@ -2730,5 +2730,357 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // =============================================================================
+  // ANALYTICS & COMPETITIVE FEATURES
+  // =============================================================================
+
+  // Art Unit Predictor
+  app.post("/api/analytics/predict-art-unit", isAuthenticated, async (req, res) => {
+    try {
+      const { title, abstract, claims, ipcCodes } = req.body;
+
+      if (!title || !abstract) {
+        res.status(400).json({ error: "Title and abstract are required" });
+        return;
+      }
+
+      const { predictArtUnit } = await import("./analytics/art-unit-predictor");
+      const prediction = await predictArtUnit(title, abstract, claims || [], ipcCodes || []);
+
+      res.json(prediction);
+    } catch (error) {
+      console.error("Error in POST /api/analytics/predict-art-unit:", error);
+      res.status(500).json({ error: "Failed to predict art unit" });
+    }
+  });
+
+  // Examiner Analytics
+  app.get("/api/analytics/examiner/:examinerId", isAuthenticated, async (req, res) => {
+    try {
+      const { getExaminerAnalytics } = await import("./analytics/examiner-analytics");
+      const profile = await getExaminerAnalytics(req.params.examinerId);
+
+      if (!profile) {
+        res.status(404).json({ error: "Examiner not found" });
+        return;
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error in GET /api/analytics/examiner/:examinerId:", error);
+      res.status(500).json({ error: "Failed to fetch examiner profile" });
+    }
+  });
+
+  app.get("/api/analytics/examiners/art-unit/:artUnit", isAuthenticated, async (req, res) => {
+    try {
+      const { getExaminersForArtUnit } = await import("./analytics/examiner-analytics");
+      const examiners = await getExaminersForArtUnit(req.params.artUnit);
+
+      res.json({ examiners });
+    } catch (error) {
+      console.error("Error in GET /api/analytics/examiners/art-unit/:artUnit:", error);
+      res.status(500).json({ error: "Failed to fetch examiners" });
+    }
+  });
+
+  app.get("/api/analytics/examiners/search", isAuthenticated, async (req, res) => {
+    try {
+      const { searchExaminers } = await import("./analytics/examiner-analytics");
+      const query = req.query.q as string;
+
+      if (!query) {
+        res.status(400).json({ error: "Search query is required" });
+        return;
+      }
+
+      const examiners = await searchExaminers(query);
+      res.json({ examiners });
+    } catch (error) {
+      console.error("Error in GET /api/analytics/examiners/search:", error);
+      res.status(500).json({ error: "Failed to search examiners" });
+    }
+  });
+
+  // Cost Calculator
+  app.post("/api/analytics/calculate-cost", isAuthenticated, async (req, res) => {
+    try {
+      const {
+        title,
+        abstract,
+        claims,
+        claimCount,
+        entityStatus,
+        complexity,
+        includeProvisional,
+        trackOneFiling,
+        includeInternational,
+        countries,
+      } = req.body;
+
+      const { calculateLifetimeCost } = await import("./analytics/cost-calculator");
+      const estimate = await calculateLifetimeCost({
+        title,
+        abstract,
+        claims,
+        claimCount: claimCount || 20,
+        entityStatus: entityStatus || "small",
+        complexity: complexity || "moderate",
+        includeProvisional: includeProvisional !== false,
+        trackOneFiling: trackOneFiling || false,
+        includeInternational: includeInternational || false,
+        countries: countries || [],
+      });
+
+      res.json(estimate);
+    } catch (error) {
+      console.error("Error in POST /api/analytics/calculate-cost:", error);
+      res.status(500).json({ error: "Failed to calculate cost" });
+    }
+  });
+
+  // USPTO Application Tracking
+  app.get("/api/uspto/applications", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const applications = await storage.getUsptoApplications(userId);
+      res.json({ applications });
+    } catch (error) {
+      console.error("Error in GET /api/uspto/applications:", error);
+      res.status(500).json({ error: "Failed to fetch USPTO applications" });
+    }
+  });
+
+  app.post("/api/uspto/applications", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { applicationNumber } = req.body;
+
+      if (!applicationNumber) {
+        res.status(400).json({ error: "Application number is required" });
+        return;
+      }
+
+      const { syncUSPTOStatus } = await import("./integrations/uspto-sync");
+      const result = await syncUSPTOStatus(applicationNumber);
+
+      if (!result.success || !result.application) {
+        res.status(400).json({ error: result.error || "Failed to fetch application" });
+        return;
+      }
+
+      // Save to database
+      const saved = await storage.createUsptoApplication({
+        userId,
+        applicationNumber: result.application.applicationNumber,
+        patentNumber: result.application.patentNumber,
+        status: result.application.status,
+        statusDescription: result.application.statusDescription,
+        filingDate: new Date(result.application.filingDate),
+        statusDate: new Date(result.application.statusDate),
+        examinerName: result.application.examinerName,
+        artUnit: result.application.artUnit,
+        title: result.application.title,
+        inventors: result.application.inventors,
+        pendingActions: result.application.pendingActions,
+        prosecutionHistory: result.application.prosecutionHistory,
+        maintenanceFees: result.application.maintenanceFees,
+      });
+
+      res.status(201).json(saved);
+    } catch (error) {
+      console.error("Error in POST /api/uspto/applications:", error);
+      res.status(500).json({ error: "Failed to add USPTO application" });
+    }
+  });
+
+  app.post("/api/uspto/applications/:id/sync", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const application = await storage.getUsptoApplicationById(req.params.id, userId);
+
+      if (!application) {
+        res.status(404).json({ error: "Application not found" });
+        return;
+      }
+
+      const { syncUSPTOStatus } = await import("./integrations/uspto-sync");
+      const result = await syncUSPTOStatus(application.applicationNumber);
+
+      if (!result.success || !result.application) {
+        res.status(400).json({ error: result.error || "Failed to sync application" });
+        return;
+      }
+
+      // Update in database
+      const updated = await storage.updateUsptoApplication(req.params.id, userId, {
+        status: result.application.status,
+        statusDescription: result.application.statusDescription,
+        statusDate: new Date(result.application.statusDate),
+        patentNumber: result.application.patentNumber,
+        examinerName: result.application.examinerName,
+        artUnit: result.application.artUnit,
+        title: result.application.title,
+        inventors: result.application.inventors,
+        pendingActions: result.application.pendingActions,
+        prosecutionHistory: result.application.prosecutionHistory,
+        maintenanceFees: result.application.maintenanceFees,
+      });
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Error in POST /api/uspto/applications/:id/sync:", error);
+      res.status(500).json({ error: "Failed to sync USPTO application" });
+    }
+  });
+
+  app.delete("/api/uspto/applications/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      await storage.deleteUsptoApplication(req.params.id, userId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error in DELETE /api/uspto/applications/:id:", error);
+      res.status(500).json({ error: "Failed to delete USPTO application" });
+    }
+  });
+
+  app.get("/api/uspto/alerts", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const applications = await storage.getUsptoApplications(userId);
+
+      const { getDeadlineAlerts } = await import("./integrations/uspto-sync");
+      const alerts = getDeadlineAlerts(applications as any);
+
+      res.json({ alerts });
+    } catch (error) {
+      console.error("Error in GET /api/uspto/alerts:", error);
+      res.status(500).json({ error: "Failed to fetch deadline alerts" });
+    }
+  });
+
+  // Competitor Monitoring
+  app.get("/api/competitors/alerts", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const alerts = await storage.getCompetitorAlerts(userId);
+      res.json({ alerts });
+    } catch (error) {
+      console.error("Error in GET /api/competitors/alerts:", error);
+      res.status(500).json({ error: "Failed to fetch competitor alerts" });
+    }
+  });
+
+  app.post("/api/competitors/alerts", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { alertType, target, frequency, keywords, ipcCodes } = req.body;
+
+      if (!alertType || !target) {
+        res.status(400).json({ error: "Alert type and target are required" });
+        return;
+      }
+
+      const alert = await storage.createCompetitorAlert({
+        userId,
+        alertType,
+        target,
+        frequency: frequency || "weekly",
+        keywords,
+        ipcCodes,
+        isActive: true,
+      });
+
+      res.status(201).json(alert);
+    } catch (error) {
+      console.error("Error in POST /api/competitors/alerts:", error);
+      res.status(500).json({ error: "Failed to create competitor alert" });
+    }
+  });
+
+  app.post("/api/competitors/alerts/:id/check", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const alert = await storage.getCompetitorAlertById(req.params.id, userId);
+
+      if (!alert) {
+        res.status(404).json({ error: "Alert not found" });
+        return;
+      }
+
+      const { checkAlert } = await import("./analytics/competitor-monitor");
+      const result = await checkAlert(alert as any);
+
+      // Save new filings
+      for (const filing of result.newFilings) {
+        await storage.createCompetitorFiling({
+          alertId: alert.id,
+          patentNumber: filing.patentNumber,
+          applicationNumber: filing.applicationNumber,
+          title: filing.title,
+          abstract: filing.abstract,
+          filingDate: new Date(filing.filingDate),
+          publicationDate: filing.publicationDate ? new Date(filing.publicationDate) : undefined,
+          assignee: filing.assignee,
+          inventors: filing.inventors,
+          ipcCodes: filing.ipcCodes,
+          relevanceScore: filing.relevanceScore,
+          matchedKeywords: filing.matchedKeywords,
+          matchedIpcCodes: filing.matchedIpcCodes,
+          status: "new",
+        });
+      }
+
+      // Update last checked timestamp
+      await storage.updateCompetitorAlertLastChecked(alert.id, userId);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/competitors/alerts/:id/check:", error);
+      res.status(500).json({ error: "Failed to check competitor alert" });
+    }
+  });
+
+  app.delete("/api/competitors/alerts/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      await storage.deleteCompetitorAlert(req.params.id, userId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error in DELETE /api/competitors/alerts/:id:", error);
+      res.status(500).json({ error: "Failed to delete competitor alert" });
+    }
+  });
+
+  app.get("/api/competitors/filings/recent", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const filings = await storage.getRecentCompetitorFilings(userId);
+      res.json({ filings });
+    } catch (error) {
+      console.error("Error in GET /api/competitors/filings/recent:", error);
+      res.status(500).json({ error: "Failed to fetch recent filings" });
+    }
+  });
+
+  app.patch("/api/competitors/filings/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { status } = req.body;
+
+      if (!status) {
+        res.status(400).json({ error: "Status is required" });
+        return;
+      }
+
+      const filing = await storage.updateCompetitorFilingStatus(req.params.id, userId, status);
+      res.json(filing);
+    } catch (error) {
+      console.error("Error in PATCH /api/competitors/filings/:id:", error);
+      res.status(500).json({ error: "Failed to update filing status" });
+    }
+  });
+
   // Routes registered - no need to return httpServer, created in index.ts
 }

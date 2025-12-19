@@ -11,6 +11,9 @@ import {
   pdfShareHistory,
   priorArtSearches,
   idsDocuments,
+  usptoApplications,
+  competitorAlerts,
+  competitorFilings,
   type User,
   type InsertUser,
   type SavedPatent,
@@ -31,6 +34,12 @@ import {
   type InsertExpertProfile,
   type UpdateExpertProfile,
   type PdfShareHistory,
+  type UsptoApplication,
+  type InsertUsptoApplication,
+  type CompetitorAlert,
+  type InsertCompetitorAlert,
+  type CompetitorFiling,
+  type InsertCompetitorFiling,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ne } from "drizzle-orm";
@@ -1324,6 +1333,233 @@ export class DatabaseStorage implements IStorage {
       return documents;
     } catch (error) {
       console.error("Error fetching IDS documents:", error);
+      throw error;
+    }
+  }
+
+  // =============================================================================
+  // USPTO Applications
+  // =============================================================================
+
+  async getUsptoApplications(userId: string): Promise<UsptoApplication[]> {
+    try {
+      const apps = await db
+        .select()
+        .from(usptoApplications)
+        .where(eq(usptoApplications.userId, userId))
+        .orderBy(desc(usptoApplications.lastSyncedAt));
+
+      return apps;
+    } catch (error) {
+      console.error("Error fetching USPTO applications:", error);
+      throw error;
+    }
+  }
+
+  async getUsptoApplicationById(id: string, userId: string): Promise<UsptoApplication | undefined> {
+    try {
+      const [app] = await db
+        .select()
+        .from(usptoApplications)
+        .where(and(eq(usptoApplications.id, id), eq(usptoApplications.userId, userId)));
+
+      return app;
+    } catch (error) {
+      console.error("Error fetching USPTO application:", error);
+      throw error;
+    }
+  }
+
+  async createUsptoApplication(data: Omit<InsertUsptoApplication, "id">): Promise<UsptoApplication> {
+    try {
+      const [app] = await db
+        .insert(usptoApplications)
+        .values(data)
+        .returning();
+
+      return app;
+    } catch (error) {
+      console.error("Error creating USPTO application:", error);
+      throw error;
+    }
+  }
+
+  async updateUsptoApplication(id: string, userId: string, data: Partial<InsertUsptoApplication>): Promise<UsptoApplication | undefined> {
+    try {
+      const [app] = await db
+        .update(usptoApplications)
+        .set({ ...data, lastSyncedAt: new Date(), updatedAt: new Date() })
+        .where(and(eq(usptoApplications.id, id), eq(usptoApplications.userId, userId)))
+        .returning();
+
+      return app;
+    } catch (error) {
+      console.error("Error updating USPTO application:", error);
+      throw error;
+    }
+  }
+
+  async deleteUsptoApplication(id: string, userId: string): Promise<void> {
+    try {
+      await db
+        .delete(usptoApplications)
+        .where(and(eq(usptoApplications.id, id), eq(usptoApplications.userId, userId)));
+    } catch (error) {
+      console.error("Error deleting USPTO application:", error);
+      throw error;
+    }
+  }
+
+  // =============================================================================
+  // Competitor Alerts
+  // =============================================================================
+
+  async getCompetitorAlerts(userId: string): Promise<CompetitorAlert[]> {
+    try {
+      const alerts = await db
+        .select()
+        .from(competitorAlerts)
+        .where(eq(competitorAlerts.userId, userId))
+        .orderBy(desc(competitorAlerts.createdAt));
+
+      return alerts;
+    } catch (error) {
+      console.error("Error fetching competitor alerts:", error);
+      throw error;
+    }
+  }
+
+  async getCompetitorAlertById(id: string, userId: string): Promise<CompetitorAlert | undefined> {
+    try {
+      const [alert] = await db
+        .select()
+        .from(competitorAlerts)
+        .where(and(eq(competitorAlerts.id, id), eq(competitorAlerts.userId, userId)));
+
+      return alert;
+    } catch (error) {
+      console.error("Error fetching competitor alert:", error);
+      throw error;
+    }
+  }
+
+  async createCompetitorAlert(data: Omit<InsertCompetitorAlert, "id">): Promise<CompetitorAlert> {
+    try {
+      const [alert] = await db
+        .insert(competitorAlerts)
+        .values(data)
+        .returning();
+
+      return alert;
+    } catch (error) {
+      console.error("Error creating competitor alert:", error);
+      throw error;
+    }
+  }
+
+  async updateCompetitorAlertLastChecked(id: string, userId: string): Promise<void> {
+    try {
+      await db
+        .update(competitorAlerts)
+        .set({ lastChecked: new Date(), updatedAt: new Date() })
+        .where(and(eq(competitorAlerts.id, id), eq(competitorAlerts.userId, userId)));
+    } catch (error) {
+      console.error("Error updating competitor alert:", error);
+      throw error;
+    }
+  }
+
+  async deleteCompetitorAlert(id: string, userId: string): Promise<void> {
+    try {
+      // First delete related filings
+      await db
+        .delete(competitorFilings)
+        .where(eq(competitorFilings.alertId, id));
+
+      // Then delete the alert
+      await db
+        .delete(competitorAlerts)
+        .where(and(eq(competitorAlerts.id, id), eq(competitorAlerts.userId, userId)));
+    } catch (error) {
+      console.error("Error deleting competitor alert:", error);
+      throw error;
+    }
+  }
+
+  // =============================================================================
+  // Competitor Filings
+  // =============================================================================
+
+  async createCompetitorFiling(data: Omit<InsertCompetitorFiling, "id">): Promise<CompetitorFiling> {
+    try {
+      const [filing] = await db
+        .insert(competitorFilings)
+        .values(data)
+        .returning();
+
+      return filing;
+    } catch (error) {
+      console.error("Error creating competitor filing:", error);
+      throw error;
+    }
+  }
+
+  async getRecentCompetitorFilings(userId: string): Promise<CompetitorFiling[]> {
+    try {
+      // Get all alerts for this user first
+      const userAlerts = await db
+        .select({ id: competitorAlerts.id })
+        .from(competitorAlerts)
+        .where(eq(competitorAlerts.userId, userId));
+
+      const alertIds = userAlerts.map((a) => a.id);
+
+      if (alertIds.length === 0) {
+        return [];
+      }
+
+      // Get recent filings for those alerts
+      const filings = await db
+        .select()
+        .from(competitorFilings)
+        .orderBy(desc(competitorFilings.discoveredAt))
+        .limit(50);
+
+      // Filter to only filings belonging to user's alerts
+      return filings.filter((f) => alertIds.includes(f.alertId));
+    } catch (error) {
+      console.error("Error fetching competitor filings:", error);
+      throw error;
+    }
+  }
+
+  async updateCompetitorFilingStatus(id: string, userId: string, status: string): Promise<CompetitorFiling | undefined> {
+    try {
+      // Verify the filing belongs to a user's alert
+      const userAlerts = await db
+        .select({ id: competitorAlerts.id })
+        .from(competitorAlerts)
+        .where(eq(competitorAlerts.userId, userId));
+
+      const alertIds = userAlerts.map((a) => a.id);
+
+      const [filing] = await db
+        .update(competitorFilings)
+        .set({
+          status: status as "new" | "viewed" | "dismissed" | "flagged",
+          viewedAt: status === "viewed" ? new Date() : undefined,
+        })
+        .where(eq(competitorFilings.id, id))
+        .returning();
+
+      // Check if this filing belongs to user
+      if (filing && !alertIds.includes(filing.alertId)) {
+        return undefined;
+      }
+
+      return filing;
+    } catch (error) {
+      console.error("Error updating competitor filing status:", error);
       throw error;
     }
   }
