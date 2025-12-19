@@ -1,6 +1,6 @@
-import { 
-  users, 
-  patents, 
+import {
+  users,
+  patents,
   inventorProfiles,
   batchJobs,
   feedback,
@@ -9,9 +9,11 @@ import {
   expertApplications,
   expertProfiles,
   pdfShareHistory,
-  type User, 
-  type InsertUser, 
-  type SavedPatent, 
+  priorArtSearches,
+  idsDocuments,
+  type User,
+  type InsertUser,
+  type SavedPatent,
   type PatentIdea,
   type InventorProfile,
   type InsertInventorProfile,
@@ -121,6 +123,35 @@ export interface IStorage {
   createPdfShareHistory(data: { userId: string; industry: string; sharedWith: string; shareMethod: "email" | "link" | "download"; shareToken?: string }): Promise<void>;
   getPdfShareHistory(userId: string, industry: string): Promise<any[]>;
   getAllPdfShareHistory(userId: string): Promise<any[]>;
+
+  // Prior Art Searches
+  savePriorArtSearch(data: {
+    patentId: string;
+    ideaIndex: number;
+    userId: string;
+    searchDepth: "quick" | "standard" | "comprehensive";
+    searchParams: any;
+    results: any;
+    searchDurationMs?: number;
+    sourcesSearched?: string[];
+    totalResultsFound?: number;
+    noveltyScore?: number;
+    recommendation?: "proceed" | "modify_claims" | "narrow_scope" | "abandon";
+  }): Promise<any>;
+  getPriorArtSearchHistory(patentId: string, ideaIndex: number): Promise<any[]>;
+
+  // IDS Documents
+  saveIDSDocument(data: {
+    patentId: string;
+    userId: string;
+    searchId?: string;
+    firstNamedInventor: string;
+    applicationNumber?: string;
+    filingDate?: Date | null;
+    idsData: any;
+    totalCitations: number;
+  }): Promise<any>;
+  getIDSDocuments(patentId: string): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1182,10 +1213,117 @@ export class DatabaseStorage implements IStorage {
         .from(pdfShareHistory)
         .where(eq(pdfShareHistory.userId, userId))
         .orderBy(desc(pdfShareHistory.sharedAt));
-      
+
       return history;
     } catch (error) {
       console.error("Error fetching all PDF share history:", error);
+      throw error;
+    }
+  }
+
+  // Prior Art Search methods
+  async savePriorArtSearch(data: {
+    patentId: string;
+    ideaIndex: number;
+    userId: string;
+    searchDepth: "quick" | "standard" | "comprehensive";
+    searchParams: any;
+    results: any;
+    searchDurationMs?: number;
+    sourcesSearched?: string[];
+    totalResultsFound?: number;
+    noveltyScore?: number;
+    recommendation?: "proceed" | "modify_claims" | "narrow_scope" | "abandon";
+  }): Promise<any> {
+    try {
+      const [search] = await db
+        .insert(priorArtSearches)
+        .values({
+          patentId: data.patentId,
+          ideaIndex: data.ideaIndex,
+          userId: data.userId,
+          searchDepth: data.searchDepth,
+          searchParams: data.searchParams,
+          results: data.results,
+          searchDurationMs: data.searchDurationMs,
+          sourcesSearched: data.sourcesSearched,
+          totalResultsFound: data.totalResultsFound,
+          noveltyScore: data.noveltyScore,
+          recommendation: data.recommendation,
+        })
+        .returning();
+
+      return search;
+    } catch (error) {
+      console.error("Error saving prior art search:", error);
+      throw error;
+    }
+  }
+
+  async getPriorArtSearchHistory(patentId: string, ideaIndex: number): Promise<any[]> {
+    try {
+      const searches = await db
+        .select()
+        .from(priorArtSearches)
+        .where(
+          and(
+            eq(priorArtSearches.patentId, patentId),
+            eq(priorArtSearches.ideaIndex, ideaIndex)
+          )
+        )
+        .orderBy(desc(priorArtSearches.searchedAt));
+
+      return searches;
+    } catch (error) {
+      console.error("Error fetching prior art search history:", error);
+      throw error;
+    }
+  }
+
+  // IDS Document methods
+  async saveIDSDocument(data: {
+    patentId: string;
+    userId: string;
+    searchId?: string;
+    firstNamedInventor: string;
+    applicationNumber?: string;
+    filingDate?: Date | null;
+    idsData: any;
+    totalCitations: number;
+  }): Promise<any> {
+    try {
+      const [idsDoc] = await db
+        .insert(idsDocuments)
+        .values({
+          patentId: data.patentId,
+          userId: data.userId,
+          searchId: data.searchId,
+          firstNamedInventor: data.firstNamedInventor,
+          applicationNumber: data.applicationNumber,
+          filingDate: data.filingDate,
+          idsData: data.idsData,
+          totalCitations: data.totalCitations,
+        })
+        .returning();
+
+      return idsDoc;
+    } catch (error) {
+      console.error("Error saving IDS document:", error);
+      throw error;
+    }
+  }
+
+  async getIDSDocuments(patentId: string): Promise<any[]> {
+    try {
+      const documents = await db
+        .select()
+        .from(idsDocuments)
+        .where(eq(idsDocuments.patentId, patentId))
+        .orderBy(desc(idsDocuments.generatedAt));
+
+      return documents;
+    } catch (error) {
+      console.error("Error fetching IDS documents:", error);
       throw error;
     }
   }

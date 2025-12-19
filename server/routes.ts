@@ -12,7 +12,10 @@ import {
   insertExpertProfileSchema,
   updateExpertProfileSchema,
 } from "@shared/schema";
-import { generatePatentIdeas, searchPriorArt, generateVagueJobDescription } from "./openai";
+import { generatePatentIdeas, searchPriorArt as searchPriorArtBasic, generateVagueJobDescription } from "./openai";
+import { searchPriorArt as searchPriorArtEnhanced, type PriorArtSearchParams } from "./prior-art/search-engine";
+import { generateIDS, generateIDSFormText, generateIDSCSV, validateIDS, type InventorProfile as IDSInventorProfile } from "./prior-art/ids-generator";
+import { buildCitationChain, buildCitationGraph } from "./prior-art/citation-analysis";
 import { randomUUID } from "crypto";
 import { getSession, isAuthenticated, isAdmin, storeAdminToken, hashPassword, verifyPassword } from "./auth";
 import { z } from "zod";
@@ -801,12 +804,12 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
-  // Search prior art for a specific patent idea
+  // Search prior art for a specific patent idea (basic search - backwards compatible)
   app.post("/api/patents/:patentId/ideas/:ideaId/prior-art", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
       const { patentId, ideaId } = req.params;
-      
+
       // Get the patent
       const patent = await storage.getPatentById(patentId);
       if (!patent) {
@@ -827,8 +830,8 @@ export async function registerRoutes(app: Express): Promise<void> {
         return;
       }
 
-      // Search for prior art
-      const priorArtResult = await searchPriorArt(idea.title, idea.solution, idea.claims);
+      // Search for prior art (basic search for backwards compatibility)
+      const priorArtResult = await searchPriorArtBasic(idea.title, idea.solution, idea.claims);
 
       // Update the patent idea with prior art results
       await storage.updatePatentIdea(patentId, ideaId, { priorArt: priorArtResult });
@@ -840,6 +843,273 @@ export async function registerRoutes(app: Express): Promise<void> {
         res.status(400).json({ error: error.message });
       } else {
         res.status(500).json({ error: "Failed to search prior art" });
+      }
+    }
+  });
+
+  // Enhanced prior art search with multi-source and semantic similarity
+  app.post("/api/patents/:patentId/ideas/:ideaId/prior-art/enhanced", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { patentId, ideaId } = req.params;
+      const searchParams: Partial<PriorArtSearchParams> = req.body;
+
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      // Find the specific idea
+      const idea = patent.ideas.find(i => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+
+      // Build idea object for search
+      const ideaForSearch = {
+        title: idea.title,
+        abstract: idea.solution,
+        claims: [idea.claims.method, idea.claims.device, idea.claims.system].filter(Boolean) as string[],
+      };
+
+      // Perform enhanced prior art search
+      const startTime = Date.now();
+      const priorArtResponse = await searchPriorArtEnhanced(
+        ideaForSearch,
+        patent.industry,
+        {
+          searchDepth: searchParams.searchDepth || 'standard',
+          includeExpired: searchParams.includeExpired ?? true,
+          dateRange: searchParams.dateRange || {
+            from: '2000-01-01',
+            to: new Date().toISOString().split('T')[0],
+          },
+          geographies: searchParams.geographies || ['US', 'EP', 'WO', 'CN', 'JP'],
+          excludeAssignees: searchParams.excludeAssignees || [],
+          focusOnClaims: searchParams.focusOnClaims || [],
+        }
+      );
+      const searchDurationMs = Date.now() - startTime;
+
+      // Save search results to database
+      await storage.savePriorArtSearch({
+        patentId,
+        ideaIndex: patent.ideas.findIndex(i => i.id === ideaId),
+        userId,
+        searchDepth: searchParams.searchDepth || 'standard',
+        searchParams: searchParams as any,
+        results: priorArtResponse as any,
+        searchDurationMs,
+        sourcesSearched: priorArtResponse.searchMetadata.sourcesSearched,
+        totalResultsFound: priorArtResponse.searchMetadata.totalResultsFound,
+        noveltyScore: priorArtResponse.noveltyAssessment.overallNoveltyScore,
+        recommendation: priorArtResponse.noveltyAssessment.recommendation,
+      });
+
+      res.json(priorArtResponse);
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ideas/:ideaId/prior-art/enhanced:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to perform enhanced prior art search" });
+      }
+    }
+  });
+
+  // Get prior art search history for a patent idea
+  app.get("/api/patents/:patentId/ideas/:ideaId/prior-art/history", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { patentId, ideaId } = req.params;
+
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      const ideaIndex = patent.ideas.findIndex(i => i.id === ideaId);
+      if (ideaIndex === -1) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+
+      const searchHistory = await storage.getPriorArtSearchHistory(patentId, ideaIndex);
+      res.json(searchHistory);
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ideas/:ideaId/prior-art/history:", error);
+      res.status(500).json({ error: "Failed to fetch prior art search history" });
+    }
+  });
+
+  // Generate IDS document from prior art results
+  app.post("/api/patents/:patentId/ideas/:ideaId/ids/generate", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { patentId, ideaId } = req.params;
+      const { selectedPriorArtIds, applicationInfo } = req.body;
+
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      // Get user's inventor profile
+      const inventorProfile = await storage.getDefaultInventorProfile(userId);
+      if (!inventorProfile) {
+        res.status(400).json({ error: "Please set up your inventor profile first" });
+        return;
+      }
+
+      // Get the latest prior art search for this idea
+      const ideaIndex = patent.ideas.findIndex(i => i.id === ideaId);
+      const searchHistory = await storage.getPriorArtSearchHistory(patentId, ideaIndex);
+
+      if (searchHistory.length === 0) {
+        res.status(400).json({ error: "Please run a prior art search first" });
+        return;
+      }
+
+      const latestSearch = searchHistory[0];
+      const searchResults = latestSearch.results as any;
+
+      // Filter to selected prior art if specified
+      let priorArtForIDS = searchResults.results || [];
+      if (selectedPriorArtIds && selectedPriorArtIds.length > 0) {
+        priorArtForIDS = priorArtForIDS.filter((r: any) => selectedPriorArtIds.includes(r.id));
+      }
+
+      // Map inventor profile to IDS format
+      const idsInventorProfile: IDSInventorProfile = {
+        firstName: inventorProfile.inventorName.split(' ')[0] || '',
+        lastName: inventorProfile.inventorName.split(' ').slice(1).join(' ') || '',
+      };
+
+      // Generate IDS document
+      const idsDocument = generateIDS(priorArtForIDS, idsInventorProfile, applicationInfo);
+
+      // Validate IDS
+      const validation = validateIDS(idsDocument);
+
+      // Save IDS document
+      await storage.saveIDSDocument({
+        patentId,
+        userId,
+        searchId: latestSearch.id,
+        firstNamedInventor: inventorProfile.inventorName,
+        applicationNumber: applicationInfo?.applicationNumber,
+        filingDate: applicationInfo?.filingDate ? new Date(applicationInfo.filingDate) : null,
+        idsData: idsDocument as any,
+        totalCitations: idsDocument.totalCitations,
+      });
+
+      res.json({
+        idsDocument,
+        validation,
+        formText: generateIDSFormText(idsDocument),
+        csvData: generateIDSCSV(idsDocument),
+      });
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ideas/:ideaId/ids/generate:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to generate IDS document" });
+      }
+    }
+  });
+
+  // Get IDS documents for a patent
+  app.get("/api/patents/:patentId/ids", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { patentId } = req.params;
+
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      const idsDocuments = await storage.getIDSDocuments(patentId);
+      res.json(idsDocuments);
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ids:", error);
+      res.status(500).json({ error: "Failed to fetch IDS documents" });
+    }
+  });
+
+  // Build citation chain for a patent
+  app.post("/api/patents/:patentId/citation-chain", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { patentId } = req.params;
+      const { seedPatentNumber, depth = 2 } = req.body;
+
+      // Get the patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // CRITICAL: Verify patent belongs to user
+      if (patent.userId && patent.userId !== userId) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      if (!seedPatentNumber) {
+        res.status(400).json({ error: "Seed patent number is required" });
+        return;
+      }
+
+      // Build citation chain
+      const citationChain = await buildCitationChain(seedPatentNumber, depth);
+      const citationGraph = buildCitationGraph(citationChain);
+
+      res.json({
+        chain: citationChain,
+        graph: citationGraph,
+      });
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/citation-chain:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: error.message });
+      } else {
+        res.status(500).json({ error: "Failed to build citation chain" });
       }
     }
   });

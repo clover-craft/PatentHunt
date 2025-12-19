@@ -353,6 +353,46 @@ export const subscriptionAgreements = pgTable("subscription_agreements", {
   index("idx_subscription_agreements_status").on(table.status),
 ]);
 
+// Prior Art Searches - stores results from multi-source prior art searches
+export const priorArtSearches = pgTable("prior_art_searches", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  ideaIndex: integer("idea_index").notNull(), // Which idea in the patent
+  userId: varchar("user_id").references(() => users.id),
+  searchDepth: varchar("search_depth", { enum: ["quick", "standard", "comprehensive"] }).notNull(),
+  searchParams: jsonb("search_params").notNull(), // PriorArtSearchParams
+  results: jsonb("results").notNull(), // PriorArtSearchResponse
+  searchDurationMs: integer("search_duration_ms"),
+  sourcesSearched: jsonb("sources_searched").$type<string[]>(),
+  totalResultsFound: integer("total_results_found"),
+  noveltyScore: integer("novelty_score"), // Overall novelty assessment
+  recommendation: varchar("recommendation", { enum: ["proceed", "modify_claims", "narrow_scope", "abandon"] }),
+  searchedAt: timestamp("searched_at").notNull().defaultNow(),
+  expiresAt: timestamp("expires_at"), // For caching - null means never expires
+}, (table) => [
+  index("idx_prior_art_searches_patent_id").on(table.patentId),
+  index("idx_prior_art_searches_user_id").on(table.userId),
+  index("idx_prior_art_searches_searched_at").on(table.searchedAt),
+]);
+
+// IDS Documents - stores generated Information Disclosure Statements
+export const idsDocuments = pgTable("ids_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  searchId: varchar("search_id").references(() => priorArtSearches.id),
+  firstNamedInventor: text("first_named_inventor").notNull(),
+  applicationNumber: text("application_number"),
+  filingDate: timestamp("filing_date"),
+  idsData: jsonb("ids_data").notNull(), // IDSDocument from ids-generator.ts
+  totalCitations: integer("total_citations").notNull(),
+  generatedAt: timestamp("generated_at").notNull().defaultNow(),
+  downloadedAt: timestamp("downloaded_at"),
+}, (table) => [
+  index("idx_ids_documents_patent_id").on(table.patentId),
+  index("idx_ids_documents_user_id").on(table.userId),
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
@@ -539,6 +579,7 @@ export const cppsInputDataSchema = z.object({
   entityStatus: z.enum(['micro', 'small', 'large']).optional(),
 });
 
+// Legacy prior art result schema (for backwards compatibility)
 export const priorArtResultSchema = z.object({
   searchedAt: z.string(),
   summary: z.string(),
@@ -551,6 +592,71 @@ export const priorArtResultSchema = z.object({
   patentabilityAssessment: z.string(),
   patentabilityScore: z.number().min(1).max(100), // 1 = do not file, 100 = perfect opportunity
   recommendations: z.array(z.string()),
+});
+
+// Enhanced prior art schemas for multi-source search
+export const enhancedPriorArtResultSchema = z.object({
+  id: z.string(),
+  patentNumber: z.string().optional(),
+  title: z.string(),
+  abstract: z.string(),
+  publicationDate: z.string(),
+  inventors: z.array(z.string()).optional(),
+  assignee: z.string().optional(),
+  source: z.enum(['google_patents', 'uspto', 'semantic', 'ai_generated']),
+  relevanceScore: z.number().min(0).max(100),
+  similarityType: z.enum(['identical', 'highly_similar', 'related', 'tangential']),
+  matchedClaims: z.array(z.string()),
+  citationType: z.enum(['backward', 'forward', 'examiner_cited']).optional(),
+  ipcClasses: z.array(z.string()),
+  cpcClasses: z.array(z.string()),
+  url: z.string(),
+  thumbnailUrl: z.string().optional(),
+});
+
+export const landscapeAnalysisSchema = z.object({
+  totalPatentsInSpace: z.number(),
+  topAssignees: z.array(z.object({ name: z.string(), count: z.number() })),
+  yearDistribution: z.array(z.object({ year: z.number(), count: z.number() })),
+  geographicCoverage: z.array(z.object({ country: z.string(), count: z.number() })),
+  technologyClusters: z.array(z.object({ cluster: z.string(), patents: z.number() })),
+});
+
+export const noveltyAssessmentSchema = z.object({
+  overallNoveltyScore: z.number().min(0).max(100),
+  noveltyGaps: z.array(z.string()),
+  riskFactors: z.array(z.string()),
+  recommendation: z.enum(['proceed', 'modify_claims', 'narrow_scope', 'abandon']),
+});
+
+export const priorArtSearchResponseSchema = z.object({
+  query: z.object({
+    title: z.string(),
+    abstract: z.string(),
+    claims: z.array(z.string()),
+    ipcSuggestions: z.array(z.string()),
+  }),
+  results: z.array(enhancedPriorArtResultSchema),
+  landscapeAnalysis: landscapeAnalysisSchema,
+  noveltyAssessment: noveltyAssessmentSchema,
+  searchMetadata: z.object({
+    sourcesSearched: z.array(z.string()),
+    totalResultsFound: z.number(),
+    searchDurationMs: z.number(),
+    lastUpdated: z.string(),
+  }),
+});
+
+export const priorArtSearchParamsSchema = z.object({
+  searchDepth: z.enum(['quick', 'standard', 'comprehensive']),
+  includeExpired: z.boolean(),
+  dateRange: z.object({
+    from: z.string(),
+    to: z.string(),
+  }),
+  geographies: z.array(z.string()),
+  excludeAssignees: z.array(z.string()),
+  focusOnClaims: z.array(z.number()),
 });
 
 export const patentIdeaSchema = z.object({
