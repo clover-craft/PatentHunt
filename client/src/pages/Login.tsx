@@ -161,7 +161,7 @@ export default function Login() {
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl">Sign In</CardTitle>
             <CardDescription>
-              Enter your credentials to access your patents
+              Enter your credentials to access your patent ideas
             </CardDescription>
           </CardHeader>
           <CardContent>

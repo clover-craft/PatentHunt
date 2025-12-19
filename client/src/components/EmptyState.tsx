@@ -40,9 +40,9 @@ const EMPTY_STATE_CONFIGS: Record<string, {
 }> = {
   patents: {
     icon: Lightbulb,
-    title: "No Patents Yet",
+    title: "No Patent Ideas Yet",
     description: "Generate your first AI-powered patent idea and start building your IP portfolio.",
-    actionLabel: "Generate Patent",
+    actionLabel: "Generate Patent Idea",
     actionHref: "/generate",
     secondaryActionLabel: "Bulk Import CSV",
     secondaryActionHref: "/generate",

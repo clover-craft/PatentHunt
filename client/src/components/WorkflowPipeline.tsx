@@ -228,7 +228,7 @@ export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: Wor
               {/* Patent List */}
               {stagePatents.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm border-2 border-dashed rounded-lg">
-                  No patents in this stage
+                  No patent ideas in this stage
                 </div>
               ) : (
                 <ScrollArea className={hasMore && isExpanded ? "h-[600px]" : ""}>

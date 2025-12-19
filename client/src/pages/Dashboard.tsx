@@ -1130,7 +1130,7 @@ export default function Dashboard() {
                         if (sortedByDate.length === 0) {
                           return (
                             <div className="text-center py-8 text-muted-foreground">
-                              No patents found
+                              No patent ideas found
                             </div>
                           );
                         }

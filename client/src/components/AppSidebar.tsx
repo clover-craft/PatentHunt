@@ -118,7 +118,7 @@ export function AppSidebar() {
         },
         {
           id: "sidebar-nav-my-patents",
-          label: "My Patents",
+          label: "My Patent Ideas",
           href: "/dashboard",
           icon: FileText,
         },

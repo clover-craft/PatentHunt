@@ -145,9 +145,9 @@ export default function ExpertReviewDashboard() {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No Patents Assigned</h3>
+              <h3 className="text-lg font-semibold mb-2">No Patent Ideas Assigned</h3>
               <p className="text-muted-foreground text-center">
-                You don't have any patents assigned for review yet.
+                You don't have any patent ideas assigned for review yet.
               </p>
             </CardContent>
           </Card>

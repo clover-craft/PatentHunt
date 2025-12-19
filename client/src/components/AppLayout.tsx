@@ -21,7 +21,7 @@ interface AppLayoutProps {
 // Map paths to readable names
 const pathNameMap: Record<string, string> = {
   "": "Home",
-  "dashboard": "My Patents",
+  "dashboard": "My Patent Ideas",
   "generate": "Generate Patent",
   "visitor": "Visitor",
   "patents": "Patent Details",

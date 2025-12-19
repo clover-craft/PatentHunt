@@ -59,7 +59,7 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
                 PatentHunt.AI
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground truncate">
-                {isDashboardPage ? "Your Patents" : "Matching Human Experts to Patent Projects"}
+                {isDashboardPage ? "Your Patent Ideas" : "Matching Human Experts to Patent Projects"}
               </p>
             </div>
           </div>
