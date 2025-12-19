@@ -1,14 +1,16 @@
-import { type PatentIdea } from "@shared/schema";
+import { type PatentIdea, type CPPSScore } from "@shared/schema";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  Shield, 
-  TrendingUp, 
-  FileText, 
-  Download, 
-  CheckCircle2, 
+import { Progress } from "@/components/ui/progress";
+import { ScoreExplanation } from "@/components/ScoreExplanation";
+import {
+  Shield,
+  TrendingUp,
+  FileText,
+  Download,
+  CheckCircle2,
   AlertCircle,
   Lightbulb,
   ChevronDown,
@@ -18,7 +20,12 @@ import {
   UserCheck,
   X,
   Calendar,
-  Clock
+  Clock,
+  Zap,
+  Scale,
+  Target,
+  DollarSign,
+  Info
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -26,6 +33,12 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface PatentCardProps {
   idea: PatentIdea;
@@ -130,6 +143,35 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
     return <AlertCircle className="h-3.5 w-3.5" />;
   };
 
+  // CPPS Score helpers
+  const getCPPSColor = (score: number) => {
+    if (score >= 80) return "text-green-600 dark:text-green-400";
+    if (score >= 60) return "text-blue-600 dark:text-blue-400";
+    if (score >= 40) return "text-yellow-600 dark:text-yellow-400";
+    if (score >= 20) return "text-orange-600 dark:text-orange-400";
+    return "text-red-600 dark:text-red-400";
+  };
+
+  const getCPPSBgColor = (score: number) => {
+    if (score >= 80) return "bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800";
+    if (score >= 60) return "bg-blue-100 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800";
+    if (score >= 40) return "bg-yellow-100 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800";
+    if (score >= 20) return "bg-orange-100 dark:bg-orange-900/30 border-orange-200 dark:border-orange-800";
+    return "bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800";
+  };
+
+  const getRecommendationLabel = (recommendation: string) => {
+    const labels: Record<string, { text: string; color: string }> = {
+      FILE_IMMEDIATELY: { text: "FILE IMMEDIATELY", color: "bg-green-500 text-white" },
+      RECOMMENDED: { text: "RECOMMENDED", color: "bg-blue-500 text-white" },
+      REVISE_FIRST: { text: "REVISE FIRST", color: "bg-yellow-500 text-black" },
+      NOT_RECOMMENDED: { text: "NOT RECOMMENDED", color: "bg-orange-500 text-white" },
+      ABANDON: { text: "ABANDON", color: "bg-red-500 text-white" },
+    };
+    return labels[recommendation] || { text: recommendation, color: "bg-gray-500 text-white" };
+  };
+
+  const cppsScores = idea.cppsScores;
   const isAssigned = !!assignedToExpert;
 
   return (
@@ -141,8 +183,54 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
       data-testid={`card-patent-${idea.id}`}
     >
       <CardHeader className="space-y-3 pb-4">
+        {/* CPPS Score Header */}
+        {cppsScores && (
+          <div
+            className={cn(
+              "flex items-center justify-between p-3 -mx-6 -mt-6 border-b",
+              getCPPSBgColor(cppsScores.cppsScore)
+            )}
+            id={`patent-card-cpps-score-${idea.id}`}
+          >
+            <div className="flex items-center gap-3">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-2">
+                      <div className={cn("text-3xl font-bold", getCPPSColor(cppsScores.cppsScore))}>
+                        {cppsScores.cppsScore.toFixed(0)}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        <div className="font-semibold">CPPS</div>
+                        <div>/100</div>
+                      </div>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="max-w-xs">
+                    <p className="font-semibold mb-1">Comprehensive Patent Potential Score</p>
+                    <p className="text-xs">Research-backed 0-100 score combining novelty, legal strength, market opportunity, and financial efficiency.</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <Badge
+                className={cn("text-xs font-bold px-3 py-1", getRecommendationLabel(cppsScores.recommendation).color)}
+                id={`patent-card-recommendation-badge-${idea.id}`}
+              >
+                {getRecommendationLabel(cppsScores.recommendation).text}
+              </Badge>
+              <ScoreExplanation
+                cppsScores={cppsScores}
+                cppsInputData={idea.cppsInputData}
+                compact={false}
+              />
+            </div>
+          </div>
+        )}
+
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="outline" className="text-xs font-semibold px-2 py-1">
               IDEA #{index + 1}
             </Badge>
@@ -150,12 +238,17 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
               {getNoveltyIcon(idea.scores.novelty)}
               {idea.scores.novelty >= 7 ? "Novel" : idea.scores.novelty >= 5 ? "Review" : "Pivot"}
             </Badge>
+            {idea.cppsInputData?.trlLevel && (
+              <Badge variant="secondary" className="text-xs px-2 py-1">
+                TRL {idea.cppsInputData.trlLevel}
+              </Badge>
+            )}
           </div>
           <Badge className="bg-accent text-accent-foreground text-xs font-semibold px-2 py-1 whitespace-nowrap">
             {idea.scores.marketValue}
           </Badge>
         </div>
-        
+
         <h3 className="text-xl font-bold leading-tight" data-testid={`text-title-${idea.id}`}>
           {idea.title}
         </h3>
@@ -289,9 +382,52 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
             <Shield className="h-4 w-4 text-muted-foreground" />
             <h4 className="text-sm font-semibold uppercase tracking-wide">Scores</h4>
           </div>
+
+          {/* CPPS Sub-Scores Breakdown */}
+          {cppsScores && (
+            <div
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-muted/30 rounded-lg"
+              id={`patent-card-scores-breakdown-${idea.id}`}
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-1">
+                  <Zap className="h-3 w-3 text-yellow-500" />
+                  <p className="text-xs text-muted-foreground font-medium">Novelty</p>
+                </div>
+                <Progress value={cppsScores.noveltyScore} className="h-2" />
+                <p className="text-sm font-bold">{cppsScores.noveltyScore.toFixed(0)}/100</p>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-1">
+                  <Scale className="h-3 w-3 text-blue-500" />
+                  <p className="text-xs text-muted-foreground font-medium">Legal</p>
+                </div>
+                <Progress value={cppsScores.legalScore} className="h-2" />
+                <p className="text-sm font-bold">{cppsScores.legalScore.toFixed(0)}/100</p>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-1">
+                  <Target className="h-3 w-3 text-green-500" />
+                  <p className="text-xs text-muted-foreground font-medium">Market</p>
+                </div>
+                <Progress value={cppsScores.marketScore} className="h-2" />
+                <p className="text-sm font-bold">{cppsScores.marketScore.toFixed(0)}/100</p>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-1">
+                  <DollarSign className="h-3 w-3 text-purple-500" />
+                  <p className="text-xs text-muted-foreground font-medium">Financial</p>
+                </div>
+                <Progress value={cppsScores.financialScore} className="h-2" />
+                <p className="text-sm font-bold">{cppsScores.financialScore.toFixed(0)}/100</p>
+              </div>
+            </div>
+          )}
+
+          {/* Legacy Scores */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground font-medium">Novelty</p>
+              <p className="text-xs text-muted-foreground font-medium">Novelty (Legacy)</p>
               <p className="text-xl sm:text-2xl font-bold" data-testid={`score-novelty-${idea.id}`}>
                 {idea.scores.novelty}/10
               </p>
@@ -309,6 +445,21 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
               </p>
             </div>
           </div>
+
+          {/* Additional CPPS Info */}
+          {cppsScores && idea.cppsInputData && (
+            <div className="flex flex-wrap gap-2 text-xs">
+              <Badge variant="outline" className="gap-1">
+                <span className="text-muted-foreground">TRL:</span> {idea.cppsInputData.trlLevel}/9
+              </Badge>
+              <Badge variant="outline" className="gap-1">
+                <span className="text-muted-foreground">Regulatory:</span> {idea.cppsInputData.regulatoryPathway.toUpperCase()}
+              </Badge>
+              <Badge variant="outline" className="gap-1">
+                <span className="text-muted-foreground">Market:</span> {idea.cppsInputData.competitiveDensity}
+              </Badge>
+            </div>
+          )}
         </div>
 
         {(idea.mvpCost || idea.provisionalPatentCost) && (

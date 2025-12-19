@@ -22,6 +22,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -30,12 +36,17 @@ import {
   Loader2,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Building2,
   Target,
   FileText,
   Sparkles,
   Check,
   ArrowRight,
+  Settings2,
+  Zap,
+  Building,
+  GraduationCap,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -142,6 +153,7 @@ export function PatentWizard({ onSubmit, isLoading = false }: PatentWizardProps)
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [showCustomIndustry, setShowCustomIndustry] = useState(false);
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
 
   const form = useForm<PatentGenerationRequest>({
     resolver: zodResolver(patentGenerationRequestSchema),
@@ -150,6 +162,9 @@ export function PatentWizard({ onSubmit, isLoading = false }: PatentWizardProps)
       subdomain: "",
       problem: "",
       numIdeas: 5,
+      trackOneFiling: false,
+      entityStatus: undefined,
+      estimatedTrl: undefined,
     },
   });
 
@@ -517,6 +532,151 @@ export function PatentWizard({ onSubmit, isLoading = false }: PatentWizardProps)
                   )}
                 />
 
+                {/* Advanced CPPS Options */}
+                <Collapsible
+                  open={showAdvancedOptions}
+                  onOpenChange={setShowAdvancedOptions}
+                  className="border rounded-lg"
+                  id="wizard-advanced-options"
+                >
+                  <CollapsibleTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="w-full flex items-center justify-between p-4 h-auto"
+                      id="wizard-btn-advanced-toggle"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Settings2 className="h-4 w-4 text-muted-foreground" />
+                        <span className="font-medium">Advanced Scoring Options</span>
+                        <Badge variant="secondary" className="text-xs">Optional</Badge>
+                      </div>
+                      <ChevronDown className={cn(
+                        "h-4 w-4 text-muted-foreground transition-transform",
+                        showAdvancedOptions && "rotate-180"
+                      )} />
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="px-4 pb-4 space-y-4">
+                    <p className="text-xs text-muted-foreground">
+                      These options help calculate more accurate CPPS (Comprehensive Patent Potential Score) estimates for filing costs and strategic recommendations.
+                    </p>
+
+                    {/* Track One Filing */}
+                    <FormField
+                      control={form.control}
+                      name="trackOneFiling"
+                      render={({ field }) => (
+                        <FormItem className="flex items-start space-x-3 space-y-0 rounded-lg border p-4">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              id="wizard-input-track-one"
+                            />
+                          </FormControl>
+                          <div className="space-y-1 leading-none">
+                            <FormLabel className="flex items-center gap-2 cursor-pointer">
+                              <Zap className="h-4 w-4 text-amber-500" />
+                              Track One Prioritized Examination
+                            </FormLabel>
+                            <FormDescription className="text-xs">
+                              USPTO priority processing (12-month goal). Adds ~$1,000-$4,000 in fees but accelerates examination.
+                            </FormDescription>
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Entity Status */}
+                    <FormField
+                      control={form.control}
+                      name="entityStatus"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <Building className="h-4 w-4 text-muted-foreground" />
+                            Entity Status
+                          </FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value || ""}
+                          >
+                            <FormControl>
+                              <SelectTrigger id="wizard-input-entity-status" className="h-12">
+                                <SelectValue placeholder="Select your entity type (optional)" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="micro">
+                                <div className="flex flex-col items-start">
+                                  <span className="font-medium">Micro Entity</span>
+                                  <span className="text-xs text-muted-foreground">75% fee discount (solo inventors, small startups)</span>
+                                </div>
+                              </SelectItem>
+                              <SelectItem value="small">
+                                <div className="flex flex-col items-start">
+                                  <span className="font-medium">Small Entity</span>
+                                  <span className="text-xs text-muted-foreground">50% fee discount (&lt;500 employees)</span>
+                                </div>
+                              </SelectItem>
+                              <SelectItem value="large">
+                                <div className="flex flex-col items-start">
+                                  <span className="font-medium">Large Entity</span>
+                                  <span className="text-xs text-muted-foreground">Standard USPTO fees</span>
+                                </div>
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription className="text-xs">
+                            Affects USPTO filing fee estimates. Micro entities pay 75% less than large entities.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Estimated TRL */}
+                    <FormField
+                      control={form.control}
+                      name="estimatedTrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <GraduationCap className="h-4 w-4 text-muted-foreground" />
+                            Technology Readiness Level (TRL)
+                          </FormLabel>
+                          <Select
+                            onValueChange={(value) => field.onChange(parseInt(value))}
+                            value={field.value?.toString() || ""}
+                          >
+                            <FormControl>
+                              <SelectTrigger id="wizard-input-trl" className="h-12">
+                                <SelectValue placeholder="Estimate your TRL (optional)" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="1">TRL 1 - Basic principles observed</SelectItem>
+                              <SelectItem value="2">TRL 2 - Technology concept formulated</SelectItem>
+                              <SelectItem value="3">TRL 3 - Proof of concept</SelectItem>
+                              <SelectItem value="4">TRL 4 - Lab validation</SelectItem>
+                              <SelectItem value="5">TRL 5 - Relevant environment validation</SelectItem>
+                              <SelectItem value="6">TRL 6 - Prototype demonstration</SelectItem>
+                              <SelectItem value="7">TRL 7 - System prototype in operational environment</SelectItem>
+                              <SelectItem value="8">TRL 8 - System complete and qualified</SelectItem>
+                              <SelectItem value="9">TRL 9 - Full commercial operation</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription className="text-xs">
+                            Higher TRL (6-9) indicates more mature technology, which affects patent timing recommendations.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </CollapsibleContent>
+                </Collapsible>
+
                 {/* What You'll Get */}
                 <div className="border rounded-lg p-4 space-y-2">
                   <p className="text-sm font-medium">What you'll receive:</p>
@@ -527,7 +687,11 @@ export function PatentWizard({ onSubmit, isLoading = false }: PatentWizardProps)
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3 w-3 text-green-500" />
-                      Novelty & defensibility scores
+                      <span><strong>CPPS Score</strong> - Comprehensive Patent Potential Score (0-100)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3 w-3 text-green-500" />
+                      Sub-scores: Novelty, Legal, Market & Financial viability
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3 w-3 text-green-500" />
@@ -535,7 +699,11 @@ export function PatentWizard({ onSubmit, isLoading = false }: PatentWizardProps)
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3 w-3 text-green-500" />
-                      Market opportunity estimates
+                      USPTO filing cost estimates (2025 fees)
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="h-3 w-3 text-green-500" />
+                      Strategic filing recommendations
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3 w-3 text-green-500" />

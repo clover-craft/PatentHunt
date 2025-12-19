@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type SavedPatent, type BatchJob, type PatentIdea } from "@shared/schema";
+import { type SavedPatent, type BatchJob, type PatentIdea, type CPPSScore } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -110,8 +110,9 @@ export default function Dashboard() {
   const { isAdmin } = useAuth();
   const [searchingPriorArt, setSearchingPriorArt] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "cpps-high" | "cpps-low">("newest");
   const [statusFilter, setStatusFilter] = useState<"all" | "cold" | "warm" | "hot" | "won" | "rejected">("all");
+  const [recommendationFilter, setRecommendationFilter] = useState<"all" | "FILE_IMMEDIATELY" | "RECOMMENDED" | "REVISE_FIRST" | "NOT_RECOMMENDED" | "ABANDON">("all");
   const [viewMode, setViewMode] = useState<"pipeline" | "list">("list");
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
@@ -123,7 +124,7 @@ export default function Dashboard() {
   const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
   const [generatingJobs, setGeneratingJobs] = useState(false);
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
-  const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue">>({});
+  const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue" | "cpps">>({});
   const [industryDownloadCount, setIndustryDownloadCount] = useState<Record<string, string>>({});
   const [selectedPatentForIdeas, setSelectedPatentForIdeas] = useState<SavedPatent | null>(null);
   const [selectedIdeaForDetails, setSelectedIdeaForDetails] = useState<PatentIdea | null>(null);
@@ -403,22 +404,32 @@ export default function Dashboard() {
     return Math.round(compositeScore * 10) / 10; // Round to 1 decimal
   }, []);
 
-  // Filter patents based on search query and status - memoized
+  // Filter patents based on search query, status, and recommendation - memoized
   const filteredPatents = useMemo(() => {
     if (!patents) return [];
-    
+
     // First filter by status (with normalization for legacy statuses)
-    let statusFiltered = patents;
+    let filtered = patents;
     if (statusFilter !== "all") {
-      statusFiltered = patents.filter(patent => normalizeStatus(patent.status) === statusFilter);
+      filtered = filtered.filter(patent => normalizeStatus(patent.status) === statusFilter);
     }
-    
+
+    // Filter by CPPS recommendation
+    if (recommendationFilter !== "all") {
+      filtered = filtered.map(patent => ({
+        ...patent,
+        ideas: patent.ideas.filter(idea =>
+          idea.cppsScores?.recommendation === recommendationFilter
+        )
+      })).filter(patent => patent.ideas.length > 0);
+    }
+
     // Then filter by search query if provided
-    if (!searchQuery.trim()) return statusFiltered;
-    
+    if (!searchQuery.trim()) return filtered;
+
     const query = searchQuery.toLowerCase();
-    
-    return statusFiltered.map(patent => ({
+
+    return filtered.map(patent => ({
       ...patent,
       ideas: patent.ideas.filter(idea => {
         // Search in all text fields
@@ -448,11 +459,11 @@ export default function Dashboard() {
           .filter(Boolean) // Remove null/undefined values
           .join(' ')
           .toLowerCase();
-        
+
         return searchableText.includes(query);
       })
     })).filter(patent => patent.ideas.length > 0);
-  }, [patents, searchQuery, statusFilter, normalizeStatus]);
+  }, [patents, searchQuery, statusFilter, recommendationFilter, normalizeStatus]);
 
   // Group patents by industry and extract individual ideas with ranking
   type RankedIdea = {
@@ -479,9 +490,15 @@ export default function Dashboard() {
   // Memoize industry grouping and ranking - expensive calculation
   const industryGroups: IndustryGroup[] = useMemo(() => {
     if (!filteredPatents.length) return [];
-    
-    // Sort patents by generatedAt based on sortOrder
+
+    // Sort patents based on sortOrder
     const sortedPatents = [...filteredPatents].sort((a, b) => {
+      if (sortOrder === "cpps-high" || sortOrder === "cpps-low") {
+        // Sort by highest/lowest CPPS score of any idea in the patent
+        const aMaxCPPS = Math.max(...a.ideas.map(i => i.cppsScores?.cppsScore || 0));
+        const bMaxCPPS = Math.max(...b.ideas.map(i => i.cppsScores?.cppsScore || 0));
+        return sortOrder === "cpps-high" ? bMaxCPPS - aMaxCPPS : aMaxCPPS - bMaxCPPS;
+      }
       const dateA = new Date(a.generatedAt).getTime();
       const dateB = new Date(b.generatedAt).getTime();
       return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
@@ -505,6 +522,8 @@ export default function Dashboard() {
       
       group.ideas.sort((a, b) => {
         switch (sortCriteria) {
+          case "cpps":
+            return (b.idea.cppsScores?.cppsScore || 0) - (a.idea.cppsScores?.cppsScore || 0);
           case "novelty":
             return (b.idea.scores?.novelty || 0) - (a.idea.scores?.novelty || 0);
           case "defensibility":
@@ -547,10 +566,28 @@ export default function Dashboard() {
     : "0";
 
   const avgDefensibility = patents && totalIdeas > 0
-    ? (patents.reduce((sum, p) => 
+    ? (patents.reduce((sum, p) =>
         sum + p.ideas.reduce((ideaSum, idea) => ideaSum + (idea.scores?.defensibility || 0), 0), 0
       ) / totalIdeas).toFixed(1)
     : "0";
+
+  // Calculate CPPS metrics
+  const ideasWithCPPS = patents?.flatMap(p => p.ideas.filter(i => i.cppsScores?.cppsScore !== undefined)) || [];
+  const avgCPPS = ideasWithCPPS.length > 0
+    ? (ideasWithCPPS.reduce((sum, idea) => sum + (idea.cppsScores?.cppsScore || 0), 0) / ideasWithCPPS.length).toFixed(0)
+    : null;
+
+  const recommendationCounts = {
+    FILE_IMMEDIATELY: ideasWithCPPS.filter(i => i.cppsScores?.recommendation === 'FILE_IMMEDIATELY').length,
+    RECOMMENDED: ideasWithCPPS.filter(i => i.cppsScores?.recommendation === 'RECOMMENDED').length,
+    REVISE_FIRST: ideasWithCPPS.filter(i => i.cppsScores?.recommendation === 'REVISE_FIRST').length,
+    NOT_RECOMMENDED: ideasWithCPPS.filter(i => i.cppsScores?.recommendation === 'NOT_RECOMMENDED').length,
+    ABANDON: ideasWithCPPS.filter(i => i.cppsScores?.recommendation === 'ABANDON').length,
+  };
+
+  const totalEstimatedFilingCost = ideasWithCPPS.reduce((sum, idea) =>
+    sum + (idea.cppsScores?.estimatedFilingCost || 0), 0
+  );
 
   // Estimate capital needed to MVP based on market value (typically 5-10% of market potential)
   const estimatedCapital = Math.round(totalMarketValue * 0.075); // 7.5% average
@@ -1093,6 +1130,116 @@ export default function Dashboard() {
               </Card>
             </div>
 
+            {/* CPPS Metrics Row */}
+            {avgCPPS !== null && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4" id="dashboard-cpps-metrics">
+                <Card className="p-3 sm:p-4 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. CPPS Score</p>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-avg-cpps">
+                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-80 text-sm" align="start">
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Comprehensive Patent Potential Score</h4>
+                          <p className="text-muted-foreground">
+                            A 0-100 composite score measuring patent viability. CPPS = (Novelty + Legal + Market + Financial) weighted by industry, adjusted for regulatory load and technology readiness.
+                          </p>
+                          <div className="text-xs space-y-1 pt-2 border-t">
+                            <p><span className="text-green-600">80+:</span> File Immediately</p>
+                            <p><span className="text-blue-600">65-79:</span> Recommended</p>
+                            <p><span className="text-amber-600">50-64:</span> Revise First</p>
+                            <p><span className="text-orange-600">35-49:</span> Not Recommended</p>
+                            <p><span className="text-red-600">&lt;35:</span> Abandon</p>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                  <p className="text-xl sm:text-3xl font-bold text-primary mt-1 sm:mt-2" data-testid="text-avg-cpps">
+                    {avgCPPS}<span className="text-base font-normal text-muted-foreground">/100</span>
+                  </p>
+                </Card>
+
+                <Card className="p-3 sm:p-4 bg-gradient-to-br from-green-500/5 to-green-500/10 border-green-500/20">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">High Priority</p>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-high-priority">
+                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-72 text-sm" align="start">
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">File Immediately + Recommended</h4>
+                          <p className="text-muted-foreground">
+                            Patents with CPPS 65+ that should be prioritized for filing. These have strong novelty, legal defensibility, market potential, and financial viability.
+                          </p>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                  <p className="text-xl sm:text-3xl font-bold text-green-600 dark:text-green-500 mt-1 sm:mt-2" data-testid="text-high-priority-count">
+                    {recommendationCounts.FILE_IMMEDIATELY + recommendationCounts.RECOMMENDED}
+                    <span className="text-base font-normal text-muted-foreground ml-1">ideas</span>
+                  </p>
+                </Card>
+
+                <Card className="p-3 sm:p-4 bg-gradient-to-br from-amber-500/5 to-amber-500/10 border-amber-500/20">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">Need Revision</p>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-need-revision">
+                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-72 text-sm" align="start">
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Revise Before Filing</h4>
+                          <p className="text-muted-foreground">
+                            Patents with CPPS 50-64 that have potential but need improvements. Consider strengthening claims, addressing prior art gaps, or improving technical detail.
+                          </p>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                  <p className="text-xl sm:text-3xl font-bold text-amber-600 dark:text-amber-500 mt-1 sm:mt-2" data-testid="text-need-revision-count">
+                    {recommendationCounts.REVISE_FIRST}
+                    <span className="text-base font-normal text-muted-foreground ml-1">ideas</span>
+                  </p>
+                </Card>
+
+                <Card className="p-3 sm:p-4 bg-gradient-to-br from-blue-500/5 to-blue-500/10 border-blue-500/20">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">Est. Filing Costs</p>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-filing-costs">
+                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-72 text-sm" align="start">
+                        <div className="space-y-2">
+                          <h4 className="font-semibold">Total USPTO Filing Estimate</h4>
+                          <p className="text-muted-foreground">
+                            Sum of estimated USPTO filing costs for all patent ideas based on 2025 fee schedule. Includes application, search, examination, and issue fees. Does not include attorney fees.
+                          </p>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                  <p className="text-xl sm:text-3xl font-bold text-blue-600 dark:text-blue-500 mt-1 sm:mt-2" data-testid="text-total-filing-costs">
+                    ${totalEstimatedFilingCost.toLocaleString()}
+                  </p>
+                </Card>
+              </div>
+            )}
+
             {/* Latest Patents Section - Shows newest patents regardless of status */}
             <Collapsible defaultOpen={true}>
               <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-accent/5">
@@ -1214,17 +1361,19 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2">
                   <ArrowUpDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                   <span className="text-sm font-medium">Sort by:</span>
-                  <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as "newest" | "oldest")}>
-                    <SelectTrigger className="w-full sm:w-[140px] min-w-0" data-testid="select-sort-order">
+                  <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as typeof sortOrder)}>
+                    <SelectTrigger className="w-full sm:w-[160px] min-w-0" data-testid="select-sort-order">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="newest">Newest First</SelectItem>
                       <SelectItem value="oldest">Oldest First</SelectItem>
+                      <SelectItem value="cpps-high">CPPS Score (High)</SelectItem>
+                      <SelectItem value="cpps-low">CPPS Score (Low)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                
+
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">Status:</span>
                   <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
@@ -1238,6 +1387,49 @@ export default function Dashboard() {
                       <SelectItem value="hot">Hot</SelectItem>
                       <SelectItem value="won">Won</SelectItem>
                       <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Target className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <span className="text-sm font-medium">Recommendation:</span>
+                  <Select value={recommendationFilter} onValueChange={(value) => setRecommendationFilter(value as typeof recommendationFilter)}>
+                    <SelectTrigger className="w-full sm:w-[180px] min-w-0" data-testid="select-recommendation-filter" id="dashboard-filter-recommendation">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Recommendations</SelectItem>
+                      <SelectItem value="FILE_IMMEDIATELY">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-green-500" />
+                          File Immediately ({recommendationCounts.FILE_IMMEDIATELY})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="RECOMMENDED">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-blue-500" />
+                          Recommended ({recommendationCounts.RECOMMENDED})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="REVISE_FIRST">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-amber-500" />
+                          Revise First ({recommendationCounts.REVISE_FIRST})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="NOT_RECOMMENDED">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-orange-500" />
+                          Not Recommended ({recommendationCounts.NOT_RECOMMENDED})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="ABANDON">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-red-500" />
+                          Abandon ({recommendationCounts.ABANDON})
+                        </span>
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1542,17 +1734,18 @@ export default function Dashboard() {
                     {/* Sort controls for this industry */}
                     <div className="flex items-center gap-3 pb-4 border-b">
                       <span className="text-sm font-medium text-muted-foreground">Sort by:</span>
-                      <Select 
-                        value={industrySortOrder[group.industry] || "composite"} 
-                        onValueChange={(value) => setIndustrySortOrder(prev => ({ 
-                          ...prev, 
-                          [group.industry]: value as "composite" | "novelty" | "defensibility" | "marketValue" 
+                      <Select
+                        value={industrySortOrder[group.industry] || "composite"}
+                        onValueChange={(value) => setIndustrySortOrder(prev => ({
+                          ...prev,
+                          [group.industry]: value as "composite" | "novelty" | "defensibility" | "marketValue" | "cpps"
                         }))}
                       >
                         <SelectTrigger className="w-[180px]" data-testid={`select-industry-sort-${group.industry}`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
+                          <SelectItem value="cpps">CPPS Score</SelectItem>
                           <SelectItem value="composite">Composite Score</SelectItem>
                           <SelectItem value="marketValue">Market Value</SelectItem>
                           <SelectItem value="novelty">Novelty</SelectItem>

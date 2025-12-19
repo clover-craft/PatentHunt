@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { calculateCPPS, legacyScoresToCPPSInput, type CPPSInput } from "./scoring/cpps-engine";
 
 // This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
 // Using gpt-4o model for optimal performance and reliability
@@ -7,11 +8,18 @@ const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
+export interface GeneratePatentOptions {
+  trackOneFiling?: boolean;
+  entityStatus?: 'micro' | 'small' | 'large';
+  estimatedTrl?: number;
+}
+
 export async function generatePatentIdeas(
   industry: string,
   subdomain: string,
   problem: string,
-  numIdeas: number
+  numIdeas: number,
+  options?: GeneratePatentOptions
 ): Promise<any[]> {
   const prompt = `You are an expert patent attorney and innovation consultant. Generate ${numIdeas} novel, defensible patent ideas.
 
@@ -33,11 +41,32 @@ For each patent idea, provide:
 11. MVP development cost estimate (range like "$25K-$75K" based on technical complexity)
 12. MVP development timeframe using modern AI tools and rapid development methods (e.g., "2-3 months with AI acceleration" - keep timeframes realistic but acknowledge AI/automation advantages)
 13. Provisional patent filing cost estimate (typically "$5K-$15K" based on technical complexity and claim breadth)
+14. CPPS Assessment Data (NEW - required for comprehensive scoring):
+    - trlLevel: Technology Readiness Level 1-9 (1-2: concept, 3-4: proof of concept, 5-6: prototype, 7-9: production ready)
+    - regulatoryPathway: "none" | "fcc" | "epa" | "fda-510k" | "fda-denovo" | "fda-pma" | "itar"
+    - competitiveDensity: "crowded" | "moderate" | "whitespace"
+    - priorArtSimilarity: 0-100 (how similar to existing patents, lower = more novel)
+    - tamTier: "under100m" | "100m-1b" | "1b-10b" | "over10b" (Total Addressable Market)
 
 Target novelty scores ≥7/10 for strong patentability.
 Estimate MVP costs realistically: simple software $20K-$50K, hardware prototypes $75K-$200K, biotech/medical $200K-$500K+.
 MVP timeframes with AI tools: simple software 1-2 months, complex software 3-4 months, hardware 4-6 months, biotech 6-12 months.
 Provisional patent costs: simple concepts $5K-$8K, moderate complexity $8K-$12K, highly technical $12K-$15K.
+
+TRL Assessment Guide:
+- TRL 1-2: Basic principles observed, concept formulated
+- TRL 3-4: Proof of concept demonstrated, validated in lab
+- TRL 5-6: Prototype validated in relevant environment
+- TRL 7-9: System demonstrated, qualified, proven in operation
+
+Regulatory Pathway Guide:
+- "none": No regulatory approval needed (most software, consumer goods)
+- "fcc": FCC approval for wireless/radio devices
+- "epa": EPA/TSCA for chemicals/environmental
+- "fda-510k": FDA 510(k) for medical devices similar to existing
+- "fda-denovo": FDA De Novo for novel low-risk medical devices
+- "fda-pma": FDA PMA for high-risk medical devices
+- "itar": ITAR for defense/aerospace export controlled
 
 Return a JSON object with an "ideas" array. Each idea must have this exact structure:
 {
@@ -58,6 +87,13 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
         "defensibility": 7,
         "speedToClaim": 6,
         "marketValue": "$5M"
+      },
+      "cppsInputData": {
+        "trlLevel": 4,
+        "regulatoryPathway": "none",
+        "competitiveDensity": "moderate",
+        "priorArtSimilarity": 25,
+        "tamTier": "1b-10b"
       },
       "priorArtGaps": ["Gap 1", "Gap 2", "Gap 3"],
       "roi": "40% cost reduction over 2 years",
@@ -94,19 +130,80 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
 
     const parsed = JSON.parse(content);
     const ideas = parsed.ideas || [];
-    
+
     if (!Array.isArray(ideas)) {
       throw new Error("Response does not contain ideas array");
     }
 
-    return ideas.slice(0, numIdeas).map((idea, index) => ({
-      ...idea,
-      id: idea.id || `patent-${Date.now()}-${index}`,
-    }));
+    // Process each idea and calculate CPPS scores
+    return ideas.slice(0, numIdeas).map((idea, index) => {
+      const ideaId = idea.id || `patent-${Date.now()}-${index}`;
+
+      // Extract or infer CPPS input data
+      const cppsInputData = idea.cppsInputData || {
+        trlLevel: options?.estimatedTrl || 4,
+        regulatoryPathway: 'none' as const,
+        competitiveDensity: 'moderate' as const,
+        priorArtSimilarity: 100 - (idea.scores?.novelty || 7) * 10,
+        tamTier: '1b-10b' as const,
+      };
+
+      // Build CPPS input
+      const cppsInput: CPPSInput = {
+        rawNovelty: (idea.scores?.novelty || 7) * 10,
+        priorArtSimilarity: cppsInputData.priorArtSimilarity,
+        industry,
+        trackOneFiling: options?.trackOneFiling || false,
+        tamTier: cppsInputData.tamTier,
+        competitiveDensity: cppsInputData.competitiveDensity,
+        trlLevel: cppsInputData.trlLevel,
+        entityStatus: options?.entityStatus || 'small',
+        estimatedRdCost: parseEstimatedCost(idea.mvpCost),
+        regulatoryPathway: cppsInputData.regulatoryPathway,
+      };
+
+      // Calculate CPPS scores
+      const cppsScores = calculateCPPS(cppsInput);
+
+      return {
+        ...idea,
+        id: ideaId,
+        cppsInputData,
+        cppsScores,
+      };
+    });
   } catch (error) {
     console.error("Error generating patent ideas:", error);
     throw new Error("Failed to generate patent ideas. Please try again.");
   }
+}
+
+/**
+ * Parse MVP cost string to get estimated R&D cost
+ */
+function parseEstimatedCost(mvpCost: string): number {
+  if (!mvpCost) return 50000;
+
+  // Extract numbers from strings like "$25K-$75K" or "$100K-$200K"
+  const matches = mvpCost.match(/\$?([\d.]+)[Kk]?/g);
+  if (!matches || matches.length === 0) return 50000;
+
+  // Parse all numbers and take the average
+  const numbers = matches.map(m => {
+    const num = parseFloat(m.replace(/[\$Kk,]/g, ''));
+    // Check if it was in K format
+    if (m.toLowerCase().includes('k')) {
+      return num * 1000;
+    }
+    // Assume small numbers are in K
+    if (num < 1000) {
+      return num * 1000;
+    }
+    return num;
+  });
+
+  // Return average
+  return numbers.reduce((a, b) => a + b, 0) / numbers.length;
 }
 
 export async function generateUSPTOContent(

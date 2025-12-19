@@ -506,6 +506,39 @@ export const patentScoresSchema = z.object({
   speedToClaim: z.number().min(0).max(10).optional(),
 });
 
+// CPPS (Comprehensive Patent Potential Score) Schema
+export const cppsScoreSchema = z.object({
+  cppsScore: z.number().min(0).max(100),           // Composite score
+  noveltyScore: z.number().min(0).max(100),        // Novelty sub-score
+  legalScore: z.number().min(0).max(100),          // Legal/grant probability
+  marketScore: z.number().min(0).max(100),         // Market opportunity
+  financialScore: z.number().min(0).max(100),      // Financial efficiency
+  regulatoryLoad: z.number().min(0).max(1),        // Regulatory friction
+  trlMultiplier: z.number().min(0.2).max(1),       // TRL multiplier applied
+  recommendation: z.enum(['FILE_IMMEDIATELY', 'RECOMMENDED', 'REVISE_FIRST', 'NOT_RECOMMENDED', 'ABANDON']),
+  recommendationColor: z.enum(['green', 'blue', 'yellow', 'orange', 'red']),
+  industryWeights: z.object({
+    novelty: z.number(),
+    legal: z.number(),
+    market: z.number(),
+    financial: z.number(),
+    regulatoryLoadBase: z.number(),
+  }),
+  scoringVersion: z.string(),
+  scoredAt: z.string(),
+});
+
+// CPPS Input data (what AI returns for scoring)
+export const cppsInputDataSchema = z.object({
+  trlLevel: z.number().min(1).max(9),
+  regulatoryPathway: z.enum(['none', 'fcc', 'epa', 'fda-510k', 'fda-denovo', 'fda-pma', 'itar']),
+  competitiveDensity: z.enum(['crowded', 'moderate', 'whitespace']),
+  priorArtSimilarity: z.number().min(0).max(100),
+  tamTier: z.enum(['under100m', '100m-1b', '1b-10b', 'over10b']),
+  trackOneFiling: z.boolean().optional(),
+  entityStatus: z.enum(['micro', 'small', 'large']).optional(),
+});
+
 export const priorArtResultSchema = z.object({
   searchedAt: z.string(),
   summary: z.string(),
@@ -536,6 +569,9 @@ export const patentIdeaSchema = z.object({
   mvpCost: z.string(),
   mvpTimeframe: z.string(),
   provisionalPatentCost: z.string(),
+  // CPPS Scoring (new fields)
+  cppsInputData: cppsInputDataSchema.optional(),
+  cppsScores: cppsScoreSchema.optional(),
 });
 
 export const patentGenerationRequestSchema = z.object({
@@ -544,6 +580,10 @@ export const patentGenerationRequestSchema = z.object({
   problem: z.string().min(10, "Problem description must be at least 10 characters"),
   patentableSolution: z.string().optional(),
   numIdeas: z.number().min(1).max(10).default(5),
+  // CPPS options (optional, for enhanced scoring)
+  trackOneFiling: z.boolean().optional(),
+  entityStatus: z.enum(['micro', 'small', 'large']).optional(),
+  estimatedTrl: z.number().min(1).max(9).optional(),
 });
 
 export const savedPatentSchema = z.object({
@@ -569,6 +609,8 @@ export type PriorArtResult = z.infer<typeof priorArtResultSchema>;
 export type PatentIdea = z.infer<typeof patentIdeaSchema>;
 export type PatentGenerationRequest = z.infer<typeof patentGenerationRequestSchema>;
 export type SavedPatent = z.infer<typeof savedPatentSchema>;
+export type CPPSScore = z.infer<typeof cppsScoreSchema>;
+export type CPPSInputData = z.infer<typeof cppsInputDataSchema>;
 
 export type InsertPatentGenerationRequest = z.infer<typeof patentGenerationRequestSchema>;
 
