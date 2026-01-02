@@ -231,3 +231,21 @@
 - Backdrop-blur for glass effects
 - Efficient animations with CSS transforms
 - Lazy loading for off-screen content
+
+## Recent Updates (January 2026)
+
+### Configurable Ideas Per Query
+- Added "Ideas per question" dropdown selector to CSV bulk import (1-10 range)
+- Single generation form now supports 1-10 ideas instead of 1-5
+- Process button shows total ideas calculation (e.g., "Process 6 Queries (30 ideas total)")
+- Selector styled consistently with existing form controls
+
+### Cloud Run Deployment Optimizations
+- Health check endpoints respond immediately before route registration
+- Routes registered synchronously before server listens
+- Background tasks deferred via `setImmediate()` for faster startup
+
+### Industry-Level Aggregation
+- Dashboard displays complete industry rollups (e.g., 100+ ideas per industry)
+- Ideas grouped by industry rather than broken into 5-idea chunks
+- Accordion UI maintains performance with large datasets
