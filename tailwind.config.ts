@@ -106,11 +106,22 @@ export default {
           "85%": { background: "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)" },
           "100%": { background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" },
         },
+        "glow-pulse": {
+          "0%, 100%": { 
+            boxShadow: "0 0 15px 3px rgba(102, 126, 234, 0.6), 0 0 30px 6px rgba(118, 75, 162, 0.4)",
+            transform: "scale(1)"
+          },
+          "50%": { 
+            boxShadow: "0 0 25px 8px rgba(240, 147, 251, 0.7), 0 0 50px 15px rgba(245, 87, 108, 0.5)",
+            transform: "scale(1.05)"
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "color-cycle": "color-cycle 8s ease-in-out infinite",
+        "glow-pulse": "glow-pulse 2s ease-in-out infinite",
       },
     },
   },

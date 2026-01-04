@@ -51,8 +51,8 @@ export function AppHeader({ searchQuery = "", onSearchChange }: AppHeaderProps =
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="p-2 sm:p-3 rounded-xl animate-color-cycle flex-shrink-0">
-              <Lightbulb className="h-6 sm:h-8 w-6 sm:w-8 text-white drop-shadow-lg" />
+            <div className="p-2 sm:p-3 rounded-xl animate-color-cycle animate-glow-pulse flex-shrink-0">
+              <Lightbulb className="h-6 sm:h-8 w-6 sm:w-8 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]" />
             </div>
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold" data-testid="text-app-title">

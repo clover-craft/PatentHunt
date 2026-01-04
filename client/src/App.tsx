@@ -151,7 +151,7 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="patenthunt-ui-theme">
+      <ThemeProvider defaultTheme="dark" storageKey="patenthunt-ui-theme">
         <TooltipProvider>
           <Toaster />
           {shouldUseLayout ? (

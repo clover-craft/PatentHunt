@@ -49,8 +49,8 @@ export function PasswordGate({ children }: PasswordGateProps) {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <div className="p-4 rounded-xl animate-color-cycle">
-              <Lightbulb className="h-12 w-12 text-white drop-shadow-lg" />
+            <div className="p-4 rounded-xl animate-color-cycle animate-glow-pulse">
+              <Lightbulb className="h-12 w-12 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]" />
             </div>
           </div>
           <h1 className="text-4xl font-bold">PatentHunt.AI</h1>
