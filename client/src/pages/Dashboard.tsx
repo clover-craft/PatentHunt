@@ -124,6 +124,8 @@ export default function Dashboard() {
   const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
   const [generatingJobs, setGeneratingJobs] = useState(false);
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
+  const [dismissedBulkJobsCard, setDismissedBulkJobsCard] = useState(false);
+  const [dismissedIndustryJobsCard, setDismissedIndustryJobsCard] = useState(false);
   const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue" | "cpps" | "roi">>({});
   const [industryDownloadCount, setIndustryDownloadCount] = useState<Record<string, string>>({});
   const [selectedPatentForIdeas, setSelectedPatentForIdeas] = useState<SavedPatent | null>(null);
@@ -776,7 +778,7 @@ export default function Dashboard() {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="font-medium">My Patents</BreadcrumbPage>
+                  <BreadcrumbPage className="font-medium">My Patent Ideas</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -796,7 +798,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {!patents || patents.length === 0 ? (
           <div className="text-center py-16 space-y-4" data-testid="container-empty-dashboard">
@@ -1997,7 +1998,6 @@ export default function Dashboard() {
           </div>
         )}
       </main>
-
       <footer className="border-t mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <p className="text-center text-sm text-muted-foreground">
@@ -2005,7 +2005,6 @@ export default function Dashboard() {
           </p>
         </div>
       </footer>
-
       <ProfileWelcomeModal 
         open={showProfileWelcome}
         onOpenChange={setShowProfileWelcome}
@@ -2015,13 +2014,11 @@ export default function Dashboard() {
           setShowProfileWelcome(false);
         }}
       />
-
       <InventorProfileModal
         open={showInventorProfileModal}
         onOpenChange={setShowInventorProfileModal}
         onComplete={handleInventorProfileComplete}
       />
-      
       {pendingUSPTOGeneration && selectedProfileId && (
         <USPTOFormatModal
           isOpen={showFormatModal}
@@ -2031,7 +2028,6 @@ export default function Dashboard() {
           profileId={selectedProfileId}
         />
       )}
-
       {/* Patent Ideas Dialog */}
       <Dialog open={selectedPatentForIdeas !== null} onOpenChange={(open) => !open && setSelectedPatentForIdeas(null)}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
@@ -2196,7 +2192,6 @@ export default function Dashboard() {
           </div>
         </DialogContent>
       </Dialog>
-
       {/* Patent Idea Full Details Dialog */}
       <Dialog open={selectedIdeaForDetails !== null} onOpenChange={(open) => !open && setSelectedIdeaForDetails(null)}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
