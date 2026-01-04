@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD)
 # PatentHunt.ai - AI-Powered Patent Discovery Platform
 
-**Version:** 2.1  
-**Last Updated:** November 18, 2025  
+**Version:** 2.2  
+**Last Updated:** January 2, 2026  
 **Status:** Production Active
 
 ---
@@ -324,6 +324,8 @@ Strategic insights and context...
 - Context notes displayed in dedicated card UI
 - Format validation with error highlighting
 - Progress tracking with percentage completion
+- **Configurable Ideas Per Query:** 1-10 ideas per question (dropdown selector)
+- **Total Ideas Display:** Process button shows calculated total (e.g., "30 ideas total")
 
 **Use Case:**
 Perfect for users with career analysis tools that output rich markdown reports. Simply copy the entire report, paste it into PatentHunt, and the system intelligently extracts the table while preserving all strategic context for enhanced AI patent generation.
@@ -816,6 +818,21 @@ GET / → { "status": "ok", "service": "patenthunt.ai" }
 
 ## Change Log
 
+### Version 2.2 (January 2, 2026)
+- **Configurable Ideas Per Query:** Users can now select 1-10 ideas per question
+  - Single patent generation form updated to allow 1-10 ideas instead of 1-5
+  - CSV bulk import now includes "Ideas per question" dropdown selector (1-10)
+  - Process button shows total ideas count (e.g., "Process 6 Queries (30 ideas total)")
+  - Schema validation updated to allow numIdeas from 1-10
+- **Cloud Run Deployment Fix:** Server startup sequence refactored for reliability
+  - Routes registered synchronously BEFORE server starts listening (eliminates 503 errors)
+  - Health check endpoints (`/healthz` and `/`) respond immediately
+  - Expensive operations (DB init, seeding, batch job recovery) deferred to background via `setImmediate()`
+  - Explicit server error handling for EADDRINUSE/EACCES conditions
+- **Industry-Level Idea Aggregation:** Dashboard displays complete industry rollups
+  - Healthcare with 100+ ideas grouped together (not broken into 5-idea chunks)
+  - Oil and Gas with 120+ ideas displayed as single industry group
+
 ### Version 2.1 (November 18, 2025)
 - **Enhanced CSV Import:** Added markdown table parsing support
   - Automatically detects and extracts markdown tables from pasted content
@@ -846,8 +863,8 @@ GET / → { "status": "ok", "service": "patenthunt.ai" }
 ---
 
 **Document Owner:** Product Team  
-**Last Review:** November 18, 2025  
-**Next Review:** December 15, 2025
+**Last Review:** January 2, 2026  
+**Next Review:** February 1, 2026
 
 ---
 
