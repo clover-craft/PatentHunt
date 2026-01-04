@@ -312,7 +312,7 @@ export default function Home() {
             {/* Consolidated input section */}
             <Tabs defaultValue="single" className="w-full">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="single" data-testid="tab-single-query" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
+                <TabsTrigger value="single" data-testid="tab-single-query" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105 bg-[#7c3bed]">
                   <Lightbulb className="h-4 w-4 mr-2" />
                   Single Query
                 </TabsTrigger>
