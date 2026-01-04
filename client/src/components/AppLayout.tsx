@@ -72,14 +72,15 @@ export function AppLayout({ children }: AppLayoutProps) {
   const showBreadcrumbs = location !== "/" && breadcrumbs.length > 0;
 
   return (
-    <SidebarProvider defaultOpen={true}>
-      <AppSidebar />
-      <SidebarInset>
-        {/* Top Header Bar */}
-        <header
-          className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4"
-          id="app-header"
-        >
+    <div className="flex flex-col min-h-svh">
+      <SidebarProvider defaultOpen={true}>
+        <AppSidebar />
+        <SidebarInset className="flex flex-col min-h-0">
+          {/* Top Header Bar */}
+          <header
+            className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4"
+            id="app-header"
+          >
           <SidebarTrigger className="-ml-1" id="app-header-sidebar-trigger" />
           <Separator orientation="vertical" className="mr-2 h-4" />
 
@@ -135,77 +136,79 @@ export function AppLayout({ children }: AppLayoutProps) {
           </div>
         </main>
 
-        {/* Footer */}
-        <footer className="border-t bg-muted/20 py-6 mt-auto" id="app-footer">
-          <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
-              {/* About */}
-              <div id="footer-about">
-                <h3 className="font-semibold mb-2">About PatentHunt.AI</h3>
-                <p className="text-muted-foreground text-xs">
-                  AI-powered patent generation platform connecting inventors with expert reviewers.
-                </p>
-              </div>
+        </SidebarInset>
+      </SidebarProvider>
 
-              {/* For Inventors */}
-              <div id="footer-inventors">
-                <h3 className="font-semibold mb-2">For Inventors</h3>
-                <ul className="space-y-1 text-xs text-muted-foreground">
-                  <li>
-                    <Link href="/visitor/generate">
-                      <span className="hover:text-primary cursor-pointer" id="footer-link-generate">
-                        Generate Patents
-                      </span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/register">
-                      <span className="hover:text-primary cursor-pointer" id="footer-link-register">
-                        Create Account
-                      </span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* For Experts */}
-              <div id="footer-experts">
-                <h3 className="font-semibold mb-2">For Experts</h3>
-                <ul className="space-y-1 text-xs text-muted-foreground">
-                  <li>
-                    <Link href="/experts/opportunities">
-                      <span className="hover:text-primary cursor-pointer" id="footer-link-opportunities">
-                        Find Opportunities
-                      </span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/register">
-                      <span className="hover:text-primary cursor-pointer" id="footer-link-apply">
-                        Apply as Expert
-                      </span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Legal */}
-              <div id="footer-legal">
-                <h3 className="font-semibold mb-2">Legal</h3>
-                <ul className="space-y-1 text-xs text-muted-foreground">
-                  <li>Privacy Policy</li>
-                  <li>Terms of Service</li>
-                  <li>IP Protection</li>
-                </ul>
-              </div>
+      {/* Footer - Full width underneath sidebar */}
+      <footer className="border-t bg-muted/20 py-6" id="app-footer">
+        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
+            {/* About */}
+            <div id="footer-about">
+              <h3 className="font-semibold mb-2">About PatentHunt.AI</h3>
+              <p className="text-muted-foreground text-xs">
+                AI-powered patent generation platform connecting inventors with expert reviewers.
+              </p>
             </div>
 
-            <div className="mt-6 pt-4 border-t text-center text-xs text-muted-foreground">
-              © {new Date().getFullYear()} PatentHunt.AI. All rights reserved.
+            {/* For Inventors */}
+            <div id="footer-inventors">
+              <h3 className="font-semibold mb-2">For Inventors</h3>
+              <ul className="space-y-1 text-xs text-muted-foreground">
+                <li>
+                  <Link href="/visitor/generate">
+                    <span className="hover:text-primary cursor-pointer" id="footer-link-generate">
+                      Generate Patents
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/register">
+                    <span className="hover:text-primary cursor-pointer" id="footer-link-register">
+                      Create Account
+                    </span>
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* For Experts */}
+            <div id="footer-experts">
+              <h3 className="font-semibold mb-2">For Experts</h3>
+              <ul className="space-y-1 text-xs text-muted-foreground">
+                <li>
+                  <Link href="/experts/opportunities">
+                    <span className="hover:text-primary cursor-pointer" id="footer-link-opportunities">
+                      Find Opportunities
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/register">
+                    <span className="hover:text-primary cursor-pointer" id="footer-link-apply">
+                      Apply as Expert
+                    </span>
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Legal */}
+            <div id="footer-legal">
+              <h3 className="font-semibold mb-2">Legal</h3>
+              <ul className="space-y-1 text-xs text-muted-foreground">
+                <li>Privacy Policy</li>
+                <li>Terms of Service</li>
+                <li>IP Protection</li>
+              </ul>
             </div>
           </div>
-        </footer>
-      </SidebarInset>
-    </SidebarProvider>
+
+          <div className="mt-6 pt-4 border-t text-center text-xs text-muted-foreground">
+            © {new Date().getFullYear()} PatentHunt.AI. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
