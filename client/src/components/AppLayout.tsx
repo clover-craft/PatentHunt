@@ -131,7 +131,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
         {/* Main Content Area */}
         <main className="flex-1 overflow-auto" id="app-main-content">
-          <div className="container max-w-7xl mx-auto px-4 py-6 md:px-6 lg:px-8">
+          <div className="max-w-7xl px-3 py-6 md:px-4 lg:px-6">
             {children}
           </div>
         </main>
