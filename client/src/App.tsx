@@ -26,6 +26,7 @@ import ExpertReferrals from "@/pages/ExpertReferrals";
 import ExpertReviewDashboard from "@/pages/ExpertReviewDashboard";
 import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
 import PitchDeck from "@/pages/PitchDeck";
+import Notifications from "@/pages/Notifications";
 import NotFound from "@/pages/not-found";
 import { AIChatAssistant } from "@/components/AIChatAssistant";
 import { useEffect } from "react";
@@ -126,6 +127,15 @@ function Router() {
       <Route path="/experts/opportunities" component={ExpertOpportunities} />
       <Route path="/experts/job/:id" component={JobDetail} />
       
+      {/* Notifications */}
+      <Route path="/notifications">
+        {() => (
+          <ProtectedRoute>
+            <Notifications />
+          </ProtectedRoute>
+        )}
+      </Route>
+
       {/* Protected Expert routes */}
       <Route path="/profile" component={ExpertProfile} />
       <Route path="/home" component={ExpertHome} />
