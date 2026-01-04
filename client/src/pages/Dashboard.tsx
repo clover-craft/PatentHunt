@@ -907,7 +907,7 @@ export default function Dashboard() {
             )}
 
             {/* Admin Bulk Job Generation */}
-            {isAdmin && patents && patents.length > 0 && (
+            {isAdmin && patents && patents.length > 0 && !dismissedBulkJobsCard && (
               <Card className="p-4 sm:p-6 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-orange-500/10 border-rose-500/30">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -924,32 +924,42 @@ export default function Dashboard() {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    onClick={handleBulkGenerateAllJobs}
-                    disabled={generatingBulkJobs}
-                    size="lg"
-                    variant="destructive"
-                    className="min-w-[200px]"
-                    data-testid="button-admin-bulk-generate-jobs"
-                  >
-                    {generatingBulkJobs ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Processing...
-                      </>
-                    ) : (
-                      <>
-                        <Zap className="mr-2 h-5 w-5" />
-                        Bulk Generate All Jobs
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      onClick={handleBulkGenerateAllJobs}
+                      disabled={generatingBulkJobs}
+                      size="lg"
+                      variant="destructive"
+                      className="min-w-[200px]"
+                      data-testid="button-admin-bulk-generate-jobs"
+                    >
+                      {generatingBulkJobs ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="mr-2 h-5 w-5" />
+                          Bulk Generate All Jobs
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      onClick={() => setDismissedBulkJobsCard(true)}
+                      variant="ghost"
+                      size="lg"
+                      data-testid="button-dismiss-bulk-jobs"
+                    >
+                      <X className="h-5 w-5" />
+                    </Button>
+                  </div>
                 </div>
               </Card>
             )}
 
             {/* Generate Expert Opportunities Button - Admin Only */}
-            {isAdmin && patents && patents.length > 0 && (
+            {isAdmin && patents && patents.length > 0 && !dismissedIndustryJobsCard && (
               <Card className="p-4 sm:p-6 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-cyan-500/10 border-indigo-500/30">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -963,25 +973,35 @@ export default function Dashboard() {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    onClick={handleGenerateExpertOpportunities}
-                    disabled={generatingJobs}
-                    size="lg"
-                    className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white min-w-[180px]"
-                    data-testid="button-generate-expert-opportunities"
-                  >
-                    {generatingJobs ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Generating...
-                      </>
-                    ) : (
-                      <>
-                        <Users className="mr-2 h-5 w-5" />
-                        Generate Industry Jobs
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      onClick={handleGenerateExpertOpportunities}
+                      disabled={generatingJobs}
+                      size="lg"
+                      className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white min-w-[180px]"
+                      data-testid="button-generate-expert-opportunities"
+                    >
+                      {generatingJobs ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Users className="mr-2 h-5 w-5" />
+                          Generate Industry Jobs
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      onClick={() => setDismissedIndustryJobsCard(true)}
+                      variant="ghost"
+                      size="lg"
+                      data-testid="button-dismiss-industry-jobs"
+                    >
+                      <X className="h-5 w-5" />
+                    </Button>
+                  </div>
                 </div>
               </Card>
             )}
@@ -1252,7 +1272,7 @@ export default function Dashboard() {
                         <Sparkles className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <CardTitle className="text-lg">Latest Patents</CardTitle>
+                        <CardTitle className="text-lg">Latest Patent Ideas</CardTitle>
                         <CardDescription>Your 20 most recent ideas across all statuses</CardDescription>
                       </div>
                     </div>
