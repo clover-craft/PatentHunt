@@ -1,8 +1,9 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -14,12 +15,27 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Lightbulb,
   LayoutDashboard,
@@ -34,6 +50,7 @@ import {
   Settings,
   HelpCircle,
   ChevronRight,
+  ChevronDown,
   ChevronLeft,
   PanelLeftClose,
   PanelLeft,
@@ -41,13 +58,43 @@ import {
   Sparkles,
   MessageSquare,
   Workflow,
+  Bell,
+  Snowflake,
+  ThermometerSun,
+  Flame,
+  Trophy,
+  XCircle,
+  Building2,
 } from "lucide-react";
+
+// Pipeline stage configuration
+const pipelineStages = [
+  { id: "cold", label: "Cold", icon: Snowflake, color: "text-blue-400" },
+  { id: "warm", label: "Warm", icon: ThermometerSun, color: "text-orange-400" },
+  { id: "hot", label: "Hot", icon: Flame, color: "text-red-500" },
+  { id: "won", label: "Won", icon: Trophy, color: "text-yellow-500" },
+  { id: "rejected", label: "Rejected", icon: XCircle, color: "text-muted-foreground" },
+];
 
 export function AppSidebar() {
   const [location, setLocation] = useLocation();
   const { user, isAuthenticated, isAdmin, role } = useAuth();
   const { toast } = useToast();
   const { state, toggleSidebar } = useSidebar();
+  const [pipelineOpen, setPipelineOpen] = useState(false);
+  const [selectedIndustry, setSelectedIndustry] = useState<string>("all");
+
+  // Fetch patent stats for sidebar
+  const { data: patentStats } = useQuery<{ total: number; byStatus: Record<string, number> }>({
+    queryKey: ["/api/patents/stats"],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch industries for selector
+  const { data: industries } = useQuery<Array<{ id: number; name: string }>>({
+    queryKey: ["/api/industries"],
+    enabled: isAuthenticated,
+  });
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
@@ -129,21 +176,21 @@ export function AppSidebar() {
         },
         {
           id: "sidebar-nav-my-patents",
-          label: "My Patent Ideas",
+          label: "Patent Ideas",
           href: "/dashboard",
           icon: FileText,
-        },
-        {
-          id: "sidebar-nav-pipeline",
-          label: "Pipeline View",
-          href: "/dashboard?view=pipeline",
-          icon: Workflow,
         },
         {
           id: "sidebar-nav-opportunities",
           label: "Expert Jobs",
           href: "/experts/opportunities",
           icon: Briefcase,
+        },
+        {
+          id: "sidebar-nav-notifications",
+          label: "Notifications",
+          href: "/notifications",
+          icon: Bell,
         },
         {
           id: "sidebar-nav-feedback",
@@ -212,25 +259,23 @@ export function AppSidebar() {
       },
       {
         id: "sidebar-nav-my-patents",
-        label: "My Patents",
+        label: "Patent Ideas",
         href: "/dashboard",
         icon: FileText,
-      },
-      {
-        id: "sidebar-nav-pipeline",
-        label: "Pipeline View",
-        href: "/dashboard?view=pipeline",
-        icon: Workflow,
       },
     ];
   };
 
   const mainMenuItems = getMainMenuItems();
 
+  // Check if we're on a pipeline stage
+  const isPipelineView = location === "/dashboard" && new URLSearchParams(window.location.search).get("view") === "pipeline";
+  const currentStage = new URLSearchParams(window.location.search).get("stage");
+
   return (
     <Sidebar collapsible="icon" className="border-r">
-      {/* Header with Logo */}
-      <SidebarHeader className="border-b">
+      {/* Header with Logo and Stats */}
+      <SidebarHeader className="border-b pb-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -253,6 +298,18 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+
+        {/* Patent Count - Only show when expanded and authenticated */}
+        {isAuthenticated && state === "expanded" && (
+          <div className="mt-3 px-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">Total Patents</span>
+              <Badge variant="secondary" className="font-mono">
+                {patentStats?.total?.toLocaleString() ?? "..."}
+              </Badge>
+            </div>
+          </div>
+        )}
       </SidebarHeader>
       <SidebarContent>
         {/* Quick Actions */}
@@ -280,6 +337,35 @@ export function AppSidebar() {
 
         <SidebarSeparator />
 
+        {/* Industry Selector - Only show when expanded and authenticated */}
+        {isAuthenticated && state === "expanded" && industries && industries.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="flex items-center gap-2">
+              <Building2 className="size-3" />
+              Industry Filter
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <div className="px-2">
+                <Select value={selectedIndustry} onValueChange={setSelectedIndustry}>
+                  <SelectTrigger className="h-8 text-xs" data-testid="sidebar-industry-select">
+                    <SelectValue placeholder="All Industries" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Industries</SelectItem>
+                    {industries.map((industry) => (
+                      <SelectItem key={industry.id} value={String(industry.id)}>
+                        {industry.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        <SidebarSeparator />
+
         {/* Main Navigation */}
         <SidebarGroup>
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
@@ -301,13 +387,71 @@ export function AppSidebar() {
                           {item.badge}
                         </Badge>
                       )}
-                      {isActive(item.href) && (
+                      {isActive(item.href) && !item.badge && (
                         <ChevronRight className="ml-auto size-4 text-primary" />
                       )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+
+              {/* Pipeline View with Sub-tabs */}
+              {isAuthenticated && (role === "admin" || role === "inventor") && (
+                <Collapsible
+                  open={pipelineOpen || isPipelineView}
+                  onOpenChange={setPipelineOpen}
+                  className="group/collapsible"
+                >
+                  <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                      <SidebarMenuButton
+                        tooltip="Pipeline View"
+                        id="sidebar-nav-pipeline"
+                        isActive={isPipelineView}
+                      >
+                        <Workflow className="size-4" />
+                        <span>Pipeline View</span>
+                        <ChevronDown className="ml-auto size-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                      </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        {/* All Stages */}
+                        <SidebarMenuSubItem>
+                          <SidebarMenuSubButton
+                            asChild
+                            isActive={isPipelineView && !currentStage}
+                          >
+                            <Link href="/dashboard?view=pipeline">
+                              <Workflow className="size-3" />
+                              <span>All Stages</span>
+                            </Link>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        {/* Individual Stages */}
+                        {pipelineStages.map((stage) => (
+                          <SidebarMenuSubItem key={stage.id}>
+                            <SidebarMenuSubButton
+                              asChild
+                              isActive={isPipelineView && currentStage === stage.id}
+                            >
+                              <Link href={`/dashboard?view=pipeline&stage=${stage.id}`}>
+                                <stage.icon className={`size-3 ${stage.color}`} />
+                                <span>{stage.label}</span>
+                                {patentStats?.byStatus?.[stage.id] !== undefined && (
+                                  <Badge variant="outline" className="ml-auto text-[10px] h-4 px-1">
+                                    {patentStats.byStatus[stage.id]}
+                                  </Badge>
+                                )}
+                              </Link>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  </SidebarMenuItem>
+                </Collapsible>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
