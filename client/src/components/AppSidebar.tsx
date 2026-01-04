@@ -3,7 +3,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, createContext, useContext } from "react";
+
+// Create a context for AI Chat visibility
+export const AIChatContext = createContext<{
+  isOpen: boolean;
+  setIsOpen: (open: boolean) => void;
+}>({
+  isOpen: false,
+  setIsOpen: () => {},
+});
 import {
   Sidebar,
   SidebarContent,
@@ -65,6 +74,7 @@ import {
   Trophy,
   XCircle,
   Building2,
+  Bot,
 } from "lucide-react";
 
 // Pipeline stage configuration
@@ -520,6 +530,30 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 </>
               )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+
+        {/* Tools Section */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Tools</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive("/ai-assistant")}
+                  id="sidebar-nav-ai-assistant"
+                  tooltip="AI Patent Assistant"
+                >
+                  <Link href="/ai-assistant">
+                    <Bot className="size-4" />
+                    <span>AI Assistant</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

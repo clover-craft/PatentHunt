@@ -233,9 +233,7 @@ export default function AdminDashboard() {
         <div className="flex h-16 items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-3 hover-elevate rounded-lg px-2 py-1 -ml-2 cursor-pointer" data-testid="link-home">
             <Sparkles className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-            <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
-              PatenHunt Admin
-            </h1>
+            <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">Patent Hunt Admin</h1>
           </Link>
           <div className="flex items-center gap-4">
             <span className="text-sm text-muted-foreground">
@@ -253,7 +251,6 @@ export default function AdminDashboard() {
           </div>
         </div>
       </header>
-
       <div className="container mx-auto p-6 space-y-6">
         {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -738,7 +735,6 @@ export default function AdminDashboard() {
       </TabsContent>
     </Tabs>
   </div>
-
       {/* Applications Modal */}
       <Dialog open={viewingApplications} onOpenChange={setViewingApplications}>
         <DialogContent className="max-w-5xl max-h-[80vh] overflow-y-auto">
@@ -825,7 +821,6 @@ export default function AdminDashboard() {
           </div>
         </DialogContent>
       </Dialog>
-
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteConfirmJob} onOpenChange={() => setDeleteConfirmJob(null)}>
         <AlertDialogContent>
@@ -847,7 +842,6 @@ export default function AdminDashboard() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
       {/* Status Update Confirmation */}
       <AlertDialog open={!!statusUpdateApp} onOpenChange={() => setStatusUpdateApp(null)}>
         <AlertDialogContent>
@@ -875,7 +869,6 @@ export default function AdminDashboard() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
       {/* Patent Details Modal */}
       <Dialog open={!!viewingPatent} onOpenChange={() => setViewingPatent(null)}>
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">

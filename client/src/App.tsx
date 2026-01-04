@@ -27,8 +27,8 @@ import ExpertReviewDashboard from "@/pages/ExpertReviewDashboard";
 import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
 import PitchDeck from "@/pages/PitchDeck";
 import Notifications from "@/pages/Notifications";
+import AIAssistant from "@/pages/AIAssistant";
 import NotFound from "@/pages/not-found";
-import { AIChatAssistant } from "@/components/AIChatAssistant";
 import { useEffect } from "react";
 
 // Homepage that redirects authenticated users to their dashboard
