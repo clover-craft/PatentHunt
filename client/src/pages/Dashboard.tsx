@@ -1298,48 +1298,50 @@ export default function Dashboard() {
                   </Select>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Target className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  <span className="text-sm font-medium">Recommendation:</span>
-                  <Select value={recommendationFilter} onValueChange={(value) => setRecommendationFilter(value as typeof recommendationFilter)}>
-                    <SelectTrigger className="w-full sm:w-[180px] min-w-0" data-testid="select-recommendation-filter" id="dashboard-filter-recommendation">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Recommendations</SelectItem>
-                      <SelectItem value="FILE_IMMEDIATELY">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-green-500" />
-                          File Immediately ({recommendationCounts.FILE_IMMEDIATELY})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="RECOMMENDED">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-blue-500" />
-                          Recommended ({recommendationCounts.RECOMMENDED})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="REVISE_FIRST">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-amber-500" />
-                          Revise First ({recommendationCounts.REVISE_FIRST})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="NOT_RECOMMENDED">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-orange-500" />
-                          Not Recommended ({recommendationCounts.NOT_RECOMMENDED})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="ABANDON">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-red-500" />
-                          Abandon ({recommendationCounts.ABANDON})
-                        </span>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {ideasWithCPPS.length > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <Target className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <span className="text-sm font-medium">CPPS:</span>
+                    <Select value={recommendationFilter} onValueChange={(value) => setRecommendationFilter(value as typeof recommendationFilter)}>
+                      <SelectTrigger className="w-full sm:w-[180px] min-w-0" data-testid="select-recommendation-filter" id="dashboard-filter-recommendation">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All ({ideasWithCPPS.length} scored)</SelectItem>
+                        <SelectItem value="FILE_IMMEDIATELY" disabled={recommendationCounts.FILE_IMMEDIATELY === 0}>
+                          <span className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-green-500" />
+                            File Immediately ({recommendationCounts.FILE_IMMEDIATELY})
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="RECOMMENDED" disabled={recommendationCounts.RECOMMENDED === 0}>
+                          <span className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-blue-500" />
+                            Recommended ({recommendationCounts.RECOMMENDED})
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="REVISE_FIRST" disabled={recommendationCounts.REVISE_FIRST === 0}>
+                          <span className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-amber-500" />
+                            Revise First ({recommendationCounts.REVISE_FIRST})
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="NOT_RECOMMENDED" disabled={recommendationCounts.NOT_RECOMMENDED === 0}>
+                          <span className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-orange-500" />
+                            Not Recommended ({recommendationCounts.NOT_RECOMMENDED})
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="ABANDON" disabled={recommendationCounts.ABANDON === 0}>
+                          <span className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-red-500" />
+                            Abandon ({recommendationCounts.ABANDON})
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
               </div>
             </div>
 
