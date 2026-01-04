@@ -5,7 +5,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { PatentGeneratorForm } from "@/components/PatentGeneratorForm";
 import { PatentResults } from "@/components/PatentResults";
 import { LoadingState } from "@/components/LoadingState";
-import { EmptyState } from "@/components/EmptyState";
 import { CSVImport } from "@/components/CSVImport";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { USPTOFormatModal } from "@/components/USPTOFormatModal";
@@ -17,7 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
 import { Link } from "wouter";
-import { Home as HomeIcon, FileText, Lightbulb, Eye, Award, Shield, DollarSign, TrendingUp, Layers, ArrowUpDown, Sparkles } from "lucide-react";
+import { Home as HomeIcon, FileText, Lightbulb, Eye, Award, Shield, DollarSign, TrendingUp, Layers, ArrowUpDown, Sparkles, Upload } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -342,14 +341,31 @@ export default function Home() {
                 onGenerateUSPTO={handleGenerateUSPTO}
               />
             ) : (
-              <div className="max-w-4xl mx-auto space-y-8">
-                <EmptyState />
+              <div className="max-w-4xl mx-auto space-y-6">
+                {/* Header with animated logo */}
+                <div className="text-center space-y-4">
+                  <div className="flex justify-center">
+                    <div className="p-4 rounded-xl animate-color-cycle animate-glow-pulse">
+                      <Lightbulb className="h-10 w-10 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]" />
+                    </div>
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold">AI Patent Discovery</h2>
+                    <p className="text-muted-foreground mt-1">
+                      Generate comprehensive patent concepts with USPTO-compliant AI analysis
+                    </p>
+                  </div>
+                </div>
+
+                {/* Consolidated input section */}
                 <Tabs defaultValue="single" className="w-full">
                   <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="single" data-testid="tab-single-query" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
+                      <Lightbulb className="h-4 w-4 mr-2" />
                       Single Query
                     </TabsTrigger>
                     <TabsTrigger value="batch" data-testid="tab-batch-import" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
+                      <Upload className="h-4 w-4 mr-2" />
                       Batch CSV Import
                     </TabsTrigger>
                   </TabsList>
@@ -357,9 +373,9 @@ export default function Home() {
                   <TabsContent value="single" className="mt-6">
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-2xl">Generate Patent Ideas</CardTitle>
-                        <CardDescription className="text-base">
-                          Fill in the details below to generate comprehensive patent concepts with AI
+                        <CardTitle className="text-xl">Generate Patent Ideas</CardTitle>
+                        <CardDescription>
+                          Describe your industry, domain, and problem to generate AI-powered patent concepts
                         </CardDescription>
                       </CardHeader>
                       <CardContent>
