@@ -659,6 +659,8 @@ export const patentScoresSchema = z.object({
   defensibility: z.number().min(0).max(10),
   marketValue: z.string(), // Dollar amount only (e.g., "$5M", "$20M") - NOT a score
   speedToClaim: z.number().min(0).max(10).optional(),
+  detectability: z.number().min(1).max(10).optional(), // 1-10: How easily can infringement be detected
+  monetizationPotential: z.string().optional(), // Estimated licensing/sale value
 });
 
 // CPPS (Comprehensive Patent Potential Score) Schema
@@ -692,6 +694,46 @@ export const cppsInputDataSchema = z.object({
   tamTier: z.enum(['under100m', '100m-1b', '1b-10b', 'over10b']),
   trackOneFiling: z.boolean().optional(),
   entityStatus: z.enum(['micro', 'small', 'large']).optional(),
+  detectability: z.number().min(1).max(10).optional(), // 1-10: Infringement detectability
+  detectabilityRationale: z.string().optional(), // Why this detectability score
+  monetizationPath: z.enum(['license', 'assign', 'enforce', 'defensive']).optional(), // Primary monetization strategy
+  potentialLicensees: z.array(z.string()).optional(), // Target companies for licensing
+});
+
+// ROI Score Schema (8-criteria monetization-focused scoring)
+export const roiScoreSchema = z.object({
+  roiScore: z.number().min(0).max(100),
+  scores: z.object({
+    novelty: z.number(),
+    defensibility: z.number(),
+    detectability: z.number(),
+    speedToMarket: z.number(),
+    developmentCost: z.number(),
+    filingCost: z.number(),
+    marketSize: z.number(),
+    monetizationPotential: z.number(),
+  }),
+  contributions: z.object({
+    novelty: z.number(),
+    defensibility: z.number(),
+    detectability: z.number(),
+    speedToMarket: z.number(),
+    developmentCost: z.number(),
+    filingCost: z.number(),
+    marketSize: z.number(),
+    monetizationPotential: z.number(),
+  }),
+  tier: z.enum(['elite', 'excellent', 'very_good', 'good', 'moderate', 'poor']),
+  recommendation: z.enum(['FILE_IMMEDIATELY', 'HIGH_PRIORITY', 'RECOMMENDED', 'REVIEW_FIRST', 'NEEDS_WORK', 'SKIP']),
+  recommendationColor: z.enum(['green', 'yellow-green', 'yellow', 'orange', 'red']),
+  isFileWorthy: z.boolean(),
+  isGoldenPatent: z.boolean().optional(),
+  goldenPatentMet: z.array(z.string()).optional(),
+  goldenPatentNotMet: z.array(z.string()).optional(),
+  strengths: z.array(z.string()),
+  weaknesses: z.array(z.string()),
+  scoringVersion: z.string(),
+  scoredAt: z.string(),
 });
 
 // Legacy prior art result schema (for backwards compatibility)
@@ -793,6 +835,8 @@ export const patentIdeaSchema = z.object({
   // CPPS Scoring (new fields)
   cppsInputData: cppsInputDataSchema.optional(),
   cppsScores: cppsScoreSchema.optional(),
+  // ROI Scoring (8-criteria monetization-focused)
+  roiScores: roiScoreSchema.optional(),
 });
 
 export const patentGenerationRequestSchema = z.object({
@@ -832,6 +876,7 @@ export type PatentGenerationRequest = z.infer<typeof patentGenerationRequestSche
 export type SavedPatent = z.infer<typeof savedPatentSchema>;
 export type CPPSScore = z.infer<typeof cppsScoreSchema>;
 export type CPPSInputData = z.infer<typeof cppsInputDataSchema>;
+export type ROIScore = z.infer<typeof roiScoreSchema>;
 
 export type InsertPatentGenerationRequest = z.infer<typeof patentGenerationRequestSchema>;
 

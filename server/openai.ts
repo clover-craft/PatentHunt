@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { calculateCPPS, legacyScoresToCPPSInput, type CPPSInput } from "./scoring/cpps-engine";
+import { calculateROIScore, isGoldenPatent, type ROIScoreInput } from "./scoring/roi-scoring-engine";
 
 // This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
 // Using gpt-4o model for optimal performance and reliability
@@ -41,12 +42,28 @@ For each patent idea, provide:
 11. MVP development cost estimate (range like "$25K-$75K" based on technical complexity)
 12. MVP development timeframe using modern AI tools and rapid development methods (e.g., "2-3 months with AI acceleration" - keep timeframes realistic but acknowledge AI/automation advantages)
 13. Provisional patent filing cost estimate (typically "$5K-$15K" based on technical complexity and claim breadth)
-14. CPPS Assessment Data (NEW - required for comprehensive scoring):
+14. CPPS Assessment Data (required for comprehensive scoring):
     - trlLevel: Technology Readiness Level 1-9 (1-2: concept, 3-4: proof of concept, 5-6: prototype, 7-9: production ready)
     - regulatoryPathway: "none" | "fcc" | "epa" | "fda-510k" | "fda-denovo" | "fda-pma" | "itar"
     - competitiveDensity: "crowded" | "moderate" | "whitespace"
     - priorArtSimilarity: 0-100 (how similar to existing patents, lower = more novel)
     - tamTier: "under100m" | "100m-1b" | "1b-10b" | "over10b" (Total Addressable Market)
+    - detectability: 1-10 (CRITICAL for monetization - how easily can we catch infringers?)
+    - detectabilityRationale: Brief explanation of why this detectability score
+    - monetizationPath: "license" | "assign" | "enforce" | "defensive" (primary strategy)
+    - potentialLicensees: Array of 3-5 company names who would license this
+
+15. Detectability Score (1-10) - CRITICAL for patent monetization:
+    - 10: Fully scriptable detection (public APIs, visible SaaS features)
+    - 9: Easily observable online (public websites, app store behavior)
+    - 8: Observable with basic tools (browser devtools, network traffic)
+    - 7: Requires account access (B2B SaaS after login, free trials)
+    - 6: Requires specific conditions (certain use cases only)
+    - 5: Manual inspection needed (hardware teardown, decompilation)
+    - 4: Insider knowledge helpful (need expertise to detect)
+    - 3: Behind corporate firewall (internal enterprise tools)
+    - 2: Deeply hidden (backend algorithms only)
+    - 1: Essentially undetectable (trade secret territory)
 
 Target novelty scores ≥7/10 for strong patentability.
 Estimate MVP costs realistically: simple software $20K-$50K, hardware prototypes $75K-$200K, biotech/medical $200K-$500K+.
@@ -86,14 +103,20 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
         "novelty": 8,
         "defensibility": 7,
         "speedToClaim": 6,
-        "marketValue": "$5M"
+        "detectability": 8,
+        "marketValue": "$5M",
+        "monetizationPotential": "$500K-$2M"
       },
       "cppsInputData": {
         "trlLevel": 4,
         "regulatoryPathway": "none",
         "competitiveDensity": "moderate",
         "priorArtSimilarity": 25,
-        "tamTier": "1b-10b"
+        "tamTier": "1b-10b",
+        "detectability": 8,
+        "detectabilityRationale": "Infringement visible via public API behavior and web UI features",
+        "monetizationPath": "license",
+        "potentialLicensees": ["Company A", "Company B", "Company C"]
       },
       "priorArtGaps": ["Gap 1", "Gap 2", "Gap 3"],
       "roi": "40% cost reduction over 2 years",
@@ -165,11 +188,32 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
       // Calculate CPPS scores
       const cppsScores = calculateCPPS(cppsInput);
 
+      // Calculate ROI scores (8-criteria monetization-focused)
+      const roiInput: ROIScoreInput = {
+        novelty: idea.scores?.novelty || 7,
+        defensibility: idea.scores?.defensibility || 7,
+        detectability: idea.scores?.detectability || cppsInputData.detectability || 5,
+        speedToClaim: idea.scores?.speedToClaim,
+        mvpCost: idea.mvpCost,
+        provisionalPatentCost: idea.provisionalPatentCost,
+        marketValue: idea.scores?.marketValue,
+        mvpTimeframe: idea.mvpTimeframe,
+      };
+
+      const roiScores = calculateROIScore(roiInput);
+      const goldenCheck = isGoldenPatent(roiScores);
+
       return {
         ...idea,
         id: ideaId,
         cppsInputData,
         cppsScores,
+        roiScores: {
+          ...roiScores,
+          isGoldenPatent: goldenCheck.isGolden,
+          goldenPatentMet: goldenCheck.met,
+          goldenPatentNotMet: goldenCheck.notMet,
+        },
       };
     });
   } catch (error) {

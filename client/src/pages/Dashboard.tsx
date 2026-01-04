@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { type SavedPatent, type BatchJob, type PatentIdea, type CPPSScore } from "@shared/schema";
+import { type SavedPatent, type BatchJob, type PatentIdea, type CPPSScore, type ROIScore } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -124,7 +124,7 @@ export default function Dashboard() {
   const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
   const [generatingJobs, setGeneratingJobs] = useState(false);
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
-  const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue" | "cpps">>({});
+  const [industrySortOrder, setIndustrySortOrder] = useState<Record<string, "composite" | "novelty" | "defensibility" | "marketValue" | "cpps" | "roi">>({});
   const [industryDownloadCount, setIndustryDownloadCount] = useState<Record<string, string>>({});
   const [selectedPatentForIdeas, setSelectedPatentForIdeas] = useState<SavedPatent | null>(null);
   const [selectedIdeaForDetails, setSelectedIdeaForDetails] = useState<PatentIdea | null>(null);
@@ -522,6 +522,8 @@ export default function Dashboard() {
       
       group.ideas.sort((a, b) => {
         switch (sortCriteria) {
+          case "roi":
+            return (b.idea.roiScores?.roiScore || 0) - (a.idea.roiScores?.roiScore || 0);
           case "cpps":
             return (b.idea.cppsScores?.cppsScore || 0) - (a.idea.cppsScores?.cppsScore || 0);
           case "novelty":
@@ -1738,13 +1740,14 @@ export default function Dashboard() {
                         value={industrySortOrder[group.industry] || "composite"}
                         onValueChange={(value) => setIndustrySortOrder(prev => ({
                           ...prev,
-                          [group.industry]: value as "composite" | "novelty" | "defensibility" | "marketValue" | "cpps"
+                          [group.industry]: value as "composite" | "novelty" | "defensibility" | "marketValue" | "cpps" | "roi"
                         }))}
                       >
                         <SelectTrigger className="w-[180px]" data-testid={`select-industry-sort-${group.industry}`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
+                          <SelectItem value="roi">ROI Score</SelectItem>
                           <SelectItem value="cpps">CPPS Score</SelectItem>
                           <SelectItem value="composite">Composite Score</SelectItem>
                           <SelectItem value="marketValue">Market Value</SelectItem>
@@ -1845,7 +1848,19 @@ export default function Dashboard() {
                                     </span>
                                   </div>
                                 )}
-                                
+
+                                {idea.scores?.detectability && (
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Eye className="h-4 w-4 text-orange-600 dark:text-orange-500" />
+                                      <span className="text-muted-foreground">Detectability</span>
+                                    </div>
+                                    <span className={`text-sm font-bold ${idea.scores.detectability >= 7 ? 'text-green-600 dark:text-green-500' : idea.scores.detectability >= 5 ? 'text-orange-600 dark:text-orange-500' : 'text-red-600 dark:text-red-500'}`}>
+                                      {idea.scores.detectability}/10
+                                    </span>
+                                  </div>
+                                )}
+
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-2 text-sm">
                                     <DollarSign className="h-4 w-4 text-accent" />
@@ -1855,6 +1870,31 @@ export default function Dashboard() {
                                     ${marketValue}M+
                                   </span>
                                 </div>
+
+                                {idea.roiScores && (
+                                  <div className="flex items-center justify-between pt-2 border-t">
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-500" />
+                                      <span className="text-muted-foreground font-medium">ROI Score</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <span className={`text-sm font-bold ${idea.roiScores.roiScore >= 70 ? 'text-emerald-600 dark:text-emerald-500' : idea.roiScores.roiScore >= 50 ? 'text-yellow-600 dark:text-yellow-500' : 'text-red-600 dark:text-red-500'}`}>
+                                        {idea.roiScores.roiScore}/100
+                                      </span>
+                                      {idea.roiScores.isFileWorthy && (
+                                        <Badge variant="outline" className="text-xs bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700">
+                                          70+ FILE
+                                        </Badge>
+                                      )}
+                                      {idea.roiScores.isGoldenPatent && (
+                                        <Badge variant="outline" className="text-xs bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-300 dark:border-yellow-700">
+                                          <Trophy className="h-3 w-3 mr-1" />
+                                          GOLDEN
+                                        </Badge>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
                                 
                                 {idea.mvpCost && (
                                   <div className="flex items-center justify-between">
