@@ -587,9 +587,8 @@ export default function Dashboard() {
     ABANDON: ideasWithCPPS.filter(i => i.cppsScores?.recommendation === 'ABANDON').length,
   };
 
-  const totalEstimatedFilingCost = ideasWithCPPS.reduce((sum, idea) =>
-    sum + (idea.cppsScores?.estimatedFilingCost || 0), 0
-  );
+  // Estimated filing cost based on entity status (micro: $1,600, small: $3,200, large: $6,400)
+  const totalEstimatedFilingCost = ideasWithCPPS.length * 3200; // Default to small entity
 
   // Estimate capital needed to MVP based on market value (typically 5-10% of market potential)
   const estimatedCapital = Math.round(totalMarketValue * 0.075); // 7.5% average
@@ -2098,6 +2097,18 @@ export default function Dashboard() {
                         <span className="text-xs font-bold">{idea.scores?.defensibility || 0}/10</span>
                       </div>
                       
+                      {idea.scores?.detectability !== undefined && (
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1 text-xs">
+                            <Eye className="h-3 w-3 text-orange-600 dark:text-orange-500" />
+                            <span className="text-muted-foreground">Detectability</span>
+                          </div>
+                          <span className={`text-xs font-bold ${idea.scores.detectability >= 7 ? 'text-green-600 dark:text-green-500' : idea.scores.detectability >= 5 ? 'text-orange-600 dark:text-orange-500' : 'text-red-600 dark:text-red-500'}`}>
+                            {idea.scores.detectability}/10
+                          </span>
+                        </div>
+                      )}
+                      
                       {idea.scores?.speedToClaim && (
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1 text-xs">
@@ -2202,7 +2213,7 @@ export default function Dashboard() {
           {selectedIdeaForDetails && (
             <div className="space-y-6 mt-4">
               {/* Scores Summary */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <Card className="bg-muted/30">
                   <CardContent className="pt-4">
                     <div className="flex items-center gap-2 mb-1">
@@ -2219,6 +2230,17 @@ export default function Dashboard() {
                       <span className="text-xs font-medium text-muted-foreground">Defensibility</span>
                     </div>
                     <p className="text-2xl font-bold">{selectedIdeaForDetails.scores?.defensibility || 0}/10</p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-muted/30">
+                  <CardContent className="pt-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Eye className="h-4 w-4 text-orange-600 dark:text-orange-500" />
+                      <span className="text-xs font-medium text-muted-foreground">Detectability</span>
+                    </div>
+                    <p className={`text-2xl font-bold ${(selectedIdeaForDetails.scores?.detectability || 0) >= 7 ? 'text-green-600 dark:text-green-500' : (selectedIdeaForDetails.scores?.detectability || 0) >= 5 ? 'text-orange-600 dark:text-orange-500' : 'text-red-600 dark:text-red-500'}`}>
+                      {selectedIdeaForDetails.scores?.detectability || 0}/10
+                    </p>
                   </CardContent>
                 </Card>
                 <Card className="bg-muted/30">

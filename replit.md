@@ -58,6 +58,13 @@ All innovations are owned by AI Venture Holdings. Public-facing areas avoid "pat
 
 ## Recent Changes (January 2026)
 
+### AI Detectability Score Migration
+- Added new "Detectability" score (1-10) measuring how easily patent infringement can be detected
+- Migration script: `server/migrations/ai-detectability-migration.ts` retrofits all existing patent ideas
+- Score displayed in Dashboard accordion, Patent Ideas modal, and Full Details dialog
+- Color coding: green (>=7 easy to detect), orange (5-6 moderate), red (<5 hard to detect)
+- Industry-based adjustments applied (e.g., Consumer Electronics +2, Software -0.5, Finance -1.5)
+
 ### Configurable Ideas Per Query
 - Users can now select 1-10 ideas per question in both single generation and CSV bulk import
 - Updated schema validation to allow numIdeas from 1-10 (was 1-5)
