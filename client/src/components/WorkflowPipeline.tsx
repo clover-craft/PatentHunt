@@ -75,7 +75,14 @@ const WORKFLOW_STAGES = [
 const DEFAULT_ITEMS_TO_SHOW = 10;
 
 export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: WorkflowPipelineProps) {
-  const [expandedStages, setExpandedStages] = useState<Record<string, boolean>>({});
+  // All stages start collapsed by default
+  const [expandedStages, setExpandedStages] = useState<Record<string, boolean>>({
+    cold: false,
+    warm: false,
+    hot: false,
+    won: false,
+    rejected: false,
+  });
 
   // Map legacy statuses to new workflow statuses
   const normalizeStatus = (status: string | null | undefined): "cold" | "warm" | "hot" | "won" | "rejected" => {
@@ -202,7 +209,7 @@ export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: Wor
                     </div>
                   </div>
                   
-                  {hasMore ? (
+                  {stagePatents.length > 0 ? (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -212,12 +219,12 @@ export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: Wor
                       {isExpanded ? (
                         <>
                           <ChevronUp className="h-4 w-4 mr-1" />
-                          Show Less
+                          Collapse
                         </>
                       ) : (
                         <>
                           <ChevronDown className="h-4 w-4 mr-1" />
-                          Show All ({stagePatents.length})
+                          Expand ({stagePatents.length})
                         </>
                       )}
                     </Button>
@@ -225,15 +232,15 @@ export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: Wor
                 </div>
               </div>
 
-              {/* Patent List */}
+              {/* Patent List - Only shown when expanded */}
               {stagePatents.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm border-2 border-dashed rounded-lg">
                   No patent ideas in this stage
                 </div>
-              ) : (
-                <ScrollArea className={hasMore && isExpanded ? "h-[600px]" : ""}>
+              ) : isExpanded ? (
+                <ScrollArea className={stagePatents.length > DEFAULT_ITEMS_TO_SHOW ? "h-[600px]" : ""}>
                   <div className="space-y-2">
-                    {visiblePatents.map((patent) => (
+                    {stagePatents.map((patent) => (
                       <Card 
                         key={patent.id} 
                         className="hover-elevate"
@@ -307,7 +314,7 @@ export function WorkflowPipeline({ patents, onPatentClick, onStatusChange }: Wor
                     ))}
                   </div>
                 </ScrollArea>
-              )}
+              ) : null}
             </div>
           );
         })}
