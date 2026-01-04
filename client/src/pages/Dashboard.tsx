@@ -124,7 +124,10 @@ export default function Dashboard() {
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
   const [showProfileWelcome, setShowProfileWelcome] = useState(false);
-  const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
+  const [hasCheckedProfiles, setHasCheckedProfiles] = useState(() => {
+    // Check if user has already dismissed the profile welcome modal
+    return localStorage.getItem("profileWelcomeDismissed") === "true";
+  });
   const [generatingJobs, setGeneratingJobs] = useState(false);
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
   const [dismissedBulkJobsCard, setDismissedBulkJobsCard] = useState(false);
@@ -1734,11 +1737,18 @@ export default function Dashboard() {
       </footer>
       <ProfileWelcomeModal 
         open={showProfileWelcome}
-        onOpenChange={setShowProfileWelcome}
+        onOpenChange={(open) => {
+          setShowProfileWelcome(open);
+          if (!open) {
+            // Remember the user dismissed the modal
+            localStorage.setItem("profileWelcomeDismissed", "true");
+          }
+        }}
         profiles={profiles}
         onProfileSelected={(profileId) => {
           setSelectedProfileId(profileId);
           setShowProfileWelcome(false);
+          localStorage.setItem("profileWelcomeDismissed", "true");
         }}
       />
       <InventorProfileModal
