@@ -29,6 +29,7 @@ import PitchDeck from "@/pages/PitchDeck";
 import Notifications from "@/pages/Notifications";
 import AIAssistant from "@/pages/AIAssistant";
 import NotFound from "@/pages/not-found";
+import { AIChatProvider, FloatingAIChat } from "@/components/FloatingAIChat";
 import { useEffect } from "react";
 
 // Homepage that redirects authenticated users to their dashboard
@@ -166,14 +167,17 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="dark" storageKey="patenthunt-ui-theme">
         <TooltipProvider>
-          <Toaster />
-          {shouldUseLayout ? (
-            <AppLayout>
+          <AIChatProvider>
+            <Toaster />
+            {shouldUseLayout ? (
+              <AppLayout>
+                <Router />
+              </AppLayout>
+            ) : (
               <Router />
-            </AppLayout>
-          ) : (
-            <Router />
-          )}
+            )}
+            <FloatingAIChat />
+          </AIChatProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
