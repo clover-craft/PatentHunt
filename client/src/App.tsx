@@ -146,6 +146,9 @@ function Router() {
       {/* Pitch Deck - public access */}
       <Route path="/pitch" component={PitchDeck} />
       
+      {/* AI Assistant */}
+      <Route path="/ai-assistant" component={AIAssistant} />
+      
       {/* 404 */}
       <Route component={NotFound} />
     </Switch>
@@ -171,7 +174,6 @@ function App() {
           ) : (
             <Router />
           )}
-          <AIChatAssistant />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

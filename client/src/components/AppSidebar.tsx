@@ -3,16 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useState, createContext, useContext } from "react";
-
-// Create a context for AI Chat visibility
-export const AIChatContext = createContext<{
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-}>({
-  isOpen: false,
-  setIsOpen: () => {},
-});
+import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
