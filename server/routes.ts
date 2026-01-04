@@ -704,6 +704,48 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // Get patent statistics for sidebar
+  app.get("/api/patents/stats", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
+      
+      // Get patents based on role
+      const patents = isAdminUser 
+        ? await storage.getPatents() 
+        : await storage.getPatents(userId);
+      
+      // Count total ideas and by status
+      let total = 0;
+      const byStatus: Record<string, number> = {
+        cold: 0,
+        warm: 0,
+        hot: 0,
+        won: 0,
+        rejected: 0,
+      };
+      
+      for (const patent of patents) {
+        const ideas = patent.ideas || [];
+        total += ideas.length;
+        
+        for (const idea of ideas) {
+          const status = (idea.status || "cold").toLowerCase();
+          if (byStatus.hasOwnProperty(status)) {
+            byStatus[status]++;
+          } else {
+            byStatus.cold++; // Default to cold for unknown statuses
+          }
+        }
+      }
+      
+      res.json({ total, byStatus });
+    } catch (error) {
+      console.error("Error in /api/patents/stats:", error);
+      res.status(500).json({ error: "Failed to fetch patent stats" });
+    }
+  });
+
   app.get("/api/patents", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
