@@ -113,7 +113,10 @@ export default function Dashboard() {
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "cpps-high" | "cpps-low">("newest");
   const [statusFilter, setStatusFilter] = useState<"all" | "cold" | "warm" | "hot" | "won" | "rejected">("all");
   const [recommendationFilter, setRecommendationFilter] = useState<"all" | "FILE_IMMEDIATELY" | "RECOMMENDED" | "REVISE_FIRST" | "NOT_RECOMMENDED" | "ABANDON">("all");
-  const [viewMode, setViewMode] = useState<"pipeline" | "list">("list");
+  const [viewMode, setViewMode] = useState<"pipeline" | "list">(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get("view") === "pipeline" ? "pipeline" : "list";
+  });
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [showFormatModal, setShowFormatModal] = useState(false);

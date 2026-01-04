@@ -40,6 +40,7 @@ import {
   Home,
   Sparkles,
   MessageSquare,
+  Workflow,
 } from "lucide-react";
 
 export function AppSidebar() {
@@ -72,7 +73,17 @@ export function AppSidebar() {
   // Check if current path matches
   const isActive = (path: string) => {
     if (path === "/") return location === "/";
-    return location.startsWith(path);
+    // Handle query parameters for pipeline view
+    if (path.includes("?view=pipeline")) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return location === "/dashboard" && urlParams.get("view") === "pipeline";
+    }
+    // Don't highlight /dashboard if we're on pipeline view
+    if (path === "/dashboard" && !path.includes("?")) {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("view") === "pipeline") return false;
+    }
+    return location.startsWith(path.split("?")[0]);
   };
 
   // Define menu items based on role
@@ -121,6 +132,12 @@ export function AppSidebar() {
           label: "My Patent Ideas",
           href: "/dashboard",
           icon: FileText,
+        },
+        {
+          id: "sidebar-nav-pipeline",
+          label: "Pipeline View",
+          href: "/dashboard?view=pipeline",
+          icon: Workflow,
         },
         {
           id: "sidebar-nav-opportunities",
@@ -198,6 +215,12 @@ export function AppSidebar() {
         label: "My Patents",
         href: "/dashboard",
         icon: FileText,
+      },
+      {
+        id: "sidebar-nav-pipeline",
+        label: "Pipeline View",
+        href: "/dashboard?view=pipeline",
+        icon: Workflow,
       },
     ];
   };
