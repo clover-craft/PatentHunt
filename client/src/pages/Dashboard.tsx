@@ -1344,7 +1344,7 @@ export default function Dashboard() {
             </div>
 
             {/* Latest Patents Section - Shows newest patents regardless of status */}
-            <Collapsible defaultOpen={true}>
+            <Collapsible defaultOpen={false}>
               <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-accent/5">
                 <CardHeader>
                   <div className="flex items-center justify-between">
