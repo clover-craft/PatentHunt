@@ -1232,28 +1232,20 @@ export default function Dashboard() {
                 
                 return (
                   <AccordionItem value="top-10-overall" className="border rounded-lg">
-                    <AccordionTrigger className="px-4 sm:px-8 py-6 hover:no-underline hover-elevate" data-testid="industry-top-10">
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                          <div className="flex items-center gap-2">
-                            <Trophy className="h-5 sm:h-6 w-5 sm:w-6 text-accent flex-shrink-0" />
-                            <h2 className="text-lg sm:text-2xl font-bold">
-                              <span className="hidden sm:inline">Top 10 Ideas - All Industries</span>
-                              <span className="sm:hidden">Top 10 Overall</span>
-                            </h2>
-                          </div>
-                          <Badge variant="secondary" className="text-xs">
+                    <div className="px-4 sm:px-6 py-4">
+                      <AccordionTrigger className="p-0 hover:no-underline [&>svg]:hidden" data-testid="industry-top-10">
+                        <div className="flex items-center gap-3 text-left">
+                          <Trophy className="h-5 w-5 text-accent shrink-0" />
+                          <h2 className="text-base sm:text-lg font-semibold">
+                            Top 10 Ideas
+                          </h2>
+                          <Badge variant="secondary" className="text-xs shrink-0">
                             {top10Overall.length} ideas
                           </Badge>
+                          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                         </div>
-                        {top10Overall[0] && (
-                          <Badge variant="default" className="hidden md:flex bg-accent text-accent-foreground">
-                            <Award className="h-3 w-3 mr-1" />
-                            #1: {top10Overall[0].idea.title.slice(0, 30)}...
-                          </Badge>
-                        )}
-                      </div>
-                    </AccordionTrigger>
+                      </AccordionTrigger>
+                    </div>
                     <AccordionContent>
                       <div className="px-6 pb-6">
                         <p className="text-sm text-muted-foreground mb-4">
@@ -1389,38 +1381,28 @@ export default function Dashboard() {
               })()} 
               {industryGroups.map((group) => (
                 <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
-                  <div className="relative">
-                    <AccordionTrigger className="px-4 sm:px-8 py-6 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-lg sm:text-2xl font-bold">
-                            {group.industry}
-                          </h2>
-                          <Badge variant="secondary" className="text-xs">
-                            {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
-                          </Badge>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 ml-auto pr-28 sm:pr-40">
-                          {group.topIdea && (
-                            <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs px-2 py-1">
-                              <Award className="h-3 w-3 mr-1.5" />
-                              Top: {group.topIdea.idea.title.slice(0, 20)}...
-                            </Badge>
-                          )}
-                        </div>
+                  <div className="flex items-center justify-between px-4 sm:px-6 py-4 gap-4">
+                    <AccordionTrigger className="flex-1 p-0 hover:no-underline [&>svg]:hidden" data-testid={`industry-${group.industry}`}>
+                      <div className="flex items-center gap-3 text-left">
+                        <h2 className="text-base sm:text-lg font-semibold">
+                          {group.industry}
+                        </h2>
+                        <Badge variant="secondary" className="text-xs shrink-0">
+                          {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
+                        </Badge>
+                        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                       </div>
                     </AccordionTrigger>
-                    <div className="absolute right-4 sm:right-8 top-5 z-10 flex gap-3">
+                    <div className="flex items-center gap-2 shrink-0">
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
                             variant="ghost"
-                            size="sm"
+                            size="icon"
                             onClick={(e) => e.stopPropagation()}
                             data-testid={`button-share-history-${group.industry}`}
-                            className="text-xs sm:text-sm px-2 py-1.5"
                           >
-                            <History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <History className="h-4 w-4" />
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-80" align="end">
@@ -1428,62 +1410,59 @@ export default function Dashboard() {
                         </PopoverContent>
                       </Popover>
                       
-                      <Select 
-                        value={industryDownloadCount[group.industry] || "all"} 
-                        onValueChange={(value) => {
-                          setIndustryDownloadCount(prev => ({ 
-                            ...prev, 
-                            [group.industry]: value 
-                          }));
-                        }}
-                      >
-                        <SelectTrigger 
-                          className="w-[90px] h-8 text-xs border-r-0 rounded-r-none" 
-                          data-testid={`select-download-count-${group.industry}`}
-                          onClick={(e) => e.stopPropagation()}
+                      <div className="flex">
+                        <Select 
+                          value={industryDownloadCount[group.industry] || "all"} 
+                          onValueChange={(value) => {
+                            setIndustryDownloadCount(prev => ({ 
+                              ...prev, 
+                              [group.industry]: value 
+                            }));
+                          }}
                         >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All</SelectItem>
-                          <SelectItem value="10">Top 10</SelectItem>
-                          <SelectItem value="20">Top 20</SelectItem>
-                          <SelectItem value="50">Top 50</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDownloadIndustrySummary(group.industry);
-                        }}
-                        disabled={downloadingIndustrySummary === group.industry}
-                        data-testid={`button-download-summary-${group.industry}`}
-                        className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 whitespace-nowrap rounded-l-none"
-                      >
-                        {downloadingIndustrySummary === group.industry ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 animate-spin" />
-                            <span className="hidden sm:inline">Generating...</span>
-                            <span className="sm:hidden">Gen...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
-                            <span className="hidden sm:inline">Download</span>
-                            <span className="sm:hidden">PDF</span>
-                          </>
-                        )}
-                      </Button>
+                          <SelectTrigger 
+                            className="w-16 h-8 text-xs rounded-r-none border-r-0" 
+                            data-testid={`select-download-count-${group.industry}`}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">All</SelectItem>
+                            <SelectItem value="10">Top 10</SelectItem>
+                            <SelectItem value="20">Top 20</SelectItem>
+                            <SelectItem value="50">Top 50</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadIndustrySummary(group.industry);
+                          }}
+                          disabled={downloadingIndustrySummary === group.industry}
+                          data-testid={`button-download-summary-${group.industry}`}
+                          className="h-8 text-xs rounded-l-none"
+                        >
+                          {downloadingIndustrySummary === group.industry ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <>
+                              <Download className="h-4 w-4 sm:mr-1.5" />
+                              <span className="hidden sm:inline">PDF</span>
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   </div>
                   
-                  <AccordionContent className="px-4 sm:px-8 pb-8">
+                  <AccordionContent className="px-4 sm:px-6 pb-6">
                     {/* Sort controls for this industry */}
                     <div className="flex items-center gap-3 pb-4 border-b">
-                      <span className="text-sm font-medium text-muted-foreground">Sort by:</span>
+                      <span className="text-sm text-muted-foreground">Sort by:</span>
                       <Select
                         value={industrySortOrder[group.industry] || "composite"}
                         onValueChange={(value) => setIndustrySortOrder(prev => ({
@@ -1491,7 +1470,7 @@ export default function Dashboard() {
                           [group.industry]: value as "composite" | "novelty" | "defensibility" | "marketValue" | "cpps" | "roi"
                         }))}
                       >
-                        <SelectTrigger className="w-[180px]" data-testid={`select-industry-sort-${group.industry}`}>
+                        <SelectTrigger className="w-40 h-8 text-sm" data-testid={`select-industry-sort-${group.industry}`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -1784,10 +1763,12 @@ export default function Dashboard() {
               <Lightbulb className="h-5 w-5 text-primary" />
               Patent Ideas - {selectedPatentForIdeas?.request.industry}
             </DialogTitle>
-            <DialogDescription className="flex items-center gap-2">
-              <span>{selectedPatentForIdeas?.request.subdomain}</span>
-              <span>•</span>
-              <span>{Array.isArray(selectedPatentForIdeas?.ideas) ? selectedPatentForIdeas.ideas.length : 0} ideas</span>
+            <DialogDescription asChild>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span>{selectedPatentForIdeas?.request.subdomain}</span>
+                <span>•</span>
+                <span>{Array.isArray(selectedPatentForIdeas?.ideas) ? selectedPatentForIdeas.ideas.length : 0} ideas</span>
+              </div>
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
