@@ -73,9 +73,11 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className="flex flex-col min-h-svh">
-      <SidebarProvider defaultOpen={true}>
-        <AppSidebar />
-        <SidebarInset className="flex flex-col min-h-0">
+      {/* Sidebar + Content wrapper - takes available space above footer */}
+      <div className="flex flex-1 overflow-hidden">
+        <SidebarProvider defaultOpen={true}>
+          <AppSidebar />
+          <SidebarInset className="flex flex-col min-h-0 overflow-auto">
           {/* Top Header Bar */}
           <header
             className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4"
@@ -136,8 +138,9 @@ export function AppLayout({ children }: AppLayoutProps) {
           </div>
         </main>
 
-        </SidebarInset>
-      </SidebarProvider>
+          </SidebarInset>
+        </SidebarProvider>
+      </div>
 
       {/* Footer - Full width underneath sidebar */}
       <footer className="border-t bg-muted/20 py-6" id="app-footer">
