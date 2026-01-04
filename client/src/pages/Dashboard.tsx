@@ -1262,6 +1262,87 @@ export default function Dashboard() {
               </div>
             )}
 
+            {/* Sorting Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <ArrowUpDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <span className="text-sm font-medium">Sort by:</span>
+                  <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as typeof sortOrder)}>
+                    <SelectTrigger className="w-full sm:w-[160px] min-w-0" data-testid="select-sort-order">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Newest First</SelectItem>
+                      <SelectItem value="oldest">Oldest First</SelectItem>
+                      <SelectItem value="cpps-high">CPPS Score (High)</SelectItem>
+                      <SelectItem value="cpps-low">CPPS Score (Low)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">Status:</span>
+                  <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
+                    <SelectTrigger className="w-full sm:w-[140px] min-w-0" data-testid="select-status-filter">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      <SelectItem value="cold">Cold</SelectItem>
+                      <SelectItem value="warm">Warm</SelectItem>
+                      <SelectItem value="hot">Hot</SelectItem>
+                      <SelectItem value="won">Won</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Target className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <span className="text-sm font-medium">Recommendation:</span>
+                  <Select value={recommendationFilter} onValueChange={(value) => setRecommendationFilter(value as typeof recommendationFilter)}>
+                    <SelectTrigger className="w-full sm:w-[180px] min-w-0" data-testid="select-recommendation-filter" id="dashboard-filter-recommendation">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Recommendations</SelectItem>
+                      <SelectItem value="FILE_IMMEDIATELY">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-green-500" />
+                          File Immediately ({recommendationCounts.FILE_IMMEDIATELY})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="RECOMMENDED">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-blue-500" />
+                          Recommended ({recommendationCounts.RECOMMENDED})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="REVISE_FIRST">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-amber-500" />
+                          Revise First ({recommendationCounts.REVISE_FIRST})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="NOT_RECOMMENDED">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-orange-500" />
+                          Not Recommended ({recommendationCounts.NOT_RECOMMENDED})
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="ABANDON">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-red-500" />
+                          Abandon ({recommendationCounts.ABANDON})
+                        </span>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
             {/* Latest Patents Section - Shows newest patents regardless of status */}
             <Collapsible defaultOpen={true}>
               <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-accent/5">
@@ -1376,87 +1457,6 @@ export default function Dashboard() {
                 </CollapsibleContent>
               </Card>
             </Collapsible>
-
-            {/* Sorting Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <ArrowUpDown className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  <span className="text-sm font-medium">Sort by:</span>
-                  <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as typeof sortOrder)}>
-                    <SelectTrigger className="w-full sm:w-[160px] min-w-0" data-testid="select-sort-order">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="newest">Newest First</SelectItem>
-                      <SelectItem value="oldest">Oldest First</SelectItem>
-                      <SelectItem value="cpps-high">CPPS Score (High)</SelectItem>
-                      <SelectItem value="cpps-low">CPPS Score (Low)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium">Status:</span>
-                  <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
-                    <SelectTrigger className="w-full sm:w-[140px] min-w-0" data-testid="select-status-filter">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Statuses</SelectItem>
-                      <SelectItem value="cold">Cold</SelectItem>
-                      <SelectItem value="warm">Warm</SelectItem>
-                      <SelectItem value="hot">Hot</SelectItem>
-                      <SelectItem value="won">Won</SelectItem>
-                      <SelectItem value="rejected">Rejected</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Target className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                  <span className="text-sm font-medium">Recommendation:</span>
-                  <Select value={recommendationFilter} onValueChange={(value) => setRecommendationFilter(value as typeof recommendationFilter)}>
-                    <SelectTrigger className="w-full sm:w-[180px] min-w-0" data-testid="select-recommendation-filter" id="dashboard-filter-recommendation">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Recommendations</SelectItem>
-                      <SelectItem value="FILE_IMMEDIATELY">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-green-500" />
-                          File Immediately ({recommendationCounts.FILE_IMMEDIATELY})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="RECOMMENDED">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-blue-500" />
-                          Recommended ({recommendationCounts.RECOMMENDED})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="REVISE_FIRST">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-amber-500" />
-                          Revise First ({recommendationCounts.REVISE_FIRST})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="NOT_RECOMMENDED">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-orange-500" />
-                          Not Recommended ({recommendationCounts.NOT_RECOMMENDED})
-                        </span>
-                      </SelectItem>
-                      <SelectItem value="ABANDON">
-                        <span className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-red-500" />
-                          Abandon ({recommendationCounts.ABANDON})
-                        </span>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
 
             {/* View Toggle */}
             <div className="flex items-center justify-center gap-2 mt-4 mb-4">
