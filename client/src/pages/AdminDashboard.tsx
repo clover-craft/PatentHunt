@@ -299,6 +299,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
             <TabsTrigger value="jobs">Job Management</TabsTrigger>
             <TabsTrigger value="public-pool" data-testid="tab-public-pool">Public Pool</TabsTrigger>
+            <TabsTrigger value="users" data-testid="tab-users">User Management</TabsTrigger>
           </TabsList>
 
           {/* Dashboard Tab - Analytics Overview */}
@@ -733,6 +734,11 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </TabsContent>
+
+      {/* User Management Tab */}
+      <TabsContent value="users">
+        <UserManagementPanel />
+      </TabsContent>
     </Tabs>
   </div>
       {/* Applications Modal */}
@@ -1112,5 +1118,281 @@ function CreateJobModal({
       </div>
     </form>
     </DialogContent>
+  );
+}
+
+// User Management Panel Component
+function UserManagementPanel() {
+  const { toast } = useToast();
+  const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [approvalFilter, setApprovalFilter] = useState<string>("pending");
+
+  // Fetch all users
+  const { data: users = [], isLoading: loadingUsers, refetch } = useQuery<any[]>({
+    queryKey: ["/api/admin/users"],
+    queryFn: async () => {
+      const headers = getAdminHeaders();
+      const response = await fetch("/api/admin/users", { headers });
+      if (!response.ok) throw new Error("Failed to fetch users");
+      return response.json();
+    },
+  });
+
+  // Approve user mutation
+  const approveUser = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role?: string }) => {
+      const headers = { ...getAdminHeaders(), "Content-Type": "application/json" };
+      const response = await fetch(`/api/admin/users/${userId}/approve`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ role }),
+      });
+      if (!response.ok) throw new Error("Failed to approve user");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: "User Approved", description: "User has been approved and can now access the platform." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to approve user", variant: "destructive" });
+    },
+  });
+
+  // Reject/revoke user mutation  
+  const rejectUser = useMutation({
+    mutationFn: async (userId: string) => {
+      const headers = getAdminHeaders();
+      const response = await fetch(`/api/admin/users/${userId}/reject`, {
+        method: "PATCH",
+        headers,
+      });
+      if (!response.ok) throw new Error("Failed to reject user");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: "Access Revoked", description: "User access has been revoked." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to revoke access", variant: "destructive" });
+    },
+  });
+
+  // Update user role mutation
+  const updateRole = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: string }) => {
+      const headers = { ...getAdminHeaders(), "Content-Type": "application/json" };
+      const response = await fetch(`/api/admin/users/${userId}/role`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ role }),
+      });
+      if (!response.ok) throw new Error("Failed to update role");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: "Role Updated", description: "User role has been updated." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update role", variant: "destructive" });
+    },
+  });
+
+  // Filter users
+  const filteredUsers = users.filter((user: any) => {
+    if (approvalFilter === "pending" && user.isApproved) return false;
+    if (approvalFilter === "approved" && !user.isApproved) return false;
+    if (roleFilter !== "all" && user.role !== roleFilter) return false;
+    return true;
+  });
+
+  const pendingCount = users.filter((u: any) => !u.isApproved).length;
+
+  const getRoleBadgeColor = (role: string) => {
+    switch (role) {
+      case "admin": return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400";
+      case "expert": return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
+      case "inventor": return "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400";
+      case "investor": return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400";
+      default: return "bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400";
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              User Management
+            </CardTitle>
+            <CardDescription>
+              Manage user registrations, approvals, and role assignments
+            </CardDescription>
+          </div>
+          {pendingCount > 0 && (
+            <Badge variant="destructive" className="text-sm" data-testid="badge-pending-count">
+              {pendingCount} Pending Approval
+            </Badge>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent>
+        {/* Filters */}
+        <div className="flex flex-wrap gap-4 mb-6">
+          <div className="flex items-center gap-2">
+            <Label className="text-sm">Approval Status:</Label>
+            <Select value={approvalFilter} onValueChange={setApprovalFilter}>
+              <SelectTrigger className="w-32" data-testid="select-approval-filter">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-2">
+            <Label className="text-sm">Role:</Label>
+            <Select value={roleFilter} onValueChange={setRoleFilter}>
+              <SelectTrigger className="w-32" data-testid="select-role-filter">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Roles</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+                <SelectItem value="expert">Expert</SelectItem>
+                <SelectItem value="inventor">Inventor</SelectItem>
+                <SelectItem value="investor">Investor</SelectItem>
+                <SelectItem value="visitor">Visitor</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Users Table */}
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Username</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Industry</TableHead>
+                <TableHead>Referral</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Registered</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loadingUsers ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    Loading users...
+                  </TableCell>
+                </TableRow>
+              ) : filteredUsers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    No users found matching filters
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredUsers.map((user: any) => (
+                  <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
+                    <TableCell className="font-medium">{user.username}</TableCell>
+                    <TableCell>
+                      <Badge className={getRoleBadgeColor(user.role)} variant="outline">
+                        {user.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm">{user.industry || "-"}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {user.referredBy || user.referralSource || "-"}
+                    </TableCell>
+                    <TableCell>
+                      {user.isApproved ? (
+                        <Badge variant="outline" className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                          <Check className="h-3 w-3 mr-1" />
+                          Approved
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
+                          <AlertCircle className="h-3 w-3 mr-1" />
+                          Pending
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : "-"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" data-testid={`button-actions-${user.id}`}>
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {!user.isApproved && (
+                            <>
+                              <DropdownMenuItem 
+                                onClick={() => approveUser.mutate({ userId: user.id })}
+                                data-testid={`action-approve-${user.id}`}
+                              >
+                                <UserCheck className="h-4 w-4 mr-2 text-green-600" />
+                                Approve (Keep Role)
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => approveUser.mutate({ userId: user.id, role: "expert" })}
+                              >
+                                <UserCheck className="h-4 w-4 mr-2 text-blue-600" />
+                                Approve as Expert
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => approveUser.mutate({ userId: user.id, role: "inventor" })}
+                              >
+                                <Lightbulb className="h-4 w-4 mr-2 text-purple-600" />
+                                Approve as Inventor
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => approveUser.mutate({ userId: user.id, role: "investor" })}
+                              >
+                                <DollarSign className="h-4 w-4 mr-2 text-green-600" />
+                                Approve as Investor
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                          {user.isApproved && (
+                            <DropdownMenuItem 
+                              onClick={() => rejectUser.mutate(user.id)}
+                              className="text-red-600"
+                              data-testid={`action-revoke-${user.id}`}
+                            >
+                              <X className="h-4 w-4 mr-2" />
+                              Revoke Access
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem 
+                            onClick={() => updateRole.mutate({ userId: user.id, role: "admin" })}
+                          >
+                            <Shield className="h-4 w-4 mr-2 text-red-600" />
+                            Set as Admin
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
