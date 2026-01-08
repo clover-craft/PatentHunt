@@ -102,7 +102,7 @@ function parseCSV(text: string): ParseResult {
       const industry = row.industry || row['industry'] || '';
       const subdomain = row.subdomain || row['sub-domain'] || row['sub domain'] || '';
       const problem = row.problem || row['problem description'] || '';
-      const patentableSolution = row['patentable solution?'] || row['patentable solution'] || '';
+      const patentableSolution = row['patentable solution?'] || row['patentable solution'] || row['patentable idea'] || '';
       const whyValued = row["why he'd value it"] || row['why valued'] || row['value'] || '';
       
       if (industry && subdomain && problem && problem.length >= 10) {
@@ -140,7 +140,7 @@ function parseCSV(text: string): ParseResult {
       const industry = rowData.industry || rowData['industry'] || '';
       const subdomain = rowData.subdomain || rowData['sub-domain'] || rowData['sub domain'] || '';
       const problem = rowData.problem || rowData['problem description'] || rowData['problem_description'] || rowData['description'] || '';
-      const patentableSolution = rowData['patentable solution?'] || rowData['patentable solution'] || rowData['patentablesolution'] || rowData['solution'] || '';
+      const patentableSolution = rowData['patentable solution?'] || rowData['patentable solution'] || rowData['patentablesolution'] || rowData['patentable idea'] || rowData['solution'] || '';
       
       if (industry && subdomain && problem && problem.length >= 10) {
         queries.push({
