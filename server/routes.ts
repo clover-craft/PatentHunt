@@ -217,8 +217,8 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Hash password and create user with role-based fields
       const hashedPassword = await hashPassword(registrationData.password);
       
-      // Determine if user should be auto-approved (inventors, investors and visitors are auto-approved, experts need approval)
-      const isApproved = registrationData.role !== "expert";
+      // ALL new registrations require admin approval - no auto-approval
+      const isApproved = false;
       
       const user = await storage.createUser({ 
         username: registrationData.username, 
@@ -238,12 +238,10 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Set session
       (req.session as any).userId = user.id;
 
-      // Add approval message for experts
-      const message = registrationData.role === "expert" 
-        ? "Account created! Your account requires admin approval before you can access patent opportunities." 
-        : undefined;
+      // All registrations require admin approval
+      const message = "Account created! Your registration is pending approval by our team. You will be notified once approved.";
 
-      res.status(201).json({ id: user.id, username: user.username, role: user.role, message });
+      res.status(201).json({ id: user.id, username: user.username, role: user.role, isApproved: false, message });
     } catch (error) {
       console.error("Error in /api/auth/register:", error);
       if (error instanceof z.ZodError) {
