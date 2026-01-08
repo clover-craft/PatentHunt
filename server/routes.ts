@@ -296,14 +296,21 @@ export async function registerRoutes(app: Express): Promise<void> {
         return;
       }
 
-      // Check if user has admin role
+      // Check if user is approved (admins are always allowed)
       const isUserAdmin = user.role === "admin";
+      if (!user.isApproved && !isUserAdmin) {
+        res.status(403).json({ 
+          error: "Your account is pending approval. You will receive access once an administrator reviews your registration.",
+          pendingApproval: true
+        });
+        return;
+      }
 
       // Set session
       (req.session as any).userId = user.id;
       (req.session as any).isAdmin = isUserAdmin;
 
-      res.json({ id: user.id, username: user.username, isAdmin: isUserAdmin });
+      res.json({ id: user.id, username: user.username, isAdmin: isUserAdmin, role: user.role });
     } catch (error) {
       console.error("Error in /api/auth/login:", error);
       if (error instanceof z.ZodError) {
