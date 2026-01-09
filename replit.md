@@ -7,10 +7,16 @@ PatentHunt.AI is AI Venture Holdings' proprietary, controlled, and private marke
 Preferred communication style: Simple, everyday language.
 Performance priority: Speed and responsiveness are key user concerns.
 
-## Admin Credentials
+## Credentials
+
+### User Login (Regular App)
 - **Email:** mike@mmivip.com
 - **Password:** AIVHPATENT2025
 - **Role:** admin
+
+### Admin Panel Login (/admin/login)
+- **Username:** admin
+- **Password:** patenthunt2025
 
 ## System Architecture
 
