@@ -1533,6 +1533,30 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // AI Polish Description endpoint
+  app.post("/api/polish", async (req, res) => {
+    try {
+      const { text, mode } = req.body;
+      
+      if (!text || typeof text !== 'string' || text.trim().length === 0) {
+        res.status(400).json({ error: "Text is required" });
+        return;
+      }
+
+      const validModes = ['polish', 'rewrite', 'expand'];
+      const polishMode = validModes.includes(mode) ? mode : 'polish';
+
+      const { polishDescription } = await import("./openai");
+      
+      const polishedText = await polishDescription(text, polishMode);
+      
+      res.json({ text: polishedText });
+    } catch (error) {
+      console.error("Error in /api/polish:", error);
+      res.status(500).json({ error: "Failed to polish description" });
+    }
+  });
+
   // Feedback endpoints
   
   // Submit feedback

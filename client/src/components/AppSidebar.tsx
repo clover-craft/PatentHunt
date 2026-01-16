@@ -163,13 +163,6 @@ export function AppSidebar() {
     if (role === "admin") {
       return [
         {
-          id: "sidebar-nav-admin-dashboard",
-          label: "Admin Dashboard",
-          href: "/admin",
-          icon: Shield,
-          badge: "Admin",
-        },
-        {
           id: "sidebar-nav-generate",
           label: "Generate Patent",
           href: "/generate",
@@ -198,6 +191,13 @@ export function AppSidebar() {
           label: "Feedback Admin",
           href: "/admin/feedback",
           icon: MessageSquare,
+        },
+        {
+          id: "sidebar-nav-admin-dashboard",
+          label: "Admin Dashboard",
+          href: "/admin",
+          icon: Shield,
+          badge: "Admin",
         },
       ];
     }

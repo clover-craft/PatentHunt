@@ -700,3 +700,37 @@ Be friendly, helpful, and concise. Provide actionable advice. If you don't know 
     throw new Error("Failed to get response from AI assistant");
   }
 }
+
+export async function polishDescription(text: string, mode: 'polish' | 'rewrite' | 'expand' = 'polish'): Promise<string> {
+  const modeInstructions = {
+    polish: "Improve clarity, grammar, and professional tone while keeping the core meaning. Make it more concise and impactful.",
+    rewrite: "Completely rewrite the text to be clearer and more professional while preserving the key information and intent.",
+    expand: "Expand the description with more specific details, metrics, and technical context to make it more comprehensive for patent purposes."
+  };
+
+  const prompt = `You are an expert patent writer. ${modeInstructions[mode]}
+
+Input text:
+"${text}"
+
+Respond with ONLY the improved text, no explanations or quotes.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "user", content: prompt }],
+      max_completion_tokens: 500,
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response from AI");
+    }
+
+    return content.trim();
+  } catch (error) {
+    console.error("Error in polishDescription:", error);
+    throw new Error("Failed to polish description");
+  }
+}
