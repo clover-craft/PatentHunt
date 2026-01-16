@@ -180,25 +180,6 @@ export function AppSidebar() {
           href: "/experts/opportunities",
           icon: Briefcase,
         },
-        {
-          id: "sidebar-nav-notifications",
-          label: "Notifications",
-          href: "/notifications",
-          icon: Bell,
-        },
-        {
-          id: "sidebar-nav-feedback",
-          label: "Feedback Admin",
-          href: "/admin/feedback",
-          icon: MessageSquare,
-        },
-        {
-          id: "sidebar-nav-admin-dashboard",
-          label: "Admin Dashboard",
-          href: "/admin",
-          icon: Shield,
-          badge: "Admin",
-        },
       ];
     }
 
@@ -480,6 +461,59 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* Admin Section - Only visible to admins */}
+        {role === "admin" && (
+          <>
+            <SidebarSeparator />
+            <SidebarGroup>
+              <SidebarGroupLabel>Admin</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive("/admin") && !isActive("/admin/feedback")}
+                      id="sidebar-nav-admin-dashboard"
+                      tooltip="Admin Dashboard"
+                    >
+                      <Link href="/admin">
+                        <Shield className="size-4" />
+                        <span>Dashboard</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive("/admin/feedback")}
+                      id="sidebar-nav-feedback"
+                      tooltip="Feedback Admin"
+                    >
+                      <Link href="/admin/feedback">
+                        <MessageSquare className="size-4" />
+                        <span>Feedback</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive("/notifications")}
+                      id="sidebar-nav-notifications"
+                      tooltip="Notifications"
+                    >
+                      <Link href="/notifications">
+                        <Bell className="size-4" />
+                        <span>Notifications</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
 
         <SidebarSeparator />
 
