@@ -1,11 +1,19 @@
 /**
- * Google Patents BigQuery Integration
+ * Patent Search Integration
  *
- * Uses the free public dataset: patents-public-data.patents.publications
- * For production, consider using the Google Patents API or BigQuery with a service account.
+ * Primary: USPTO PatentsView API (free, official USPTO data)
+ * Fallback: AI-generated results for non-US patents
+ *
+ * PatentsView API: https://patentsview.org/apis/api-endpoints
+ * - Free access to all granted US patents
+ * - No API key required
+ * - Rate limit: ~45 requests/minute
  */
 
 import OpenAI from "openai";
+
+// USPTO PatentsView API base URL
+const PATENTSVIEW_API_BASE = "https://api.patentsview.org";
 
 export interface GooglePatentResult {
   publicationNumber: string;
@@ -64,20 +72,175 @@ export async function searchGooglePatents(
   });
 
   try {
-    // Check if we have BigQuery configured
-    const projectId = process.env.GOOGLE_CLOUD_PROJECT;
+    // Primary: Use USPTO PatentsView API for US patents
+    const usPatents = await searchPatentsViewAPI(params);
 
-    if (projectId) {
-      // Use actual BigQuery search
-      return await searchBigQuery(params);
-    } else {
-      // Fallback to AI-generated patent references
-      return await searchWithAIFallback(params);
+    if (usPatents.length > 0) {
+      // Cache and return real USPTO results
+      searchCache.set(cacheKey, {
+        results: usPatents,
+        timestamp: Date.now(),
+      });
+      return usPatents;
     }
+
+    // Fallback to AI for non-US or when API returns no results
+    console.log('[Patents] No USPTO results, falling back to AI');
+    return await searchWithAIFallback(params);
+
   } catch (error) {
-    console.error('[GooglePatents] Search failed:', error);
+    console.error('[Patents] Search failed:', error);
     // Return AI-generated results as fallback
     return await searchWithAIFallback(params);
+  }
+}
+
+/**
+ * Search USPTO PatentsView API (real patent data)
+ * https://patentsview.org/apis/api-endpoints
+ */
+async function searchPatentsViewAPI(
+  params: GooglePatentsSearchParams
+): Promise<GooglePatentResult[]> {
+  const limit = params.limit || 25;
+
+  // Build query criteria for PatentsView API
+  const criteria: any[] = [];
+
+  // Text search across patent title and abstract
+  if (params.keywords && params.keywords.length > 0) {
+    const searchText = params.keywords.slice(0, 5).join(' ');
+    criteria.push({
+      "_or": [
+        { "_text_any": { "patent_title": searchText } },
+        { "_text_any": { "patent_abstract": searchText } }
+      ]
+    });
+  }
+
+  // IPC code filter
+  if (params.ipcCodes && params.ipcCodes.length > 0) {
+    // PatentsView uses CPC, but we can search by main class
+    const ipcPrefix = params.ipcCodes[0].substring(0, 4);
+    criteria.push({
+      "_begins": { "cpc_subgroup_id": ipcPrefix }
+    });
+  }
+
+  // Date range filter
+  if (params.dateFrom) {
+    criteria.push({
+      "_gte": { "patent_date": params.dateFrom }
+    });
+  }
+  if (params.dateTo) {
+    criteria.push({
+      "_lte": { "patent_date": params.dateTo }
+    });
+  }
+
+  // Build the full query
+  const query = criteria.length > 0
+    ? { "_and": criteria }
+    : { "_gte": { "patent_date": "2015-01-01" } }; // Default: patents from 2015+
+
+  // Fields to retrieve
+  const fields = [
+    "patent_number",
+    "patent_title",
+    "patent_abstract",
+    "patent_date",
+    "patent_type",
+    "inventor_first_name",
+    "inventor_last_name",
+    "assignee_organization",
+    "cpc_group_id",
+    "cpc_subgroup_id"
+  ];
+
+  const requestBody = {
+    q: query,
+    f: fields,
+    o: {
+      page: 1,
+      per_page: limit
+    },
+    s: [{ "patent_date": "desc" }]
+  };
+
+  console.log('[PatentsView] Querying API with:', JSON.stringify(query).substring(0, 200));
+
+  try {
+    const response = await fetch(`${PATENTSVIEW_API_BASE}/patents/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[PatentsView] API error:', response.status, errorText);
+      throw new Error(`PatentsView API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!data.patents || data.patents.length === 0) {
+      console.log('[PatentsView] No results found');
+      return [];
+    }
+
+    console.log(`[PatentsView] Found ${data.patents.length} patents`);
+
+    // Map PatentsView response to our interface
+    return data.patents.map((patent: any) => {
+      // Collect inventors
+      const inventors: string[] = [];
+      if (patent.inventors) {
+        for (const inv of patent.inventors) {
+          const name = [inv.inventor_first_name, inv.inventor_last_name]
+            .filter(Boolean)
+            .join(' ');
+          if (name && !inventors.includes(name)) {
+            inventors.push(name);
+          }
+        }
+      }
+
+      // Get assignee
+      let assignee = 'Unknown';
+      if (patent.assignees && patent.assignees.length > 0) {
+        assignee = patent.assignees[0].assignee_organization || 'Individual';
+      }
+
+      // Collect CPC codes
+      const cpcCodes: string[] = [];
+      if (patent.cpcs) {
+        for (const cpc of patent.cpcs.slice(0, 5)) {
+          if (cpc.cpc_subgroup_id && !cpcCodes.includes(cpc.cpc_subgroup_id)) {
+            cpcCodes.push(cpc.cpc_subgroup_id);
+          }
+        }
+      }
+
+      return {
+        publicationNumber: `US${patent.patent_number}`,
+        title: patent.patent_title || 'Untitled',
+        abstract: patent.patent_abstract || '',
+        publicationDate: patent.patent_date || '',
+        inventors: inventors.slice(0, 5),
+        assignee,
+        ipcCodes: cpcCodes.map(c => c.substring(0, 4)), // Convert CPC to IPC-like format
+        cpcCodes,
+        source: 'uspto_patentsview' as const,
+      };
+    });
+
+  } catch (error) {
+    console.error('[PatentsView] Request failed:', error);
+    throw error;
   }
 }
 

@@ -3124,5 +3124,434 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // ============================================
+  // PATENT EXPERT ANALYSIS ROUTES
+  // ============================================
+
+  // Section 101 Eligibility Analysis
+  app.post("/api/patents/:patentId/ideas/:ideaId/eligibility-101", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { analyzeEligibility } = await import("./analytics/eligibility-101");
+      const result = await analyzeEligibility({
+        title: idea.title,
+        claims: idea.claims || [],
+        abstract: idea.abstract || "",
+        industry: patent.request?.industry || "software",
+        technicalField: patent.request?.subdomain || "",
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/eligibility-101:", error);
+      res.status(500).json({ error: "Failed to analyze 101 eligibility" });
+    }
+  });
+
+  // Claim Chart Generator
+  app.post("/api/patents/:patentId/ideas/:ideaId/claim-chart", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { generateClaimChart } = await import("./analytics/claim-chart");
+      const result = await generateClaimChart({
+        claims: idea.claims || [],
+        industry: patent.request?.industry || "software",
+        technicalField: patent.request?.subdomain || "",
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/claim-chart:", error);
+      res.status(500).json({ error: "Failed to generate claim chart" });
+    }
+  });
+
+  // Means-Plus-Function Analysis
+  app.post("/api/patents/:patentId/ideas/:ideaId/mpf-analysis", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { analyzeMPF } = await import("./analytics/mpf-analyzer");
+      const result = analyzeMPF(idea.claims || []);
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/mpf-analysis:", error);
+      res.status(500).json({ error: "Failed to analyze means-plus-function language" });
+    }
+  });
+
+  // Track One Recommendation
+  app.post("/api/patents/:patentId/ideas/:ideaId/track-one", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const {
+        competitorLaunchTimeline,
+        investorRequiresPatent,
+        licensingOpportunityPending,
+        technologyLifecycle,
+        marketValue
+      } = req.body;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { evaluateTrackOne } = await import("./analytics/track-one-advisor");
+      const result = evaluateTrackOne({
+        industry: patent.request?.industry || "software",
+        independentClaimsCount: (idea.claims || []).filter((c: string) => c.toLowerCase().includes('claim 1') || c.toLowerCase().includes('independent')).length || 3,
+        totalClaimsCount: (idea.claims || []).length || 20,
+        entityStatus: req.body.entityStatus || "small",
+        competitorLaunchTimeline,
+        investorRequiresPatent,
+        licensingOpportunityPending,
+        technologyLifecycle,
+        marketValue,
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/track-one:", error);
+      res.status(500).json({ error: "Failed to evaluate Track One" });
+    }
+  });
+
+  // International Filing Strategy
+  app.post("/api/patents/:patentId/ideas/:ideaId/international", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const { priorityDate, targetMarkets, budget, entityStatus } = req.body;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { getInternationalStrategy } = await import("./analytics/international-strategy");
+      const result = getInternationalStrategy({
+        industry: patent.request?.industry || "software",
+        marketValue: req.body.marketValue || "$5M",
+        priorityDate: priorityDate || new Date().toISOString().split('T')[0],
+        entityStatus: entityStatus || "small",
+        targetMarkets,
+        budget,
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/international:", error);
+      res.status(500).json({ error: "Failed to generate international strategy" });
+    }
+  });
+
+  // Filing Timeline Generator
+  app.post("/api/patents/:patentId/ideas/:ideaId/timeline", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const { provisionalFilingDate, filingStrategy, entityStatus, targetCountries } = req.body;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { generateTimeline } = await import("./analytics/filing-timeline");
+      const result = generateTimeline({
+        provisionalFilingDate: provisionalFilingDate || new Date().toISOString().split('T')[0],
+        inventionTitle: idea.title,
+        entityStatus: entityStatus || "small",
+        filingStrategy: filingStrategy || "us_only",
+        targetCountries,
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/timeline:", error);
+      res.status(500).json({ error: "Failed to generate filing timeline" });
+    }
+  });
+
+  // Enablement Checker
+  app.post("/api/patents/:patentId/ideas/:ideaId/enablement", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { checkEnablement } = await import("./analytics/enablement-checker");
+      const result = await checkEnablement({
+        title: idea.title,
+        claims: idea.claims || [],
+        specification: idea.detailedDescription || "",
+        technicalField: patent.request?.subdomain || patent.request?.industry || "",
+        inventionType: "utility",
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/enablement:", error);
+      res.status(500).json({ error: "Failed to check enablement" });
+    }
+  });
+
+  // Cost Calculator
+  app.post("/api/patents/:patentId/ideas/:ideaId/cost-estimate", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const { entityStatus, internationalStrategy, includeProvisional, includeTrackOne } = req.body;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { calculateLifetimeCost } = await import("./analytics/cost-calculator");
+      const result = calculateLifetimeCost({
+        entityStatus: entityStatus || "small",
+        claimCount: {
+          independent: (idea.claims || []).filter((c: string) => c.toLowerCase().includes('claim 1')).length || 3,
+          total: (idea.claims || []).length || 20,
+        },
+        industry: patent.request?.industry,
+        internationalStrategy,
+        includeProvisional: includeProvisional ?? true,
+        includeTrackOne: includeTrackOne ?? false,
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/cost-estimate:", error);
+      res.status(500).json({ error: "Failed to calculate cost estimate" });
+    }
+  });
+
+  // Continuation Advisor
+  app.post("/api/patents/:patentId/ideas/:ideaId/continuation", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const {
+        parentApplicationNumber,
+        parentFilingDate,
+        restrictionRequirementReceived,
+        newMatterToAdd,
+        claimsAllowed,
+        currentClaimsFocus,
+        desiredClaimsFocus,
+        entityStatus
+      } = req.body;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const { getContinuationRecommendation } = await import("./analytics/continuation-advisor");
+      const result = getContinuationRecommendation({
+        parentApplicationNumber: parentApplicationNumber || "63/000,000",
+        parentFilingDate: parentFilingDate || new Date().toISOString().split('T')[0],
+        parentType: "provisional",
+        restrictionRequirementReceived,
+        newMatterToAdd,
+        claimsAllowed,
+        currentClaimsFocus,
+        desiredClaimsFocus,
+      }, entityStatus || "small");
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/continuation:", error);
+      res.status(500).json({ error: "Failed to get continuation recommendation" });
+    }
+  });
+
+  // IDS PDF Download
+  app.get("/api/patents/:patentId/ideas/:ideaId/ids-pdf", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      // Get saved IDS for this idea
+      const savedIDS = await storage.getIDSByPatent(patentId);
+      if (!savedIDS || savedIDS.length === 0) {
+        res.status(404).json({ error: "No IDS found for this patent. Generate IDS first." });
+        return;
+      }
+
+      // Get inventor profile
+      const defaultProfile = await storage.getDefaultInventorProfile(userId);
+
+      const { generateIDSPDF } = await import("./prior-art/ids-pdf-generator");
+      const pdf = generateIDSPDF(savedIDS[0] as any, defaultProfile as any || {
+        fullName: "Inventor Name",
+        address: "123 Main St",
+        city: "City",
+        state: "ST",
+        zip: "12345",
+        country: "US",
+        phone: "555-555-5555",
+        email: "inventor@example.com",
+      });
+
+      const pdfBuffer = Buffer.from(pdf.output('arraybuffer'));
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="IDS-${patentId.substring(0, 8)}.pdf"`);
+      res.send(pdfBuffer);
+    } catch (error) {
+      console.error("Error in GET /api/patents/:patentId/ideas/:ideaId/ids-pdf:", error);
+      res.status(500).json({ error: "Failed to generate IDS PDF" });
+    }
+  });
+
   // Routes registered - no need to return httpServer, created in index.ts
 }

@@ -56,6 +56,48 @@ export interface PatentCostEstimate {
   assumptions: string[];
 }
 
+// Track One (Prioritized Examination) Fees
+const TRACK_ONE_FEES = {
+  micro: 1000,
+  small: 2000,
+  large: 4000,
+};
+
+// Design Patent Fees
+const DESIGN_PATENT_FEES = {
+  filing: {
+    micro: 200,
+    small: 400,
+    large: 800,
+  },
+  search: {
+    micro: 40,
+    small: 80,
+    large: 160,
+  },
+  examination: {
+    micro: 150,
+    small: 300,
+    large: 600,
+  },
+  issue: {
+    micro: 200,
+    small: 400,
+    large: 800,
+  },
+  maintenance14: {
+    // 14-year term, no maintenance fees
+    micro: 0,
+    small: 0,
+    large: 0,
+  },
+  attorneyDrafting: {
+    simple: 1500,
+    moderate: 2500,
+    complex: 4000,
+  },
+};
+
 // 2025 USPTO Fee Schedule (effective January 2025)
 const USPTO_FEES_2025 = {
   // Filing fees
@@ -227,6 +269,32 @@ export interface CostCalculatorInput {
   industry?: string;
   internationalStrategy?: string[];
   includeProvisional?: boolean;
+  includeTrackOne?: boolean;
+}
+
+export interface DesignPatentCost {
+  entityStatus: "micro" | "small" | "large";
+  filingCost: number;
+  searchFee: number;
+  examinationFee: number;
+  issueFee: number;
+  attorneyFees: number;
+  totalCost: number;
+  termYears: 15; // Design patents: 15 years from grant date
+  maintenanceFees: number; // $0 for design patents
+  advantages: string[];
+  disadvantages: string[];
+}
+
+export interface ProvisionalTimeline {
+  provisionalFilingDate: string;
+  conversionDeadline: string;
+  daysRemaining: number;
+  isExpired: boolean;
+  urgency: 'critical' | 'high' | 'medium' | 'low';
+  recommendedActions: string[];
+  pctDeadline: string;
+  pctDaysRemaining: number;
 }
 
 /**
@@ -240,6 +308,7 @@ export function calculateLifetimeCost(input: CostCalculatorInput): PatentCostEst
     industry = "default",
     internationalStrategy = [],
     includeProvisional = true,
+    includeTrackOne = false,
   } = input;
 
   const complexity = INDUSTRY_COMPLEXITY[industry.toLowerCase()] || INDUSTRY_COMPLEXITY.default;
@@ -314,6 +383,19 @@ export function calculateLifetimeCost(input: CostCalculatorInput): PatentCostEst
       amount: filingCosts.excessClaims + filingCosts.excessIndependentClaims,
       timing: includeProvisional ? "Year 1" : "Year 0",
       notes: `${claimCount.total - 20} excess total, ${Math.max(0, claimCount.independent - 3)} excess independent`,
+    });
+  }
+
+  // Track One (Prioritized Examination)
+  const trackOneCost = includeTrackOne ? TRACK_ONE_FEES[entityStatus] : 0;
+  if (includeTrackOne) {
+    filingCosts.total += trackOneCost;
+    breakdown.push({
+      category: "Filing",
+      subcategory: "Track One (Prioritized Examination)",
+      amount: trackOneCost,
+      timing: includeProvisional ? "Year 1" : "Year 0",
+      notes: "Reduces pendency from 24-36 months to 6-12 months",
     });
   }
 
@@ -575,9 +657,201 @@ export function getRecommendedCountries(
   return ["EP", "CN", "JP"];
 }
 
+/**
+ * Calculate design patent costs
+ * Design patents: 15-year term, no maintenance fees, ornamental only
+ */
+export function calculateDesignPatentCost(
+  entityStatus: "micro" | "small" | "large",
+  complexity: "simple" | "moderate" | "complex" = "moderate"
+): DesignPatentCost {
+  const fees = DESIGN_PATENT_FEES;
+
+  const filingCost = fees.filing[entityStatus];
+  const searchFee = fees.search[entityStatus];
+  const examinationFee = fees.examination[entityStatus];
+  const issueFee = fees.issue[entityStatus];
+  const attorneyFees = fees.attorneyDrafting[complexity];
+
+  return {
+    entityStatus,
+    filingCost,
+    searchFee,
+    examinationFee,
+    issueFee,
+    attorneyFees,
+    totalCost: filingCost + searchFee + examinationFee + issueFee + attorneyFees,
+    termYears: 15,
+    maintenanceFees: 0,
+    advantages: [
+      "Lower cost than utility patents ($2,000-$5,000 vs $15,000-$30,000)",
+      "Faster examination (average 12-15 months)",
+      "No maintenance fees required",
+      "15-year term from grant date",
+      "Strong protection for ornamental designs",
+      "No claims to invalidate - scope is the drawings",
+    ],
+    disadvantages: [
+      "Protects ornamental appearance only, not function",
+      "Easy to design around with different aesthetics",
+      "No protection for underlying technology",
+      "Cannot claim functional advantages",
+      "Limited to single article of manufacture",
+    ],
+  };
+}
+
+/**
+ * Calculate provisional application timeline and deadlines
+ */
+export function getProvisionalTimeline(provisionalFilingDate: string): ProvisionalTimeline {
+  const filingDate = new Date(provisionalFilingDate);
+  const now = new Date();
+
+  // 12-month conversion deadline
+  const conversionDeadline = new Date(filingDate);
+  conversionDeadline.setMonth(conversionDeadline.getMonth() + 12);
+
+  // PCT filing deadline (also 12 months)
+  const pctDeadline = new Date(filingDate);
+  pctDeadline.setMonth(pctDeadline.getMonth() + 12);
+
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const daysRemaining = Math.ceil((conversionDeadline.getTime() - now.getTime()) / msPerDay);
+  const pctDaysRemaining = Math.ceil((pctDeadline.getTime() - now.getTime()) / msPerDay);
+
+  // Determine urgency
+  let urgency: 'critical' | 'high' | 'medium' | 'low';
+  if (daysRemaining <= 0) {
+    urgency = 'critical';
+  } else if (daysRemaining <= 30) {
+    urgency = 'critical';
+  } else if (daysRemaining <= 60) {
+    urgency = 'high';
+  } else if (daysRemaining <= 120) {
+    urgency = 'medium';
+  } else {
+    urgency = 'low';
+  }
+
+  // Generate recommended actions based on timeline
+  const recommendedActions: string[] = [];
+
+  if (daysRemaining <= 0) {
+    recommendedActions.push('EXPIRED: Provisional has lapsed. Priority date lost unless converted before midnight on deadline day.');
+    recommendedActions.push('Consider filing new provisional if within 1 year of public disclosure.');
+  } else if (daysRemaining <= 30) {
+    recommendedActions.push('URGENT: File nonprovisional application immediately');
+    recommendedActions.push('Contact patent attorney for expedited filing');
+    recommendedActions.push('Decide on international strategy (PCT or Paris direct filing)');
+  } else if (daysRemaining <= 60) {
+    recommendedActions.push('Finalize nonprovisional application claims and specification');
+    recommendedActions.push('Complete prior art search and prepare IDS');
+    recommendedActions.push('Determine international filing strategy');
+    recommendedActions.push('Consider Track One if expedited examination needed');
+  } else if (daysRemaining <= 120) {
+    recommendedActions.push('Draft nonprovisional claims with focus on patentability');
+    recommendedActions.push('Conduct comprehensive prior art search');
+    recommendedActions.push('Evaluate international market opportunities');
+    recommendedActions.push('Budget for filing fees and attorney costs');
+  } else {
+    recommendedActions.push('Continue developing specification with additional embodiments');
+    recommendedActions.push('Document any improvements or variations');
+    recommendedActions.push('Monitor competitor activity and prior art');
+    recommendedActions.push('Plan filing budget and timeline');
+  }
+
+  return {
+    provisionalFilingDate,
+    conversionDeadline: conversionDeadline.toISOString().split('T')[0],
+    daysRemaining,
+    isExpired: daysRemaining <= 0,
+    urgency,
+    recommendedActions,
+    pctDeadline: pctDeadline.toISOString().split('T')[0],
+    pctDaysRemaining,
+  };
+}
+
+/**
+ * Compare utility vs design patent costs
+ */
+export function compareUtilityVsDesign(
+  entityStatus: "micro" | "small" | "large",
+  claimCount: { independent: number; total: number },
+  industry: string
+): {
+  utility: PatentCostEstimate;
+  design: DesignPatentCost;
+  costDifference: number;
+  recommendation: string;
+} {
+  const utility = calculateLifetimeCost({
+    entityStatus,
+    claimCount,
+    industry,
+  });
+
+  const design = calculateDesignPatentCost(entityStatus, "moderate");
+
+  const costDifference = utility.totalLifetimeCost.expected - design.totalCost;
+
+  let recommendation: string;
+  if (industry.toLowerCase().includes("software") || industry.toLowerCase().includes("ai")) {
+    recommendation = "Utility patent recommended - software inventions require functional claims, not design protection.";
+  } else if (industry.toLowerCase().includes("fashion") || industry.toLowerCase().includes("furniture") || industry.toLowerCase().includes("consumer")) {
+    recommendation = "Consider both - design patent for ornamental appearance, utility for functional innovations.";
+  } else {
+    recommendation = "Utility patent recommended for most technical innovations. Design patents protect aesthetics only.";
+  }
+
+  return {
+    utility,
+    design,
+    costDifference,
+    recommendation,
+  };
+}
+
+/**
+ * Get Track One cost and benefit analysis
+ */
+export function getTrackOneCostBenefit(
+  entityStatus: "micro" | "small" | "large"
+): {
+  fee: number;
+  standardPendency: string;
+  trackOnePendency: string;
+  timeSaved: string;
+  requirements: string[];
+  recommendation: string;
+} {
+  return {
+    fee: TRACK_ONE_FEES[entityStatus],
+    standardPendency: "24-36 months",
+    trackOnePendency: "6-12 months",
+    timeSaved: "12-24 months",
+    requirements: [
+      "≤4 independent claims",
+      "≤30 total claims",
+      "Must file with nonprovisional application",
+      "Cannot be a design patent",
+      "Application must be complete at filing",
+    ],
+    recommendation: `Track One adds $${TRACK_ONE_FEES[entityStatus].toLocaleString()} but saves 12-24 months. ` +
+      `Recommended when: investor requires issued patent, competitor launching soon, licensing deal pending, or technology has short lifecycle.`,
+  };
+}
+
 export default {
   calculateLifetimeCost,
   getQuickEstimate,
   compareEntityStatuses,
   getRecommendedCountries,
+  calculateDesignPatentCost,
+  getProvisionalTimeline,
+  compareUtilityVsDesign,
+  getTrackOneCostBenefit,
+  TRACK_ONE_FEES,
+  DESIGN_PATENT_FEES,
 };

@@ -33,7 +33,7 @@ For each patent idea, provide:
 2. The specific problem being addressed with metrics
 3. The core innovative solution
 4. Market opportunity estimate
-5. Three detailed patent claims (method, device, and system)
+5. Patent claims following USPTO format (see CLAIM DRAFTING RULES below)
 6. Patentability scores (novelty 1-10, defensibility 1-10, speedToClaim 1-10, market value as dollar amount only like "$5M" or "$20M" - no score suffix)
 7. Three key prior art gaps
 8. ROI estimate
@@ -85,6 +85,29 @@ Regulatory Pathway Guide:
 - "fda-pma": FDA PMA for high-risk medical devices
 - "itar": ITAR for defense/aerospace export controlled
 
+CLAIM DRAFTING RULES (USPTO Format):
+1. Claim Structure: [Preamble] + [Transitional Phrase] + [Body]
+2. Use "comprising" for open-ended claims (allows additional elements) - PREFERRED
+3. Use "consisting of" only for closed claims (only listed elements)
+4. Each claim must be a single sentence (use semicolons to separate steps/elements)
+5. Avoid "means for" language unless absolutely necessary (triggers 35 USC 112(f) narrow interpretation)
+6. For software/AI: Include specific technical implementation to avoid 35 USC 101 rejection
+7. Method claims: Use active verbs ("receiving", "processing", "generating", "transmitting")
+8. Device/System claims: List physical components with functional relationships
+
+CLAIM SET STRUCTURE:
+- Claim 1 (Independent): Broadest method claim covering core innovation
+- Claims 2-3 (Dependent on 1): Add specific technical limitations
+- Claim 4 (Independent): Device/apparatus claim with structural elements
+- Claims 5-6 (Dependent on 4): Add specific component details
+- Claim 7 (Independent): System claim with multiple interacting components (if applicable)
+
+AVOID these 101 rejection triggers:
+- Generic "computer-implemented" without specific hardware
+- Pure data manipulation without technical transformation
+- Abstract mathematical operations without practical application
+- Mental processes that could be performed by humans
+
 Return a JSON object with an "ideas" array. Each idea must have this exact structure:
 {
   "ideas": [
@@ -95,9 +118,11 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
       "solution": "Core innovation",
       "marketOpportunity": "Market size and opportunity",
       "claims": {
-        "method": "A method comprising: step 1, step 2, step 3",
-        "device": "A device comprising: component 1, component 2",
-        "system": "A system comprising: element 1, element 2"
+        "method": "1. A method for [achieving X] comprising: (a) receiving [input data] via [specific interface]; (b) processing the [input data] using [specific technique/algorithm]; (c) generating [output] based on the processing; and (d) transmitting the [output] to [destination].",
+        "methodDependent": "2. The method of claim 1, wherein the processing comprises [specific technical limitation].",
+        "device": "3. A device for [function] comprising: a processor configured to execute instructions; a memory storing the instructions; and a [specific component] operatively coupled to the processor.",
+        "deviceDependent": "4. The device of claim 3, further comprising [additional component with specific function].",
+        "system": "5. A system comprising: a first component configured to [function A]; a second component in communication with the first component and configured to [function B]; and a controller coordinating operations between the first and second components."
       },
       "scores": {
         "novelty": 8,
@@ -318,7 +343,7 @@ Generate USPTO provisional application content following this EXACT structure:
     "8. The system of claim 7, wherein the processing module operates with parallel processing capabilities.",
     "9. The system of claim 7, wherein the system includes machine learning models for adaptive optimization."
   ],
-  "abstract": "Single paragraph 100-150 words describing the invention, problem solved, key technical approach, and main advantages. NO equations or claim language."
+  "abstract": "Single paragraph 80-120 words (MUST NOT exceed 150 words per USPTO 37 CFR 1.72(b)) describing the invention, problem solved, key technical approach, and main advantages. NO equations, NO claim language, NO legal jargon."
 }
 
 REQUIREMENTS:
@@ -328,7 +353,7 @@ REQUIREMENTS:
 - Drawings: Exactly 10 figure descriptions, technically detailed
 - Detailed Description: 8 sections, reference specific figures
 - Claims: 9 total (Claims 1 and 7 are independent, 2-6 depend on 1, 8-9 depend on 7)
-- Abstract: 100-150 words, NO equations, plain language
+- Abstract: 80-120 words MAX (USPTO limit is 150), NO equations, plain language
 - All content must be technically accurate and USPTO-compliant`;
 
   try {
