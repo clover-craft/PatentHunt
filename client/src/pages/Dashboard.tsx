@@ -934,7 +934,7 @@ export default function Dashboard() {
                   </Popover>
                 </div>
                 <p className="text-xl sm:text-3xl font-bold mt-1 sm:mt-2" data-testid="text-total-ideas">
-                  {totalIdeas}
+                  {totalIdeas.toLocaleString()}
                 </p>
               </Card>
               
