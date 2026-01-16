@@ -217,8 +217,8 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Hash password and create user with role-based fields
       const hashedPassword = await hashPassword(registrationData.password);
       
-      // Determine if user should be auto-approved (inventors, investors and visitors are auto-approved, experts need approval)
-      const isApproved = registrationData.role !== "expert";
+      // ALL new registrations require admin approval - no auto-approval
+      const isApproved = false;
       
       const user = await storage.createUser({ 
         username: registrationData.username, 
@@ -238,12 +238,10 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Set session
       (req.session as any).userId = user.id;
 
-      // Add approval message for experts
-      const message = registrationData.role === "expert" 
-        ? "Account created! Your account requires admin approval before you can access patent opportunities." 
-        : undefined;
+      // All registrations require admin approval
+      const message = "Account created! Your registration is pending approval by our team. You will be notified once approved.";
 
-      res.status(201).json({ id: user.id, username: user.username, role: user.role, message });
+      res.status(201).json({ id: user.id, username: user.username, role: user.role, isApproved: false, message });
     } catch (error) {
       console.error("Error in /api/auth/register:", error);
       if (error instanceof z.ZodError) {
@@ -298,14 +296,21 @@ export async function registerRoutes(app: Express): Promise<void> {
         return;
       }
 
-      // Check if user has admin role
+      // Check if user is approved (admins are always allowed)
       const isUserAdmin = user.role === "admin";
+      if (!user.isApproved && !isUserAdmin) {
+        res.status(403).json({ 
+          error: "Your account is pending approval. You will receive access once an administrator reviews your registration.",
+          pendingApproval: true
+        });
+        return;
+      }
 
       // Set session
       (req.session as any).userId = user.id;
       (req.session as any).isAdmin = isUserAdmin;
 
-      res.json({ id: user.id, username: user.username, isAdmin: isUserAdmin });
+      res.json({ id: user.id, username: user.username, isAdmin: isUserAdmin, role: user.role });
     } catch (error) {
       console.error("Error in /api/auth/login:", error);
       if (error instanceof z.ZodError) {
@@ -2240,6 +2245,123 @@ export async function registerRoutes(app: Express): Promise<void> {
       res.status(500).json({ error: "Login failed" });
     }
   });
+
+  // ============ User Management Routes ============
+  
+  // GET /api/admin/users - Get all users
+  app.get("/api/admin/users", isAdmin, async (req, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      // Return users without password field
+      const safeUsers = allUsers.map(({ password, ...user }) => user);
+      res.json(safeUsers);
+    } catch (error) {
+      console.error("Error in GET /api/admin/users:", error);
+      res.status(500).json({ error: "Failed to fetch users" });
+    }
+  });
+
+  // GET /api/admin/users/pending - Get users pending approval
+  app.get("/api/admin/users/pending", isAdmin, async (req, res) => {
+    try {
+      const pendingUsers = await storage.getPendingUsers();
+      // Return users without password field
+      const safeUsers = pendingUsers.map(({ password, ...user }) => user);
+      res.json(safeUsers);
+    } catch (error) {
+      console.error("Error in GET /api/admin/users/pending:", error);
+      res.status(500).json({ error: "Failed to fetch pending users" });
+    }
+  });
+
+  // PATCH /api/admin/users/:id/approve - Approve a user and optionally set role
+  app.patch("/api/admin/users/:id/approve", isAdmin, async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const { role } = req.body;
+      
+      // Validate role if provided
+      const validRoles = ["visitor", "inventor", "expert", "investor", "admin"];
+      if (role && !validRoles.includes(role)) {
+        res.status(400).json({ 
+          error: `Invalid role. Must be one of: ${validRoles.join(", ")}` 
+        });
+        return;
+      }
+      
+      const updatedUser = await storage.updateUserApproval(userId, true, role);
+      
+      if (!updatedUser) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
+      
+      // Return user without password
+      const { password, ...safeUser } = updatedUser;
+      res.json({ success: true, message: "User approved successfully", user: safeUser });
+    } catch (error) {
+      console.error("Error in PATCH /api/admin/users/:id/approve:", error);
+      res.status(500).json({ error: "Failed to approve user" });
+    }
+  });
+
+  // PATCH /api/admin/users/:id/reject - Reject/unapprove a user
+  app.patch("/api/admin/users/:id/reject", isAdmin, async (req, res) => {
+    try {
+      const userId = req.params.id;
+      
+      const updatedUser = await storage.updateUserApproval(userId, false);
+      
+      if (!updatedUser) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
+      
+      const { password, ...safeUser } = updatedUser;
+      res.json({ success: true, message: "User access revoked", user: safeUser });
+    } catch (error) {
+      console.error("Error in PATCH /api/admin/users/:id/reject:", error);
+      res.status(500).json({ error: "Failed to reject user" });
+    }
+  });
+
+  // PATCH /api/admin/users/:id/role - Update user role
+  app.patch("/api/admin/users/:id/role", isAdmin, async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const { role } = req.body;
+      
+      const validRoles = ["visitor", "inventor", "expert", "investor", "admin"];
+      if (!role || !validRoles.includes(role)) {
+        res.status(400).json({ 
+          error: `Role is required and must be one of: ${validRoles.join(", ")}` 
+        });
+        return;
+      }
+      
+      // Get current user approval status
+      const existingUser = await storage.getUserById(userId);
+      if (!existingUser) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
+      
+      const updatedUser = await storage.updateUserApproval(userId, existingUser.isApproved, role);
+      
+      if (!updatedUser) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
+      
+      const { password, ...safeUser } = updatedUser;
+      res.json({ success: true, message: "User role updated successfully", user: safeUser });
+    } catch (error) {
+      console.error("Error in PATCH /api/admin/users/:id/role:", error);
+      res.status(500).json({ error: "Failed to update user role" });
+    }
+  });
+
+  // ============ End User Management Routes ============
 
   // 9. POST /api/admin/jobs/manual - Create manual job posting
   app.post("/api/admin/jobs/manual", isAdmin, async (req, res) => {

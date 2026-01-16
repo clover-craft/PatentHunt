@@ -124,34 +124,47 @@ export default function Register() {
       return response.json();
     },
     onSuccess: (data) => {
-      toast({
-        title: "Account created!",
-        description: `Welcome to PatentHunt.AI, ${data.username}!`,
-      });
-      
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       
-      // Role-based redirect after registration
-      let redirectTo = localStorage.getItem("redirectAfterLogin");
-      localStorage.removeItem("redirectAfterLogin");
-      
-      // If no saved redirect, use role-based defaults
-      if (!redirectTo) {
-        switch (data.role) {
-          case "investor":
-            redirectTo = "/experts/opportunities";
-            break;
-          case "expert":
-            redirectTo = "/home";
-            break;
-          case "inventor":
-          default:
-            redirectTo = "/generate";
-            break;
+      // Check if user is approved (admin might be auto-approved)
+      if (data.isApproved) {
+        toast({
+          title: "Account created!",
+          description: `Welcome to PatentHunt.AI, ${data.username}!`,
+        });
+        
+        // Role-based redirect after registration
+        let redirectTo = localStorage.getItem("redirectAfterLogin");
+        localStorage.removeItem("redirectAfterLogin");
+        
+        // If no saved redirect, use role-based defaults
+        if (!redirectTo) {
+          switch (data.role) {
+            case "investor":
+              redirectTo = "/experts/opportunities";
+              break;
+            case "expert":
+              redirectTo = "/home";
+              break;
+            case "inventor":
+            default:
+              redirectTo = "/generate";
+              break;
+          }
         }
+        
+        setLocation(redirectTo);
+      } else {
+        // User requires admin approval
+        toast({
+          title: "Registration Submitted!",
+          description: "Your account is pending approval. You will receive access once an administrator reviews your registration.",
+        });
+        
+        // Clear any redirect and go to pending page or login
+        localStorage.removeItem("redirectAfterLogin");
+        setLocation("/login?pending=true");
       }
-      
-      setLocation(redirectTo);
     },
     onError: (error: Error) => {
       toast({

@@ -49,6 +49,9 @@ export interface IStorage {
   getUserById(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  getPendingUsers(): Promise<User[]>;
+  updateUserApproval(userId: string, isApproved: boolean, role?: string): Promise<User | undefined>;
   
   savePatent(patent: SavedPatent, userId?: string, batchJobId?: string): Promise<SavedPatent>;
   getPatents(userId?: string): Promise<SavedPatent[]>;
@@ -185,6 +188,27 @@ export class DatabaseStorage implements IStorage {
       .values(insertUser)
       .returning();
     return user;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async getPendingUsers(): Promise<User[]> {
+    return db.select().from(users).where(eq(users.isApproved, false)).orderBy(desc(users.createdAt));
+  }
+
+  async updateUserApproval(userId: string, isApproved: boolean, role?: string): Promise<User | undefined> {
+    const updateData: any = { isApproved };
+    if (role) {
+      updateData.role = role;
+    }
+    const [user] = await db
+      .update(users)
+      .set(updateData)
+      .where(eq(users.id, userId))
+      .returning();
+    return user || undefined;
   }
 
   async savePatent(patent: SavedPatent, userId?: string, batchJobId?: string): Promise<SavedPatent> {

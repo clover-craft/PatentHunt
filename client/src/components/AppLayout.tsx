@@ -38,6 +38,8 @@ const pathNameMap: Record<string, string> = {
   "review": "Reviews",
   "login": "Login",
   "register": "Register",
+  "notifications": "Notifications",
+  "ai-assistant": "AI Assistant",
 };
 
 function getBreadcrumbs(pathname: string) {
@@ -97,11 +99,11 @@ export function AppLayout({ children }: AppLayoutProps) {
                     </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                {breadcrumbs.map((crumb, index) => (
-                  <BreadcrumbItem key={crumb.href}>
-                    <BreadcrumbSeparator>
-                      <ChevronRight className="h-4 w-4" />
-                    </BreadcrumbSeparator>
+                {breadcrumbs.flatMap((crumb) => [
+                  <BreadcrumbSeparator key={`sep-${crumb.href}`}>
+                    <ChevronRight className="h-4 w-4" />
+                  </BreadcrumbSeparator>,
+                  <BreadcrumbItem key={`item-${crumb.href}`}>
                     {crumb.isLast ? (
                       <BreadcrumbPage id={`breadcrumb-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}>
                         {crumb.label}
@@ -117,7 +119,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                       </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
-                ))}
+                ])}
               </BreadcrumbList>
             </Breadcrumb>
           )}

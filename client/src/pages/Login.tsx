@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Lightbulb, Eye, EyeOff } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Lightbulb, Eye, EyeOff, Clock } from "lucide-react";
+import { Link, useLocation, useSearch } from "wouter";
 
 // Carousel items - artistic video interpretations paying homage to great inventors
 // Videos are served from the public folder for reliable production deployment
@@ -30,9 +31,13 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 export default function Login() {
   const [, setLocation] = useLocation();
+  const search = useSearch();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  
+  // Check if user was just redirected after registration with pending approval
+  const isPendingApproval = new URLSearchParams(search).get("pending") === "true";
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -52,8 +57,24 @@ export default function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      const response = await apiRequest("POST", "/api/auth/login", data);
-      return response.json();
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+        // Check if this is a pending approval response
+        if (result.pendingApproval) {
+          throw new Error("PENDING_APPROVAL:" + result.error);
+        }
+        throw new Error(result.error || "Login failed");
+      }
+      
+      return result;
     },
     onSuccess: (data) => {
       toast({
@@ -70,6 +91,18 @@ export default function Login() {
       setLocation(redirectTo);
     },
     onError: (error: Error) => {
+      // Check if this is a pending approval error
+      if (error.message.startsWith("PENDING_APPROVAL:")) {
+        const message = error.message.replace("PENDING_APPROVAL:", "");
+        toast({
+          title: "Account Pending Approval",
+          description: message,
+        });
+        // Update URL to show the pending approval banner
+        setLocation("/login?pending=true");
+        return;
+      }
+      
       toast({
         title: "Login failed",
         description: error.message || "Please try again",
@@ -156,6 +189,17 @@ export default function Login() {
             Transform industry problems into defensible patents
           </p>
         </div>
+
+        {/* Pending Approval Alert */}
+        {isPendingApproval && (
+          <Alert className="bg-amber-50/95 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 backdrop-blur-sm" data-testid="alert-pending-approval">
+            <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <AlertTitle className="text-amber-800 dark:text-amber-200">Registration Pending Approval</AlertTitle>
+            <AlertDescription className="text-amber-700 dark:text-amber-300">
+              Your account has been created and is awaiting administrator approval. You will receive access once your registration has been reviewed. This typically takes 1-2 business days.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <Card className="shadow-2xl border-0 backdrop-blur-md bg-white/95 dark:bg-gray-900/95" data-testid="card-login-form">
           <CardHeader className="space-y-1">

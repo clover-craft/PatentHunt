@@ -65,6 +65,7 @@ import {
   Trophy,
   XCircle,
   Building2,
+  Bot,
 } from "lucide-react";
 
 // Pipeline stage configuration
@@ -302,12 +303,12 @@ export function AppSidebar() {
         {/* Patent Count - Only show when expanded and authenticated */}
         {isAuthenticated && state === "expanded" && (
           <div className="mt-3 px-2">
-            <div className="flex items-center justify-between text-xs">
+            <Link href="/dashboard" className="flex items-center justify-between text-xs hover-elevate rounded-md p-1 -m-1 cursor-pointer" data-testid="link-patent-count">
               <span className="text-muted-foreground">Total Patents</span>
               <Badge variant="secondary" className="font-mono">
                 {patentStats?.total?.toLocaleString() ?? "..."}
               </Badge>
-            </div>
+            </Link>
           </div>
         )}
       </SidebarHeader>
@@ -520,6 +521,30 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 </>
               )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+
+        {/* Tools Section */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Tools</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive("/ai-assistant")}
+                  id="sidebar-nav-ai-assistant"
+                  tooltip="AI Patent Assistant"
+                >
+                  <Link href="/ai-assistant">
+                    <Bot className="size-4" />
+                    <span>AI Assistant</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

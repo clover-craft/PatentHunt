@@ -124,7 +124,10 @@ export default function Dashboard() {
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
   const [showProfileWelcome, setShowProfileWelcome] = useState(false);
-  const [hasCheckedProfiles, setHasCheckedProfiles] = useState(false);
+  const [hasCheckedProfiles, setHasCheckedProfiles] = useState(() => {
+    // Check if user has already dismissed the profile welcome modal
+    return localStorage.getItem("profileWelcomeDismissed") === "true";
+  });
   const [generatingJobs, setGeneratingJobs] = useState(false);
   const [generatingBulkJobs, setGeneratingBulkJobs] = useState(false);
   const [dismissedBulkJobsCard, setDismissedBulkJobsCard] = useState(false);
@@ -909,107 +912,8 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* Admin Bulk Job Generation */}
-            {isAdmin && patents && patents.length > 0 && !dismissedBulkJobsCard && (
-              <Card className="p-4 sm:p-6 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-orange-500/10 border-rose-500/30">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-rose-500/20 rounded-lg">
-                      <Zap className="h-6 w-6 text-rose-600 dark:text-rose-400" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-base sm:text-lg flex items-center gap-2">
-                        Admin: Bulk Job Generation
-                        <Badge variant="destructive" className="text-xs">ADMIN ONLY</Badge>
-                      </h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground">
-                        Generate expert job postings for ALL {patents.length} patents in the system
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      onClick={handleBulkGenerateAllJobs}
-                      disabled={generatingBulkJobs}
-                      size="lg"
-                      variant="destructive"
-                      className="min-w-[200px]"
-                      data-testid="button-admin-bulk-generate-jobs"
-                    >
-                      {generatingBulkJobs ? (
-                        <>
-                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                          Processing...
-                        </>
-                      ) : (
-                        <>
-                          <Zap className="mr-2 h-5 w-5" />
-                          Bulk Generate All Jobs
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      onClick={() => setDismissedBulkJobsCard(true)}
-                      variant="ghost"
-                      size="lg"
-                      data-testid="button-dismiss-bulk-jobs"
-                    >
-                      <X className="h-5 w-5" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            )}
-
-            {/* Generate Expert Opportunities Button - Admin Only */}
-            {isAdmin && patents && patents.length > 0 && !dismissedIndustryJobsCard && (
-              <Card className="p-4 sm:p-6 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-cyan-500/10 border-indigo-500/30">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-indigo-500/20 rounded-lg">
-                      <Users className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-base sm:text-lg">Generate Expert Opportunities</h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground">
-                        Creates ONE consolidated job per industry (consolidates all patents within each industry)
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      onClick={handleGenerateExpertOpportunities}
-                      disabled={generatingJobs}
-                      size="lg"
-                      className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white min-w-[180px]"
-                      data-testid="button-generate-expert-opportunities"
-                    >
-                      {generatingJobs ? (
-                        <>
-                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                          <Users className="mr-2 h-5 w-5" />
-                          Generate Industry Jobs
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      onClick={() => setDismissedIndustryJobsCard(true)}
-                      variant="ghost"
-                      size="lg"
-                      data-testid="button-dismiss-industry-jobs"
-                    >
-                      <X className="h-5 w-5" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            )}
-            
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
+            {/* Key Metrics - Reduced to 4 cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <Card className="p-3 sm:p-4">
                 <div className="flex items-center justify-between gap-1">
                   <p className="text-xs sm:text-sm text-muted-foreground font-medium">Total Patent Ideas</p>
@@ -1084,54 +988,6 @@ export default function Dashboard() {
               
               <Card className="p-3 sm:p-4">
                 <div className="flex items-center justify-between gap-1">
-                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. Defensibility</p>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-defensibility">
-                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-72 text-sm" align="start">
-                      <div className="space-y-2">
-                        <h4 className="font-semibold">How This is Calculated</h4>
-                        <p className="text-muted-foreground">
-                          Average defensibility rating across all patents. Measured 1-10 based on claim breadth, technical complexity, difficulty to design around, and strength of legal protection.
-                        </p>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-                <p className="text-xl sm:text-3xl font-bold text-green-600 dark:text-green-500 mt-1 sm:mt-2" data-testid="text-avg-defensibility">
-                  {avgDefensibility}/10
-                </p>
-              </Card>
-              
-              <Card className="p-3 sm:p-4">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">Capital to MVP</p>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button className="hover-elevate rounded-full p-0.5" data-testid="help-capital-mvp">
-                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-72 text-sm" align="start">
-                      <div className="space-y-2">
-                        <h4 className="font-semibold">How This is Calculated</h4>
-                        <p className="text-muted-foreground">
-                          Total estimated capital required to build minimum viable products for all patents. AI estimates development costs based on technical complexity, team size, timeline, and infrastructure requirements.
-                        </p>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-                <p className="text-xl sm:text-3xl font-bold text-blue-600 dark:text-blue-500 mt-1 sm:mt-2" data-testid="text-capital-mvp">
-                  {formatMarketValue(estimatedCapital)}
-                </p>
-              </Card>
-              
-              <Card className="p-3 sm:p-4">
-                <div className="flex items-center justify-between gap-1">
                   <p className="text-xs sm:text-sm text-muted-foreground font-medium">Industries</p>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -1154,116 +1010,6 @@ export default function Dashboard() {
                 </p>
               </Card>
             </div>
-
-            {/* CPPS Metrics Row */}
-            {avgCPPS !== null && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4" id="dashboard-cpps-metrics">
-                <Card className="p-3 sm:p-4 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-                  <div className="flex items-center justify-between gap-1">
-                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">Avg. CPPS Score</p>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-avg-cpps">
-                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-80 text-sm" align="start">
-                        <div className="space-y-2">
-                          <h4 className="font-semibold">Comprehensive Patent Potential Score</h4>
-                          <p className="text-muted-foreground">
-                            A 0-100 composite score measuring patent viability. CPPS = (Novelty + Legal + Market + Financial) weighted by industry, adjusted for regulatory load and technology readiness.
-                          </p>
-                          <div className="text-xs space-y-1 pt-2 border-t">
-                            <p><span className="text-green-600">80+:</span> File Immediately</p>
-                            <p><span className="text-blue-600">65-79:</span> Recommended</p>
-                            <p><span className="text-amber-600">50-64:</span> Revise First</p>
-                            <p><span className="text-orange-600">35-49:</span> Not Recommended</p>
-                            <p><span className="text-red-600">&lt;35:</span> Abandon</p>
-                          </div>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                  <p className="text-xl sm:text-3xl font-bold text-primary mt-1 sm:mt-2" data-testid="text-avg-cpps">
-                    {avgCPPS}<span className="text-base font-normal text-muted-foreground">/100</span>
-                  </p>
-                </Card>
-
-                <Card className="p-3 sm:p-4 bg-gradient-to-br from-green-500/5 to-green-500/10 border-green-500/20">
-                  <div className="flex items-center justify-between gap-1">
-                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">High Priority</p>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-high-priority">
-                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-72 text-sm" align="start">
-                        <div className="space-y-2">
-                          <h4 className="font-semibold">File Immediately + Recommended</h4>
-                          <p className="text-muted-foreground">
-                            Patents with CPPS 65+ that should be prioritized for filing. These have strong novelty, legal defensibility, market potential, and financial viability.
-                          </p>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                  <p className="text-xl sm:text-3xl font-bold text-green-600 dark:text-green-500 mt-1 sm:mt-2" data-testid="text-high-priority-count">
-                    {recommendationCounts.FILE_IMMEDIATELY + recommendationCounts.RECOMMENDED}
-                    <span className="text-base font-normal text-muted-foreground ml-1">ideas</span>
-                  </p>
-                </Card>
-
-                <Card className="p-3 sm:p-4 bg-gradient-to-br from-amber-500/5 to-amber-500/10 border-amber-500/20">
-                  <div className="flex items-center justify-between gap-1">
-                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">Need Revision</p>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-need-revision">
-                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-72 text-sm" align="start">
-                        <div className="space-y-2">
-                          <h4 className="font-semibold">Revise Before Filing</h4>
-                          <p className="text-muted-foreground">
-                            Patents with CPPS 50-64 that have potential but need improvements. Consider strengthening claims, addressing prior art gaps, or improving technical detail.
-                          </p>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                  <p className="text-xl sm:text-3xl font-bold text-amber-600 dark:text-amber-500 mt-1 sm:mt-2" data-testid="text-need-revision-count">
-                    {recommendationCounts.REVISE_FIRST}
-                    <span className="text-base font-normal text-muted-foreground ml-1">ideas</span>
-                  </p>
-                </Card>
-
-                <Card className="p-3 sm:p-4 bg-gradient-to-br from-blue-500/5 to-blue-500/10 border-blue-500/20">
-                  <div className="flex items-center justify-between gap-1">
-                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">Est. Filing Costs</p>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button className="hover-elevate rounded-full p-0.5" data-testid="help-filing-costs">
-                          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors" />
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-72 text-sm" align="start">
-                        <div className="space-y-2">
-                          <h4 className="font-semibold">Total USPTO Filing Estimate</h4>
-                          <p className="text-muted-foreground">
-                            Sum of estimated USPTO filing costs for all patent ideas based on 2025 fee schedule. Includes application, search, examination, and issue fees. Does not include attorney fees.
-                          </p>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                  <p className="text-xl sm:text-3xl font-bold text-blue-600 dark:text-blue-500 mt-1 sm:mt-2" data-testid="text-total-filing-costs">
-                    ${totalEstimatedFilingCost.toLocaleString()}
-                  </p>
-                </Card>
-              </div>
-            )}
 
             {/* Sorting Controls */}
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1463,27 +1209,7 @@ export default function Dashboard() {
               </Card>
             </Collapsible>
 
-            {/* View Toggle */}
-            <div className="flex items-center justify-center gap-2 mt-4 mb-4">
-              <Button
-                variant={viewMode === "pipeline" ? "default" : "outline"}
-                onClick={() => setViewMode("pipeline")}
-                data-testid="button-view-pipeline"
-                size="sm"
-              >
-                Pipeline View
-              </Button>
-              <Button
-                variant={viewMode === "list" ? "default" : "outline"}
-                onClick={() => setViewMode("list")}
-                data-testid="button-view-list"
-                size="sm"
-              >
-                List View
-              </Button>
-            </div>
-
-            {/* Conditional View: Pipeline or List */}
+            {/* Conditional View: Pipeline or List (based on URL param) */}
             {viewMode === "pipeline" ? (
               <div className="mt-6">
                 <WorkflowPipeline 
@@ -1509,28 +1235,20 @@ export default function Dashboard() {
                 
                 return (
                   <AccordionItem value="top-10-overall" className="border rounded-lg">
-                    <AccordionTrigger className="px-4 sm:px-8 py-6 hover:no-underline hover-elevate" data-testid="industry-top-10">
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
-                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                          <div className="flex items-center gap-2">
-                            <Trophy className="h-5 sm:h-6 w-5 sm:w-6 text-accent flex-shrink-0" />
-                            <h2 className="text-lg sm:text-2xl font-bold">
-                              <span className="hidden sm:inline">Top 10 Ideas - All Industries</span>
-                              <span className="sm:hidden">Top 10 Overall</span>
-                            </h2>
-                          </div>
-                          <Badge variant="secondary" className="text-xs">
+                    <div className="px-4 sm:px-6 py-4">
+                      <AccordionTrigger className="p-0 hover:no-underline [&>svg]:hidden" data-testid="industry-top-10">
+                        <div className="flex items-center gap-3 text-left">
+                          <Trophy className="h-5 w-5 text-accent shrink-0" />
+                          <h2 className="text-base sm:text-lg font-semibold">
+                            Top 10 Ideas
+                          </h2>
+                          <Badge variant="secondary" className="text-xs shrink-0">
                             {top10Overall.length} ideas
                           </Badge>
+                          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                         </div>
-                        {top10Overall[0] && (
-                          <Badge variant="default" className="hidden md:flex bg-accent text-accent-foreground">
-                            <Award className="h-3 w-3 mr-1" />
-                            #1: {top10Overall[0].idea.title.slice(0, 30)}...
-                          </Badge>
-                        )}
-                      </div>
-                    </AccordionTrigger>
+                      </AccordionTrigger>
+                    </div>
                     <AccordionContent>
                       <div className="px-6 pb-6">
                         <p className="text-sm text-muted-foreground mb-4">
@@ -1666,38 +1384,28 @@ export default function Dashboard() {
               })()} 
               {industryGroups.map((group) => (
                 <AccordionItem key={group.industry} value={group.industry} className="border rounded-lg">
-                  <div className="relative">
-                    <AccordionTrigger className="px-4 sm:px-8 py-6 hover:no-underline hover-elevate" data-testid={`industry-${group.industry}`}>
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 flex-1 pr-2 sm:pr-4">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-lg sm:text-2xl font-bold">
-                            {group.industry}
-                          </h2>
-                          <Badge variant="secondary" className="text-xs">
-                            {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
-                          </Badge>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 ml-auto pr-28 sm:pr-40">
-                          {group.topIdea && (
-                            <Badge variant="default" className="hidden lg:flex bg-accent text-accent-foreground text-xs px-2 py-1">
-                              <Award className="h-3 w-3 mr-1.5" />
-                              Top: {group.topIdea.idea.title.slice(0, 20)}...
-                            </Badge>
-                          )}
-                        </div>
+                  <div className="flex items-center justify-between px-4 sm:px-6 py-4 gap-4">
+                    <AccordionTrigger className="flex-1 p-0 hover:no-underline [&>svg]:hidden" data-testid={`industry-${group.industry}`}>
+                      <div className="flex items-center gap-3 text-left">
+                        <h2 className="text-base sm:text-lg font-semibold">
+                          {group.industry}
+                        </h2>
+                        <Badge variant="secondary" className="text-xs shrink-0">
+                          {group.ideas.length} {group.ideas.length === 1 ? 'idea' : 'ideas'}
+                        </Badge>
+                        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                       </div>
                     </AccordionTrigger>
-                    <div className="absolute right-4 sm:right-8 top-5 z-10 flex gap-3">
+                    <div className="flex items-center gap-2 shrink-0">
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
                             variant="ghost"
-                            size="sm"
+                            size="icon"
                             onClick={(e) => e.stopPropagation()}
                             data-testid={`button-share-history-${group.industry}`}
-                            className="text-xs sm:text-sm px-2 py-1.5"
                           >
-                            <History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <History className="h-4 w-4" />
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-80" align="end">
@@ -1705,62 +1413,59 @@ export default function Dashboard() {
                         </PopoverContent>
                       </Popover>
                       
-                      <Select 
-                        value={industryDownloadCount[group.industry] || "all"} 
-                        onValueChange={(value) => {
-                          setIndustryDownloadCount(prev => ({ 
-                            ...prev, 
-                            [group.industry]: value 
-                          }));
-                        }}
-                      >
-                        <SelectTrigger 
-                          className="w-[90px] h-8 text-xs border-r-0 rounded-r-none" 
-                          data-testid={`select-download-count-${group.industry}`}
-                          onClick={(e) => e.stopPropagation()}
+                      <div className="flex">
+                        <Select 
+                          value={industryDownloadCount[group.industry] || "all"} 
+                          onValueChange={(value) => {
+                            setIndustryDownloadCount(prev => ({ 
+                              ...prev, 
+                              [group.industry]: value 
+                            }));
+                          }}
                         >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All</SelectItem>
-                          <SelectItem value="10">Top 10</SelectItem>
-                          <SelectItem value="20">Top 20</SelectItem>
-                          <SelectItem value="50">Top 50</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDownloadIndustrySummary(group.industry);
-                        }}
-                        disabled={downloadingIndustrySummary === group.industry}
-                        data-testid={`button-download-summary-${group.industry}`}
-                        className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 whitespace-nowrap rounded-l-none"
-                      >
-                        {downloadingIndustrySummary === group.industry ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2 animate-spin" />
-                            <span className="hidden sm:inline">Generating...</span>
-                            <span className="sm:hidden">Gen...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
-                            <span className="hidden sm:inline">Download</span>
-                            <span className="sm:hidden">PDF</span>
-                          </>
-                        )}
-                      </Button>
+                          <SelectTrigger 
+                            className="w-16 h-8 text-xs rounded-r-none border-r-0" 
+                            data-testid={`select-download-count-${group.industry}`}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">All</SelectItem>
+                            <SelectItem value="10">Top 10</SelectItem>
+                            <SelectItem value="20">Top 20</SelectItem>
+                            <SelectItem value="50">Top 50</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadIndustrySummary(group.industry);
+                          }}
+                          disabled={downloadingIndustrySummary === group.industry}
+                          data-testid={`button-download-summary-${group.industry}`}
+                          className="h-8 text-xs rounded-l-none"
+                        >
+                          {downloadingIndustrySummary === group.industry ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <>
+                              <Download className="h-4 w-4 sm:mr-1.5" />
+                              <span className="hidden sm:inline">PDF</span>
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   </div>
                   
-                  <AccordionContent className="px-4 sm:px-8 pb-8">
+                  <AccordionContent className="px-4 sm:px-6 pb-6">
                     {/* Sort controls for this industry */}
                     <div className="flex items-center gap-3 pb-4 border-b">
-                      <span className="text-sm font-medium text-muted-foreground">Sort by:</span>
+                      <span className="text-sm text-muted-foreground">Sort by:</span>
                       <Select
                         value={industrySortOrder[group.industry] || "composite"}
                         onValueChange={(value) => setIndustrySortOrder(prev => ({
@@ -1768,7 +1473,7 @@ export default function Dashboard() {
                           [group.industry]: value as "composite" | "novelty" | "defensibility" | "marketValue" | "cpps" | "roi"
                         }))}
                       >
-                        <SelectTrigger className="w-[180px]" data-testid={`select-industry-sort-${group.industry}`}>
+                        <SelectTrigger className="w-40 h-8 text-sm" data-testid={`select-industry-sort-${group.industry}`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -2032,11 +1737,18 @@ export default function Dashboard() {
       </footer>
       <ProfileWelcomeModal 
         open={showProfileWelcome}
-        onOpenChange={setShowProfileWelcome}
+        onOpenChange={(open) => {
+          setShowProfileWelcome(open);
+          if (!open) {
+            // Remember the user dismissed the modal
+            localStorage.setItem("profileWelcomeDismissed", "true");
+          }
+        }}
         profiles={profiles}
         onProfileSelected={(profileId) => {
           setSelectedProfileId(profileId);
           setShowProfileWelcome(false);
+          localStorage.setItem("profileWelcomeDismissed", "true");
         }}
       />
       <InventorProfileModal
@@ -2061,10 +1773,12 @@ export default function Dashboard() {
               <Lightbulb className="h-5 w-5 text-primary" />
               Patent Ideas - {selectedPatentForIdeas?.request.industry}
             </DialogTitle>
-            <DialogDescription className="flex items-center gap-2">
-              <span>{selectedPatentForIdeas?.request.subdomain}</span>
-              <span>•</span>
-              <span>{Array.isArray(selectedPatentForIdeas?.ideas) ? selectedPatentForIdeas.ideas.length : 0} ideas</span>
+            <DialogDescription asChild>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span>{selectedPatentForIdeas?.request.subdomain}</span>
+                <span>•</span>
+                <span>{Array.isArray(selectedPatentForIdeas?.ideas) ? selectedPatentForIdeas.ideas.length : 0} ideas</span>
+              </div>
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">

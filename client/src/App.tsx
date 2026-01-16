@@ -27,8 +27,9 @@ import ExpertReviewDashboard from "@/pages/ExpertReviewDashboard";
 import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
 import PitchDeck from "@/pages/PitchDeck";
 import Notifications from "@/pages/Notifications";
+import AIAssistant from "@/pages/AIAssistant";
 import NotFound from "@/pages/not-found";
-import { AIChatAssistant } from "@/components/AIChatAssistant";
+import { AIChatProvider, FloatingAIChat } from "@/components/FloatingAIChat";
 import { useEffect } from "react";
 
 // Homepage that redirects authenticated users to their dashboard
@@ -146,6 +147,9 @@ function Router() {
       {/* Pitch Deck - public access */}
       <Route path="/pitch" component={PitchDeck} />
       
+      {/* AI Assistant */}
+      <Route path="/ai-assistant" component={AIAssistant} />
+      
       {/* 404 */}
       <Route component={NotFound} />
     </Switch>
@@ -163,15 +167,17 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="dark" storageKey="patenthunt-ui-theme">
         <TooltipProvider>
-          <Toaster />
-          {shouldUseLayout ? (
-            <AppLayout>
+          <AIChatProvider>
+            <Toaster />
+            {shouldUseLayout ? (
+              <AppLayout>
+                <Router />
+              </AppLayout>
+            ) : (
               <Router />
-            </AppLayout>
-          ) : (
-            <Router />
-          )}
-          <AIChatAssistant />
+            )}
+            <FloatingAIChat />
+          </AIChatProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
