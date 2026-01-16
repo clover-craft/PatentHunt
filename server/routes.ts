@@ -3619,6 +3619,264 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // ============================================
+  // ADMIN MIGRATION ROUTES
+  // ============================================
+
+  // Rescore all patents - ADMIN ONLY
+  app.post("/api/admin/rescore-all", isAdmin, async (req, res) => {
+    try {
+      const { type = "all" } = req.body; // "cpps", "roi", "detectability", or "all"
+
+      console.log(`[RESCORE] Starting ${type} rescoring migration...`);
+
+      // Import scoring engines
+      const { calculateQuickCPPS, SCORING_VERSION: CPPS_VERSION } = await import("./scoring/cpps-engine");
+      const { calculateROIScore, isGoldenPatent, ROI_SCORING_VERSION } = await import("./scoring/roi-scoring-engine");
+
+      // Fetch all patents
+      const allPatents = await storage.getAllPatents();
+      console.log(`[RESCORE] Found ${allPatents.length} patents to process`);
+
+      const stats = {
+        totalPatents: allPatents.length,
+        totalIdeas: 0,
+        cppsUpdated: 0,
+        roiUpdated: 0,
+        detectabilityUpdated: 0,
+        errors: 0,
+        startTime: Date.now(),
+      };
+
+      for (const patent of allPatents) {
+        try {
+          const ideas = patent.ideas as any[];
+          if (!Array.isArray(ideas) || ideas.length === 0) continue;
+
+          let updated = false;
+          const updatedIdeas = ideas.map((idea: any) => {
+            stats.totalIdeas++;
+            const scores = idea.scores || {};
+
+            // CPPS Scoring
+            if (type === "cpps" || type === "all") {
+              try {
+                const cppsResult = calculateQuickCPPS(
+                  {
+                    novelty: scores.novelty || 5,
+                    defensibility: scores.defensibility || 5,
+                    marketValue: scores.marketValue || "$5M",
+                    speedToClaim: scores.speedToClaim || 5,
+                  },
+                  patent.industry || "software"
+                );
+                idea.cppsScores = cppsResult;
+                idea.cppsInputData = {
+                  ...idea.cppsInputData,
+                  trlLevel: idea.cppsInputData?.trlLevel || 5,
+                  regulatoryPathway: idea.cppsInputData?.regulatoryPathway || "none",
+                  competitiveDensity: idea.cppsInputData?.competitiveDensity || "moderate",
+                };
+                stats.cppsUpdated++;
+                updated = true;
+              } catch (e) {
+                console.error(`[RESCORE] CPPS error for idea ${idea.id}:`, e);
+              }
+            }
+
+            // Detectability Calculation
+            if (type === "detectability" || type === "all") {
+              if (!scores.detectability) {
+                // Auto-calculate detectability
+                let detectability = 5; // Base score
+                const industry = (patent.industry || "").toLowerCase();
+                const title = (idea.title || "").toLowerCase();
+
+                // Industry modifiers
+                if (industry.includes("electronics") || industry.includes("hardware")) detectability += 2;
+                if (industry.includes("software")) detectability -= 0.5;
+                if (industry.includes("pharma") || industry.includes("biotech")) detectability -= 1;
+                if (industry.includes("defense") || industry.includes("aerospace")) detectability -= 1.5;
+
+                // Title keyword analysis
+                if (title.includes("device") || title.includes("sensor") || title.includes("display")) detectability += 1;
+                if (title.includes("algorithm") || title.includes("method")) detectability -= 0.5;
+                if (title.includes("ai") || title.includes("neural") || title.includes("machine learning")) detectability -= 1;
+                if (title.includes("interface") || title.includes("ui") || title.includes("app")) detectability += 1;
+
+                // Defensibility correlation
+                if (scores.defensibility >= 8) detectability += 0.5;
+                if (scores.defensibility <= 4) detectability -= 0.5;
+
+                // Clamp to 1-10
+                detectability = Math.max(1, Math.min(10, Math.round(detectability)));
+
+                scores.detectability = detectability;
+                idea.scores = scores;
+
+                if (idea.cppsInputData) {
+                  idea.cppsInputData.detectability = detectability;
+                  idea.cppsInputData.detectabilityRationale = "Auto-calculated based on industry and title analysis";
+                }
+
+                stats.detectabilityUpdated++;
+                updated = true;
+              }
+            }
+
+            // ROI Scoring
+            if (type === "roi" || type === "all") {
+              try {
+                const detectability = scores.detectability || idea.cppsInputData?.detectability || 5;
+
+                // Parse market value
+                let marketSizeValue = 50000000;
+                const mvStr = scores.marketValue || "$50M";
+                const mvMatch = mvStr.match(/\$?([\d.]+)\s*(K|M|B)?/i);
+                if (mvMatch) {
+                  let num = parseFloat(mvMatch[1]);
+                  const suffix = (mvMatch[2] || "M").toUpperCase();
+                  if (suffix === "K") num *= 1000;
+                  else if (suffix === "M") num *= 1000000;
+                  else if (suffix === "B") num *= 1000000000;
+                  marketSizeValue = num;
+                }
+
+                // Parse monetization potential
+                let monetizationValue = 500000;
+                const mpStr = idea.monetizationPotential || scores.monetizationPotential || "$500K";
+                const mpMatch = mpStr.match(/\$?([\d.]+)\s*(K|M|B)?/i);
+                if (mpMatch) {
+                  let num = parseFloat(mpMatch[1]);
+                  const suffix = (mpMatch[2] || "K").toUpperCase();
+                  if (suffix === "K") num *= 1000;
+                  else if (suffix === "M") num *= 1000000;
+                  else if (suffix === "B") num *= 1000000000;
+                  monetizationValue = num;
+                }
+
+                const roiInput = {
+                  novelty: scores.novelty || 5,
+                  defensibility: scores.defensibility || 5,
+                  detectability,
+                  speedToMarket: scores.speedToClaim ? (10 - scores.speedToClaim) : 5,
+                  developmentCost: 50000,
+                  filingCost: 8000,
+                  marketSize: marketSizeValue,
+                  monetizationPotential: monetizationValue,
+                };
+
+                const roiResult = calculateROIScore(roiInput);
+                const goldenCheck = isGoldenPatent(roiResult);
+
+                idea.roiScores = {
+                  ...roiResult,
+                  isGoldenPatent: goldenCheck.isGolden,
+                  goldenPatentMet: goldenCheck.met,
+                  goldenPatentNotMet: goldenCheck.notMet,
+                };
+
+                stats.roiUpdated++;
+                updated = true;
+              } catch (e) {
+                console.error(`[RESCORE] ROI error for idea ${idea.id}:`, e);
+              }
+            }
+
+            return idea;
+          });
+
+          if (updated) {
+            // Update patent in database
+            await storage.updatePatent(patent.id, { ideas: updatedIdeas });
+          }
+        } catch (e) {
+          console.error(`[RESCORE] Error processing patent ${patent.id}:`, e);
+          stats.errors++;
+        }
+      }
+
+      stats.duration = Date.now() - stats.startTime;
+
+      console.log(`[RESCORE] Complete!`);
+      console.log(`[RESCORE] Stats:`, JSON.stringify(stats, null, 2));
+
+      res.json({
+        success: true,
+        message: `Rescored ${stats.totalIdeas} ideas across ${stats.totalPatents} patents`,
+        stats,
+      });
+    } catch (error) {
+      console.error("[RESCORE] Migration failed:", error);
+      res.status(500).json({
+        error: "Rescoring migration failed",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Get rescoring status/stats - ADMIN ONLY
+  app.get("/api/admin/scoring-stats", isAdmin, async (req, res) => {
+    try {
+      const allPatents = await storage.getAllPatents();
+
+      const stats = {
+        totalPatents: allPatents.length,
+        totalIdeas: 0,
+        withCPPS: 0,
+        withROI: 0,
+        withDetectability: 0,
+        goldenPatents: 0,
+        fileWorthy: 0,
+        avgCPPS: 0,
+        avgROI: 0,
+        byTier: { elite: 0, excellent: 0, very_good: 0, good: 0, moderate: 0, poor: 0 },
+      };
+
+      let cppsSum = 0;
+      let roiSum = 0;
+
+      for (const patent of allPatents) {
+        const ideas = patent.ideas as any[];
+        if (!Array.isArray(ideas)) continue;
+
+        for (const idea of ideas) {
+          stats.totalIdeas++;
+
+          if (idea.cppsScores?.cppsScore) {
+            stats.withCPPS++;
+            cppsSum += idea.cppsScores.cppsScore;
+          }
+
+          if (idea.roiScores?.roiScore) {
+            stats.withROI++;
+            roiSum += idea.roiScores.roiScore;
+
+            if (idea.roiScores.isFileWorthy) stats.fileWorthy++;
+            if (idea.roiScores.isGoldenPatent) stats.goldenPatents++;
+
+            const tier = idea.roiScores.tier?.toLowerCase().replace(" ", "_") || "moderate";
+            if (stats.byTier[tier as keyof typeof stats.byTier] !== undefined) {
+              stats.byTier[tier as keyof typeof stats.byTier]++;
+            }
+          }
+
+          if (idea.scores?.detectability || idea.cppsInputData?.detectability) {
+            stats.withDetectability++;
+          }
+        }
+      }
+
+      stats.avgCPPS = stats.withCPPS > 0 ? Math.round(cppsSum / stats.withCPPS) : 0;
+      stats.avgROI = stats.withROI > 0 ? Math.round(roiSum / stats.withROI) : 0;
+
+      res.json(stats);
+    } catch (error) {
+      console.error("Error getting scoring stats:", error);
+      res.status(500).json({ error: "Failed to get scoring stats" });
+    }
+  });
+
   // IDS PDF Download
   app.get("/api/patents/:patentId/ideas/:ideaId/ids-pdf", isAuthenticated, async (req, res) => {
     try {

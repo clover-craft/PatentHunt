@@ -59,6 +59,8 @@ export interface IStorage {
   generateShareToken(patentId: string): Promise<string>;
   getPatentByShareToken(shareToken: string): Promise<SavedPatent | undefined>;
   updatePatentIdea(patentId: string, ideaId: string, updates: Partial<PatentIdea>): Promise<SavedPatent | undefined>;
+  updatePatent(patentId: string, updates: { ideas?: PatentIdea[] }): Promise<void>;
+  getAllPatents(): Promise<SavedPatent[]>;
   assignPatentToExpert(patentId: string, expertUserId: string, expertName: string): Promise<void>;
   unassignPatentFromExpert(patentId: string): Promise<void>;
   getApprovedExperts(): Promise<User[]>;
@@ -359,6 +361,17 @@ export class DatabaseStorage implements IStorage {
       .where(eq(patents.id, patentId));
 
     return this.getPatentById(patentId);
+  }
+
+  async updatePatent(patentId: string, updates: { ideas?: PatentIdea[] }): Promise<void> {
+    await db
+      .update(patents)
+      .set({ ideas: updates.ideas as any })
+      .where(eq(patents.id, patentId));
+  }
+
+  async getAllPatents(): Promise<SavedPatent[]> {
+    return this.getPatents();
   }
 
   async assignPatentToExpert(patentId: string, expertUserId: string, expertName: string): Promise<void> {
