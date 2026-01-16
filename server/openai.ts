@@ -285,76 +285,153 @@ export async function generateUSPTOContent(
   industry: string,
   subdomain: string
 ): Promise<any> {
-  const prompt = `You are an expert patent attorney drafting a USPTO provisional patent application. Generate COMPLETE USPTO-COMPLIANT content.
+  const prompt = `You are a registered USPTO patent attorney with 20+ years experience drafting applications that get ALLOWED on first Office Action. Generate USPTO-PERFECT provisional patent application content.
 
 INVENTION TITLE: ${title}
-FIELD: ${industry} - ${subdomain}
-PROBLEM: ${problem}
-SOLUTION: ${solution}
+TECHNICAL FIELD: ${industry} - ${subdomain}
+PROBLEM ADDRESSED: ${problem}
+TECHNICAL SOLUTION: ${solution}
 MARKET OPPORTUNITY: ${marketOpportunity}
-PRIOR ART GAPS: ${priorArtGaps.join(", ")}
+PRIOR ART GAPS TO EXPLOIT: ${priorArtGaps.join("; ")}
 
-CLAIMS PROVIDED:
-Method: ${claims.method}
-Device: ${claims.device}
-System: ${claims.system || "N/A"}
+INITIAL CLAIM CONCEPTS:
+Method Claim Concept: ${claims.method}
+Apparatus Claim Concept: ${claims.device}
+System Claim Concept: ${claims.system || "N/A"}
 
-Generate USPTO provisional application content following this EXACT structure:
+═══════════════════════════════════════════════════════════════════════════════
+CRITICAL USPTO FORMATTING RULES - MUST FOLLOW EXACTLY:
+═══════════════════════════════════════════════════════════════════════════════
+
+**CLAIM DRAFTING RULES (35 USC 112):**
+1. ANTECEDENT BASIS: First mention uses "a" or "an", subsequent references use "the" or "said"
+   - CORRECT: "receiving a signal...processing the signal"
+   - WRONG: "receiving the signal" (no antecedent)
+
+2. SINGLE SENTENCE: Each claim is ONE sentence. Use semicolons between elements, period only at end.
+   - CORRECT: "A method comprising: receiving a signal; processing the signal; and outputting a result."
+   - WRONG: "A method comprising: receiving a signal. Processing the signal. Outputting a result."
+
+3. CLAIM STRUCTURE (Preamble + Transitional Phrase + Body):
+   - Preamble: "A method for [purpose]" or "A system for [purpose]" or "An apparatus for [purpose]"
+   - Transitional: "comprising:" (open-ended, preferred) or "consisting of:" (closed)
+   - Body: lettered/numbered elements (a), (b), (c) or indented list with semicolons
+
+4. DEPENDENT CLAIMS: Must reference parent claim number and add ONE specific limitation
+   - CORRECT: "The method of claim 1, wherein the processing comprises applying a neural network."
+   - WRONG: "The method, wherein processing uses AI." (missing claim reference)
+
+5. SOFTWARE/AI CLAIMS (35 USC 101 COMPLIANCE - CRITICAL FOR ALLOWANCE):
+   - MUST recite specific technical implementation, NOT abstract idea
+   - MUST include hardware elements: "processor", "memory", "non-transitory computer-readable medium"
+   - MUST describe concrete technical improvement
+   - AVOID: "method for organizing information", "calculating a result"
+   - USE: "processor configured to execute instructions stored in memory that cause the processor to..."
+
+6. METHOD CLAIMS: Use active gerund verbs (receiving, transmitting, processing, generating, determining)
+7. APPARATUS CLAIMS: Recite physical components with functional relationships ("coupled to", "configured to", "in communication with")
+
+**SPECIFICATION RULES (37 CFR 1.71-1.77):**
+1. Paragraphs numbered [0001], [0002], etc. (4-digit format)
+2. Figure references: "FIG. 1" (all caps FIG, period, space, number)
+3. Element references: "processor 102", "memory 104" (name + reference numeral)
+4. Consistent terminology throughout (same term for same element)
+
+**ABSTRACT RULES (37 CFR 1.72(b)):**
+- 150 words MAXIMUM (target 100-120)
+- Single paragraph, no line breaks
+- NO claim language ("comprising", "wherein")
+- NO legal phrases ("said", "the present invention")
+- NO reference numerals
+- Must state: what invention IS, technical problem, how solved, key advantage
+
+═══════════════════════════════════════════════════════════════════════════════
+GENERATE USPTO CONTENT IN THIS EXACT JSON STRUCTURE:
+═══════════════════════════════════════════════════════════════════════════════
 
 {
-  "fieldOfInvention": "1 paragraph describing the technical field and domain",
+  "crossReference": "This application claims the benefit under 35 U.S.C. § 119(e) of U.S. Provisional Patent Application No. [TO BE ASSIGNED], filed [DATE TO BE INSERTED], the entire disclosure of which is incorporated herein by reference.",
+
+  "fieldOfInvention": "The present disclosure relates generally to [broad field], and more particularly to [specific technical area] for [specific application].",
+
   "background": {
-    "currentState": "1 paragraph describing current state of technology",
-    "problems": ["Problem 1 from existing tech", "Problem 2", "Problem 3", "Problem 4"],
-    "limitations": ["Limitation 1 of prior art", "Limitation 2", "Limitation 3"],
-    "need": "1 paragraph describing the need for this invention"
+    "currentState": "Detailed paragraph describing the current state of technology in this field, including existing approaches and their general capabilities.",
+    "problems": [
+      "First specific technical problem with existing solutions (be specific about WHY it's a problem)",
+      "Second technical limitation causing inefficiency or poor performance",
+      "Third problem related to scalability, accuracy, or reliability",
+      "Fourth problem related to cost, complexity, or user experience"
+    ],
+    "limitations": [
+      "Specific limitation of prior art approach A that this invention overcomes",
+      "Specific limitation of prior art approach B with technical explanation",
+      "Specific limitation showing gap in current technology that creates market need"
+    ],
+    "need": "Paragraph explaining the clear technical need for improvement and the gap this invention fills."
   },
-  "briefSummary": "3 paragraphs summarizing the invention, its key features, and advantages",
+
+  "briefSummary": "Three substantial paragraphs: (1) What the invention is and its primary technical contribution; (2) Key technical features and how they work together; (3) Advantages and improvements over prior art. Each paragraph 3-5 sentences.",
+
   "drawingDescriptions": [
-    {"figNumber": 1, "description": "System architecture overview showing..."},
-    {"figNumber": 2, "description": "Process flowchart illustrating..."},
-    {"figNumber": 3, "description": "Component 1 diagram depicting..."},
-    {"figNumber": 4, "description": "Component 2 diagram showing..."},
-    {"figNumber": 5, "description": "Component 3 detailed view..."},
-    {"figNumber": 6, "description": "Component combination and interaction..."},
-    {"figNumber": 7, "description": "Threshold selection mechanism..."},
-    {"figNumber": 8, "description": "Selective process implementation..."},
-    {"figNumber": 9, "description": "Example outputs and results..."},
-    {"figNumber": 10, "description": "Performance comparison chart..."}
+    {"figNumber": 1, "description": "Block diagram illustrating system 100 including processor 102, memory 104, input interface 106, and output module 108 according to one embodiment."},
+    {"figNumber": 2, "description": "Flowchart depicting method 200 for [primary function] showing steps 202-212 according to one embodiment."},
+    {"figNumber": 3, "description": "Detailed block diagram of processing module 102 showing sub-components 302, 304, and 306 and their interconnections."},
+    {"figNumber": 4, "description": "Diagram illustrating data flow 400 between components showing transformation from input 402 to output 410."},
+    {"figNumber": 5, "description": "Schematic representation of [key algorithm/process] 500 showing decision points 502, 504, and 506."},
+    {"figNumber": 6, "description": "Block diagram showing integration of system 100 with external systems 602 and 604 in deployment environment."},
+    {"figNumber": 7, "description": "Flowchart illustrating sub-process 700 for [specific function] with steps 702-710."},
+    {"figNumber": 8, "description": "Diagram showing data structures 800 used by system 100 including structure 802 and relationships."},
+    {"figNumber": 9, "description": "Graph 900 illustrating performance comparison between invention (902) and prior art (904) across metrics."},
+    {"figNumber": 10, "description": "Block diagram of alternative embodiment 1000 showing variation with components 1002, 1004."}
   ],
+
   "detailedDescription": [
-    {"section": "Overview", "content": "Detailed technical description with reference to FIG. 1..."},
-    {"section": "System Architecture", "content": "Description referencing FIG. 2 and FIG. 3..."},
-    {"section": "Core Components", "content": "Technical details with equations if applicable, referencing FIG. 4-6..."},
-    {"section": "Processing Method", "content": "Step-by-step process description referencing FIG. 7-8..."},
-    {"section": "Implementation Details", "content": "Specific implementation with technical parameters..."},
-    {"section": "Performance Analysis", "content": "Results and metrics referencing FIG. 9-10..."},
-    {"section": "Variations", "content": "Alternative embodiments and configurations..."},
-    {"section": "Advantages", "content": "Summary of technical and commercial advantages..."}
+    {"section": "Overview and Operating Environment", "content": "Referring now to FIG. 1, system 100 is illustrated according to one embodiment. System 100 includes [list main components with reference numerals]. [Describe operating environment and general architecture. 2-3 paragraphs.]"},
+    {"section": "System Architecture", "content": "FIG. 2 and FIG. 3 illustrate the detailed architecture of system 100. Processor 102 is coupled to memory 104 via bus 110. [Describe each component, its function, and relationships. Include specific technical details. 2-3 paragraphs.]"},
+    {"section": "Core Processing Components", "content": "Referring to FIG. 3 and FIG. 4, the core processing is performed by [component]. [Detailed technical description with any relevant equations, algorithms, or data structures. Use proper technical terminology. 3-4 paragraphs.]"},
+    {"section": "Method of Operation", "content": "FIG. 2 illustrates method 200 according to one embodiment. At step 202, [first operation]. At step 204, [second operation]. [Continue through all steps with specific technical details. 3-4 paragraphs.]"},
+    {"section": "Implementation Details", "content": "In one embodiment, system 100 is implemented using [specific technologies, protocols, or standards]. [Include specific parameters, thresholds, data formats. Provide enough detail for one skilled in the art to reproduce. 2-3 paragraphs.]"},
+    {"section": "Performance and Results", "content": "Referring to FIG. 9, graph 900 illustrates performance improvements achieved by system 100. [Include specific metrics, benchmarks, or test results. Quantify improvements where possible. 2 paragraphs.]"},
+    {"section": "Alternative Embodiments", "content": "FIG. 10 illustrates an alternative embodiment 1000. In this embodiment, [describe variations]. Other embodiments may include [list alternatives]. [2 paragraphs covering different implementations.]"},
+    {"section": "Advantages", "content": "System 100 provides several technical advantages over prior art solutions. [List specific technical improvements with explanation of why they matter. Reference specific limitations from background. 2 paragraphs.]"}
   ],
+
   "claims": [
-    "1. A method comprising: (a) ${claims.method.split(':')[1]?.trim() || 'first step'}; (b) analyzing...; (c) determining...; (d) applying...; (e) generating...; (f) validating...; (g) outputting...; (h) storing results.",
-    "2. The method of claim 1, wherein the analyzing step comprises evaluating multiple parameters simultaneously.",
-    "3. The method of claim 1, wherein the determining step uses adaptive thresholds based on input characteristics.",
-    "4. The method of claim 1, further comprising iterative refinement of results.",
-    "5. The method of claim 1, wherein the method is performed in real-time with latency under 100ms.",
-    "6. The method of claim 1, wherein the outputting includes detailed metadata and confidence scores.",
-    "7. A system comprising: (a) ${claims.device.split(':')[1]?.trim() || 'first component'}; (b) a processing module; (c) an analysis engine; (d) a data storage unit; (e) an interface component; (f) a validation module; (g) an output generator; (h) a control system.",
-    "8. The system of claim 7, wherein the processing module operates with parallel processing capabilities.",
-    "9. The system of claim 7, wherein the system includes machine learning models for adaptive optimization."
+    "1. A method for [specific technical purpose], the method comprising: receiving, by a processor, a first input signal from a sensor; processing, by the processor, the first input signal using a [specific algorithm or technique] to generate intermediate data; determining, by the processor and based on the intermediate data, a [specific parameter or value] by applying [specific criteria]; generating, by the processor, an output signal based on the determined [parameter]; and transmitting the output signal to an output device.",
+
+    "2. The method of claim 1, wherein the processing comprises applying a trained machine learning model stored in a non-transitory memory coupled to the processor.",
+
+    "3. The method of claim 1, wherein the determining comprises comparing the intermediate data against a predetermined threshold value stored in a configuration memory.",
+
+    "4. The method of claim 1, further comprising: storing, in a database, the intermediate data and the output signal with an associated timestamp; and retrieving historical data from the database for comparison with current processing.",
+
+    "5. The method of claim 1, wherein the receiving, processing, determining, generating, and transmitting are performed in real-time with a latency of less than 100 milliseconds.",
+
+    "6. The method of claim 1, wherein the output signal comprises metadata including a confidence score and processing parameters used to generate the output.",
+
+    "7. A system for [specific technical purpose], the system comprising: a processor; a non-transitory computer-readable memory coupled to the processor and storing instructions that, when executed by the processor, cause the processor to: receive a first input signal from an input interface; process the first input signal using a [specific technique] to generate intermediate data; determine, based on the intermediate data, a [specific output] by applying [specific logic]; and generate an output signal for transmission to an output device coupled to the processor.",
+
+    "8. The system of claim 7, wherein the memory further stores a trained neural network model, and wherein the instructions cause the processor to apply the neural network model during the processing.",
+
+    "9. The system of claim 7, further comprising: a network interface coupled to the processor and configured to receive the first input signal from a remote device; and wherein the instructions further cause the processor to transmit the output signal to the remote device via the network interface."
   ],
-  "abstract": "Single paragraph 80-120 words (MUST NOT exceed 150 words per USPTO 37 CFR 1.72(b)) describing the invention, problem solved, key technical approach, and main advantages. NO equations, NO claim language, NO legal jargon."
+
+  "abstract": "[100-120 words describing: what the invention is (system/method for X), the technical problem addressed, how it solves the problem technically, and the key advantage. NO legal language, NO reference numerals, plain technical English.]"
 }
 
-REQUIREMENTS:
-- Field of Invention: 1 concise paragraph
-- Background: 4 problems, 3 limitations, substantive descriptions
-- Brief Summary: Exactly 3 paragraphs
-- Drawings: Exactly 10 figure descriptions, technically detailed
-- Detailed Description: 8 sections, reference specific figures
-- Claims: 9 total (Claims 1 and 7 are independent, 2-6 depend on 1, 8-9 depend on 7)
-- Abstract: 80-120 words MAX (USPTO limit is 150), NO equations, plain language
-- All content must be technically accurate and USPTO-compliant`;
+═══════════════════════════════════════════════════════════════════════════════
+VALIDATION REQUIREMENTS - SELF-CHECK BEFORE OUTPUT:
+═══════════════════════════════════════════════════════════════════════════════
+□ All claims use proper antecedent basis (a/an → the/said)
+□ All claims are single sentences ending with period
+□ Independent claims (1, 7) have complete preamble + comprising + body
+□ Dependent claims reference specific parent claim number
+□ All figure references use "FIG. X" format
+□ All component references include reference numerals (processor 102)
+□ Abstract is under 150 words with no claim language
+□ Detailed description enables reproduction by skilled artisan
+□ Claims 1-6 are method claims, Claims 7-9 are system claims
+□ Software claims include hardware elements (processor, memory, etc.)`;
 
   try {
     const response = await openai.chat.completions.create({
