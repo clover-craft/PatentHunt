@@ -318,7 +318,7 @@ export default function Home() {
                 </TabsTrigger>
                 <TabsTrigger value="batch" data-testid="tab-batch-import" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
                   <Upload className="h-4 w-4 mr-2" />
-                  Batch CSV Import
+                  Bulk Import
                 </TabsTrigger>
               </TabsList>
 
