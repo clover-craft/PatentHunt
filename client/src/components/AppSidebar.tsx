@@ -459,6 +459,30 @@ export function AppSidebar() {
 
         <SidebarSeparator />
 
+        {/* Tools Section */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Tools</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive("/ai-assistant")}
+                  id="sidebar-nav-ai-assistant"
+                  tooltip="AI Patent Assistant"
+                >
+                  <Link href="/ai-assistant">
+                    <Bot className="size-4" />
+                    <span>AI Assistant</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+
         {/* Account Section */}
         <SidebarGroup>
           <SidebarGroupLabel>Account</SidebarGroupLabel>
@@ -521,30 +545,6 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 </>
               )}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarSeparator />
-
-        {/* Tools Section */}
-        <SidebarGroup>
-          <SidebarGroupLabel>Tools</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={isActive("/ai-assistant")}
-                  id="sidebar-nav-ai-assistant"
-                  tooltip="AI Patent Assistant"
-                >
-                  <Link href="/ai-assistant">
-                    <Bot className="size-4" />
-                    <span>AI Assistant</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
