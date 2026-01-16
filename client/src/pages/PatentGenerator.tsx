@@ -297,8 +297,8 @@ export default function Home() {
             {/* Header with animated logo */}
             <div className="text-center space-y-4">
               <div className="flex justify-center">
-                <div className="p-4 rounded-xl animate-color-cycle animate-glow-pulse">
-                  <Lightbulb className="h-10 w-10 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]" />
+                <div className="p-4 rounded-xl bg-primary/20 dark:bg-primary/30 animate-glow-pulse">
+                  <Lightbulb className="h-10 w-10 text-primary drop-shadow-[0_0_10px_rgba(124,58,237,0.5)]" />
                 </div>
               </div>
               <div>
