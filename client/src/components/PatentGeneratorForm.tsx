@@ -60,7 +60,6 @@ function parseTabularData(text: string): { industry: string; subdomain: string; 
 // Common industries for dropdown
 const COMMON_INDUSTRIES = [
   "Aerospace & Defense",
-  "Agriculture & Food",
   "Artificial Intelligence & Machine Learning",
   "Automotive & Transportation",
   "Biotechnology & Life Sciences",
@@ -69,6 +68,7 @@ const COMMON_INDUSTRIES = [
   "Cybersecurity",
   "E-commerce & Retail",
   "Education Technology",
+  "Food and Agriculture",
   "Financial Technology (FinTech)",
   "Healthcare & Medical Devices",
   "Internet of Things (IoT)",

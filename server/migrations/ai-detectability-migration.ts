@@ -112,7 +112,7 @@ function calculateDetectabilityScore(
     "Healthcare": { modifier: 0.5, reason: "Mix of devices and processes" },
     "Manufacturing": { modifier: 1, reason: "Products and equipment visible" },
     "Renewable Energy": { modifier: 1.5, reason: "Hardware installations visible" },
-    "Agriculture": { modifier: 0.5, reason: "Mix of equipment and methods" },
+    "Food and Agriculture": { modifier: 0.5, reason: "Mix of equipment and methods" },
     "Construction": { modifier: 1, reason: "Structures and methods observable" },
     "Retail": { modifier: 0, reason: "Mix of visible and backend systems" },
     "Transportation & Logistics": { modifier: 0.5, reason: "Vehicles and tracking visible" },

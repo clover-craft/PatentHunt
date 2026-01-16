@@ -101,7 +101,6 @@ const INDUSTRY_EXAMPLES: Record<string, { subdomain: string; problem: string }[]
 
 const COMMON_INDUSTRIES = [
   "Aerospace & Defense",
-  "Agriculture & Food",
   "Artificial Intelligence & Machine Learning",
   "Automotive & Transportation",
   "Biotechnology & Life Sciences",
@@ -111,6 +110,7 @@ const COMMON_INDUSTRIES = [
   "E-commerce & Retail",
   "Education Technology",
   "Financial Technology (FinTech)",
+  "Food and Agriculture",
   "Healthcare & Medical Devices",
   "Internet of Things (IoT)",
   "Manufacturing & Industrial",
