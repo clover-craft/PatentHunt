@@ -495,6 +495,19 @@ export default function Dashboard() {
     return hoursDiff <= 24;
   };
 
+  // Normalize industry names to consolidate similar categories
+  const normalizeIndustryName = (industry: string): string => {
+    const normalized = industry.toLowerCase().trim();
+    // Consolidate Agriculture variants
+    if (normalized.includes('agriculture') || normalized.includes('food') && normalized.includes('agri')) {
+      return 'Food and Agriculture';
+    }
+    if (normalized === 'agriculture' || normalized === 'agriculture & food') {
+      return 'Food and Agriculture';
+    }
+    return industry;
+  };
+
   // Memoize industry grouping and ranking - expensive calculation
   const industryGroups: IndustryGroup[] = useMemo(() => {
     if (!filteredPatents.length) return [];
@@ -514,7 +527,7 @@ export default function Dashboard() {
     
     return Array.from(
       sortedPatents.reduce((map, patent) => {
-        const industry = patent.request.industry;
+        const industry = normalizeIndustryName(patent.request.industry);
         if (!map.has(industry)) {
           map.set(industry, { industry, ideas: [], topIdea: null });
         }
@@ -934,7 +947,7 @@ export default function Dashboard() {
                   </Popover>
                 </div>
                 <p className="text-xl sm:text-3xl font-bold mt-1 sm:mt-2" data-testid="text-total-ideas">
-                  {totalIdeas}
+                  {totalIdeas.toLocaleString()}
                 </p>
               </Card>
               

@@ -163,13 +163,6 @@ export function AppSidebar() {
     if (role === "admin") {
       return [
         {
-          id: "sidebar-nav-admin-dashboard",
-          label: "Admin Dashboard",
-          href: "/admin",
-          icon: Shield,
-          badge: "Admin",
-        },
-        {
           id: "sidebar-nav-generate",
           label: "Generate Patent",
           href: "/generate",
@@ -186,18 +179,6 @@ export function AppSidebar() {
           label: "Expert Jobs",
           href: "/experts/opportunities",
           icon: Briefcase,
-        },
-        {
-          id: "sidebar-nav-notifications",
-          label: "Notifications",
-          href: "/notifications",
-          icon: Bell,
-        },
-        {
-          id: "sidebar-nav-feedback",
-          label: "Feedback Admin",
-          href: "/admin/feedback",
-          icon: MessageSquare,
         },
       ];
     }
@@ -459,6 +440,83 @@ export function AppSidebar() {
 
         <SidebarSeparator />
 
+        {/* Tools Section */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Tools</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive("/ai-assistant")}
+                  id="sidebar-nav-ai-assistant"
+                  tooltip="AI Patent Assistant"
+                >
+                  <Link href="/ai-assistant">
+                    <Bot className="size-4" />
+                    <span>AI Assistant</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Admin Section - Only visible to admins */}
+        {role === "admin" && (
+          <>
+            <SidebarSeparator />
+            <SidebarGroup>
+              <SidebarGroupLabel>Admin</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive("/admin") && !isActive("/admin/feedback")}
+                      id="sidebar-nav-admin-dashboard"
+                      tooltip="Admin Dashboard"
+                    >
+                      <Link href="/admin">
+                        <Shield className="size-4" />
+                        <span>Dashboard</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive("/admin/feedback")}
+                      id="sidebar-nav-feedback"
+                      tooltip="Feedback Admin"
+                    >
+                      <Link href="/admin/feedback">
+                        <MessageSquare className="size-4" />
+                        <span>Feedback</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive("/notifications")}
+                      id="sidebar-nav-notifications"
+                      tooltip="Notifications"
+                    >
+                      <Link href="/notifications">
+                        <Bell className="size-4" />
+                        <span>Notifications</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
+
+        <SidebarSeparator />
+
         {/* Account Section */}
         <SidebarGroup>
           <SidebarGroupLabel>Account</SidebarGroupLabel>
@@ -524,33 +582,9 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        <SidebarSeparator />
-
-        {/* Tools Section */}
-        <SidebarGroup>
-          <SidebarGroupLabel>Tools</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={isActive("/ai-assistant")}
-                  id="sidebar-nav-ai-assistant"
-                  tooltip="AI Patent Assistant"
-                >
-                  <Link href="/ai-assistant">
-                    <Bot className="size-4" />
-                    <span>AI Assistant</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
       </SidebarContent>
-      {/* Footer */}
-      <SidebarFooter className="border-t">
+      {/* Footer - matches SidebarGroup padding for alignment with menu */}
+      <SidebarFooter className="border-t p-2">
         <SidebarMenu>
           {/* Collapse/Expand Button */}
           <SidebarMenuItem>
@@ -558,7 +592,6 @@ export function AppSidebar() {
               onClick={toggleSidebar}
               id="sidebar-toggle-collapse"
               tooltip={state === "expanded" ? "Collapse sidebar (⌘B)" : "Expand sidebar (⌘B)"}
-              className="justify-center"
             >
               {state === "expanded" ? (
                 <>
@@ -571,14 +604,12 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
 
-          <SidebarSeparator />
-
-          {/* Theme and User */}
+          {/* Theme Toggle and User - matches SidebarMenuButton p-2 styling */}
           <SidebarMenuItem>
-            <div className="flex items-center justify-between px-2 py-1">
+            <div className="flex w-full items-center gap-2 rounded-md p-2 text-sm">
               <ThemeToggle />
               {state === "expanded" && user && (
-                <span className="text-xs text-muted-foreground truncate max-w-[100px]">
+                <span className="text-xs text-muted-foreground truncate flex-1 text-right">
                   {user.username}
                 </span>
               )}

@@ -140,7 +140,7 @@ export const IPC_MAPPINGS: Record<string, string[]> = {
   'banking': ['G06Q40', 'G06Q20'],
   'credit score': ['G06Q40/02', 'G06F18'],
 
-  // Agriculture & Food
+  // Food and Agriculture
   'agriculture': ['A01', 'A01G'],
   'precision agriculture': ['A01B79', 'G06Q50/02'],
   'crop monitoring': ['A01G7', 'G06V20/10'],
@@ -218,7 +218,7 @@ export const INDUSTRY_IPC_MAP: Record<string, string[]> = {
   'Cybersecurity': ['G06F21', 'H04L9', 'H04L63'],
   'Quantum Computing': ['G06N10', 'H01L39', 'G06F15'],
   'Materials Science': ['C22C', 'B82Y', 'C08'],
-  'Agriculture & Food': ['A01', 'A23', 'A01G'],
+  'Food and Agriculture': ['A01', 'A23', 'A01G'],
   'E-commerce & Retail': ['G06Q30', 'G06Q10', 'G06F16'],
   'Education Technology': ['G09B', 'G06F40', 'H04N7'],
 };

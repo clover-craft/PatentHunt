@@ -20,7 +20,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Lightbulb, Loader2, ClipboardPaste } from "lucide-react";
+import { Lightbulb, Loader2, ClipboardPaste, Wand2 } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 
 interface PatentGeneratorFormProps {
@@ -52,7 +60,6 @@ function parseTabularData(text: string): { industry: string; subdomain: string; 
 // Common industries for dropdown
 const COMMON_INDUSTRIES = [
   "Aerospace & Defense",
-  "Agriculture & Food",
   "Artificial Intelligence & Machine Learning",
   "Automotive & Transportation",
   "Biotechnology & Life Sciences",
@@ -61,6 +68,7 @@ const COMMON_INDUSTRIES = [
   "Cybersecurity",
   "E-commerce & Retail",
   "Education Technology",
+  "Food and Agriculture",
   "Financial Technology (FinTech)",
   "Healthcare & Medical Devices",
   "Internet of Things (IoT)",
@@ -76,6 +84,47 @@ const COMMON_INDUSTRIES = [
 export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGeneratorFormProps) {
   const { toast } = useToast();
   const [showCustomIndustry, setShowCustomIndustry] = useState(false);
+  const [isPolishing, setIsPolishing] = useState(false);
+  
+  const polishMutation = useMutation({
+    mutationFn: async ({ text, mode }: { text: string; mode: 'polish' | 'rewrite' | 'expand' }) => {
+      setIsPolishing(true);
+      const res = await apiRequest("POST", "/api/polish", { text, mode });
+      return res.json();
+    },
+    onSuccess: (data) => {
+      form.setValue('problem', data.text);
+      toast({
+        title: "Description improved",
+        description: "Your problem description has been enhanced by AI.",
+        duration: 3000,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to improve",
+        description: "Could not improve the description. Please try again.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    },
+    onSettled: () => {
+      setIsPolishing(false);
+    },
+  });
+
+  const handlePolish = (mode: 'polish' | 'rewrite' | 'expand') => {
+    const currentText = form.getValues('problem');
+    if (!currentText || currentText.trim().length < 10) {
+      toast({
+        title: "Text too short",
+        description: "Please enter at least 10 characters to polish.",
+        variant: "destructive",
+      });
+      return;
+    }
+    polishMutation.mutate({ text: currentText, mode });
+  };
   
   const form = useForm<PatentGenerationRequest>({
     resolver: zodResolver(patentGenerationRequestSchema),
@@ -219,12 +268,48 @@ export function PatentGeneratorForm({ onSubmit, isLoading = false }: PatentGener
             name="problem"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-base font-semibold">Problem Description</FormLabel>
+                <div className="flex items-center justify-between">
+                  <FormLabel className="text-base font-semibold">Problem Description</FormLabel>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={isLoading || isPolishing}
+                        aria-busy={isPolishing}
+                        data-testid="button-ai-polish"
+                        className="h-8 gap-1 text-primary hover:text-primary"
+                      >
+                        {isPolishing ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Wand2 className="h-4 w-4" />
+                        )}
+                        <span className="hidden sm:inline">{isPolishing ? 'Improving...' : 'AI Improve'}</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => handlePolish('polish')} data-testid="menu-polish">
+                        <Wand2 className="h-4 w-4 mr-2" />
+                        Polish - Improve clarity
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handlePolish('rewrite')} data-testid="menu-rewrite">
+                        <Wand2 className="h-4 w-4 mr-2" />
+                        Rewrite - Complete overhaul
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handlePolish('expand')} data-testid="menu-expand">
+                        <Wand2 className="h-4 w-4 mr-2" />
+                        Expand - Add more details
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
                 <FormControl>
                   <Textarea
                     {...field}
                     placeholder="Describe the problem you want to solve. Be specific about current limitations, pain points, or inefficiencies..."
-                    disabled={isLoading}
+                    disabled={isLoading || isPolishing}
                     data-testid="input-problem"
                     className="min-h-32 text-base resize-none touch-manipulation p-4"
                   />
