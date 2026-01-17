@@ -64,12 +64,24 @@ All innovations are owned by AI Venture Holdings. Public-facing areas avoid "pat
 
 ## Recent Changes (January 2026)
 
-### AI Detectability Score Migration
-- Added new "Detectability" score (1-10) measuring how easily patent infringement can be detected
+### PatentHunt System Prompt v1.0 Integration
+- **Centralized USPTO-compliant patent drafting prompt**: `server/prompts/patent-drafting-prompt.ts`
+- **Updated ROI scoring weights (v2.1)**: Detectability 20%, Novelty 15%, Market Size 13%, Defensibility 12%, Monetization 12%, Speed 10%, Dev Cost 9%, Filing Cost 9%
+- **New Detectability Scale (0-100)**: Replaces legacy 1-10 scale with categorical system:
+  - PUBLIC (90-100): Visible in public products, APIs, websites
+  - ACCESSIBLE (70-89): Detectable via teardown, reverse engineering
+  - TECHNICAL (50-69): Requires specialized analysis, expert witness
+  - INTERNAL (30-49): Requires access to internal systems
+  - HIDDEN (0-29): Undetectable without discovery/admission
+- **Filing Decision Matrix**: PRIORITY_FILING (80+), STANDARD_FILING (70-79), HOLD (60-69), ARCHIVE (<60)
+- **Legacy compatibility**: ROI scoring engine handles both old 1-10 and new 0-100 detectability scales automatically
+
+### AI Detectability Score Migration (Legacy)
+- Original "Detectability" score (1-10) measuring how easily patent infringement can be detected
 - Migration script: `server/migrations/ai-detectability-migration.ts` retrofits all existing patent ideas
 - Score displayed in Dashboard accordion, Patent Ideas modal, and Full Details dialog
-- Color coding: green (>=7 easy to detect), orange (5-6 moderate), red (<5 hard to detect)
-- Industry-based adjustments applied (e.g., Consumer Electronics +2, Software -0.5, Finance -1.5)
+- Color coding updated for new scale: green (>=70 easy to detect), orange (50-69 moderate), red (<50 hard to detect)
+- Industry-based adjustments applied (e.g., Consumer Electronics +20, Software -5, Finance -15 on 0-100 scale)
 
 ### Configurable Ideas Per Query
 - Users can now select 1-10 ideas per question in both single generation and CSV bulk import

@@ -1,31 +1,58 @@
 /**
- * PatentHunt ROI Scoring Engine v2.0
+ * PatentHunt ROI Scoring Engine v2.1
  * 
  * 8-Criteria ROI-focused scoring system for patent monetization
+ * Updated per PatentHunt System Prompt v1.0
  * 
- * Criteria & Weights:
- * - Novelty: 15% - Uniqueness vs. prior art
- * - Defensibility: 15% - Claim strength, design-around difficulty
+ * Criteria & Weights (updated):
  * - Detectability: 20% - Can we catch infringers? (HIGHEST WEIGHT)
+ * - Novelty: 15% - Uniqueness vs. prior art
+ * - Market Size: 13% - Total addressable market
+ * - Defensibility: 12% - Claim strength, design-around difficulty
+ * - Monetization Potential: 12% - Realistic licensing/sale value
  * - Speed to Market: 10% - Time to file/license
- * - Development Cost: 10% - MVP/proof of concept cost (inverted)
- * - Filing Cost: 5% - USPTO fees + preparation (inverted)
- * - Market Size: 10% - Total addressable market
- * - Monetization Potential: 15% - Realistic licensing/sale value
+ * - Development Cost: 9% - MVP/proof of concept cost (inverted)
+ * - Filing Cost: 9% - USPTO fees + preparation (inverted)
  * 
- * Filing Threshold: 70+ score recommended for filing
+ * Filing Decision Matrix:
+ * - 80+: PRIORITY FILING - Proceed immediately
+ * - 70-79: STANDARD FILING - Queue for next batch
+ * - 60-69: HOLD - Refine claims or improve detectability
+ * - <60: ARCHIVE - Do not file unless strategic value
+ * 
+ * Detectability Scale (0-100):
+ * - 90-100 (PUBLIC): Visible in public products, websites, APIs
+ * - 70-89 (ACCESSIBLE): Detectable via teardown, reverse engineering
+ * - 50-69 (TECHNICAL): Requires specialized analysis, expert witness
+ * - 30-49 (INTERNAL): Requires access to internal systems
+ * - 0-29 (HIDDEN): Undetectable without discovery/admission
  */
 
 // ============================================
 // TYPE DEFINITIONS
 // ============================================
 
+// Detectability category types (0-100 scale)
+export type DetectabilityCategory = 'PUBLIC' | 'ACCESSIBLE' | 'TECHNICAL' | 'INTERNAL' | 'HIDDEN';
+
+export interface DetectabilityAnalysis {
+  score: number;                      // 0-100 scale
+  category: DetectabilityCategory;
+  detectionMethod: string;            // How infringement would be identified
+  targetInfringers: string[];         // Companies/industries likely to infringe
+  evidenceAvailability: string;       // What evidence exists without discovery
+  justification: string;              // Why this score
+}
+
 export interface ROIScoreInput {
-  // Core scores (1-10 scale from AI)
-  novelty: number;                    // 1-10: How unique vs prior art
-  defensibility: number;              // 1-10: Claim strength
-  detectability: number;              // 1-10: Infringement detectability (NEW - CRITICAL)
+  // Core scores
+  novelty: number;                    // 1-10 (legacy) or 0-100: How unique vs prior art
+  defensibility: number;              // 1-10 (legacy) or 0-100: Claim strength
+  detectability: number;              // 0-100: Infringement detectability (CRITICAL - uses new scale)
   speedToClaim?: number;              // 1-10: Speed to file (optional, uses weeks if not provided)
+  
+  // Detectability analysis (new comprehensive format)
+  detectabilityAnalysis?: DetectabilityAnalysis;
   
   // Raw values for normalization
   developmentCost?: number;           // $ amount (e.g., 50000)
@@ -43,15 +70,22 @@ export interface ROIScoreInput {
   mvpTimeframe?: string;              // e.g., "2-3 months"
 }
 
+// Filing decision types per PatentHunt System Prompt v1.0
+export type FilingDecision = 'PRIORITY_FILING' | 'STANDARD_FILING' | 'HOLD' | 'ARCHIVE';
+
 export interface ROIScoreResult {
   // Composite score (0-100)
   roiScore: number;
   
-  // Individual component scores (0-10 each)
+  // Filing decision per new matrix
+  filingDecision: FilingDecision;
+  
+  // Individual component scores (0-10 normalized for display, internally 0-100 for detectability)
   scores: {
     novelty: number;
     defensibility: number;
-    detectability: number;
+    detectability: number;                // Now 0-100 scale
+    detectabilityCategory?: DetectabilityCategory;  // PUBLIC/ACCESSIBLE/TECHNICAL/INTERNAL/HIDDEN
     speedToMarket: number;
     developmentCost: number;
     filingCost: number;
@@ -59,7 +93,7 @@ export interface ROIScoreResult {
     monetizationPotential: number;
   };
   
-  // Weighted contributions to final score
+  // Weighted contributions to final score (max contribution = weight * 10)
   contributions: {
     novelty: number;
     defensibility: number;
@@ -71,7 +105,10 @@ export interface ROIScoreResult {
     monetizationPotential: number;
   };
   
-  // Recommendation
+  // Detectability analysis (if provided)
+  detectabilityAnalysis?: DetectabilityAnalysis;
+  
+  // Recommendation (legacy compatibility)
   tier: 'elite' | 'excellent' | 'very_good' | 'good' | 'moderate' | 'poor';
   recommendation: 'FILE_IMMEDIATELY' | 'HIGH_PRIORITY' | 'RECOMMENDED' | 'REVIEW_FIRST' | 'NEEDS_WORK' | 'SKIP';
   recommendationColor: 'green' | 'green' | 'yellow-green' | 'yellow' | 'orange' | 'red';
@@ -105,6 +142,84 @@ export const ROI_WEIGHTS = {
 const totalWeight = Object.values(ROI_WEIGHTS).reduce((a, b) => a + b, 0);
 if (Math.abs(totalWeight - 1.0) > 0.001) {
   throw new Error(`ROI weights must sum to 1.0, got ${totalWeight}`);
+}
+
+// ============================================
+// DETECTABILITY HELPERS (0-100 scale)
+// ============================================
+
+/**
+ * Get detectability category from 0-100 score
+ */
+export function getDetectabilityCategory(score: number): DetectabilityCategory {
+  if (score >= 90) return 'PUBLIC';
+  if (score >= 70) return 'ACCESSIBLE';
+  if (score >= 50) return 'TECHNICAL';
+  if (score >= 30) return 'INTERNAL';
+  return 'HIDDEN';
+}
+
+/**
+ * Get filing decision based on composite ROI score
+ */
+export function getFilingDecision(compositeScore: number): FilingDecision {
+  if (compositeScore >= 80) return 'PRIORITY_FILING';
+  if (compositeScore >= 70) return 'STANDARD_FILING';
+  if (compositeScore >= 60) return 'HOLD';
+  return 'ARCHIVE';
+}
+
+/**
+ * Convert legacy 1-10 detectability to new 0-100 scale
+ */
+export function convertLegacyDetectability(legacyScore: number): number {
+  // Clamp to 1-10 range first
+  const clamped = Math.max(1, Math.min(10, legacyScore));
+  // Convert to 0-100 scale
+  return Math.round(clamped * 10);
+}
+
+/**
+ * Convert new 0-100 detectability to legacy 1-10 scale for backward compatibility
+ */
+export function convertToLegacyDetectability(newScore: number): number {
+  // Clamp to 0-100 range first
+  const clamped = Math.max(0, Math.min(100, newScore));
+  // Convert to 1-10 scale (minimum 1)
+  return Math.max(1, Math.round(clamped / 10));
+}
+
+/**
+ * Normalize detectability score from input
+ * IMPORTANT: Caller must specify whether input uses legacy 1-10 scale
+ * 
+ * New scale (0-100):
+ * - 90-100: PUBLIC
+ * - 70-89: ACCESSIBLE
+ * - 50-69: TECHNICAL
+ * - 30-49: INTERNAL
+ * - 0-29: HIDDEN
+ */
+function normalizeDetectabilityInput(input: number, isLegacyScale: boolean = false): number {
+  if (isLegacyScale) {
+    // Legacy 1-10 scale: convert to 0-100
+    return convertLegacyDetectability(input);
+  }
+  // New 0-100 scale: clamp and return
+  return Math.max(0, Math.min(100, Math.round(input)));
+}
+
+/**
+ * Detect if detectability value is likely from legacy 1-10 scale
+ * Uses heuristics: value must be in 1-10 range AND no detectabilityCategory provided
+ */
+function isLikelyLegacyDetectability(value: number, hasCategory: boolean): boolean {
+  // If a category is explicitly provided, it's new format
+  if (hasCategory) return false;
+  // If value is > 10, it's definitely new scale
+  if (value > 10) return false;
+  // If value is in 1-10 range and no category, likely legacy
+  return value >= 1 && value <= 10;
 }
 
 // ============================================
@@ -412,11 +527,13 @@ function analyzeStrengthsWeaknesses(scores: ROIScoreResult['scores']): {
   if (scores.defensibility >= 8) strengths.push('Highly defensible - strong claim structure');
   else if (scores.defensibility <= 4) weaknesses.push('Weak defensibility - easy to design around');
   
-  // Detectability (CRITICAL)
-  if (scores.detectability >= 9) strengths.push('Excellent detectability - infringement easily proven');
-  else if (scores.detectability >= 7) strengths.push('Good detectability - infringement observable');
-  else if (scores.detectability <= 4) weaknesses.push('Poor detectability - difficult to prove infringement');
-  else if (scores.detectability <= 2) weaknesses.push('CRITICAL: Nearly undetectable - monetization severely limited');
+  // Detectability (CRITICAL) - uses 0-100 scale now
+  const detectCategory = scores.detectabilityCategory || getDetectabilityCategory(scores.detectability);
+  if (scores.detectability >= 90) strengths.push(`Excellent detectability (${detectCategory}) - infringement easily proven via public evidence`);
+  else if (scores.detectability >= 70) strengths.push(`Good detectability (${detectCategory}) - infringement observable with reasonable effort`);
+  else if (scores.detectability >= 50) { /* Neutral - no strength or weakness */ }
+  else if (scores.detectability >= 30) weaknesses.push(`Limited detectability (${detectCategory}) - may require internal access to prove`);
+  else weaknesses.push(`CRITICAL: Nearly undetectable (${detectCategory}) - monetization severely limited`);
   
   // Speed to Market
   if (scores.speedToMarket >= 8) strengths.push('Fast to market - quick filing timeline');
@@ -447,12 +564,25 @@ function analyzeStrengthsWeaknesses(scores: ROIScoreResult['scores']): {
 
 /**
  * Calculate comprehensive ROI score for a patent idea
+ * Updated for PatentHunt System Prompt v1.0
  */
 export function calculateROIScore(input: ROIScoreInput): ROIScoreResult {
-  // Clamp core scores to 1-10 range
+  // Clamp core scores to 1-10 range (novelty/defensibility legacy scale)
   const novelty = Math.max(1, Math.min(10, input.novelty || 5));
   const defensibility = Math.max(1, Math.min(10, input.defensibility || 5));
-  const detectability = Math.max(1, Math.min(10, input.detectability || 5));
+  
+  // Handle detectability - normalize to 0-100 scale
+  // Determine if input is legacy 1-10 scale based on:
+  // 1. If detectabilityAnalysis is provided with category, it's new format
+  // 2. If value > 10, it's definitely new format
+  // 3. If value is 1-10 with no category, likely legacy
+  const rawDetectability = input.detectability ?? 50;
+  const hasCategory = !!input.detectabilityAnalysis?.category;
+  const isLegacy = isLikelyLegacyDetectability(rawDetectability, hasCategory);
+  const detectability100 = normalizeDetectabilityInput(rawDetectability, isLegacy);
+  const detectabilityCategory = input.detectabilityAnalysis?.category || getDetectabilityCategory(detectability100);
+  // Convert to 0-10 scale for weighted calculation consistency
+  const detectabilityNormalized = detectability100 / 10;
   
   // Calculate development cost score
   let devCost = input.developmentCost || 0;
@@ -494,11 +624,12 @@ export function calculateROIScore(input: ROIScoreInput): ROIScoreResult {
   }
   speedScore = Math.max(1, Math.min(10, speedScore));
   
-  // Build scores object
+  // Build scores object (detectability is now 0-100 scale)
   const scores = {
     novelty,
     defensibility,
-    detectability,
+    detectability: detectability100,  // Store as 0-100 scale
+    detectabilityCategory,            // Store category for display
     speedToMarket: speedScore,
     developmentCost: developmentCostScore,
     filingCost: filingCostScore,
@@ -506,11 +637,11 @@ export function calculateROIScore(input: ROIScoreInput): ROIScoreResult {
     monetizationPotential: monetizationScore,
   };
   
-  // Calculate weighted contributions
+  // Calculate weighted contributions (use normalized 0-10 scale for consistency)
   const contributions = {
     novelty: novelty * ROI_WEIGHTS.novelty,
     defensibility: defensibility * ROI_WEIGHTS.defensibility,
-    detectability: detectability * ROI_WEIGHTS.detectability,
+    detectability: detectabilityNormalized * ROI_WEIGHTS.detectability,
     speedToMarket: speedScore * ROI_WEIGHTS.speedToMarket,
     developmentCost: developmentCostScore * ROI_WEIGHTS.developmentCost,
     filingCost: filingCostScore * ROI_WEIGHTS.filingCost,
@@ -530,23 +661,28 @@ export function calculateROIScore(input: ROIScoreInput): ROIScoreResult {
       contributions.monetizationPotential) * 10
   );
   
-  // Get tier and recommendation
+  // Get tier and recommendation (legacy)
   const { tier, recommendation, recommendationColor } = getTierAndRecommendation(roiScore);
+  
+  // Get filing decision (new per PatentHunt System Prompt v1.0)
+  const filingDecision = getFilingDecision(roiScore);
   
   // Analyze strengths and weaknesses
   const { strengths, weaknesses } = analyzeStrengthsWeaknesses(scores);
   
   return {
     roiScore,
+    filingDecision,
     scores,
     contributions,
     tier,
     recommendation,
     recommendationColor,
     isFileWorthy: roiScore >= 70,
+    detectabilityAnalysis: input.detectabilityAnalysis,
     strengths,
     weaknesses,
-    scoringVersion: '2.0.0',
+    scoringVersion: '2.1.0',
     scoredAt: new Date().toISOString(),
   };
 }
@@ -575,7 +711,7 @@ export function legacyScoresToROIInput(
   return {
     novelty: legacyScores.novelty || 5,
     defensibility: legacyScores.defensibility || 5,
-    detectability: 5, // Default to middle value for legacy patents
+    detectability: 50, // Default to middle value for legacy patents (0-100 scale)
     speedToClaim: legacyScores.speedToClaim,
     marketValue: legacyScores.marketValue,
     mvpCost: additionalData?.mvpCost,
@@ -642,8 +778,9 @@ export function isGoldenPatent(result: ROIScoreResult): {
   if (result.scores.defensibility >= 7) met.push('Defensibility ≥7');
   else notMet.push(`Defensibility ${result.scores.defensibility}/7`);
   
-  if (result.scores.detectability >= 9) met.push('Detectability ≥9 ✓');
-  else notMet.push(`Detectability ${result.scores.detectability}/9 (CRITICAL)`);
+  // Detectability now uses 0-100 scale (90+ = PUBLIC = excellent)
+  if (result.scores.detectability >= 90) met.push(`Detectability ≥90 (${result.scores.detectabilityCategory || 'PUBLIC'}) ✓`);
+  else notMet.push(`Detectability ${result.scores.detectability}/90 (${result.scores.detectabilityCategory || 'NEEDS IMPROVEMENT'}) (CRITICAL)`);
   
   if (result.scores.speedToMarket >= 7) met.push('Speed ≥7');
   else notMet.push(`Speed ${result.scores.speedToMarket}/7`);
@@ -660,8 +797,8 @@ export function isGoldenPatent(result: ROIScoreResult): {
   if (result.scores.monetizationPotential >= 6) met.push('Monetization ≥$500K');
   else notMet.push(`Monetization score ${result.scores.monetizationPotential}/6`);
   
-  // Must meet ALL criteria, with detectability being absolutely required
-  const isGolden = notMet.length === 0 && result.scores.detectability >= 9;
+  // Must meet ALL criteria, with detectability being absolutely required (90+ on 0-100 scale)
+  const isGolden = notMet.length === 0 && result.scores.detectability >= 90;
   
   return { isGolden, met, notMet };
 }
@@ -679,4 +816,9 @@ export default {
   parseMarketValue,
   parseTimeframeToWeeks,
   ROI_WEIGHTS,
+  // New exports for v2.1
+  getDetectabilityCategory,
+  getFilingDecision,
+  convertLegacyDetectability,
+  convertToLegacyDetectability,
 };
