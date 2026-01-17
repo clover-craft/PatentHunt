@@ -320,6 +320,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Set session
       (req.session as any).userId = user.id;
       (req.session as any).isAdmin = isUserAdmin;
+      (req.session as any).role = user.role;
 
       res.json({ id: user.id, username: user.username, isAdmin: isUserAdmin, role: user.role });
     } catch (error) {
@@ -866,6 +867,8 @@ export async function registerRoutes(app: Express): Promise<void> {
   app.post("/api/patents/:patentId/ideas/:ideaId/prior-art", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
+      const userRole = (req.session as any).role;
+      const sessionIsAdmin = (req.session as any).isAdmin;
       const { patentId, ideaId } = req.params;
 
       // Get the patent
@@ -875,8 +878,9 @@ export async function registerRoutes(app: Express): Promise<void> {
         return;
       }
 
-      // CRITICAL: Verify patent belongs to user
-      if (patent.userId && patent.userId !== userId) {
+      // Verify patent belongs to user OR user is admin (check both role and isAdmin flag)
+      const isAdmin = sessionIsAdmin === true || userRole === "admin";
+      if (!isAdmin && patent.userId && patent.userId !== userId) {
         res.status(403).json({ error: "Access denied" });
         return;
       }
@@ -888,8 +892,16 @@ export async function registerRoutes(app: Express): Promise<void> {
         return;
       }
 
+      // Ensure claims object is valid, provide defaults if missing
+      const claims = idea.claims || { method: "", device: "", system: "" };
+      const validClaims = {
+        method: claims.method || idea.solution?.substring(0, 200) || "Method for solving the described problem",
+        device: claims.device || "Device implementing the described solution",
+        system: claims.system || undefined,
+      };
+
       // Search for prior art (basic search for backwards compatibility)
-      const priorArtResult = await searchPriorArtBasic(idea.title, idea.solution, idea.claims);
+      const priorArtResult = await searchPriorArtBasic(idea.title, idea.solution, validClaims);
 
       // Update the patent idea with prior art results
       await storage.updatePatentIdea(patentId, ideaId, { priorArt: priorArtResult });

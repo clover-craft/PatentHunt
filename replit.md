@@ -93,6 +93,12 @@ All innovations are owned by AI Venture Holdings. Public-facing areas avoid "pat
 - Health checks pass immediately since all routes exist before accepting connections
 - Background tasks (DB init, seeding) run after server is ready
 
+### Prior Art Search Authorization Fix
+- Admin users can now search prior art on ANY patent, not just their own
+- Session now stores user role during login (`req.session.role`)
+- Authorization check uses both `isAdmin` flag AND `role` field for reliability
+- Added null-checking for claims object with proper fallback values
+
 ## External Dependencies
 - **OpenAI API**: For AI services (GPT-4o for generation and chat assistant).
 - **Neon Serverless PostgreSQL**: Primary database service.
