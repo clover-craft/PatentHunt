@@ -134,18 +134,14 @@ export function AppLayout({ children }: AppLayoutProps) {
         </header>
 
         {/* Main Content Area */}
-        <main className="flex-1 overflow-auto" id="app-main-content">
+        <main className="flex-1" id="app-main-content">
           <div className="max-w-7xl px-3 py-6 md:px-4 lg:px-6">
             {children}
           </div>
         </main>
 
-          </SidebarInset>
-        </SidebarProvider>
-      </div>
-
-      {/* Footer - Full width underneath sidebar */}
-      <footer className="border-t bg-muted/20 py-6" id="app-footer">
+        {/* Footer - Inside SidebarInset so it respects sidebar width */}
+        <footer className="border-t bg-muted/20 py-6 mt-auto" id="app-footer">
         <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
             {/* About */}
@@ -213,7 +209,10 @@ export function AppLayout({ children }: AppLayoutProps) {
             © {new Date().getFullYear()} PatentHunt.AI. All rights reserved.
           </div>
         </div>
-      </footer>
+        </footer>
+          </SidebarInset>
+        </SidebarProvider>
+      </div>
     </div>
   );
 }
