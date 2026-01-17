@@ -48,15 +48,35 @@ app.use((req, res, next) => {
 // ============================================
 // HEALTH CHECK ENDPOINTS - Register FIRST
 // Critical for Cloud Run - respond immediately
+// These MUST respond with 200 before any other middleware
 // ============================================
 app.get("/healthz", (_req, res) => {
   res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
 });
 
-// Simple health check that always succeeds - registered before any other middleware
-// This runs BEFORE static serving, so it always responds quickly
 app.get("/_health", (_req, res) => {
   res.status(200).send("OK");
+});
+
+// Root health check - critical for deployment health checks
+// Must respond immediately with 200 for non-browser requests
+app.get("/", (req, res, next) => {
+  // Check if this is a health check request (not a browser)
+  const userAgent = req.get("User-Agent") || "";
+  const acceptHeader = req.get("Accept") || "";
+  
+  // Health checkers typically have no user-agent, or specific health check agents
+  // Browsers always accept text/html
+  const isBrowser = acceptHeader.includes("text/html") && 
+    /mozilla|chrome|safari|firefox|edge|opera/i.test(userAgent);
+  
+  if (!isBrowser) {
+    // Respond immediately to health checks
+    return res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
+  }
+  
+  // Let browser requests fall through to static file serving
+  next();
 });
 
 // ============================================
