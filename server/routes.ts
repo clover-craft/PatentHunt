@@ -1449,7 +1449,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       const coverSheet = generateCoverSheet(idea.title, inventorProfile, today);
       const ads = generateADS(idea.title, inventorProfile, today);
       const specification = generateSpecification(idea.title, usptoContent, today);
-      const drawings = generateDrawings(idea.title, usptoContent.drawingDescriptions);
+      const drawings = generateDrawings(idea.title, usptoContent.drawingDescriptions || [], { inventorName: inventorProfile.inventorName });
       const declaration = generateDeclaration(idea.title, inventorProfile, today);
 
       // Generate combined PDF
