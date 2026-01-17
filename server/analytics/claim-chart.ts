@@ -117,6 +117,9 @@ const DETECTION_METHODS = {
   },
 };
 
+// Type for any detection method
+type DetectionMethod = typeof DETECTION_METHODS[keyof typeof DETECTION_METHODS];
+
 // ============================================
 // MAIN FUNCTIONS
 // ============================================
@@ -330,7 +333,7 @@ function analyzeElementHeuristic(
   const lowerText = elementText.toLowerCase();
 
   // Determine detection method based on keywords
-  let method = DETECTION_METHODS.expert_analysis;
+  let method: DetectionMethod = DETECTION_METHODS.expert_analysis;
 
   if (lowerText.includes('api') || lowerText.includes('endpoint') || lowerText.includes('request')) {
     method = DETECTION_METHODS.public_api;

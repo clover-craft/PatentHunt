@@ -315,6 +315,7 @@ export async function seedTestData() {
       
       const savedPatent: SavedPatent = {
         id: `seed-patent-${i + 1}`,
+        userId: userId,
         generatedAt: new Date().toISOString(),
         request: {
           industry: patentData.industry,

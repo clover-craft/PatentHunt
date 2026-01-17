@@ -862,7 +862,8 @@ export const savedPatentSchema = z.object({
   assignedExpertName: z.string().nullable().optional(),
   assignedAt: z.string().nullable().optional(),
   estimatedCompletionDate: z.string().nullable().optional(),
-  status: z.enum(["open", "assigned", "in_review", "validated", "rejected"]).optional(),
+  // Status workflow: cold (new) → warm (assigned/in review) → hot (validated) → won (filed)
+  status: z.enum(["cold", "warm", "hot", "won", "rejected"]).optional(),
   statusUpdatedAt: z.string().nullable().optional(),
   validatedAt: z.string().nullable().optional(),
   validationNotes: z.string().nullable().optional(),

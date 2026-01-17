@@ -317,7 +317,7 @@ function calculateRelevanceScore(gResult: GooglePatentResult, idea: PatentIdea):
   const patentWords = new Set(patentText.split(/\s+/).filter(w => w.length > 4));
 
   let overlap = 0;
-  for (const word of ideaWords) {
+  for (const word of Array.from(ideaWords)) {
     if (patentWords.has(word)) overlap++;
   }
 
@@ -345,7 +345,7 @@ function calculateTitleSimilarity(title1: string, title2: string): number {
   const words2 = new Set(title2.toLowerCase().split(/\s+/).filter(w => w.length > 3));
 
   let overlap = 0;
-  for (const word of words1) {
+  for (const word of Array.from(words1)) {
     if (words2.has(word)) overlap++;
   }
 

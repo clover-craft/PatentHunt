@@ -64,9 +64,10 @@ export interface IStorage {
   assignPatentToExpert(patentId: string, expertUserId: string, expertName: string): Promise<void>;
   unassignPatentFromExpert(patentId: string): Promise<void>;
   getApprovedExperts(): Promise<User[]>;
-  updatePatentStatus(patentId: string, status: "open" | "assigned" | "in_review" | "validated" | "rejected", updatedBy: string, validationNotes?: string): Promise<void>;
+  // Status workflow: cold (new) → warm (assigned/in review) → hot (validated) → won (filed)
+  updatePatentStatus(patentId: string, status: "cold" | "warm" | "hot" | "won" | "rejected", updatedBy: string, validationNotes?: string): Promise<void>;
   getPatentsByExpert(expertUserId: string): Promise<SavedPatent[]>;
-  getPatentsByStatus(status: "open" | "assigned" | "in_review" | "validated" | "rejected"): Promise<SavedPatent[]>;
+  getPatentsByStatus(status: "cold" | "warm" | "hot" | "won" | "rejected"): Promise<SavedPatent[]>;
   
   // Inventor Profile Management - Multiple profiles per user
   getInventorProfiles(userId: string): Promise<InventorProfile[]>;
@@ -379,7 +380,7 @@ export class DatabaseStorage implements IStorage {
     // Calculate estimated completion date (7 days from assignment)
     const estimatedCompletion = new Date(assignedDate);
     estimatedCompletion.setDate(estimatedCompletion.getDate() + 7);
-    
+
     await db
       .update(patents)
       .set({
@@ -387,7 +388,7 @@ export class DatabaseStorage implements IStorage {
         assignedExpertName: expertName,
         assignedAt: assignedDate,
         estimatedCompletionDate: estimatedCompletion,
-        status: "in_review", // Changed from "assigned" to "in_review" to show "Under Expert Review"
+        status: "warm", // warm = assigned/in review
         statusUpdatedAt: assignedDate,
       })
       .where(eq(patents.id, patentId));
@@ -401,7 +402,7 @@ export class DatabaseStorage implements IStorage {
         assignedExpertName: null,
         assignedAt: null,
         estimatedCompletionDate: null,
-        status: "open",
+        status: "cold", // cold = new/unassigned
         statusUpdatedAt: new Date(),
       })
       .where(eq(patents.id, patentId));
@@ -417,9 +418,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updatePatentStatus(
-    patentId: string, 
-    status: "open" | "assigned" | "in_review" | "validated" | "rejected", 
-    updatedBy: string, 
+    patentId: string,
+    status: "cold" | "warm" | "hot" | "won" | "rejected",
+    updatedBy: string,
     validationNotes?: string
   ): Promise<void> {
     const updateData: any = {
@@ -427,14 +428,15 @@ export class DatabaseStorage implements IStorage {
       statusUpdatedAt: new Date(),
       statusUpdatedBy: updatedBy,
     };
-    
-    if (status === "validated") {
+
+    // hot = validated
+    if (status === "hot") {
       updateData.validatedAt = new Date();
       if (validationNotes) {
         updateData.validationNotes = validationNotes;
       }
     }
-    
+
     await db
       .update(patents)
       .set(updateData)
@@ -471,7 +473,7 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getPatentsByStatus(status: "open" | "assigned" | "in_review" | "validated" | "rejected"): Promise<SavedPatent[]> {
+  async getPatentsByStatus(status: "cold" | "warm" | "hot" | "won" | "rejected"): Promise<SavedPatent[]> {
     const results = await db
       .select()
       .from(patents)

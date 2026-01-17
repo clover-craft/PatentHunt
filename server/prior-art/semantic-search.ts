@@ -139,7 +139,7 @@ export async function findSemanticallySimilar(
       })
     );
 
-    results.push(...batchResults.filter((r): r is PriorArtResult => r !== null));
+    results.push(...batchResults.filter((r) => r !== null) as PriorArtResult[]);
 
     // Small delay between batches to avoid rate limits
     if (i + BATCH_SIZE < candidatePatents.length) {

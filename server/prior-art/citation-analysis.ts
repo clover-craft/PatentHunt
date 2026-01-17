@@ -272,7 +272,7 @@ export function analyzeCitationStats(
   }
 
   let mostCited: { patentNumber: string; count: number } | null = null;
-  for (const [patentNumber, count] of citationCounts) {
+  for (const [patentNumber, count] of Array.from(citationCounts)) {
     if (!mostCited || count > mostCited.count) {
       mostCited = { patentNumber, count };
     }

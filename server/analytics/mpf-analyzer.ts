@@ -215,7 +215,7 @@ function generateSummary(elements: MPFElement[], risk: 'high' | 'medium' | 'low'
   }
 
   const highRiskCount = elements.filter(e => e.risk === 'high').length;
-  const uniqueTriggers = [...new Set(elements.map(e => e.triggerTerm))];
+  const uniqueTriggers = Array.from(new Set(elements.map(e => e.triggerTerm)));
 
   if (risk === 'high') {
     return `CRITICAL: ${highRiskCount} high-risk MPF element(s) detected using "${uniqueTriggers.join('", "')}". ` +
@@ -251,7 +251,7 @@ function generateRecommendations(elements: MPFElement[], risk: 'high' | 'medium'
   }
 
   // Specific recommendations for found elements
-  const uniqueTriggers = [...new Set(elements.map(e => e.triggerTerm))];
+  const uniqueTriggers = Array.from(new Set(elements.map(e => e.triggerTerm)));
   for (const trigger of uniqueTriggers) {
     const alts = MPF_ALTERNATIVES[trigger];
     if (alts && alts.length > 0) {

@@ -1,8 +1,8 @@
 import type { Express } from "express";
 import { storage } from "./storage";
-import { 
-  patentGenerationRequestSchema, 
-  savedPatentSchema, 
+import {
+  patentGenerationRequestSchema,
+  savedPatentSchema,
   insertUserSchema,
   insertInventorProfileSchema,
   updateInventorProfileSchema,
@@ -11,7 +11,18 @@ import {
   insertExpertApplicationSchema,
   insertExpertProfileSchema,
   updateExpertProfileSchema,
+  type PatentClaim,
 } from "@shared/schema";
+
+// Helper to convert claims object {method, device, system} to string array
+function claimsToArray(claims: PatentClaim | undefined): string[] {
+  if (!claims) return [];
+  const arr: string[] = [];
+  if (claims.method) arr.push(`Method Claim: ${claims.method}`);
+  if (claims.device) arr.push(`Device Claim: ${claims.device}`);
+  if (claims.system) arr.push(`System Claim: ${claims.system}`);
+  return arr;
+}
 import { generatePatentIdeas, searchPriorArt as searchPriorArtBasic, generateVagueJobDescription } from "./openai";
 import { searchPriorArt as searchPriorArtEnhanced, type PriorArtSearchParams } from "./prior-art/search-engine";
 import { generateIDS, generateIDSFormText, generateIDSCSV, validateIDS, type InventorProfile as IDSInventorProfile } from "./prior-art/ids-generator";
@@ -733,11 +744,11 @@ export async function registerRoutes(app: Express): Promise<void> {
       for (const patent of patents) {
         const ideas = patent.ideas || [];
         total += ideas.length;
-        
-        for (const idea of ideas) {
-          const status = (idea.status || "cold").toLowerCase();
-          if (byStatus.hasOwnProperty(status)) {
-            byStatus[status]++;
+        // Status is at patent level, not idea level - count all ideas with patent's status
+        const patentStatus = (patent.status || "cold").toLowerCase();
+        for (const _idea of ideas) {
+          if (byStatus.hasOwnProperty(patentStatus)) {
+            byStatus[patentStatus as keyof typeof byStatus]++;
           } else {
             byStatus.cold++; // Default to cold for unknown statuses
           }
@@ -921,18 +932,11 @@ export async function registerRoutes(app: Express): Promise<void> {
         return;
       }
 
-      // Build idea object for search
-      const ideaForSearch = {
-        title: idea.title,
-        abstract: idea.solution,
-        claims: [idea.claims.method, idea.claims.device, idea.claims.system].filter(Boolean) as string[],
-      };
-
       // Perform enhanced prior art search
       const startTime = Date.now();
       const priorArtResponse = await searchPriorArtEnhanced(
-        ideaForSearch,
-        patent.industry,
+        idea,
+        patent.request?.industry || "software",
         {
           searchDepth: searchParams.searchDepth || 'standard',
           includeExpired: searchParams.includeExpired ?? true,
@@ -3046,30 +3050,26 @@ ${script}`;
   app.post("/api/analytics/calculate-cost", isAuthenticated, async (req, res) => {
     try {
       const {
-        title,
-        abstract,
-        claims,
-        claimCount,
+        independentClaimCount,
+        totalClaimCount,
         entityStatus,
-        complexity,
+        industry,
         includeProvisional,
-        trackOneFiling,
-        includeInternational,
-        countries,
+        includeTrackOne,
+        internationalStrategy,
       } = req.body;
 
       const { calculateLifetimeCost } = await import("./analytics/cost-calculator");
-      const estimate = await calculateLifetimeCost({
-        title,
-        abstract,
-        claims,
-        claimCount: claimCount || 20,
+      const estimate = calculateLifetimeCost({
         entityStatus: entityStatus || "small",
-        complexity: complexity || "moderate",
+        claimCount: {
+          independent: independentClaimCount || 3,
+          total: totalClaimCount || 20,
+        },
+        industry: industry,
         includeProvisional: includeProvisional !== false,
-        trackOneFiling: trackOneFiling || false,
-        includeInternational: includeInternational || false,
-        countries: countries || [],
+        includeTrackOne: includeTrackOne || false,
+        internationalStrategy: internationalStrategy || [],
       });
 
       res.json(estimate);
@@ -3352,10 +3352,10 @@ ${script}`;
       const { analyzeEligibility } = await import("./analytics/eligibility-101");
       const result = await analyzeEligibility({
         title: idea.title,
-        claims: idea.claims || [],
-        abstract: idea.abstract || "",
+        claims: claimsToArray(idea.claims),
+        abstract: idea.solution || "",
         industry: patent.request?.industry || "software",
-        technicalField: patent.request?.subdomain || "",
+        subdomain: patent.request?.subdomain || "",
       });
 
       res.json(result);
@@ -3389,11 +3389,13 @@ ${script}`;
       }
 
       const { generateClaimChart } = await import("./analytics/claim-chart");
-      const result = await generateClaimChart({
-        claims: idea.claims || [],
-        industry: patent.request?.industry || "software",
-        technicalField: patent.request?.subdomain || "",
-      });
+      // generateClaimChart expects (patentTitle, claims object, detectabilityScore)
+      const detectabilityScore = idea.scores?.detectability || 5;
+      const result = await generateClaimChart(
+        idea.title,
+        idea.claims as { [key: string]: string },
+        detectabilityScore
+      );
 
       res.json(result);
     } catch (error) {
@@ -3426,7 +3428,7 @@ ${script}`;
       }
 
       const { analyzeMPF } = await import("./analytics/mpf-analyzer");
-      const result = analyzeMPF(idea.claims || []);
+      const result = analyzeMPF(claimsToArray(idea.claims));
 
       res.json(result);
     } catch (error) {
@@ -3466,10 +3468,11 @@ ${script}`;
       }
 
       const { evaluateTrackOne } = await import("./analytics/track-one-advisor");
+      const claimsArray = claimsToArray(idea.claims);
       const result = evaluateTrackOne({
         industry: patent.request?.industry || "software",
-        independentClaimsCount: (idea.claims || []).filter((c: string) => c.toLowerCase().includes('claim 1') || c.toLowerCase().includes('independent')).length || 3,
-        totalClaimsCount: (idea.claims || []).length || 20,
+        independentClaimsCount: claimsArray.filter((c: string) => c.toLowerCase().includes('claim 1') || c.toLowerCase().includes('independent')).length || 3,
+        totalClaimsCount: claimsArray.length || 3,
         entityStatus: req.body.entityStatus || "small",
         competitorLaunchTimeline,
         investorRequiresPatent,
@@ -3592,10 +3595,10 @@ ${script}`;
       const { checkEnablement } = await import("./analytics/enablement-checker");
       const result = await checkEnablement({
         title: idea.title,
-        claims: idea.claims || [],
-        specification: idea.detailedDescription || "",
-        technicalField: patent.request?.subdomain || patent.request?.industry || "",
-        inventionType: "utility",
+        claims: claimsToArray(idea.claims),
+        specification: idea.solution || "",
+        abstract: idea.solution?.substring(0, 300) || "",
+        industry: patent.request?.industry || "software",
       });
 
       res.json(result);
@@ -3630,11 +3633,12 @@ ${script}`;
       }
 
       const { calculateLifetimeCost } = await import("./analytics/cost-calculator");
+      const claimsArray = claimsToArray(idea.claims);
       const result = calculateLifetimeCost({
         entityStatus: entityStatus || "small",
         claimCount: {
-          independent: (idea.claims || []).filter((c: string) => c.toLowerCase().includes('claim 1')).length || 3,
-          total: (idea.claims || []).length || 20,
+          independent: claimsArray.filter((c: string) => c.toLowerCase().includes('claim 1')).length || 3,
+          total: claimsArray.length || 3,
         },
         industry: patent.request?.industry,
         internationalStrategy,
@@ -3708,7 +3712,7 @@ ${script}`;
 
       // Import scoring engines
       const { calculateQuickCPPS, SCORING_VERSION: CPPS_VERSION } = await import("./scoring/cpps-engine");
-      const { calculateROIScore, isGoldenPatent, ROI_SCORING_VERSION } = await import("./scoring/roi-scoring-engine");
+      const { calculateROIScore, isGoldenPatent } = await import("./scoring/roi-scoring-engine");
 
       // Fetch all patents
       const allPatents = await storage.getAllPatents();
@@ -3722,6 +3726,7 @@ ${script}`;
         detectabilityUpdated: 0,
         errors: 0,
         startTime: Date.now(),
+        duration: 0,
       };
 
       for (const patent of allPatents) {
@@ -3742,9 +3747,8 @@ ${script}`;
                     novelty: scores.novelty || 5,
                     defensibility: scores.defensibility || 5,
                     marketValue: scores.marketValue || "$5M",
-                    speedToClaim: scores.speedToClaim || 5,
                   },
-                  patent.industry || "software"
+                  patent.request?.industry || "software"
                 );
                 idea.cppsScores = cppsResult;
                 idea.cppsInputData = {
@@ -3765,7 +3769,7 @@ ${script}`;
               if (!scores.detectability) {
                 // Auto-calculate detectability
                 let detectability = 5; // Base score
-                const industry = (patent.industry || "").toLowerCase();
+                const industry = (patent.request?.industry || "").toLowerCase();
                 const title = (idea.title || "").toLowerCase();
 
                 // Industry modifiers
@@ -3976,8 +3980,8 @@ ${script}`;
         return;
       }
 
-      // Get saved IDS for this idea
-      const savedIDS = await storage.getIDSByPatent(patentId);
+      // Get saved IDS for this patent
+      const savedIDS = await storage.getIDSDocuments(patentId);
       if (!savedIDS || savedIDS.length === 0) {
         res.status(404).json({ error: "No IDS found for this patent. Generate IDS first." });
         return;

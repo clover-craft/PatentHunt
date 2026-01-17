@@ -207,7 +207,7 @@ export async function getExaminerAnalytics(
   console.log(`[ExaminerAnalytics] Looking up examiner: ${examinerNameOrId}`);
 
   // Try to find by ID first
-  let profile = EXAMINER_DATABASE[examinerNameOrId.toUpperCase()];
+  let profile: ExaminerProfile | null = EXAMINER_DATABASE[examinerNameOrId.toUpperCase()] || null;
 
   // Try to find by name
   if (!profile) {

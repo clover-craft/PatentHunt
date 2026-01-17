@@ -166,7 +166,7 @@ export default function ExpertReviewDashboard() {
                         {patent.request.problem}
                       </CardDescription>
                     </div>
-                    <StatusBadge status={patent.status || "open"} />
+                    <StatusBadge status={patent.status || "cold"} />
                   </div>
                 </CardHeader>
 

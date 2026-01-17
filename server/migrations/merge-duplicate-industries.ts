@@ -98,22 +98,17 @@ async function mergeDuplicateIndustries() {
         console.log(`\n🔄 Merging "${dupIndustry.name}" into "${keepIndustry.name}"`);
 
         // Update all patents that reference the duplicate industry
-        // Patents store industry as a string in request.industry
+        // Patents store industry as a direct string field
         const patentsToUpdate = await db.select().from(patents);
 
         for (const patent of patentsToUpdate) {
-          const request = patent.request as any;
-          if (request?.industry?.toLowerCase() === dupIndustry.name.toLowerCase() ||
-              request?.industry?.toLowerCase() === dupName.toLowerCase()) {
+          const patentIndustry = patent.industry?.toLowerCase();
+          if (patentIndustry === dupIndustry.name.toLowerCase() ||
+              patentIndustry === dupName.toLowerCase()) {
 
             // Update the patent's industry reference
-            const updatedRequest = {
-              ...request,
-              industry: keepIndustry.name
-            };
-
             await db.update(patents)
-              .set({ request: updatedRequest })
+              .set({ industry: keepIndustry.name })
               .where(eq(patents.id, patent.id));
 
             updatedPatents++;

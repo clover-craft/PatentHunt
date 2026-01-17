@@ -488,7 +488,7 @@ function extractKeyTerms(text: string): string[] {
 
   // Remove common words
   const stopWords = ['the', 'and', 'for', 'with', 'that', 'this', 'from', 'which', 'wherein', 'comprising', 'method', 'system', 'device'];
-  return [...new Set(words.filter(w => !stopWords.includes(w)))];
+  return Array.from(new Set(words.filter(w => !stopWords.includes(w))));
 }
 
 function generateSummary(
