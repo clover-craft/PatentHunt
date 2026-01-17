@@ -48,22 +48,26 @@ For each patent idea, provide:
     - competitiveDensity: "crowded" | "moderate" | "whitespace"
     - priorArtSimilarity: 0-100 (how similar to existing patents, lower = more novel)
     - tamTier: "under100m" | "100m-1b" | "1b-10b" | "over10b" (Total Addressable Market)
-    - detectability: 1-10 (CRITICAL for monetization - how easily can we catch infringers?)
-    - detectabilityRationale: Brief explanation of why this detectability score
+    - detectability: 0-100 (CRITICAL for monetization - see Detectability Matrix below)
+    - detectabilityCategory: "PUBLIC" | "ACCESSIBLE" | "TECHNICAL" | "INTERNAL" | "HIDDEN"
+    - detectabilityRationale: Brief explanation of detection method and target infringers
     - monetizationPath: "license" | "assign" | "enforce" | "defensive" (primary strategy)
     - potentialLicensees: Array of 3-5 company names who would license this
 
-15. Detectability Score (1-10) - CRITICAL for patent monetization:
-    - 10: Fully scriptable detection (public APIs, visible SaaS features)
-    - 9: Easily observable online (public websites, app store behavior)
-    - 8: Observable with basic tools (browser devtools, network traffic)
-    - 7: Requires account access (B2B SaaS after login, free trials)
-    - 6: Requires specific conditions (certain use cases only)
-    - 5: Manual inspection needed (hardware teardown, decompilation)
-    - 4: Insider knowledge helpful (need expertise to detect)
-    - 3: Behind corporate firewall (internal enterprise tools)
-    - 2: Deeply hidden (backend algorithms only)
-    - 1: Essentially undetectable (trade secret territory)
+15. Detectability Score (0-100) - CRITICAL for patent monetization (NEW SCALE):
+    
+    | Score | Category | Detection Method |
+    | 90-100 | PUBLIC | Infringement visible in public-facing products, websites, APIs, marketing materials. Evidence obtainable without discovery or reverse engineering. |
+    | 70-89 | ACCESSIBLE | Infringement detectable through product teardown, reverse engineering, industry publications, technical documentation, or trade show demonstrations. |
+    | 50-69 | TECHNICAL | Infringement requires specialized technical analysis but achievable with reasonable effort and expertise. May require expert witness. |
+    | 30-49 | INTERNAL | Infringement requires access to company internal systems, source code, or confidential technical specifications. |
+    | 0-29 | HIDDEN | Infringement essentially undetectable without whistleblower, legal discovery, or admission. |
+    
+    For detectability, you MUST provide:
+    - The specific claim elements that would be infringed
+    - HOW infringement would be detected (observation method)
+    - WHO would likely infringe (target companies/industries)
+    - Evidence availability without legal discovery
 
 Target novelty scores ≥7/10 for strong patentability.
 Estimate MVP costs realistically: simple software $20K-$50K, hardware prototypes $75K-$200K, biotech/medical $200K-$500K+.
@@ -128,7 +132,7 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
         "novelty": 8,
         "defensibility": 7,
         "speedToClaim": 6,
-        "detectability": 8,
+        "detectability": 85,
         "marketValue": "$5M",
         "monetizationPotential": "$500K-$2M"
       },
@@ -138,8 +142,9 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
         "competitiveDensity": "moderate",
         "priorArtSimilarity": 25,
         "tamTier": "1b-10b",
-        "detectability": 8,
-        "detectabilityRationale": "Infringement visible via public API behavior and web UI features",
+        "detectability": 85,
+        "detectabilityCategory": "ACCESSIBLE",
+        "detectabilityRationale": "Infringement detectable through API behavior analysis and web UI inspection. Target infringers: SaaS companies in this space. Evidence available via public product testing.",
         "monetizationPath": "license",
         "potentialLicensees": ["Company A", "Company B", "Company C"]
       },
@@ -214,15 +219,27 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
       const cppsScores = calculateCPPS(cppsInput);
 
       // Calculate ROI scores (8-criteria monetization-focused)
+      // Note: detectability now uses 0-100 scale (the scoring engine handles normalization)
+      // Pass detectabilityCategory to help the scoring engine determine if legacy or new scale
+      const detectabilityCategory = cppsInputData.detectabilityCategory || undefined;
       const roiInput: ROIScoreInput = {
         novelty: idea.scores?.novelty || 7,
         defensibility: idea.scores?.defensibility || 7,
-        detectability: idea.scores?.detectability || cppsInputData.detectability || 5,
+        detectability: idea.scores?.detectability || cppsInputData.detectability || 50,
         speedToClaim: idea.scores?.speedToClaim,
         mvpCost: idea.mvpCost,
         provisionalPatentCost: idea.provisionalPatentCost,
         marketValue: idea.scores?.marketValue,
         mvpTimeframe: idea.mvpTimeframe,
+        // Include detectability analysis to signal this is new 0-100 scale format
+        detectabilityAnalysis: detectabilityCategory ? {
+          score: idea.scores?.detectability || cppsInputData.detectability || 50,
+          category: detectabilityCategory as any,
+          detectionMethod: cppsInputData.detectabilityRationale || 'Not specified',
+          targetInfringers: cppsInputData.potentialLicensees || [],
+          evidenceAvailability: 'See rationale',
+          justification: cppsInputData.detectabilityRationale || 'Score based on AI analysis',
+        } : undefined,
       };
 
       const roiScores = calculateROIScore(roiInput);
