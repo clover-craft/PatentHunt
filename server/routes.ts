@@ -1369,10 +1369,62 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Generate Google Apps Script
       const script = generateGoogleAppsScript(idea, inventorProfile, usptoContent);
 
-      // Send the script as a downloadable file
+      // Create filename: AIVH_YYYY-MM-DD_AbbreviatedTitle_USPTO.gs
+      const today = new Date();
+      const dateStr = today.toISOString().split('T')[0]; // YYYY-MM-DD
+
+      // Create abbreviated title (first letter of each word, max 6 words, uppercase)
+      const titleAbbrev = idea.title
+        .split(/[\s\-_]+/)
+        .slice(0, 6)
+        .map(word => word.charAt(0).toUpperCase())
+        .join('');
+
+      const filename = `AIVH_${dateStr}_${titleAbbrev}_USPTO.gs`;
+
+      // Send the script as a downloadable file with instructions header
+      const scriptWithInstructions = `/*
+================================================================================
+ GOOGLE APPS SCRIPT - USPTO PATENT DOCUMENT GENERATOR
+================================================================================
+
+ FILE: ${filename}
+ PATENT: ${idea.title}
+ GENERATED: ${today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+ COMPANY: AI Venture Holdings LLC (AIVH)
+
+================================================================================
+ HOW TO USE THIS FILE:
+================================================================================
+
+ 1. OPEN Google Apps Script:
+    → Go to: https://script.google.com
+    → Click "New Project"
+
+ 2. PASTE this entire file contents into the editor
+    → Delete any default code first
+    → Paste this script
+
+ 3. SAVE the project
+    → Click the floppy disk icon or press Ctrl+S
+    → Name it something like "USPTO Patent Generator"
+
+ 4. RUN the script
+    → Click the "Run" button (▶) or select Run > Run function > createCompletePatentDocument
+    → First time: Grant permissions when prompted
+
+ 5. FIND your document
+    → Open Google Drive (drive.google.com)
+    → Look for: "USPTO_Patent_${idea.title.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50)}"
+
+================================================================================
+*/
+
+${script}`;
+
       res.setHeader("Content-Type", "text/javascript");
-      res.setHeader("Content-Disposition", `attachment; filename="uspto_patent_generator_${idea.id}.gs"`);
-      res.send(script);
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send(scriptWithInstructions);
     } catch (error) {
       console.error("Failed to generate Google Apps Script:", error);
       res.status(500).json({ error: "Failed to generate Google Apps Script" });
