@@ -1232,31 +1232,31 @@ export default function Dashboard() {
               </div>
             ) : (
             <Accordion type="multiple" defaultValue={[]} className="space-y-8 mt-6">
-              {/* Top 10 Ideas Overall - Across All Industries */}
+              {/* Top 30 Ideas Overall - Across All Industries */}
               {(() => {
                 // Collect all ideas across all industries
                 const allIdeasFlat = industryGroups.flatMap(group => 
                   group.ideas.map(item => ({ ...item, industry: group.industry }))
                 );
                 
-                // Sort by composite score and get top 10 across ALL patents
-                const top10Overall = allIdeasFlat
+                // Sort by composite score and get top 30 across ALL patents
+                const top30Overall = allIdeasFlat
                   .sort((a, b) => b.compositeScore - a.compositeScore)
-                  .slice(0, 10);
+                  .slice(0, 30);
                 
-                if (top10Overall.length === 0) return null;
+                if (top30Overall.length === 0) return null;
                 
                 return (
-                  <AccordionItem value="top-10-overall" className="border rounded-lg">
+                  <AccordionItem value="top-30-overall" className="border rounded-lg">
                     <div className="px-4 sm:px-6 py-4">
-                      <AccordionTrigger className="p-0 hover:no-underline [&>svg]:hidden" data-testid="industry-top-10">
+                      <AccordionTrigger className="p-0 hover:no-underline [&>svg]:hidden" data-testid="industry-top-30">
                         <div className="flex items-center gap-3 text-left">
                           <Trophy className="h-5 w-5 text-accent shrink-0" />
                           <h2 className="text-base sm:text-lg font-semibold">
-                            Top 10 Ideas
+                            Top 30 Ideas
                           </h2>
                           <Badge variant="secondary" className="text-xs shrink-0">
-                            {top10Overall.length} ideas
+                            {top30Overall.length} ideas
                           </Badge>
                           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
                         </div>
@@ -1268,7 +1268,7 @@ export default function Dashboard() {
                           Your strongest patent opportunities ranked by overall potential (Novelty, Defensibility, Speed, Market Value)
                         </p>
                         <div className="space-y-3">
-                          {top10Overall.map((rankedItem, index) => {
+                          {top30Overall.map((rankedItem, index) => {
                             const { idea, patent, compositeScore, industry } = rankedItem;
                             
                             return (
