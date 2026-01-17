@@ -118,6 +118,7 @@ export default function Dashboard() {
     return urlParams.get("view") === "pipeline" ? "pipeline" : "list";
   });
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
+  const [generatingPatentHuntReport, setGeneratingPatentHuntReport] = useState<string | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [showFormatModal, setShowFormatModal] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
@@ -344,6 +345,54 @@ export default function Dashboard() {
     setSelectedProfileId(null);
     setPendingUSPTOGeneration(null);
     setGeneratingUSPTO(null);
+  };
+
+  const handleGeneratePatentHuntReport = async (patentId: string, ideaId: string) => {
+    try {
+      setGeneratingPatentHuntReport(`${patentId}-${ideaId}`);
+      
+      toast({
+        title: "Generating PatentHunt Report",
+        description: "AI is generating a comprehensive patent application. This may take 1-2 minutes...",
+      });
+
+      const response = await fetch(`/api/patents/${patentId}/ideas/${ideaId}/patenthunt-report`, {
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to generate report");
+      }
+
+      const blob = await response.blob();
+      const contentDisposition = response.headers.get('content-disposition');
+      const filenameMatch = contentDisposition?.match(/filename="(.+)"/);
+      const filename = filenameMatch ? filenameMatch[1] : 'patenthunt_analysis_report.md';
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "PatentHunt Report Generated",
+        description: "Your comprehensive patent application has been downloaded.",
+      });
+    } catch (error) {
+      console.error("Error generating PatentHunt report:", error);
+      toast({
+        title: "Report Generation Failed",
+        description: error instanceof Error ? error.message : "Failed to generate report. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingPatentHuntReport(null);
+    }
   };
 
   // Helper function to parse market value with M/B/K suffixes
@@ -1385,6 +1434,26 @@ export default function Dashboard() {
                                       </>
                                     )}
                                   </Button>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-emerald-400 hover:shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all duration-300 text-white hover:text-emerald-400 border-2 border-transparent"
+                                    onClick={() => handleGeneratePatentHuntReport(patent.id, idea.id)}
+                                    disabled={generatingPatentHuntReport === `${patent.id}-${idea.id}`}
+                                    data-testid={`button-patenthunt-report-top-${patent.id}-${idea.id}`}
+                                  >
+                                    {generatingPatentHuntReport === `${patent.id}-${idea.id}` ? (
+                                      <>
+                                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                        Report...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <FileText className="mr-2 h-3 w-3" />
+                                        Report
+                                      </>
+                                    )}
+                                  </Button>
                                 </div>
                               </div>
                             );
@@ -1727,6 +1796,28 @@ export default function Dashboard() {
                                     </>
                                   )}
                                 </Button>
+                                <Button
+                                  variant="default"
+                                  size="sm"
+                                  className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-emerald-400 hover:shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all duration-300 text-white hover:text-emerald-400 border-2 border-transparent"
+                                  onClick={() => handleGeneratePatentHuntReport(patent.id, idea.id)}
+                                  disabled={generatingPatentHuntReport === `${patent.id}-${idea.id}`}
+                                  data-testid={`button-patenthunt-report-${patent.id}-${idea.id}`}
+                                >
+                                  {generatingPatentHuntReport === `${patent.id}-${idea.id}` ? (
+                                    <>
+                                      <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                      <span className="hidden sm:inline">Generating Report...</span>
+                                      <span className="sm:hidden">Generating...</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <FileText className="mr-2 h-3 w-3" />
+                                      <span className="hidden sm:inline">PatentHunt Report</span>
+                                      <span className="sm:hidden">Report</span>
+                                    </>
+                                  )}
+                                </Button>
                               </div>
                             </CardContent>
                           </Card>
@@ -1933,6 +2024,31 @@ export default function Dashboard() {
                           <>
                             <Gavel className="mr-1 h-3 w-3" />
                             USPTO
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500"
+                        onClick={() => {
+                          if (selectedPatentForIdeas) {
+                            handleGeneratePatentHuntReport(selectedPatentForIdeas.id, idea.id);
+                            setSelectedPatentForIdeas(null);
+                          }
+                        }}
+                        disabled={generatingPatentHuntReport === `${selectedPatentForIdeas?.id}-${idea.id}`}
+                        data-testid={`button-patenthunt-report-dialog-${index}`}
+                      >
+                        {generatingPatentHuntReport === `${selectedPatentForIdeas?.id}-${idea.id}` ? (
+                          <>
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                            Report...
+                          </>
+                        ) : (
+                          <>
+                            <FileText className="mr-1 h-3 w-3" />
+                            Report
                           </>
                         )}
                       </Button>

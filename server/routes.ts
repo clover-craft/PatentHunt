@@ -3969,6 +3969,124 @@ ${script}`;
     }
   });
 
+  // Comprehensive PatentHunt Analysis Report (Markdown)
+  app.get("/api/patents/:patentId/ideas/:ideaId/patenthunt-report", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const userRole = (req.session as any).role;
+      const sessionIsAdmin = (req.session as any).isAdmin;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Allow admin users to access any patent
+      const isAdmin = sessionIsAdmin === true || userRole === "admin";
+      if (!isAdmin && patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      // Get inventor profile
+      const defaultProfile = await storage.getDefaultInventorProfile(userId);
+      const inventorName = defaultProfile?.inventorName || "Michael J. Morgan";
+
+      // Generate comprehensive report
+      const { generateComprehensivePatentReport, formatReportAsMarkdown } = await import("./patenthunt-report");
+      
+      const report = await generateComprehensivePatentReport({
+        title: idea.title || "Untitled Invention",
+        solution: idea.solution || "",
+        industry: patent.request?.industry || "Technology",
+        subdomain: patent.request?.subdomain || undefined,
+        problem: idea.problem || undefined,
+        marketOpportunity: idea.marketOpportunity || undefined,
+        claims: idea.claims || undefined,
+        cppsScores: idea.cppsScores as any || undefined,
+      }, {
+        name: inventorName,
+      });
+
+      const markdown = formatReportAsMarkdown(report);
+      
+      // Create filename from title
+      const safeTitle = (idea.title || "patent-report")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .substring(0, 50);
+      
+      res.setHeader('Content-Type', 'text/markdown');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeTitle}_patent_application.md"`);
+      res.send(markdown);
+    } catch (error) {
+      console.error("Error in GET /api/patents/:patentId/ideas/:ideaId/patenthunt-report:", error);
+      res.status(500).json({ error: "Failed to generate PatentHunt report" });
+    }
+  });
+
+  // PatentHunt Report JSON (for preview/display)
+  app.get("/api/patents/:patentId/ideas/:ideaId/patenthunt-report-json", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const userRole = (req.session as any).role;
+      const sessionIsAdmin = (req.session as any).isAdmin;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Allow admin users to access any patent
+      const isAdmin = sessionIsAdmin === true || userRole === "admin";
+      if (!isAdmin && patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      // Get inventor profile
+      const defaultProfile = await storage.getDefaultInventorProfile(userId);
+      const inventorName = defaultProfile?.inventorName || "Michael J. Morgan";
+
+      // Generate comprehensive report
+      const { generateComprehensivePatentReport } = await import("./patenthunt-report");
+      
+      const report = await generateComprehensivePatentReport({
+        title: idea.title || "Untitled Invention",
+        solution: idea.solution || "",
+        industry: patent.request?.industry || "Technology",
+        subdomain: patent.request?.subdomain || undefined,
+        problem: idea.problem || undefined,
+        marketOpportunity: idea.marketOpportunity || undefined,
+        claims: idea.claims || undefined,
+        cppsScores: idea.cppsScores as any || undefined,
+      }, {
+        name: inventorName,
+      });
+
+      res.json(report);
+    } catch (error) {
+      console.error("Error in GET /api/patents/:patentId/ideas/:ideaId/patenthunt-report-json:", error);
+      res.status(500).json({ error: "Failed to generate PatentHunt report" });
+    }
+  });
+
   // IDS PDF Download
   app.get("/api/patents/:patentId/ideas/:ideaId/ids-pdf", isAuthenticated, async (req, res) => {
     try {
