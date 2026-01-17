@@ -87,18 +87,18 @@ export interface ROIScoreResult {
 }
 
 // ============================================
-// WEIGHTS CONFIGURATION
+// WEIGHTS CONFIGURATION (Updated per PatentHunt System Prompt v1.0)
 // ============================================
 
 export const ROI_WEIGHTS = {
-  novelty: 0.15,              // 15%
-  defensibility: 0.15,        // 15%
   detectability: 0.20,        // 20% - HIGHEST (critical for monetization)
+  novelty: 0.15,              // 15%
+  marketSize: 0.13,           // 13%
+  defensibility: 0.12,        // 12%
+  monetizationPotential: 0.12, // 12%
   speedToMarket: 0.10,        // 10%
-  developmentCost: 0.10,      // 10%
-  filingCost: 0.05,           // 5%
-  marketSize: 0.10,           // 10%
-  monetizationPotential: 0.15 // 15%
+  developmentCost: 0.09,      // 9%
+  filingCost: 0.09,           // 9%
 } as const;
 
 // Verify weights sum to 1.0
