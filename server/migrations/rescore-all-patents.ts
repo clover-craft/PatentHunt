@@ -11,20 +11,30 @@ import { db } from "../db";
 import { patents } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
-// CPPS Scoring Engine
-function calculateCPPS(idea: any): number {
-  let score = 0;
+// CPPS Scoring Engine - returns full CPPS structure
+function calculateCPPSScores(idea: any): {
+  cppsScore: number;
+  noveltyScore: number;
+  legalScore: number;
+  marketScore: number;
+  financialScore: number;
+  regulatoryLoad: number;
+  trlMultiplier: number;
+  recommendation: string;
+  recommendationColor: string;
+  industryWeights: any;
+  scoringVersion: string;
+  scoredAt: string;
+} {
   const scores = idea.scores || {};
 
-  // Novelty (0-25 points)
-  const novelty = scores.novelty || 0;
-  score += (novelty / 10) * 25;
+  // Novelty Score (0-100)
+  const novelty = (scores.novelty || 5) * 10;
 
-  // Defensibility (0-25 points)
-  const defensibility = scores.defensibility || 0;
-  score += (defensibility / 10) * 25;
+  // Legal/Defensibility Score (0-100)
+  const legal = (scores.defensibility || 5) * 10;
 
-  // Market Value (0-20 points)
+  // Market Score (0-100)
   const marketStr = scores.marketValue || "$0";
   const marketMatch = marketStr.match(/\$?([\d.]+)\s*(B|M|K)?/i);
   let marketMillions = 0;
@@ -36,38 +46,9 @@ function calculateCPPS(idea: any): number {
     else if (unit === "K") marketMillions = num / 1000;
     else marketMillions = num;
   }
-  const marketScore = Math.min(10, marketMillions / 10);
-  score += (marketScore / 10) * 20;
+  const marketScore = Math.min(100, (marketMillions / 100) * 100);
 
-  // Technical Feasibility (0-15 points)
-  const feasibility = scores.technicalFeasibility || 5;
-  score += (feasibility / 10) * 15;
-
-  // Speed to Market (0-15 points)
-  const speed = scores.speedToClaim || 5;
-  score += (speed / 10) * 15;
-
-  return Math.round(score * 10) / 10;
-}
-
-// ROI Scoring Engine
-function calculateROI(idea: any): number {
-  const scores = idea.scores || {};
-
-  // Parse market value
-  const marketStr = scores.marketValue || "$0";
-  const marketMatch = marketStr.match(/\$?([\d.]+)\s*(B|M|K)?/i);
-  let marketMillions = 0;
-  if (marketMatch) {
-    const num = parseFloat(marketMatch[1]);
-    const unit = (marketMatch[2] || "").toUpperCase();
-    if (unit === "B") marketMillions = num * 1000;
-    else if (unit === "M") marketMillions = num;
-    else if (unit === "K") marketMillions = num / 1000;
-    else marketMillions = num;
-  }
-
-  // Parse MVP cost
+  // Financial Score based on MVP cost efficiency (0-100)
   const mvpStr = scores.mvpCost || "$50K";
   const mvpMatch = mvpStr.match(/\$?([\d.]+)\s*(M|K)?/i);
   let mvpThousands = 50;
@@ -78,49 +59,69 @@ function calculateROI(idea: any): number {
     else if (unit === "K") mvpThousands = num;
     else mvpThousands = num;
   }
+  // Lower MVP cost = higher financial score
+  const financialScore = Math.min(100, Math.max(0, 100 - (mvpThousands / 5)));
 
-  // ROI = (Market Potential / MVP Cost) normalized to 0-100
-  const rawROI = (marketMillions * 1000) / Math.max(mvpThousands, 1);
-  const roiScore = Math.min(100, Math.log10(rawROI + 1) * 25);
+  // Regulatory load (0-1, lower is better)
+  const regulatoryLoad = 0.2; // Default low regulatory burden
 
-  return Math.round(roiScore * 10) / 10;
-}
+  // TRL multiplier (higher TRL = higher multiplier)
+  const trlMultiplier = 0.8; // Default mid-range
 
-// Detectability Scoring Engine
-function calculateDetectability(idea: any): number {
-  const title = (idea.title || "").toLowerCase();
-  const description = (idea.description || "").toLowerCase();
-  const combined = title + " " + description;
+  // Industry weights
+  const industryWeights = {
+    novelty: 0.25,
+    legal: 0.25,
+    market: 0.20,
+    financial: 0.15,
+    regulatoryLoadBase: 0.15
+  };
 
-  let score = 5; // Base score
+  // Calculate composite CPPS score
+  const cppsScore = Math.round(
+    (novelty * industryWeights.novelty +
+     legal * industryWeights.legal +
+     marketScore * industryWeights.market +
+     financialScore * industryWeights.financial +
+     (1 - regulatoryLoad) * 100 * industryWeights.regulatoryLoadBase) *
+    trlMultiplier
+  );
 
-  // Hardware/physical indicators (+2)
-  if (/hardware|device|sensor|physical|machine|equipment|apparatus/i.test(combined)) {
-    score += 2;
+  // Determine recommendation
+  let recommendation: string;
+  let recommendationColor: string;
+
+  if (cppsScore >= 80) {
+    recommendation = "FILE_IMMEDIATELY";
+    recommendationColor = "green";
+  } else if (cppsScore >= 65) {
+    recommendation = "RECOMMENDED";
+    recommendationColor = "blue";
+  } else if (cppsScore >= 50) {
+    recommendation = "REVISE_FIRST";
+    recommendationColor = "yellow";
+  } else if (cppsScore >= 35) {
+    recommendation = "NOT_RECOMMENDED";
+    recommendationColor = "orange";
+  } else {
+    recommendation = "ABANDON";
+    recommendationColor = "red";
   }
 
-  // Software/cloud indicators (-1 for pure software)
-  if (/software|algorithm|cloud|saas|api|platform/i.test(combined) &&
-      !/hardware|device|sensor/i.test(combined)) {
-    score -= 1;
-  }
-
-  // Network/communication (+1)
-  if (/network|wireless|bluetooth|wifi|cellular|iot/i.test(combined)) {
-    score += 1;
-  }
-
-  // User interface (+1)
-  if (/interface|display|screen|ui|ux|user experience/i.test(combined)) {
-    score += 1;
-  }
-
-  // Manufacturing/process (+1)
-  if (/manufactur|process|method|system|assembly/i.test(combined)) {
-    score += 1;
-  }
-
-  return Math.min(10, Math.max(1, Math.round(score)));
+  return {
+    cppsScore,
+    noveltyScore: Math.round(novelty),
+    legalScore: Math.round(legal),
+    marketScore: Math.round(marketScore),
+    financialScore: Math.round(financialScore),
+    regulatoryLoad,
+    trlMultiplier,
+    recommendation,
+    recommendationColor,
+    industryWeights,
+    scoringVersion: "2.0",
+    scoredAt: new Date().toISOString()
+  };
 }
 
 // Get tier from CPPS score
@@ -154,6 +155,14 @@ async function rescoreAllPatents() {
     "Poor": 0
   };
 
+  const recommendationCounts: Record<string, number> = {
+    "FILE_IMMEDIATELY": 0,
+    "RECOMMENDED": 0,
+    "REVISE_FIRST": 0,
+    "NOT_RECOMMENDED": 0,
+    "ABANDON": 0
+  };
+
   for (const patent of allPatents) {
     try {
       const ideas = patent.ideas as any[];
@@ -164,20 +173,14 @@ async function rescoreAllPatents() {
       for (const idea of ideas) {
         totalIdeas++;
 
-        // Calculate scores
-        const cpps = calculateCPPS(idea);
-        const roi = calculateROI(idea);
-        const detectability = calculateDetectability(idea);
-        const tier = getTier(cpps);
+        // Calculate full CPPS scores structure
+        const cppsScores = calculateCPPSScores(idea);
 
-        // Update idea with scores
-        if (!idea.scores) idea.scores = {};
-        idea.scores.cpps = cpps;
-        idea.scores.roi = roi;
-        idea.scores.detectability = detectability;
-        idea.scores.tier = tier;
+        // Update idea with cppsScores (this is what Dashboard expects)
+        idea.cppsScores = cppsScores;
 
-        tierCounts[tier]++;
+        tierCounts[getTier(cppsScores.cppsScore)]++;
+        recommendationCounts[cppsScores.recommendation]++;
         scored++;
         updated = true;
       }
@@ -206,22 +209,28 @@ async function rescoreAllPatents() {
   console.log(`Total Ideas: ${totalIdeas}`);
   console.log(`Successfully Scored: ${scored}`);
   console.log(`Errors: ${errors}`);
+
   console.log("\n📈 Distribution by Tier:");
   console.log("-".repeat(30));
-
   for (const [tier, count] of Object.entries(tierCounts)) {
-    const pct = ((count / scored) * 100).toFixed(1);
-    const bar = "█".repeat(Math.round(count / scored * 20));
+    const pct = scored > 0 ? ((count / scored) * 100).toFixed(1) : "0.0";
+    const bar = "█".repeat(Math.round((count / Math.max(scored, 1)) * 20));
     console.log(`  ${tier.padEnd(12)} ${count.toString().padStart(5)} (${pct.padStart(5)}%) ${bar}`);
   }
 
-  const goldenPatents = tierCounts["Elite"] + tierCounts["Excellent"];
-  const fileWorthy = goldenPatents + tierCounts["Very Good"] + tierCounts["Good"];
+  console.log("\n📊 Distribution by Recommendation:");
+  console.log("-".repeat(30));
+  for (const [rec, count] of Object.entries(recommendationCounts)) {
+    const pct = scored > 0 ? ((count / scored) * 100).toFixed(1) : "0.0";
+    console.log(`  ${rec.padEnd(18)} ${count.toString().padStart(5)} (${pct.padStart(5)}%)`);
+  }
+
+  const goldenPatents = recommendationCounts["FILE_IMMEDIATELY"];
+  const fileWorthy = goldenPatents + recommendationCounts["RECOMMENDED"];
 
   console.log("\n🏆 Summary:");
-  console.log(`  Golden Patents (80+): ${goldenPatents}`);
-  console.log(`  File-Worthy (60+): ${fileWorthy}`);
-  console.log(`  Average CPPS: ~${Math.round((tierCounts["Elite"] * 95 + tierCounts["Excellent"] * 85 + tierCounts["Very Good"] * 75 + tierCounts["Good"] * 65 + tierCounts["Moderate"] * 55 + tierCounts["Fair"] * 45 + tierCounts["Poor"] * 30) / scored)}`);
+  console.log(`  Golden Patents (FILE_IMMEDIATELY): ${goldenPatents}`);
+  console.log(`  File-Worthy (RECOMMENDED+): ${fileWorthy}`);
 
   console.log("\n✅ Done!");
   process.exit(0);
