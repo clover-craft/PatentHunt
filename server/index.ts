@@ -53,24 +53,10 @@ app.get("/healthz", (_req, res) => {
   res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
 });
 
-app.get("/", (req, res, next) => {
-  const userAgent = req.get("User-Agent") || "";
-  
-  const isHealthCheck = 
-    !userAgent ||
-    /^curl|wget|healthcheck|googlehc|cloud-run/i.test(userAgent) ||
-    req.headers.accept === '*/*';
-  
-  if (isHealthCheck) {
-    return res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
-  }
-  
-  const isBrowser = /mozilla|chrome|safari|firefox|edge|opera/i.test(userAgent);
-  if (isBrowser) {
-    return next();
-  }
-  
-  res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
+// Simple health check that always succeeds - registered before any other middleware
+// This runs BEFORE static serving, so it always responds quickly
+app.get("/_health", (_req, res) => {
+  res.status(200).send("OK");
 });
 
 // ============================================
@@ -173,8 +159,22 @@ async function startServer() {
     await registerRoutes(app);
     log("API routes registered");
 
-    // Step 2: Create HTTP server
+    // Step 2: Setup Vite/static serving BEFORE server starts listening
+    // This ensures static files are ready to serve when health checks arrive
     const httpServer = createServer(app);
+    
+    if (process.env.NODE_ENV === "production") {
+      serveStatic(app);
+      log("Static file serving configured");
+    }
+
+    // Step 3: Error handler middleware (after all routes, before listening)
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
+      res.status(status).json({ message });
+      console.error("Error:", err);
+    });
 
     // Handle server errors explicitly
     httpServer.on("error", (error: NodeJS.ErrnoException) => {
@@ -188,31 +188,20 @@ async function startServer() {
       process.exit(1);
     });
 
-    // Step 3: Start listening - health checks now work immediately
+    // Step 4: Start listening - everything is ready, health checks work immediately
     httpServer.listen(PORT, "0.0.0.0", async () => {
       log(`✅ Server running on port ${PORT}`);
       log(`📍 Health check: http://localhost:${PORT}/healthz`);
       
-      // Step 4: Setup Vite/static serving (after listening)
-      try {
-        if (process.env.NODE_ENV === "production") {
-          serveStatic(app);
-          log("Static file serving configured");
-        } else {
+      // Step 5: Setup Vite in development (after listening, since it needs HMR)
+      if (process.env.NODE_ENV !== "production") {
+        try {
           await setupVite(app, httpServer);
           log("Vite dev server configured");
+        } catch (error) {
+          console.error("Error setting up Vite:", error);
         }
-      } catch (error) {
-        console.error("Error setting up Vite/static serving:", error);
       }
-
-      // Step 5: Error handler middleware (after all routes)
-      app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-        const status = err.status || err.statusCode || 500;
-        const message = err.message || "Internal Server Error";
-        res.status(status).json({ message });
-        console.error("Error:", err);
-      });
 
       log("🚀 Server fully initialized and ready");
 
