@@ -8,7 +8,7 @@
  */
 
 import { db } from "../db";
-import { savedPatents } from "@shared/schema";
+import { patents } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
 // CPPS Scoring Engine
@@ -137,7 +137,7 @@ function getTier(cpps: number): string {
 async function rescoreAllPatents() {
   console.log("🚀 Starting rescore of all patents...\n");
 
-  const allPatents = await db.select().from(savedPatents);
+  const allPatents = await db.select().from(patents);
   console.log(`📊 Found ${allPatents.length} patents to process\n`);
 
   let totalIdeas = 0;
@@ -183,9 +183,9 @@ async function rescoreAllPatents() {
       }
 
       if (updated) {
-        await db.update(savedPatents)
+        await db.update(patents)
           .set({ ideas: ideas })
-          .where(eq(savedPatents.id, patent.id));
+          .where(eq(patents.id, patent.id));
       }
 
       // Progress indicator
