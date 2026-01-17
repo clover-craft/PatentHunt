@@ -583,40 +583,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      {/* Footer - matches SidebarGroup padding for alignment with menu */}
-      <SidebarFooter className="border-t p-2">
-        <SidebarMenu>
-          {/* Collapse/Expand Button */}
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={toggleSidebar}
-              id="sidebar-toggle-collapse"
-              tooltip={state === "expanded" ? "Collapse sidebar (⌘B)" : "Expand sidebar (⌘B)"}
-            >
-              {state === "expanded" ? (
-                <>
-                  <PanelLeftClose className="size-4" />
-                  <span>Collapse</span>
-                </>
-              ) : (
-                <PanelLeft className="size-4" />
-              )}
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-
-          {/* Theme Toggle and User - matches SidebarMenuButton p-2 styling */}
-          <SidebarMenuItem>
-            <div className="flex w-full items-center gap-2 rounded-md p-2 text-sm">
-              <ThemeToggle />
-              {state === "expanded" && user && (
-                <span className="text-xs text-muted-foreground truncate flex-1 text-right">
-                  {user.username}
-                </span>
-              )}
-            </div>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
     </Sidebar>
   );
 }

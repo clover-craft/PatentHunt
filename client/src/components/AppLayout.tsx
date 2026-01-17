@@ -1,9 +1,10 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
-import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarInset, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -12,7 +13,7 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
-import { Home, ChevronRight } from "lucide-react";
+import { Home, ChevronRight, PanelLeftClose, PanelLeft } from "lucide-react";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -74,145 +75,189 @@ export function AppLayout({ children }: AppLayoutProps) {
   const showBreadcrumbs = location !== "/" && breadcrumbs.length > 0;
 
   return (
-    <div className="flex flex-col min-h-svh">
-      {/* Sidebar + Content wrapper - takes available space above footer */}
-      <div className="flex flex-1 overflow-hidden">
-        <SidebarProvider defaultOpen={true}>
+    <SidebarProvider defaultOpen={true}>
+      <div className="flex flex-col min-h-svh w-full">
+        {/* Sidebar + Content wrapper - takes available space above footer */}
+        <div className="flex flex-1 overflow-hidden">
           <AppSidebar />
           <SidebarInset className="flex flex-col min-h-0 overflow-auto">
-          {/* Top Header Bar */}
-          <header
-            className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4"
-            id="app-header"
-          >
-          <SidebarTrigger className="-ml-1" id="app-header-sidebar-trigger" />
-          <Separator orientation="vertical" className="mr-2 h-4" />
+            {/* Top Header Bar */}
+            <header
+              className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4"
+              id="app-header"
+            >
+              <SidebarTrigger className="-ml-1" id="app-header-sidebar-trigger" />
+              <Separator orientation="vertical" className="mr-2 h-4" />
 
-          {/* Breadcrumbs */}
-          {showBreadcrumbs && (
-            <Breadcrumb id="app-header-breadcrumbs">
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link href="/" id="breadcrumb-home">
-                      <Home className="h-4 w-4" />
-                    </Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                {breadcrumbs.flatMap((crumb) => [
-                  <BreadcrumbSeparator key={`sep-${crumb.href}`}>
-                    <ChevronRight className="h-4 w-4" />
-                  </BreadcrumbSeparator>,
-                  <BreadcrumbItem key={`item-${crumb.href}`}>
-                    {crumb.isLast ? (
-                      <BreadcrumbPage id={`breadcrumb-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                        {crumb.label}
-                      </BreadcrumbPage>
-                    ) : (
+              {/* Breadcrumbs */}
+              {showBreadcrumbs && (
+                <Breadcrumb id="app-header-breadcrumbs">
+                  <BreadcrumbList>
+                    <BreadcrumbItem>
                       <BreadcrumbLink asChild>
-                        <Link
-                          href={crumb.href}
-                          id={`breadcrumb-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}
-                        >
-                          {crumb.label}
+                        <Link href="/" id="breadcrumb-home">
+                          <Home className="h-4 w-4" />
                         </Link>
                       </BreadcrumbLink>
-                    )}
-                  </BreadcrumbItem>
-                ])}
-              </BreadcrumbList>
-            </Breadcrumb>
-          )}
+                    </BreadcrumbItem>
+                    {breadcrumbs.flatMap((crumb) => [
+                      <BreadcrumbSeparator key={`sep-${crumb.href}`}>
+                        <ChevronRight className="h-4 w-4" />
+                      </BreadcrumbSeparator>,
+                      <BreadcrumbItem key={`item-${crumb.href}`}>
+                        {crumb.isLast ? (
+                          <BreadcrumbPage id={`breadcrumb-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}>
+                            {crumb.label}
+                          </BreadcrumbPage>
+                        ) : (
+                          <BreadcrumbLink asChild>
+                            <Link
+                              href={crumb.href}
+                              id={`breadcrumb-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}
+                            >
+                              {crumb.label}
+                            </Link>
+                          </BreadcrumbLink>
+                        )}
+                      </BreadcrumbItem>
+                    ])}
+                  </BreadcrumbList>
+                </Breadcrumb>
+              )}
 
-          {/* Right side spacer */}
-          <div className="flex-1" />
+              {/* Right side spacer */}
+              <div className="flex-1" />
 
-          {/* Mobile theme toggle (desktop is in sidebar) */}
-          <div className="md:hidden">
-            <ThemeToggle />
-          </div>
-        </header>
+              {/* Mobile theme toggle (desktop is in sidebar) */}
+              <div className="md:hidden">
+                <ThemeToggle />
+              </div>
+            </header>
 
-        {/* Main Content Area */}
-        <main className="flex-1" id="app-main-content">
-          <div className="max-w-7xl px-3 py-6 md:px-4 lg:px-6">
-            {children}
-          </div>
-        </main>
+            {/* Main Content Area */}
+            <main className="flex-1" id="app-main-content">
+              <div className="max-w-7xl px-3 py-6 md:px-4 lg:px-6">
+                {children}
+              </div>
+            </main>
+          </SidebarInset>
+        </div>
 
-        {/* Footer - Inside SidebarInset so it respects sidebar width */}
-        <footer className="border-t bg-muted/20 py-6 mt-auto" id="app-footer">
-        <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
-            {/* About */}
-            <div id="footer-about">
-              <h3 className="font-semibold mb-2">About PatentHunt.AI</h3>
-              <p className="text-muted-foreground text-xs">
-                AI-powered patent generation platform connecting inventors with expert reviewers.
-              </p>
-            </div>
+        {/* Full-width Footer */}
+        <FullWidthFooter />
+      </div>
+    </SidebarProvider>
+  );
+}
 
-            {/* For Inventors */}
-            <div id="footer-inventors">
-              <h3 className="font-semibold mb-2">For Inventors</h3>
-              <ul className="space-y-1 text-xs text-muted-foreground">
-                <li>
-                  <Link href="/visitor/generate">
-                    <span className="hover:text-primary cursor-pointer" id="footer-link-generate">
-                      Generate Patents
-                    </span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/register">
-                    <span className="hover:text-primary cursor-pointer" id="footer-link-register">
-                      Create Account
-                    </span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
+function FullWidthFooter() {
+  const { user } = useAuth();
+  const { state, toggleSidebar } = useSidebar();
 
-            {/* For Experts */}
-            <div id="footer-experts">
-              <h3 className="font-semibold mb-2">For Experts</h3>
-              <ul className="space-y-1 text-xs text-muted-foreground">
-                <li>
-                  <Link href="/experts/opportunities">
-                    <span className="hover:text-primary cursor-pointer" id="footer-link-opportunities">
-                      Find Opportunities
-                    </span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/register">
-                    <span className="hover:text-primary cursor-pointer" id="footer-link-apply">
-                      Apply as Expert
-                    </span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div id="footer-legal">
-              <h3 className="font-semibold mb-2">Legal</h3>
-              <ul className="space-y-1 text-xs text-muted-foreground">
-                <li>Privacy Policy</li>
-                <li>Terms of Service</li>
-                <li>IP Protection</li>
-              </ul>
-            </div>
+  return (
+    <footer className="border-t bg-muted/20 py-6" id="app-footer">
+      <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 text-sm">
+          {/* About */}
+          <div id="footer-about">
+            <h3 className="font-semibold mb-2">About PatentHunt.AI</h3>
+            <p className="text-muted-foreground text-xs">
+              AI-powered patent generation platform connecting inventors with expert reviewers.
+            </p>
           </div>
 
-          <div className="mt-6 pt-4 border-t text-center text-xs text-muted-foreground">
-            © {new Date().getFullYear()} PatentHunt.AI. All rights reserved.
+          {/* For Inventors */}
+          <div id="footer-inventors">
+            <h3 className="font-semibold mb-2">For Inventors</h3>
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              <li>
+                <Link href="/visitor/generate">
+                  <span className="hover:text-primary cursor-pointer" id="footer-link-generate">
+                    Generate Patents
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/register">
+                  <span className="hover:text-primary cursor-pointer" id="footer-link-register">
+                    Create Account
+                  </span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* For Experts */}
+          <div id="footer-experts">
+            <h3 className="font-semibold mb-2">For Experts</h3>
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              <li>
+                <Link href="/experts/opportunities">
+                  <span className="hover:text-primary cursor-pointer" id="footer-link-opportunities">
+                    Find Opportunities
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/register">
+                  <span className="hover:text-primary cursor-pointer" id="footer-link-apply">
+                    Apply as Expert
+                  </span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div id="footer-legal">
+            <h3 className="font-semibold mb-2">Legal</h3>
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              <li>Privacy Policy</li>
+              <li>Terms of Service</li>
+              <li>IP Protection</li>
+            </ul>
+          </div>
+
+          {/* Controls */}
+          <div id="footer-controls">
+            <h3 className="font-semibold mb-2">Controls</h3>
+            <div className="flex flex-col gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleSidebar}
+                className="justify-start h-8 px-2"
+                id="footer-sidebar-toggle"
+                data-testid="button-footer-sidebar-toggle"
+              >
+                {state === "expanded" ? (
+                  <>
+                    <PanelLeftClose className="size-4 mr-2" />
+                    <span className="text-xs">Collapse Menu</span>
+                  </>
+                ) : (
+                  <>
+                    <PanelLeft className="size-4 mr-2" />
+                    <span className="text-xs">Expand Menu</span>
+                  </>
+                )}
+              </Button>
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                {user && (
+                  <span className="text-xs text-muted-foreground">
+                    {user.username}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
-        </footer>
-          </SidebarInset>
-        </SidebarProvider>
+
+        <div className="mt-6 pt-4 border-t text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} PatentHunt.AI. All rights reserved.
+        </div>
       </div>
-    </div>
+    </footer>
   );
 }
