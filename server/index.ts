@@ -174,7 +174,7 @@ async function initializeDatabase() {
 // MAIN SERVER STARTUP
 // Cloud Run optimized: Listen FIRST, then initialize
 // ============================================
-async function startServer() {
+async function startServer(): Promise<void> {
   try {
     const httpServer = createServer(app);
 
@@ -318,22 +318,32 @@ process.on('uncaughtException', (error) => {
   console.error('Uncaught Exception:', error);
 });
 
-// Start the server
+// ============================================
+// CRITICAL: Keep process alive for Cloud Run
+// These must be set up BEFORE starting the server
+// ============================================
+log("🚀 Server initialization started - process will stay alive");
+
+// Prevent process from exiting
+process.stdin.resume();
+
+// Heartbeat to keep process alive and log status
+setInterval(() => {
+  if (process.env.NODE_ENV === "production") {
+    log(`[Heartbeat] Server alive - ${new Date().toISOString()}`);
+  }
+}, 30000); // Every 30 seconds in production
+
+// Start the server (this sets up the listener but doesn't block)
 startServer().catch((error) => {
   console.error("❌ Failed to start server:", error);
   process.exit(1);
 });
 
-// ============================================
-// CRITICAL: Keep process alive for Cloud Run
-// ============================================
-process.stdin.resume();
-
-// Heartbeat logging (production only)
+// Keep the event loop alive indefinitely
+// This is critical for Cloud Run deployments
 setInterval(() => {
-  if (process.env.NODE_ENV === "production") {
-    log(`[Heartbeat] Server alive - ${new Date().toISOString()}`);
-  }
-}, 60000);
+  // No-op to keep event loop active
+}, 1000 * 60 * 60); // Run every hour
 
-log("🚀 Server initialization started - process will stay alive");
+log("📍 Process keep-alive mechanisms activated");
