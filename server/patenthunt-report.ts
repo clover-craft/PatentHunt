@@ -562,8 +562,9 @@ COMPOSITE SCORE: ${report.roiAnalysis.compositeScore}/100
 `;
 
   // Add criteria table
-  for (const criterion of report.roiAnalysis.criteriaTable) {
-    md += `| ${criterion.criterion} | ${criterion.weight} | ${criterion.score} | ${criterion.weighted.toFixed(1)} | ${criterion.justification} |\n`;
+  const criteriaTableArray = Array.isArray(report.roiAnalysis?.criteriaTable) ? report.roiAnalysis.criteriaTable : [];
+  for (const criterion of criteriaTableArray) {
+    md += `| ${criterion?.criterion || ""} | ${criterion?.weight || ""} | ${criterion?.score || ""} | ${(criterion?.weighted || 0).toFixed(1)} | ${criterion?.justification || ""} |\n`;
   }
 
   const filingDecisionText = report.roiAnalysis.filingDecision === "PRIORITY_FILING" ? "Proceed immediately to full application" :
@@ -582,15 +583,17 @@ FILING DECISION: **${report.roiAnalysis.filingDecision.replace('_', ' ')}** — 
 **Detection Method:**
 `;
 
-  for (let i = 0; i < report.roiAnalysis.detectabilityAnalysis.detectionMethods.length; i++) {
-    md += `${i + 1}. ${report.roiAnalysis.detectabilityAnalysis.detectionMethods[i]}\n`;
+  const detectionMethodsArray = Array.isArray(report.roiAnalysis?.detectabilityAnalysis?.detectionMethods) ? report.roiAnalysis.detectabilityAnalysis.detectionMethods : [];
+  for (let i = 0; i < detectionMethodsArray.length; i++) {
+    md += `${i + 1}. ${detectionMethodsArray[i]}\n`;
   }
 
   md += `
 **Target Infringers:**
 `;
 
-  for (const infringer of report.roiAnalysis.detectabilityAnalysis.targetInfringers) {
+  const targetInfringersArray = Array.isArray(report.roiAnalysis?.detectabilityAnalysis?.targetInfringers) ? report.roiAnalysis.detectabilityAnalysis.targetInfringers : [];
+  for (const infringer of targetInfringersArray) {
     md += `- ${infringer}\n`;
   }
 
@@ -598,8 +601,9 @@ FILING DECISION: **${report.roiAnalysis.filingDecision.replace('_', ' ')}** — 
 **Evidence Availability:**
 `;
 
-  for (const evidence of report.roiAnalysis.detectabilityAnalysis.evidenceAvailability) {
-    md += `- ${evidence.level}: ${evidence.description}\n`;
+  const evidenceAvailabilityArray = Array.isArray(report.roiAnalysis?.detectabilityAnalysis?.evidenceAvailability) ? report.roiAnalysis.detectabilityAnalysis.evidenceAvailability : [];
+  for (const evidence of evidenceAvailabilityArray) {
+    md += `- ${evidence?.level || ""}: ${evidence?.description || ""}\n`;
   }
 
   md += `
@@ -609,19 +613,20 @@ ${sectionDivider}
 SECTION 2: PRIOR ART SUMMARY
 ${sectionDivider}
 
-SEARCH CONDUCTED: ${report.priorArtSummary.searchDate}
-DATABASES: ${report.priorArtSummary.databases.join(', ')}
-SEARCH TERMS: "${report.priorArtSummary.searchTerms.join('," "')}"
+SEARCH CONDUCTED: ${report.priorArtSummary?.searchDate || "N/A"}
+DATABASES: ${(Array.isArray(report.priorArtSummary?.databases) ? report.priorArtSummary.databases : []).join(', ')}
+SEARCH TERMS: "${(Array.isArray(report.priorArtSummary?.searchTerms) ? report.priorArtSummary.searchTerms : []).join('," "')}"
 
 ### RELEVANT PRIOR ART:
 
 `;
 
-  for (let i = 0; i < report.priorArtSummary.relevantArt.length; i++) {
-    const art = report.priorArtSummary.relevantArt[i];
-    md += `**${i + 1}. ${art.number} — ${art.title}**
-${art.summary}
-- **Distinction:** ${art.distinction}
+  const priorArtRelevantArray = Array.isArray(report.priorArtSummary?.relevantArt) ? report.priorArtSummary.relevantArt : [];
+  for (let i = 0; i < priorArtRelevantArray.length; i++) {
+    const art = priorArtRelevantArray[i];
+    md += `**${i + 1}. ${art?.number || "Unknown"} — ${art?.title || "Unknown"}**
+${art?.summary || ""}
+- **Distinction:** ${art?.distinction || ""}
 
 `;
   }
@@ -631,7 +636,8 @@ ${art.summary}
 The prior art establishes:
 `;
 
-  for (const established of report.priorArtSummary.noveltyAssessment.established) {
+  const establishedArray = Array.isArray(report.priorArtSummary?.noveltyAssessment?.established) ? report.priorArtSummary.noveltyAssessment.established : [];
+  for (const established of establishedArray) {
     md += `- ${established} ✓\n`;
   }
 
@@ -639,8 +645,9 @@ The prior art establishes:
 **GAPS IN PRIOR ART (Our Novel Claims):**
 `;
 
-  for (let i = 0; i < report.priorArtSummary.noveltyAssessment.gaps.length; i++) {
-    md += `${i + 1}. ${report.priorArtSummary.noveltyAssessment.gaps[i]}\n`;
+  const gapsArray = Array.isArray(report.priorArtSummary?.noveltyAssessment?.gaps) ? report.priorArtSummary.noveltyAssessment.gaps : [];
+  for (let i = 0; i < gapsArray.length; i++) {
+    md += `${i + 1}. ${gapsArray[i]}\n`;
   }
 
   md += `
@@ -670,7 +677,8 @@ Description of Related Art
 
 `;
 
-  for (const para of report.specification.background.relatedArt) {
+  const relatedArtArray = Array.isArray(report.specification?.background?.relatedArt) ? report.specification.background.relatedArt : [];
+  for (const para of relatedArtArray) {
     md += `${para}\n\n`;
   }
 
@@ -678,7 +686,8 @@ Description of Related Art
 
 `;
 
-  for (const para of report.specification.briefSummary) {
+  const briefSummaryArray = Array.isArray(report.specification?.briefSummary) ? report.specification.briefSummary : [];
+  for (const para of briefSummaryArray) {
     md += `${para}\n\n`;
   }
 
@@ -686,9 +695,10 @@ Description of Related Art
 
 `;
 
-  for (const drawing of report.specification.drawingDescriptions) {
-    const paraNum = 11 + drawing.figNumber;
-    md += `[00${paraNum}] FIG. ${drawing.figNumber} is ${drawing.description}\n\n`;
+  const drawingDescriptionsArray = Array.isArray(report.specification?.drawingDescriptions) ? report.specification.drawingDescriptions : [];
+  for (const drawing of drawingDescriptionsArray) {
+    const paraNum = 11 + (drawing?.figNumber || 1);
+    md += `[00${paraNum}] FIG. ${drawing?.figNumber || 1} is ${drawing?.description || ""}\n\n`;
   }
 
   md += `DETAILED DESCRIPTION OF THE INVENTION
@@ -696,9 +706,11 @@ Description of Related Art
 `;
 
   let paraNumber = 20;
-  for (const section of report.specification.detailedDescription) {
-    md += `${section.section}\n\n`;
-    for (const para of section.paragraphs) {
+  const detailedDescriptionArray = Array.isArray(report.specification?.detailedDescription) ? report.specification.detailedDescription : [];
+  for (const section of detailedDescriptionArray) {
+    md += `${section?.section || ""}\n\n`;
+    const paragraphsArray = Array.isArray(section?.paragraphs) ? section.paragraphs : [];
+    for (const para of paragraphsArray) {
       if (!para.startsWith('[')) {
         md += `[${String(paraNumber).padStart(4, '0')}] ${para}\n\n`;
       } else {
@@ -714,7 +726,8 @@ What is claimed is:
 
 `;
 
-  for (const claim of report.claims) {
+  const claimsArray = Array.isArray(report.claims) ? report.claims : [];
+  for (const claim of claimsArray) {
     md += `${claim}\n\n`;
   }
 
@@ -732,7 +745,8 @@ SIGNIFICANT CONTRIBUTIONS TO CONCEPTION:
 
 `;
 
-  for (const contribution of report.humanContribution.contributions) {
+  const contributionsArray = Array.isArray(report.humanContribution?.contributions) ? report.humanContribution.contributions : [];
+  for (const contribution of contributionsArray) {
     md += `${contribution}\n\n`;
   }
 
@@ -746,10 +760,11 @@ ${sectionDivider}
 
 `;
 
-  for (const item of report.filingChecklist) {
-    const checkbox = item.completed ? "[X]" : "[ ]";
-    const details = item.details ? ` (${item.details})` : "";
-    md += `${checkbox} ${item.item}${details}\n`;
+  const checklistArray = Array.isArray(report.filingChecklist) ? report.filingChecklist : [];
+  for (const item of checklistArray) {
+    const checkbox = item?.completed ? "[X]" : "[ ]";
+    const details = item?.details ? ` (${item.details})` : "";
+    md += `${checkbox} ${item?.item || "Item"}${details}\n`;
   }
 
   md += `
@@ -757,9 +772,10 @@ ${sectionDivider}
 
 `;
 
-  for (let i = 0; i < report.priorArtSummary.relevantArt.length; i++) {
-    const art = report.priorArtSummary.relevantArt[i];
-    md += `${i + 1}. ${art.number} — ${art.title}\n`;
+  const relevantArtArray = Array.isArray(report.priorArtSummary?.relevantArt) ? report.priorArtSummary.relevantArt : [];
+  for (let i = 0; i < relevantArtArray.length; i++) {
+    const art = relevantArtArray[i];
+    md += `${i + 1}. ${art?.number || "Unknown"} — ${art?.title || "Unknown"}\n`;
   }
 
   md += `
@@ -774,15 +790,17 @@ ${sectionDivider}
 
 `;
 
-  for (let i = 0; i < report.filingRecommendations.strategy.length; i++) {
-    md += `${i + 1}. ${report.filingRecommendations.strategy[i]}\n\n`;
+  const strategyArray = Array.isArray(report.filingRecommendations?.strategy) ? report.filingRecommendations.strategy : [];
+  for (let i = 0; i < strategyArray.length; i++) {
+    md += `${i + 1}. ${strategyArray[i]}\n\n`;
   }
 
   md += `### CLAIM STRATEGY NOTES:
 
 `;
 
-  for (const note of report.filingRecommendations.claimStrategyNotes) {
+  const claimStrategyNotesArray = Array.isArray(report.filingRecommendations?.claimStrategyNotes) ? report.filingRecommendations.claimStrategyNotes : [];
+  for (const note of claimStrategyNotesArray) {
     md += `- ${note}\n`;
   }
 
@@ -792,7 +810,8 @@ ${sectionDivider}
 Reserve the following concepts for continuation applications:
 `;
 
-  for (const claim of report.filingRecommendations.continuationClaims) {
+  const continuationClaimsArray = Array.isArray(report.filingRecommendations?.continuationClaims) ? report.filingRecommendations.continuationClaims : [];
+  for (const claim of continuationClaimsArray) {
     md += `- ${claim}\n`;
   }
 
