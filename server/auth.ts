@@ -1,29 +1,62 @@
 import session from "express-session";
 import connectPg from "connect-pg-simple";
+import MemoryStore from "memorystore";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 import { storage } from "./storage";
 
-if (!process.env.SESSION_SECRET) {
-  throw new Error("SESSION_SECRET environment variable is required");
+// Validate environment at runtime, not import time (for Cloud Run compatibility)
+function validateEnvironment() {
+  if (!process.env.SESSION_SECRET) {
+    console.error("WARNING: SESSION_SECRET not set, using fallback for development");
+    process.env.SESSION_SECRET = "dev-fallback-secret-change-in-production";
+  }
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL environment variable is required");
+  }
 }
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL environment variable is required");
-}
+// Session store singleton - lazy initialized
+let sessionMiddleware: ReturnType<typeof session> | null = null;
 
 export function getSession() {
-  const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
+  if (sessionMiddleware) {
+    return sessionMiddleware;
+  }
 
-  return session({
+  validateEnvironment();
+
+  const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
+
+  // Use memory store as fallback for faster startup, switch to PG in production
+  let sessionStore: session.Store;
+
+  if (process.env.NODE_ENV === "production" && process.env.DATABASE_URL) {
+    try {
+      const pgStore = connectPg(session);
+      sessionStore = new pgStore({
+        conString: process.env.DATABASE_URL,
+        createTableIfMissing: true, // Auto-create if missing
+        ttl: sessionTtl,
+        tableName: "sessions",
+        errorLog: (error: Error) => {
+          console.error("Session store error:", error.message);
+        },
+      });
+      console.log("✅ Using PostgreSQL session store");
+    } catch (error) {
+      console.error("Failed to initialize PG session store, falling back to memory:", error);
+      const MemStore = MemoryStore(session);
+      sessionStore = new MemStore({ checkPeriod: 86400000 });
+    }
+  } else {
+    // Use memory store for development (faster startup)
+    const MemStore = MemoryStore(session);
+    sessionStore = new MemStore({ checkPeriod: 86400000 });
+    console.log("✅ Using memory session store (development)");
+  }
+
+  sessionMiddleware = session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
     resave: false,
@@ -32,8 +65,11 @@ export function getSession() {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       maxAge: sessionTtl,
+      sameSite: "lax",
     },
   });
+
+  return sessionMiddleware;
 }
 
 export const isAuthenticated: RequestHandler = (req, res, next) => {

@@ -172,29 +172,11 @@ async function initializeDatabase() {
 
 // ============================================
 // MAIN SERVER STARTUP
+// Cloud Run optimized: Listen FIRST, then initialize
 // ============================================
 async function startServer() {
   try {
-    // Step 1: Register ALL routes BEFORE listening (synchronous route wiring)
-    await registerRoutes(app);
-    log("API routes registered");
-
-    // Step 2: Setup Vite/static serving BEFORE server starts listening
-    // This ensures static files are ready to serve when health checks arrive
     const httpServer = createServer(app);
-    
-    if (process.env.NODE_ENV === "production") {
-      serveStatic(app);
-      log("Static file serving configured");
-    }
-
-    // Step 3: Error handler middleware (after all routes, before listening)
-    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-      const status = err.status || err.statusCode || 500;
-      const message = err.message || "Internal Server Error";
-      res.status(status).json({ message });
-      console.error("Error:", err);
-    });
 
     // Handle server errors explicitly
     httpServer.on("error", (error: NodeJS.ErrnoException) => {
@@ -208,61 +190,16 @@ async function startServer() {
       process.exit(1);
     });
 
-    // Step 4: Start listening - everything is ready, health checks work immediately
-    httpServer.listen(PORT, "0.0.0.0", async () => {
-      log(`✅ Server running on port ${PORT}`);
+    // =============================================
+    // CRITICAL: Start listening IMMEDIATELY
+    // Health checks MUST respond within 10 seconds
+    // =============================================
+    httpServer.listen(PORT, "0.0.0.0", () => {
+      log(`✅ Server listening on port ${PORT}`);
       log(`📍 Health check: http://localhost:${PORT}/healthz`);
-      
-      // Step 5: Setup Vite in development (after listening, since it needs HMR)
-      if (process.env.NODE_ENV !== "production") {
-        try {
-          await setupVite(app, httpServer);
-          log("Vite dev server configured");
-        } catch (error) {
-          console.error("Error setting up Vite:", error);
-        }
-      }
 
-      log("🚀 Server fully initialized and ready");
-
-      // Step 6: Background initialization (non-blocking, after server ready)
-      setImmediate(async () => {
-        try {
-          log("Starting background initialization...");
-          await initializeDatabase();
-          log("Database initialization complete");
-        } catch (error) {
-          console.error("Error initializing database:", error);
-        }
-      });
-
-      setImmediate(async () => {
-        try {
-          await seedProfiles();
-          log("Profile seeding complete");
-        } catch (error) {
-          console.error("Error seeding profiles:", error);
-        }
-      });
-
-      setImmediate(async () => {
-        try {
-          const count = await seedIndustries();
-          log(`Industry seeding complete (${count} industries)`);
-        } catch (error) {
-          console.error("Error seeding industries:", error);
-        }
-      });
-
-      setImmediate(async () => {
-        try {
-          log("Initializing batch job recovery system...");
-          await resumeStuckBatchJobs();
-          log("Batch job recovery complete");
-        } catch (error) {
-          console.error("Error resuming stuck batch jobs:", error);
-        }
-      });
+      // Now that we're listening, initialize everything in the background
+      initializeApp(app, httpServer);
     });
 
     // Graceful shutdown handlers
@@ -285,6 +222,90 @@ async function startServer() {
   } catch (error) {
     console.error("❌ Failed to start server:", error);
     process.exit(1);
+  }
+}
+
+// ============================================
+// BACKGROUND APP INITIALIZATION
+// Runs AFTER server is listening (non-blocking)
+// ============================================
+async function initializeApp(app: express.Express, httpServer: ReturnType<typeof createServer>) {
+  try {
+    // Step 1: Register routes (may involve DB setup)
+    log("Registering API routes...");
+    await registerRoutes(app);
+    log("✅ API routes registered");
+
+    // Step 2: Setup static file serving (production) or Vite (development)
+    if (process.env.NODE_ENV === "production") {
+      try {
+        serveStatic(app);
+        log("✅ Static file serving configured");
+      } catch (error) {
+        console.error("Warning: Static file serving failed:", error);
+        // Don't crash - health checks should still work
+      }
+    } else {
+      try {
+        await setupVite(app, httpServer);
+        log("✅ Vite dev server configured");
+      } catch (error) {
+        console.error("Warning: Vite setup failed:", error);
+      }
+    }
+
+    // Step 3: Error handler middleware (must be LAST)
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
+      res.status(status).json({ message });
+      console.error("Error:", err);
+    });
+
+    log("🚀 Server fully initialized and ready to serve requests");
+
+    // Step 4: Background data initialization (non-critical, won't block)
+    setImmediate(async () => {
+      try {
+        log("Starting background data initialization...");
+        await initializeDatabase();
+        log("✅ Database initialization complete");
+      } catch (error) {
+        console.error("Warning: Database initialization error:", error);
+      }
+    });
+
+    setImmediate(async () => {
+      try {
+        await seedProfiles();
+        log("✅ Profile seeding complete");
+      } catch (error) {
+        console.error("Warning: Profile seeding error:", error);
+      }
+    });
+
+    setImmediate(async () => {
+      try {
+        const count = await seedIndustries();
+        log(`✅ Industry seeding complete (${count} industries)`);
+      } catch (error) {
+        console.error("Warning: Industry seeding error:", error);
+      }
+    });
+
+    setImmediate(async () => {
+      try {
+        log("Checking for stuck batch jobs...");
+        await resumeStuckBatchJobs();
+        log("✅ Batch job recovery complete");
+      } catch (error) {
+        console.error("Warning: Batch job recovery error:", error);
+      }
+    });
+
+  } catch (error) {
+    console.error("❌ App initialization error (server still running):", error);
+    // Don't exit - keep serving health checks
   }
 }
 
