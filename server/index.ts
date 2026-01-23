@@ -87,7 +87,7 @@ async function initializeDatabase() {
     const isDevelopment = process.env.NODE_ENV === "development";
     
     if (isDevelopment) {
-      const DOCUMENTED_PASSWORD = "AIVHPATENT2025";
+      const DOCUMENTED_PASSWORD = process.env.DEV_DEFAULT_PASSWORD || "dev-password";
       const hashedDocumentedPassword = await hashPassword(DOCUMENTED_PASSWORD);
       
       const [existingUser] = await db
