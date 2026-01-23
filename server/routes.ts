@@ -293,8 +293,8 @@ export async function registerRoutes(app: Express): Promise<void> {
       const { username, password } = loginSchema.parse(req.body);
       
       // Check for admin login credentials (same as /api/admin/login)
-      const ADMIN_USERNAME = "admin";
-      const ADMIN_PASSWORD = "patenthunt2025";
+      const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
+      const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
       
       if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
         // Admin login - get the actual admin user from database
@@ -2316,13 +2316,9 @@ ${script}`;
     try {
       const { username, password } = req.body;
 
-      // Hardcoded admin credentials
-      const ADMIN_USERNAME = "admin";
-      const ADMIN_PASSWORD = "patenthunt2025";
-
-      console.log(`[ADMIN LOGIN] Attempt - Username: "${username}", Password length: ${password?.length}`);
-      console.log(`[ADMIN LOGIN] Expected - Username: "${ADMIN_USERNAME}", Password: "${ADMIN_PASSWORD}"`);
-      console.log(`[ADMIN LOGIN] Username match: ${username === ADMIN_USERNAME}, Password match: ${password === ADMIN_PASSWORD}`);
+      // Admin credentials from environment variables
+      const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
+      const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
       if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
         // Get the actual admin user from database
