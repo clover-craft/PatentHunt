@@ -2,10 +2,9 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Lock, Lightbulb } from "lucide-react";
+import { Lock, Lightbulb, Loader2 } from "lucide-react";
 
-const CORRECT_PASSWORD = "AIVHPATENT2025";
-const STORAGE_KEY = "patenthunt_access_v3"; // Changed to force re-authentication
+const STORAGE_KEY = "patenthunt_access_v3";
 
 interface PasswordGateProps {
   children: React.ReactNode;
@@ -15,9 +14,9 @@ export function PasswordGate({ children }: PasswordGateProps) {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    // Clear old localStorage keys to force re-authentication
     localStorage.removeItem("patenthunt_access");
     localStorage.removeItem("patenthunt_access_v2");
     
@@ -27,16 +26,31 @@ export function PasswordGate({ children }: PasswordGateProps) {
     }
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
+    setError("");
     
-    if (password === CORRECT_PASSWORD) {
-      localStorage.setItem(STORAGE_KEY, "granted");
-      setIsUnlocked(true);
-      setError("");
-    } else {
-      setError("Incorrect password. Please try again.");
-      setPassword("");
+    try {
+      const response = await fetch("/api/verify-gate-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.valid) {
+        localStorage.setItem(STORAGE_KEY, "granted");
+        setIsUnlocked(true);
+      } else {
+        setError("Incorrect password. Please try again.");
+        setPassword("");
+      }
+    } catch (err) {
+      setError("Failed to verify password. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -87,8 +101,15 @@ export function PasswordGate({ children }: PasswordGateProps) {
                   </p>
                 )}
               </div>
-              <Button type="submit" className="w-full" data-testid="button-gate-submit">
-                Unlock Access
+              <Button type="submit" className="w-full" disabled={isLoading} data-testid="button-gate-submit">
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Verifying...
+                  </>
+                ) : (
+                  "Unlock Access"
+                )}
               </Button>
             </form>
           </CardContent>

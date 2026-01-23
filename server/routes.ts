@@ -213,6 +213,52 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Session middleware
   app.use(getSession());
 
+  // Password gate verification endpoint
+  app.post("/api/verify-access-password", (req, res) => {
+    try {
+      const { password } = req.body;
+      const correctPassword = process.env.ACCESS_PASSWORD;
+      
+      if (!correctPassword) {
+        console.error("ACCESS_PASSWORD environment variable is not set");
+        res.status(500).json({ error: "Access password not configured" });
+        return;
+      }
+      
+      if (password === correctPassword) {
+        res.json({ success: true });
+      } else {
+        res.status(401).json({ error: "Incorrect password" });
+      }
+    } catch (error) {
+      console.error("Error verifying access password:", error);
+      res.status(500).json({ error: "Failed to verify password" });
+    }
+  });
+
+  // Password gate verification endpoint
+  app.post("/api/verify-gate-password", (req, res) => {
+    try {
+      const { password } = req.body;
+      const correctPassword = process.env.GATE_PASSWORD;
+      
+      if (!correctPassword) {
+        console.error("GATE_PASSWORD environment variable is not set");
+        res.status(500).json({ error: "Server configuration error" });
+        return;
+      }
+      
+      if (password === correctPassword) {
+        res.json({ valid: true });
+      } else {
+        res.json({ valid: false });
+      }
+    } catch (error) {
+      console.error("Error in /api/verify-gate-password:", error);
+      res.status(500).json({ error: "Verification failed" });
+    }
+  });
+
   // Auth routes
   app.post("/api/auth/register", async (req, res) => {
     try {
