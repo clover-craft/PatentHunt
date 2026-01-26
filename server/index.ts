@@ -174,55 +174,60 @@ async function initializeDatabase() {
 // MAIN SERVER STARTUP
 // Cloud Run optimized: Listen FIRST, then initialize
 // ============================================
-async function startServer(): Promise<void> {
-  try {
-    const httpServer = createServer(app);
+function startServer(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    try {
+      const httpServer = createServer(app);
 
-    // Handle server errors explicitly
-    httpServer.on("error", (error: NodeJS.ErrnoException) => {
-      if (error.code === "EADDRINUSE") {
-        console.error(`❌ Port ${PORT} is already in use`);
-      } else if (error.code === "EACCES") {
-        console.error(`❌ Permission denied for port ${PORT}`);
-      } else {
-        console.error("❌ Server error:", error);
-      }
-      process.exit(1);
-    });
-
-    // =============================================
-    // CRITICAL: Start listening IMMEDIATELY
-    // Health checks MUST respond within 10 seconds
-    // =============================================
-    httpServer.listen(PORT, "0.0.0.0", () => {
-      log(`✅ Server listening on port ${PORT}`);
-      log(`📍 Health check: http://localhost:${PORT}/healthz`);
-
-      // Now that we're listening, initialize everything in the background
-      initializeApp(app, httpServer);
-    });
-
-    // Graceful shutdown handlers
-    process.on("SIGTERM", () => {
-      log("SIGTERM received, shutting down gracefully");
-      httpServer.close(() => {
-        log("Server closed");
-        process.exit(0);
+      // Handle server errors explicitly
+      httpServer.on("error", (error: NodeJS.ErrnoException) => {
+        if (error.code === "EADDRINUSE") {
+          console.error(`❌ Port ${PORT} is already in use`);
+        } else if (error.code === "EACCES") {
+          console.error(`❌ Permission denied for port ${PORT}`);
+        } else {
+          console.error("❌ Server error:", error);
+        }
+        reject(error);
       });
-    });
 
-    process.on("SIGINT", () => {
-      log("SIGINT received, shutting down gracefully");
-      httpServer.close(() => {
-        log("Server closed");
-        process.exit(0);
+      // =============================================
+      // CRITICAL: Start listening IMMEDIATELY
+      // Health checks MUST respond within 10 seconds
+      // =============================================
+      httpServer.listen(PORT, "0.0.0.0", () => {
+        log(`✅ Server listening on port ${PORT}`);
+        log(`📍 Health check: http://localhost:${PORT}/healthz`);
+
+        // Now that we're listening, initialize everything in the background
+        initializeApp(app, httpServer);
+
+        // Resolve the promise - server is now listening and will keep process alive
+        resolve();
       });
-    });
 
-  } catch (error) {
-    console.error("❌ Failed to start server:", error);
-    process.exit(1);
-  }
+      // Graceful shutdown handlers
+      process.on("SIGTERM", () => {
+        log("SIGTERM received, shutting down gracefully");
+        httpServer.close(() => {
+          log("Server closed");
+          process.exit(0);
+        });
+      });
+
+      process.on("SIGINT", () => {
+        log("SIGINT received, shutting down gracefully");
+        httpServer.close(() => {
+          log("Server closed");
+          process.exit(0);
+        });
+      });
+
+    } catch (error) {
+      console.error("❌ Failed to start server:", error);
+      reject(error);
+    }
+  });
 }
 
 // ============================================
@@ -320,30 +325,25 @@ process.on('uncaughtException', (error) => {
 
 // ============================================
 // CRITICAL: Keep process alive for Cloud Run
-// These must be set up BEFORE starting the server
+// Use IIFE to properly await the server startup
 // ============================================
-log("🚀 Server initialization started - process will stay alive");
+(async () => {
+  log("🚀 Server initialization started");
 
-// Prevent process from exiting
-process.stdin.resume();
+  try {
+    await startServer();
 
-// Heartbeat to keep process alive and log status
-setInterval(() => {
-  if (process.env.NODE_ENV === "production") {
-    log(`[Heartbeat] Server alive - ${new Date().toISOString()}`);
+    // These intervals keep the Node.js event loop active
+    // The httpServer.listen() also keeps it alive, but these are backup
+    setInterval(() => {
+      if (process.env.NODE_ENV === "production") {
+        log(`[Heartbeat] Server alive - ${new Date().toISOString()}`);
+      }
+    }, 30000);
+
+    log("📍 Server started successfully - process will stay alive");
+  } catch (error) {
+    console.error("❌ Failed to start server:", error);
+    process.exit(1);
   }
-}, 30000); // Every 30 seconds in production
-
-// Start the server (this sets up the listener but doesn't block)
-startServer().catch((error) => {
-  console.error("❌ Failed to start server:", error);
-  process.exit(1);
-});
-
-// Keep the event loop alive indefinitely
-// This is critical for Cloud Run deployments
-setInterval(() => {
-  // No-op to keep event loop active
-}, 1000 * 60 * 60); // Run every hour
-
-log("📍 Process keep-alive mechanisms activated");
+})();
