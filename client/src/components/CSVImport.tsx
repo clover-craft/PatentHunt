@@ -201,26 +201,52 @@ function parseCSV(text: string): ParseResult {
 function parseScientificProblems(text: string, defaultIndustry: string = "Science & Technology"): ParseResult {
   const queries: PatentGenerationRequest[] = [];
   
-  // Split by common patterns: "Title: Description" entries
-  // Handle both newline-separated and concatenated entries
-  const problemPattern = /([A-Z][^:]+):\s*([^A-Z][^.]+(?:\.[^A-Z][^.]+)*\.?)/g;
+  // Remove the header if present
+  let cleanText = text.replace(/^Top \d+ Scientific Problems[^:]*\d{4}/i, '').trim();
   
+  // Split by pattern: Look for "Title Words Here:" followed by description
+  // Each entry ends when we hit the next "Title:" pattern or end of text
+  const entries: { title: string; description: string }[] = [];
+  
+  // Pattern to find all "Title: " markers (2+ capitalized words followed by colon)
+  const titlePattern = /([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*(?:\s+[a-z]+)*)\s*:\s*/g;
+  
+  const matches: { title: string; startIndex: number; endIndex: number }[] = [];
   let match;
-  while ((match = problemPattern.exec(text)) !== null) {
-    const title = match[1].trim();
-    const description = match[2].trim();
+  
+  while ((match = titlePattern.exec(cleanText)) !== null) {
+    matches.push({
+      title: match[1].trim(),
+      startIndex: match.index,
+      endIndex: match.index + match[0].length
+    });
+  }
+  
+  // Extract descriptions between titles
+  for (let i = 0; i < matches.length; i++) {
+    const current = matches[i];
+    const next = matches[i + 1];
     
-    if (title.length > 3 && description.length > 20) {
-      // Extract subdomain from title or use a generic one
-      const subdomain = title;
-      
-      queries.push({
-        industry: defaultIndustry,
-        subdomain: subdomain,
-        problem: description,
-        numIdeas: 5,
+    const descStart = current.endIndex;
+    const descEnd = next ? next.startIndex : cleanText.length;
+    const description = cleanText.substring(descStart, descEnd).trim();
+    
+    if (current.title.length > 3 && description.length > 20) {
+      entries.push({
+        title: current.title,
+        description: description
       });
     }
+  }
+  
+  // Convert to queries
+  for (const entry of entries) {
+    queries.push({
+      industry: defaultIndustry,
+      subdomain: entry.title,
+      problem: entry.description,
+      numIdeas: 5,
+    });
   }
   
   return { queries };
