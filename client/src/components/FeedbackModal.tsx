@@ -51,6 +51,7 @@ const PREDEFINED_EXPERTS = [
   { id: "ken", name: "Ken", email: "ken@expert.com" },
   { id: "sheri", name: "Sheri", email: "sheri@expert.com" },
   { id: "giresh", name: "Giresh", email: "giresh@expert.com" },
+  { id: "kevin", name: "Kevin D Harvard", email: "kevin@expert.com" },
 ];
 
 export function FeedbackModal({ 
@@ -164,6 +165,7 @@ export function FeedbackModal({
                   <SelectItem value="ken">Ken (ken@expert.com)</SelectItem>
                   <SelectItem value="sheri">Sheri (sheri@expert.com)</SelectItem>
                   <SelectItem value="giresh">Giresh (giresh@expert.com)</SelectItem>
+                  <SelectItem value="kevin">Kevin D Harvard (kevin@expert.com)</SelectItem>
                   <SelectItem value="mike">Mike - Admin (mike@mmivip.com)</SelectItem>
                   <SelectItem value="custom">Other Expert...</SelectItem>
                 </SelectContent>
