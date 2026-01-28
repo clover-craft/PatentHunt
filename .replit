@@ -39,3 +39,8 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_mem_db:1.0.0"]
+
+[userenv]
+
+[userenv.development]
+DEV_DEFAULT_PASSWORD = "AIVHPATENT2025"
