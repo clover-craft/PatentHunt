@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Send, Loader2, Bot, User, Sparkles, Search, Lightbulb, FileText } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Send, Loader2, Bot, User, Sparkles, Search, Lightbulb, FileText, History, MessageSquare, Trash2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface PatentIdea {
   id: string;
@@ -40,6 +43,17 @@ interface ChatMessage {
   timestamp: Date;
 }
 
+interface PersistedChatMessage {
+  id: string;
+  patentId: string;
+  ideaId: string;
+  role: "user" | "assistant";
+  content: string;
+  userId: string | null;
+  userName: string | null;
+  createdAt: string;
+}
+
 interface PatentChatModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -59,18 +73,64 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState("");
+  const [activeTab, setActiveTab] = useState<"chat" | "history">("chat");
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const queryClient = useQueryClient();
+
+  // Query for persisted chat history
+  const { data: chatHistory = [], isLoading: isLoadingHistory, refetch: refetchHistory } = useQuery<PersistedChatMessage[]>({
+    queryKey: ['/api/patents', patentId, 'ideas', idea?.id, 'chat-history'],
+    enabled: open && !!patentId && !!idea?.id,
+    staleTime: 30000,
+  });
+
+  // Mutation to save a chat message
+  const saveChatMutation = useMutation({
+    mutationFn: async (data: { role: "user" | "assistant"; content: string }) => {
+      return apiRequest("POST", `/api/patents/${patentId}/ideas/${idea?.id}/chat-history`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/patents', patentId, 'ideas', idea?.id, 'chat-history'] });
+    },
+  });
+
+  // Mutation to clear chat history
+  const clearHistoryMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("DELETE", `/api/patents/${patentId}/ideas/${idea?.id}/chat-history`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/patents', patentId, 'ideas', idea?.id, 'chat-history'] });
+      setMessages([]);
+    },
+  });
+
+  // Load chat history when modal opens
+  useEffect(() => {
+    if (open && idea && chatHistory.length > 0) {
+      // Convert persisted messages to ChatMessage format for display
+      const loadedMessages: ChatMessage[] = chatHistory.map((msg) => ({
+        id: msg.id,
+        role: msg.role,
+        content: msg.content,
+        timestamp: new Date(msg.createdAt),
+      }));
+      setMessages(loadedMessages);
+    }
+  }, [open, idea?.id, chatHistory]);
 
   // Reset chat when modal opens with a new idea
   useEffect(() => {
     if (open && idea) {
-      setMessages([]);
       setStreamingMessage("");
       setInputValue("");
+      setActiveTab("chat");
+      // Refetch history when opening
+      refetchHistory();
     }
-  }, [open, idea?.id]);
+  }, [open, idea?.id, refetchHistory]);
 
   // Scroll to bottom when new messages arrive
   useEffect(() => {
@@ -97,6 +157,11 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
     setInputValue("");
     setIsLoading(true);
     setStreamingMessage("");
+
+    // Save user message to database (fire and forget)
+    if (patentId) {
+      saveChatMutation.mutate({ role: "user", content: text });
+    }
 
     // Cancel any existing request
     if (abortControllerRef.current) {
@@ -224,6 +289,11 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, assistantMessage]);
+        
+        // Save assistant message to database
+        if (patentId) {
+          saveChatMutation.mutate({ role: "assistant", content: fullResponse });
+        }
       }
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
@@ -256,18 +326,42 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl h-[80vh] flex flex-col p-0" data-testid="modal-patent-chat">
         <DialogHeader className="px-6 py-4 border-b shrink-0">
-          <DialogTitle className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-primary" />
-            AI Research Assistant
-          </DialogTitle>
-          <div className="flex items-center gap-2 mt-2">
+          <div className="flex items-center justify-between">
+            <DialogTitle className="flex items-center gap-2">
+              <Bot className="h-5 w-5 text-primary" />
+              AI Research Assistant
+            </DialogTitle>
+            <div className="flex items-center gap-2">
+              {chatHistory.length > 0 && (
+                <Badge variant="outline" className="text-xs">
+                  <History className="h-3 w-3 mr-1" />
+                  {chatHistory.length} messages saved
+                </Badge>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 mt-2">
             <Badge variant="secondary" className="text-xs">
               {idea.title}
             </Badge>
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "chat" | "history")} className="h-8">
+              <TabsList className="h-8">
+                <TabsTrigger value="chat" className="text-xs h-7 px-3" data-testid="tab-chat">
+                  <MessageSquare className="h-3 w-3 mr-1" />
+                  Chat
+                </TabsTrigger>
+                <TabsTrigger value="history" className="text-xs h-7 px-3" data-testid="tab-history">
+                  <History className="h-3 w-3 mr-1" />
+                  History
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
         </DialogHeader>
 
         <div className="flex-1 overflow-hidden flex flex-col">
+          {activeTab === "chat" && (
+          <>
           <ScrollArea ref={scrollAreaRef} className="flex-1 px-6">
             <div className="py-4 space-y-4">
               {/* Welcome message */}
@@ -363,7 +457,7 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
             </div>
           </ScrollArea>
 
-          {/* Input area */}
+          {/* Input area - only show on chat tab */}
           <div className="shrink-0 border-t p-4 bg-background">
             <div className="flex gap-2">
               <Textarea
@@ -394,6 +488,85 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
               Press Enter to send, Shift+Enter for new line
             </p>
           </div>
+          </>
+          )}
+
+          {/* History Tab Content */}
+          {activeTab === "history" && (
+            <ScrollArea className="flex-1 px-6">
+              <div className="py-4 space-y-4">
+                {isLoadingHistory && (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                  </div>
+                )}
+                
+                {!isLoadingHistory && chatHistory.length === 0 && (
+                  <div className="text-center py-8">
+                    <History className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-sm text-muted-foreground">No conversation history yet.</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Start a conversation and it will be saved automatically.
+                    </p>
+                  </div>
+                )}
+
+                {!isLoadingHistory && chatHistory.length > 0 && (
+                  <>
+                    <div className="flex items-center justify-between mb-4">
+                      <p className="text-sm text-muted-foreground">
+                        {chatHistory.length} messages in research history
+                      </p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => clearHistoryMutation.mutate()}
+                        disabled={clearHistoryMutation.isPending}
+                        className="text-destructive hover:text-destructive"
+                        data-testid="button-clear-history"
+                      >
+                        {clearHistoryMutation.isPending ? (
+                          <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                        ) : (
+                          <Trash2 className="h-3 w-3 mr-1" />
+                        )}
+                        Clear History
+                      </Button>
+                    </div>
+
+                    {chatHistory.map((msg) => (
+                      <div key={msg.id} className="flex gap-3">
+                        <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                          msg.role === "user" 
+                            ? "bg-secondary" 
+                            : "bg-primary/10"
+                        }`}>
+                          {msg.role === "user" ? (
+                            <User className="h-4 w-4" />
+                          ) : (
+                            <Bot className="h-4 w-4 text-primary" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                            {msg.content}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {new Date(msg.createdAt).toLocaleString([], { 
+                              month: 'short', 
+                              day: 'numeric',
+                              hour: '2-digit', 
+                              minute: '2-digit' 
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </ScrollArea>
+          )}
         </div>
       </DialogContent>
     </Dialog>
