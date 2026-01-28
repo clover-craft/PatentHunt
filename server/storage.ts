@@ -14,6 +14,7 @@ import {
   usptoApplications,
   competitorAlerts,
   competitorFilings,
+  patentChatHistory,
   type User,
   type InsertUser,
   type SavedPatent,
@@ -40,6 +41,8 @@ import {
   type InsertCompetitorAlert,
   type CompetitorFiling,
   type InsertCompetitorFiling,
+  type PatentChatMessage,
+  type InsertPatentChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ne } from "drizzle-orm";
@@ -167,6 +170,11 @@ export interface IStorage {
     totalCitations: number;
   }): Promise<any>;
   getIDSDocuments(patentId: string): Promise<any[]>;
+  
+  // Patent Chat History - stores AI research conversations for each patent idea
+  saveChatMessage(data: InsertPatentChatMessage): Promise<PatentChatMessage>;
+  getChatHistory(patentId: string, ideaId: string): Promise<PatentChatMessage[]>;
+  clearChatHistory(patentId: string, ideaId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1599,6 +1607,57 @@ export class DatabaseStorage implements IStorage {
       return filing;
     } catch (error) {
       console.error("Error updating competitor filing status:", error);
+      throw error;
+    }
+  }
+
+  // =============================================================================
+  // Patent Chat History - AI Research Conversations
+  // =============================================================================
+
+  async saveChatMessage(data: InsertPatentChatMessage): Promise<PatentChatMessage> {
+    try {
+      const [message] = await db
+        .insert(patentChatHistory)
+        .values(data)
+        .returning();
+      return message;
+    } catch (error) {
+      console.error("Error saving chat message:", error);
+      throw error;
+    }
+  }
+
+  async getChatHistory(patentId: string, ideaId: string): Promise<PatentChatMessage[]> {
+    try {
+      return db
+        .select()
+        .from(patentChatHistory)
+        .where(
+          and(
+            eq(patentChatHistory.patentId, patentId),
+            eq(patentChatHistory.ideaId, ideaId)
+          )
+        )
+        .orderBy(patentChatHistory.createdAt);
+    } catch (error) {
+      console.error("Error fetching chat history:", error);
+      throw error;
+    }
+  }
+
+  async clearChatHistory(patentId: string, ideaId: string): Promise<void> {
+    try {
+      await db
+        .delete(patentChatHistory)
+        .where(
+          and(
+            eq(patentChatHistory.patentId, patentId),
+            eq(patentChatHistory.ideaId, ideaId)
+          )
+        );
+    } catch (error) {
+      console.error("Error clearing chat history:", error);
       throw error;
     }
   }
