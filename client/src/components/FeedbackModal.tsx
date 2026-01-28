@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, MessageSquare } from "lucide-react";
+import { Loader2, MessageSquare, CheckCircle, AlertTriangle, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
@@ -225,31 +225,34 @@ export function FeedbackModal({
                     <RadioGroup
                       onValueChange={field.onChange}
                       value={field.value}
-                      className="flex flex-col space-y-1"
+                      className="flex flex-col space-y-2"
                       data-testid="radio-viability"
                     >
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-start space-x-3 space-y-0">
                         <FormControl>
-                          <RadioGroupItem value="viable" data-testid="radio-viable" />
+                          <RadioGroupItem value="viable" data-testid="radio-viable" className="mt-0.5" />
                         </FormControl>
-                        <FormLabel className="font-normal cursor-pointer">
-                          ✅ Viable - This idea has strong potential and is technically feasible
+                        <FormLabel className="font-normal cursor-pointer flex items-start gap-2">
+                          <CheckCircle className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
+                          <span>Viable - This idea has strong potential and is technically feasible</span>
                         </FormLabel>
                       </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-start space-x-3 space-y-0">
                         <FormControl>
-                          <RadioGroupItem value="needs-modification" data-testid="radio-needs-modification" />
+                          <RadioGroupItem value="needs-modification" data-testid="radio-needs-modification" className="mt-0.5" />
                         </FormControl>
-                        <FormLabel className="font-normal cursor-pointer">
-                          ⚠️ Needs Modification - Good concept but requires changes
+                        <FormLabel className="font-normal cursor-pointer flex items-start gap-2">
+                          <AlertTriangle className="h-4 w-4 text-yellow-500 shrink-0 mt-0.5" />
+                          <span>Needs Modification - Good concept but requires changes</span>
                         </FormLabel>
                       </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-start space-x-3 space-y-0">
                         <FormControl>
-                          <RadioGroupItem value="not-viable" data-testid="radio-not-viable" />
+                          <RadioGroupItem value="not-viable" data-testid="radio-not-viable" className="mt-0.5" />
                         </FormControl>
-                        <FormLabel className="font-normal cursor-pointer">
-                          ❌ Not Viable - Significant technical or market concerns
+                        <FormLabel className="font-normal cursor-pointer flex items-start gap-2">
+                          <XCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
+                          <span>Not Viable - Significant technical or market concerns</span>
                         </FormLabel>
                       </FormItem>
                     </RadioGroup>
