@@ -223,6 +223,12 @@ export function AppSidebar() {
     if (role === "investor") {
       return [
         {
+          id: "sidebar-nav-generate",
+          label: "Generate Patent",
+          href: "/generate",
+          icon: Sparkles,
+        },
+        {
           id: "sidebar-nav-opportunities",
           label: "Investment Opportunities",
           href: "/experts/opportunities",
