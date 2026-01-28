@@ -311,12 +311,12 @@ export default function Home() {
 
             {/* Consolidated input section */}
             <Tabs defaultValue="single" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="single" data-testid="tab-single-query" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105 bg-[#7c3bed]">
+              <TabsList className="grid w-full grid-cols-2 h-12">
+                <TabsTrigger value="single" data-testid="tab-single-query" className="h-10 text-base">
                   <Lightbulb className="h-4 w-4 mr-2" />
                   Single Query
                 </TabsTrigger>
-                <TabsTrigger value="batch" data-testid="tab-batch-import" className="transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105">
+                <TabsTrigger value="batch" data-testid="tab-batch-import" className="h-10 text-base">
                   <Upload className="h-4 w-4 mr-2" />
                   Bulk Import
                 </TabsTrigger>
