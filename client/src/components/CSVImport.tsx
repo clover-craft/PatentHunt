@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import Papa from "papaparse";
-import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste, FileText, Lightbulb } from "lucide-react";
+import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste, FileText, Lightbulb, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -198,11 +198,40 @@ function parseCSV(text: string): ParseResult {
   return { queries, contextNotes };
 }
 
+function parseScientificProblems(text: string, defaultIndustry: string = "Science & Technology"): ParseResult {
+  const queries: PatentGenerationRequest[] = [];
+  
+  // Split by common patterns: "Title: Description" entries
+  // Handle both newline-separated and concatenated entries
+  const problemPattern = /([A-Z][^:]+):\s*([^A-Z][^.]+(?:\.[^A-Z][^.]+)*\.?)/g;
+  
+  let match;
+  while ((match = problemPattern.exec(text)) !== null) {
+    const title = match[1].trim();
+    const description = match[2].trim();
+    
+    if (title.length > 3 && description.length > 20) {
+      // Extract subdomain from title or use a generic one
+      const subdomain = title;
+      
+      queries.push({
+        industry: defaultIndustry,
+        subdomain: subdomain,
+        problem: description,
+        numIdeas: 5,
+      });
+    }
+  }
+  
+  return { queries };
+}
+
 export function CSVImport({ onQueriesImported }: CSVImportProps) {
   const [queries, setQueries] = useState<PatentGenerationRequest[]>([]);
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
   const [fileName, setFileName] = useState<string>("");
   const [pastedText, setPastedText] = useState<string>("");
+  const [scientificProblemsText, setScientificProblemsText] = useState<string>("");
   const [contextNotes, setContextNotes] = useState<string | undefined>();
   const [ideasPerQuery, setIdeasPerQuery] = useState<number>(5);
   const { toast } = useToast();
@@ -278,6 +307,40 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     setPastedText("");
   };
 
+  const handleScientificProblemsImport = () => {
+    if (!scientificProblemsText.trim()) {
+      toast({
+        title: "No Data to Import",
+        description: "Please paste scientific problems first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const parsed = parseScientificProblems(scientificProblemsText);
+    
+    if (parsed.queries.length === 0) {
+      toast({
+        title: "No Problems Found",
+        description: "Could not parse scientific problems. Ensure format is 'Title: Description' with proper capitalization.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setQueries(parsed.queries);
+    setContextNotes(undefined);
+    setSelectedIndices(new Set(Array.from({ length: parsed.queries.length }, (_, i) => i)));
+    setFileName("Scientific Problems");
+    
+    toast({
+      title: "Problems Imported Successfully",
+      description: `Parsed ${parsed.queries.length} scientific ${parsed.queries.length === 1 ? 'problem' : 'problems'}`,
+    });
+    
+    setScientificProblemsText("");
+  };
+
   const handleToggleQuery = (index: number) => {
     const newSelected = new Set(selectedIndices);
     if (newSelected.has(index)) {
@@ -336,6 +399,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
     setSelectedIndices(new Set());
     setFileName("");
     setPastedText("");
+    setScientificProblemsText("");
     setContextNotes(undefined);
   };
 
@@ -357,7 +421,7 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <Tabs defaultValue="file" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="file" data-testid="tab-file-upload">
                 <Upload className="mr-2 h-4 w-4" />
                 Upload File
@@ -365,6 +429,10 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
               <TabsTrigger value="paste" data-testid="tab-paste-data">
                 <ClipboardPaste className="mr-2 h-4 w-4" />
                 Paste Data
+              </TabsTrigger>
+              <TabsTrigger value="scientific" data-testid="tab-scientific-problems">
+                <FlaskConical className="mr-2 h-4 w-4" />
+                Problems List
               </TabsTrigger>
             </TabsList>
             
@@ -427,6 +495,44 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
                 >
                   <ClipboardPaste className="mr-2 h-4 w-4" />
                   Import Pasted Data
+                </Button>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="scientific" className="space-y-4">
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">
+                    Paste a list of scientific problems or research topics
+                  </label>
+                  <Textarea
+                    placeholder="Controlled Human Torpor: Scientists are investigating hibernation triggers to lower metabolism for space travel.
+
+Personalized Physiology Avatars: Researchers are using patient data to create digital twins for hyper-personalized care.
+
+In Vivo CAR-T Engineering: The goal is to engineer immune cells directly inside the human body."
+                    value={scientificProblemsText}
+                    onChange={(e) => setScientificProblemsText(e.target.value)}
+                    rows={10}
+                    className="font-mono text-xs p-4 touch-manipulation min-h-[250px]"
+                    data-testid="textarea-scientific-problems"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck="false"
+                  />
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Format: Each problem as "Title: Description". Problems will be parsed automatically.
+                  </p>
+                </div>
+                <Button
+                  onClick={handleScientificProblemsImport}
+                  className="w-full h-12 text-base touch-manipulation"
+                  disabled={!scientificProblemsText.trim()}
+                  data-testid="button-import-scientific"
+                >
+                  <FlaskConical className="mr-2 h-4 w-4" />
+                  Import Scientific Problems
                 </Button>
               </div>
             </TabsContent>
