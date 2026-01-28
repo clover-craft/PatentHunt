@@ -526,29 +526,31 @@ export default function PatentView() {
                   </div>
 
                   {/* Claims Section */}
-                  <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-foreground">Claims</h3>
+                  {idea.claims && (
                     <div className="space-y-3">
-                      {idea.claims.method && (
-                        <div className="space-y-1">
-                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Method Claim</p>
-                          <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.method}</p>
-                        </div>
-                      )}
-                      {idea.claims.device && (
-                        <div className="space-y-1">
-                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Device Claim</p>
-                          <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.device}</p>
-                        </div>
-                      )}
-                      {idea.claims.system && (
-                        <div className="space-y-1">
-                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">System Claim</p>
-                          <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.system}</p>
-                        </div>
-                      )}
+                      <h3 className="text-sm font-semibold text-foreground">Claims</h3>
+                      <div className="space-y-3">
+                        {idea.claims.method && (
+                          <div className="space-y-1">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Method Claim</p>
+                            <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.method}</p>
+                          </div>
+                        )}
+                        {idea.claims.device && (
+                          <div className="space-y-1">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Device Claim</p>
+                            <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.device}</p>
+                          </div>
+                        )}
+                        {idea.claims.system && (
+                          <div className="space-y-1">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">System Claim</p>
+                            <p className="text-sm text-muted-foreground leading-relaxed pl-3 border-l-2 border-primary/30">{idea.claims.system}</p>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Risks Section */}
                   {idea.risks && idea.risks.length > 0 && (
