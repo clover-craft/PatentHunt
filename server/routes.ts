@@ -1065,6 +1065,108 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // ============================
+  // Patent Chat History Endpoints
+  // ============================
+
+  // Get chat history for a patent idea
+  app.get("/api/patents/:patentId/ideas/:ideaId/chat-history", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const isAdmin = (req.session as any).isAdmin;
+
+      // Verify user has access to this patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Allow access if admin or if it's the user's patent
+      if (patent.userId && patent.userId !== userId && !isAdmin) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      const chatHistory = await storage.getChatHistory(patentId, ideaId);
+      res.json(chatHistory);
+    } catch (error) {
+      console.error("Error in GET /api/patents/:patentId/ideas/:ideaId/chat-history:", error);
+      res.status(500).json({ error: "Failed to fetch chat history" });
+    }
+  });
+
+  // Save a chat message for a patent idea
+  app.post("/api/patents/:patentId/ideas/:ideaId/chat-history", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const isAdmin = (req.session as any).isAdmin;
+      const { role, content, userName } = req.body;
+
+      if (!role || !content) {
+        res.status(400).json({ error: "Role and content are required" });
+        return;
+      }
+
+      // Verify user has access to this patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Allow access if admin or if it's the user's patent
+      if (patent.userId && patent.userId !== userId && !isAdmin) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      const message = await storage.saveChatMessage({
+        patentId,
+        ideaId,
+        role,
+        content,
+        userId: role === "user" ? userId : null,
+        userName: userName || null,
+      });
+
+      res.json(message);
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/chat-history:", error);
+      res.status(500).json({ error: "Failed to save chat message" });
+    }
+  });
+
+  // Clear chat history for a patent idea
+  app.delete("/api/patents/:patentId/ideas/:ideaId/chat-history", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+      const isAdmin = (req.session as any).isAdmin;
+
+      // Verify user has access to this patent
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      // Only admins or owners can clear history
+      if (patent.userId && patent.userId !== userId && !isAdmin) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      await storage.clearChatHistory(patentId, ideaId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error in DELETE /api/patents/:patentId/ideas/:ideaId/chat-history:", error);
+      res.status(500).json({ error: "Failed to clear chat history" });
+    }
+  });
+
   // Generate IDS document from prior art results
   app.post("/api/patents/:patentId/ideas/:ideaId/ids/generate", isAuthenticated, async (req, res) => {
     try {
