@@ -4225,6 +4225,113 @@ Respond ONLY with valid JSON. No markdown, no code blocks, just the JSON object.
     }
   });
 
+  // Patent-specific AI Chat endpoint
+  app.post("/api/patent-chat", isAuthenticated, async (req, res) => {
+    try {
+      const { idea, message, conversationHistory } = req.body;
+
+      if (!idea || !message) {
+        res.status(400).json({ error: "Patent idea and message are required" });
+        return;
+      }
+
+      // Set up SSE
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+
+      const { GoogleGenAI } = await import("@google/genai");
+      
+      const ai = new GoogleGenAI({
+        apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+        httpOptions: {
+          apiVersion: "",
+          baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
+        },
+      });
+
+      // Build the system instruction with patent context
+      const systemInstruction = `You are an expert AI research assistant specializing in patent analysis, technology research, and intellectual property strategy. You are helping a user explore and research a specific patent idea.
+
+PATENT CONTEXT:
+- Title: ${idea.title}
+- Problem: ${idea.problem || 'Not specified'}
+- Solution: ${idea.solution || 'Not specified'}
+- Novelty Score: ${idea.scores?.novelty || 'N/A'}/10
+- Defensibility Score: ${idea.scores?.defensibility || 'N/A'}/10
+- Market Value: ${idea.scores?.marketValue || 'N/A'}
+- MVP Cost: ${idea.mvpCost || 'N/A'}
+- MVP Timeframe: ${idea.mvpTimeframe || 'N/A'}
+- ROI Estimate: ${idea.roi || 'N/A'}
+${idea.claims ? `- Claims: ${JSON.stringify(idea.claims)}` : ''}
+${idea.risks ? `- Identified Risks: ${idea.risks.join(', ')}` : ''}
+${idea.nextSteps ? `- Next Steps: ${idea.nextSteps.join(', ')}` : ''}
+
+YOUR CAPABILITIES:
+1. Research competitors and existing solutions in the market
+2. Analyze prior art and patent landscape
+3. Identify market opportunities and potential licensing targets
+4. Suggest improvements to strengthen novelty and defensibility
+5. Explain technical concepts and patent terminology
+6. Provide strategic recommendations for commercialization
+7. Analyze technical feasibility and implementation challenges
+8. Research industry trends and emerging technologies
+
+RESPONSE GUIDELINES:
+- Be thorough but concise in your responses
+- Use bullet points for lists when appropriate
+- Provide specific, actionable insights when possible
+- Reference the patent context when relevant to the user's question
+- If asked to research something, provide detailed findings
+- Be conversational and helpful`;
+
+      // Build conversation messages using proper roles (user/model for Gemini)
+      const messages: Array<{role: string; parts: Array<{text: string}>}> = [];
+
+      // Add conversation history (map assistant -> model for Gemini)
+      if (conversationHistory && Array.isArray(conversationHistory)) {
+        for (const msg of conversationHistory) {
+          messages.push({
+            role: msg.role === "user" ? "user" : "model",
+            parts: [{ text: msg.content }]
+          });
+        }
+      }
+
+      // Add the current message
+      messages.push({
+        role: "user",
+        parts: [{ text: message }]
+      });
+
+      const stream = await ai.models.generateContentStream({
+        model: "gemini-2.5-flash",
+        contents: messages,
+        config: {
+          systemInstruction: systemInstruction,
+        },
+      });
+
+      for await (const chunk of stream) {
+        const content = chunk.text || "";
+        if (content) {
+          res.write(`data: ${JSON.stringify({ content })}\n\n`);
+        }
+      }
+
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+      res.end();
+    } catch (error) {
+      console.error("Error in POST /api/patent-chat:", error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Failed to process chat message" });
+      } else {
+        res.write(`data: ${JSON.stringify({ error: "Chat failed" })}\n\n`);
+        res.end();
+      }
+    }
+  });
+
   // IDS PDF Download
   app.get("/api/patents/:patentId/ideas/:ideaId/ids-pdf", isAuthenticated, async (req, res) => {
     try {

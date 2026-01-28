@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -22,6 +22,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
+import { PatentChatModal } from "@/components/PatentChatModal";
 
 export default function PatentView() {
   const { isAdmin } = useAuth();
@@ -36,6 +37,8 @@ export default function PatentView() {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [feedbackTarget, setFeedbackTarget] = useState<{ patentId: string; ideaId: string; ideaTitle: string } | null>(null);
   const [downloadingPDF, setDownloadingPDF] = useState(false);
+  const [showChatModal, setShowChatModal] = useState(false);
+  const [chatTarget, setChatTarget] = useState<{ patentId: string; idea: any } | null>(null);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -143,6 +146,11 @@ export default function PatentView() {
   const handleOpenFeedback = (patentId: string, ideaId: string, ideaTitle: string) => {
     setFeedbackTarget({ patentId, ideaId, ideaTitle });
     setShowFeedbackModal(true);
+  };
+
+  const handleOpenChat = (patentId: string, idea: any) => {
+    setChatTarget({ patentId, idea });
+    setShowChatModal(true);
   };
 
   const handleDownloadPDF = async () => {
@@ -507,6 +515,18 @@ export default function PatentView() {
                           <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
                           Expert Feedback
                         </Button>
+                        {!isSharedRoute && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleOpenChat(patent.id, idea)}
+                            data-testid={`button-ai-chat-${index}`}
+                            className="text-xs font-medium transition-all duration-300 hover:shadow-[0_0_15px_rgba(168,85,247,0.6)] hover:scale-105"
+                          >
+                            <MessageCircle className="mr-1.5 h-3.5 w-3.5" />
+                            AI Chat
+                          </Button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -744,6 +764,15 @@ export default function PatentView() {
           patentId={feedbackTarget.patentId}
           ideaId={feedbackTarget.ideaId}
           ideaTitle={feedbackTarget.ideaTitle}
+        />
+      )}
+
+      {chatTarget && (
+        <PatentChatModal
+          open={showChatModal}
+          onOpenChange={setShowChatModal}
+          idea={chatTarget.idea}
+          patentId={chatTarget.patentId}
         />
       )}
     </div>
