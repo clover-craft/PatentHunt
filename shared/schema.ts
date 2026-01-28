@@ -146,6 +146,22 @@ export const feedback = pgTable("feedback", {
   index("idx_feedback_status").on(table.status),
 ]);
 
+// Patent chat history - stores AI research conversations for each patent idea
+export const patentChatHistory = pgTable("patent_chat_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  ideaId: varchar("idea_id").notNull(),
+  role: varchar("role", { enum: ["user", "assistant"] }).notNull(),
+  content: text("content").notNull(),
+  userId: varchar("user_id").references(() => users.id), // Who sent the message (null for anonymous)
+  userName: text("user_name"), // Display name for the message sender
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_patent_chat_history_patent_id").on(table.patentId),
+  index("idx_patent_chat_history_idea_id").on(table.ideaId),
+  index("idx_patent_chat_history_created_at").on(table.createdAt),
+]);
+
 export const industries = pgTable("industries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull().unique(),
@@ -929,6 +945,15 @@ export const updateFeedbackSchema = z.object({
 export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
 export type UpdateFeedback = z.infer<typeof updateFeedbackSchema>;
 export type Feedback = typeof feedback.$inferSelect;
+
+// Patent chat history schemas
+export const insertPatentChatMessageSchema = createInsertSchema(patentChatHistory).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertPatentChatMessage = z.infer<typeof insertPatentChatMessageSchema>;
+export type PatentChatMessage = typeof patentChatHistory.$inferSelect;
 
 // Industries schemas
 export const insertIndustrySchema = createInsertSchema(industries).omit({
