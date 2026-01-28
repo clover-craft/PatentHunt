@@ -358,6 +358,26 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // Bypass auto-login route for development
+  app.get("/api/auth/bypass", async (req, res) => {
+    try {
+      const user = await storage.getUserByUsername("mike@mmivip.com");
+      if (!user) {
+        res.status(404).json({ error: "Bypass user not found" });
+        return;
+      }
+      
+      (req.session as any).userId = user.id;
+      (req.session as any).isAdmin = false;
+      (req.session as any).role = user.role || "inventor";
+      
+      res.redirect("/generate");
+    } catch (error) {
+      console.error("Bypass login error:", error);
+      res.status(500).json({ error: "Bypass login failed" });
+    }
+  });
+
   app.post("/api/auth/logout", (req, res) => {
     req.session.destroy((err) => {
       if (err) {
