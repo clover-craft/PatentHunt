@@ -198,8 +198,131 @@ function parseCSV(text: string): ParseResult {
   return { queries, contextNotes };
 }
 
+// Parse concatenated table format like "IndustrySubdomainProblemPatentable Solution?Why..."
+function parseConcatenatedTable(text: string): ParseResult {
+  const queries: PatentGenerationRequest[] = [];
+  const additionalContext: string[] = [];
+  
+  // Known industry prefixes to detect row boundaries (longer matches first)
+  const industryPrefixes = [
+    'Pharma/CGT', 'MedTech/AI', 'BME/Pharma', 'Life Sciences',
+    'Pharma', 'MedTech', 'Diagnostics', 'BME', 'Robotics', 
+    'NeuroTech', 'BioProcessing', 'Biotech', 'AI/ML', 'Healthcare', 'AgTech'
+  ];
+  
+  // Remove header row if present
+  let cleanText = text.replace(/^Industry\s*Subdomain\s*Problem\s*Patentable\s*Solution\??\s*Why[^\n]*\n?/i, '');
+  cleanText = cleanText.trim();
+  
+  // Split by known industry patterns
+  const industryPattern = new RegExp(
+    `(${industryPrefixes.map(p => p.replace(/\//g, '\\/')).join('|')})`,
+    'g'
+  );
+  
+  // Find all industry markers and their positions
+  const markers: { industry: string; startIndex: number }[] = [];
+  let match;
+  while ((match = industryPattern.exec(cleanText)) !== null) {
+    markers.push({
+      industry: match[1],
+      startIndex: match.index
+    });
+  }
+  
+  // Extract entries between industry markers
+  for (let i = 0; i < markers.length; i++) {
+    const current = markers[i];
+    const next = markers[i + 1];
+    
+    const entryStart = current.startIndex + current.industry.length;
+    const entryEnd = next ? next.startIndex : cleanText.length;
+    const entryText = cleanText.substring(entryStart, entryEnd).trim();
+    
+    if (!entryText) continue;
+    
+    // Parse: Subdomain followed by Problem followed by optional Solution and Why
+    // Look for patterns like "ImmunotherapyHigh cost..." where subdomain runs into problem
+    // Match subdomain: starts with capital, can have multiple words, ends when lowercase followed by capital
+    const subdomainMatch = entryText.match(/^([A-Z][a-zA-Z\s&\/\-]+?)([A-Z][a-z])/);
+    
+    let subdomain = '';
+    let restText = entryText;
+    
+    if (subdomainMatch) {
+      subdomain = subdomainMatch[1].trim();
+      // Get the rest starting from the second capture group (the start of problem)
+      const matchEndPos = subdomainMatch.index! + subdomainMatch[1].length;
+      restText = entryText.substring(matchEndPos);
+    } else {
+      // Fallback: try to extract first word as subdomain
+      const firstWordMatch = entryText.match(/^([A-Z][a-zA-Z]+)\s*/);
+      if (firstWordMatch) {
+        subdomain = firstWordMatch[1];
+        restText = entryText.substring(firstWordMatch[0].length);
+      }
+    }
+    
+    if (!subdomain || !restText) {
+      // Ultimate fallback: use industry as subdomain, full text as problem
+      queries.push({
+        industry: current.industry,
+        subdomain: current.industry,
+        problem: entryText.substring(0, 200),
+        numIdeas: 5,
+      });
+      continue;
+    }
+    
+    // Find the patentable solution marker (Title followed by colon)
+    // Pattern: "Solution Title: description text"
+    const solutionPattern = /([A-Z][a-zA-Z\s\-]+):\s*([^A-Z].+?)(?=\s+[A-Z][a-z]|$)/;
+    const solutionMatch = restText.match(solutionPattern);
+    
+    let problem = '';
+    let solution = '';
+    let whyValued = '';
+    
+    if (solutionMatch && solutionMatch.index !== undefined) {
+      problem = restText.substring(0, solutionMatch.index).trim();
+      solution = `${solutionMatch[1].trim()}: ${solutionMatch[2].trim()}`;
+      whyValued = restText.substring(solutionMatch.index + solutionMatch[0].length).trim();
+    } else {
+      // No clear solution pattern found, use entire rest as problem
+      problem = restText.substring(0, 300).trim();
+    }
+    
+    if (problem.length >= 10) {
+      if (whyValued && whyValued.length > 10) {
+        additionalContext.push(`**${current.industry} - ${subdomain}**: ${whyValued}`);
+      }
+      
+      queries.push({
+        industry: current.industry,
+        subdomain: subdomain,
+        problem: problem,
+        patentableSolution: solution || undefined,
+        numIdeas: 5,
+      });
+    }
+  }
+  
+  let contextNotes: string | undefined;
+  if (additionalContext.length > 0) {
+    contextNotes = '### Strategic Value Context\n' + additionalContext.join('\n\n');
+  }
+  
+  return { queries, contextNotes };
+}
+
 function parseScientificProblems(text: string, defaultIndustry: string = "Science & Technology"): ParseResult {
   const queries: PatentGenerationRequest[] = [];
+  
+  // Check if this looks like a concatenated table format (has known industry prefixes)
+  const tableIndicators = ['Pharma/CGT', 'MedTech/AI', 'Diagnostics', 'BME/Pharma'];
+  if (tableIndicators.some(ind => text.includes(ind))) {
+    return parseConcatenatedTable(text);
+  }
   
   // Remove the header if present
   let cleanText = text.replace(/^Top \d+ Scientific Problems[^:]*\d{4}/i, '').trim();

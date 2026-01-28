@@ -4126,6 +4126,105 @@ ${script}`;
     }
   });
 
+  // Deep Research using Gemini AI
+  app.post("/api/deep-research", isAuthenticated, async (req, res) => {
+    try {
+      const { title, problem, solution, marketOpportunity, claims } = req.body;
+
+      if (!title || !solution) {
+        res.status(400).json({ error: "Title and solution are required" });
+        return;
+      }
+
+      // Set up SSE
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+
+      const { GoogleGenAI } = await import("@google/genai");
+      
+      const ai = new GoogleGenAI({
+        apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+        httpOptions: {
+          apiVersion: "",
+          baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
+        },
+      });
+
+      const prompt = `You are an expert patent analyst and technology researcher. Conduct a comprehensive deep research analysis on the following patent idea.
+
+Patent Title: ${title}
+Problem Being Solved: ${problem || 'Not specified'}
+Proposed Solution: ${solution}
+Market Opportunity: ${marketOpportunity || 'Not specified'}
+Patent Claims: ${claims ? JSON.stringify(claims) : 'Not specified'}
+
+Provide a detailed analysis in the following JSON structure:
+{
+  "summary": "A comprehensive executive summary of the patent idea and its potential (2-3 paragraphs)",
+  "keyInsights": ["Array of 5-7 key insights about this technology and its applications"],
+  "technicalAnalysis": "Detailed technical feasibility analysis covering implementation challenges, required technologies, and innovation aspects (2-3 paragraphs)",
+  "marketOpportunities": ["Array of 4-6 specific market opportunities with potential applications"],
+  "competitorLandscape": "Analysis of existing competitors, similar technologies, and market positioning (2 paragraphs)",
+  "patentabilityStrength": "Assessment of the patent's strength, novelty, non-obviousness, and potential for approval (1-2 paragraphs)",
+  "recommendations": ["Array of 5-7 actionable recommendations for improving or commercializing this patent"],
+  "relatedResearch": [
+    {"title": "Related research area 1", "relevance": "How it relates to this patent"},
+    {"title": "Related research area 2", "relevance": "How it relates to this patent"}
+  ],
+  "riskFactors": ["Array of 4-6 potential risks or challenges to consider"]
+}
+
+Respond ONLY with valid JSON. No markdown, no code blocks, just the JSON object.`;
+
+      const stream = await ai.models.generateContentStream({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+      });
+
+      let fullResponse = "";
+
+      for await (const chunk of stream) {
+        const content = chunk.text || "";
+        if (content) {
+          fullResponse += content;
+          res.write(`data: ${JSON.stringify({ content })}\n\n`);
+        }
+      }
+
+      // Parse the final result
+      try {
+        // Clean up the response - remove any markdown code blocks
+        let cleanedResponse = fullResponse.trim();
+        if (cleanedResponse.startsWith("```json")) {
+          cleanedResponse = cleanedResponse.slice(7);
+        }
+        if (cleanedResponse.startsWith("```")) {
+          cleanedResponse = cleanedResponse.slice(3);
+        }
+        if (cleanedResponse.endsWith("```")) {
+          cleanedResponse = cleanedResponse.slice(0, -3);
+        }
+        
+        const result = JSON.parse(cleanedResponse.trim());
+        res.write(`data: ${JSON.stringify({ done: true, result })}\n\n`);
+      } catch (parseError) {
+        console.error("Failed to parse deep research result:", parseError);
+        res.write(`data: ${JSON.stringify({ error: "Failed to parse research results" })}\n\n`);
+      }
+
+      res.end();
+    } catch (error) {
+      console.error("Error in POST /api/deep-research:", error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Failed to perform deep research" });
+      } else {
+        res.write(`data: ${JSON.stringify({ error: "Research failed" })}\n\n`);
+        res.end();
+      }
+    }
+  });
+
   // IDS PDF Download
   app.get("/api/patents/:patentId/ideas/:ideaId/ids-pdf", isAuthenticated, async (req, res) => {
     try {

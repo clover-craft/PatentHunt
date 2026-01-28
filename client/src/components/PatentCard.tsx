@@ -25,7 +25,10 @@ import {
   Scale,
   Target,
   DollarSign,
-  Info
+  Info,
+  Wand2,
+  Search,
+  Loader2
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -46,6 +49,8 @@ interface PatentCardProps {
   patentId?: string;
   onDownloadPDF?: (idea: PatentIdea) => void;
   onGenerateUSPTO?: (patentId: string, ideaId: string) => void;
+  onPriorArtSearch?: (idea: PatentIdea) => void;
+  onDeepResearch?: (idea: PatentIdea) => void;
   assignedToExpert?: string | null;
   assignedExpertName?: string | null;
   assignedAt?: string | null;
@@ -53,7 +58,7 @@ interface PatentCardProps {
   isAdmin?: boolean;
 }
 
-export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSPTO, assignedToExpert, assignedExpertName, assignedAt, estimatedCompletionDate, isAdmin }: PatentCardProps) {
+export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSPTO, onPriorArtSearch, onDeepResearch, assignedToExpert, assignedExpertName, assignedAt, estimatedCompletionDate, isAdmin }: PatentCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { toast } = useToast();
   
@@ -626,28 +631,75 @@ export function PatentCard({ idea, index, patentId, onDownloadPDF, onGenerateUSP
         </Button>
         
         {patentId && onGenerateUSPTO ? (
-          <div className="grid grid-cols-2 gap-2 w-full">
+          <>
+            <div className="grid grid-cols-4 gap-2 w-full">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onDownloadPDF?.(idea)}
+                data-testid={`button-download-${idea.id}`}
+                title="View Full"
+              >
+                <FileText className="h-4 w-4" />
+                <span className="hidden sm:inline ml-1">View Full</span>
+              </Button>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onPriorArtSearch?.(idea)}
+                data-testid={`button-prior-art-${idea.id}`}
+                title="Prior Art"
+              >
+                <Search className="h-4 w-4" />
+                <span className="hidden sm:inline ml-1">Prior Art</span>
+              </Button>
+              
+              <Button
+                variant="default"
+                size="sm"
+                className="bg-gradient-to-r from-purple-400 to-blue-400 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-purple-400 hover:shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-all duration-300 text-white hover:text-purple-400 border-2 border-transparent"
+                onClick={() => onGenerateUSPTO(patentId, idea.id)}
+                data-testid={`button-uspto-${idea.id}`}
+                title="USPTO Docs"
+              >
+                <Gavel className="h-4 w-4" />
+                <span className="hidden sm:inline ml-1">USPTO</span>
+              </Button>
+              
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+                      onClick={() => onDeepResearch?.(idea)}
+                      data-testid={`button-deep-research-${idea.id}`}
+                      title="AI Deep Research"
+                    >
+                      <Wand2 className="h-4 w-4" />
+                      <span className="hidden sm:inline ml-1">AI Research</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>AI-powered deep research using Gemini</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            
             <Button
               variant="outline"
               size="sm"
+              className="w-full"
               onClick={() => onDownloadPDF?.(idea)}
-              data-testid={`button-download-${idea.id}`}
+              data-testid={`button-report-${idea.id}`}
             >
               <Download className="mr-2 h-4 w-4" />
-              Download PDF
+              Download Report
             </Button>
-            
-            <Button
-              variant="default"
-              size="sm"
-              className="bg-gradient-to-r from-purple-400 to-blue-400 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-purple-400 hover:shadow-[0_0_15px_rgba(168,85,247,0.5)] transition-all duration-300 text-white hover:text-purple-400 border-2 border-transparent"
-              onClick={() => onGenerateUSPTO(patentId, idea.id)}
-              data-testid={`button-uspto-${idea.id}`}
-            >
-              <Gavel className="mr-2 h-4 w-4" />
-              USPTO Docs
-            </Button>
-          </div>
+          </>
         ) : (
           <Button
             variant="default"

@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { type PatentIdea } from "@shared/schema";
 import { PatentCard } from "./PatentCard";
+import { DeepResearchModal } from "./DeepResearchModal";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, FileText } from "lucide-react";
 
@@ -10,6 +12,7 @@ interface PatentResultsProps {
   onDownloadAll?: () => void;
   onReset?: () => void;
   onGenerateUSPTO?: (patentId: string, ideaId: string) => void;
+  onPriorArtSearch?: (idea: PatentIdea) => void;
   assignedToExpert?: string | null;
   assignedExpertName?: string | null;
   assignedAt?: string | null;
@@ -17,7 +20,10 @@ interface PatentResultsProps {
   isAdmin?: boolean;
 }
 
-export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, onReset, onGenerateUSPTO, assignedToExpert, assignedExpertName, assignedAt, estimatedCompletionDate, isAdmin }: PatentResultsProps) {
+export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, onReset, onGenerateUSPTO, onPriorArtSearch, assignedToExpert, assignedExpertName, assignedAt, estimatedCompletionDate, isAdmin }: PatentResultsProps) {
+  const [deepResearchIdea, setDeepResearchIdea] = useState<PatentIdea | null>(null);
+  const [deepResearchOpen, setDeepResearchOpen] = useState(false);
+  
   const totalMarketValue = ideas.reduce((sum, idea) => {
     const value = parseInt(idea.scores.marketValue.replace(/[^0-9]/g, ''));
     return sum + (isNaN(value) ? 0 : value);
@@ -25,6 +31,11 @@ export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, o
 
   const avgNovelty = (ideas.reduce((sum, idea) => sum + idea.scores.novelty, 0) / ideas.length).toFixed(1);
   const avgDefensibility = (ideas.reduce((sum, idea) => sum + idea.scores.defensibility, 0) / ideas.length).toFixed(1);
+
+  const handleDeepResearch = (idea: PatentIdea) => {
+    setDeepResearchIdea(idea);
+    setDeepResearchOpen(true);
+  };
 
   return (
     <div className="space-y-6" data-testid="container-results">
@@ -81,6 +92,8 @@ export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, o
             patentId={patentId || undefined}
             onDownloadPDF={onDownloadPDF}
             onGenerateUSPTO={patentId && onGenerateUSPTO ? onGenerateUSPTO : undefined}
+            onPriorArtSearch={onPriorArtSearch}
+            onDeepResearch={handleDeepResearch}
             assignedToExpert={assignedToExpert}
             assignedExpertName={assignedExpertName}
             assignedAt={assignedAt}
@@ -89,6 +102,12 @@ export function PatentResults({ ideas, patentId, onDownloadPDF, onDownloadAll, o
           />
         ))}
       </div>
+      
+      <DeepResearchModal
+        open={deepResearchOpen}
+        onOpenChange={setDeepResearchOpen}
+        idea={deepResearchIdea}
+      />
     </div>
   );
 }

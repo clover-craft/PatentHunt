@@ -38,9 +38,13 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_mem_db:1.0.0"]
+integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_mem_db:1.0.0", "javascript_gemini_ai_integrations:2.0.0"]
 
 [userenv]
 
 [userenv.development]
 DEV_DEFAULT_PASSWORD = "AIVHPATENT2025"
+
+[userenv.shared]
+AI_INTEGRATIONS_GEMINI_BASE_URL = "http://localhost:1106/modelfarm/gemini"
+AI_INTEGRATIONS_GEMINI_API_KEY = "_DUMMY_API_KEY_"
