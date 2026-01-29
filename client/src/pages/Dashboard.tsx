@@ -2136,6 +2136,30 @@ export default function Dashboard() {
                       <Button
                         variant="default"
                         size="sm"
+                        className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500"
+                        onClick={() => {
+                          if (selectedPatentForIdeas) {
+                            handleGeneratePatentArt(selectedPatentForIdeas.id, idea.id);
+                          }
+                        }}
+                        disabled={generatingPatentArt === `${selectedPatentForIdeas?.id}-${idea.id}`}
+                        data-testid={`button-patent-art-dialog-${index}`}
+                      >
+                        {generatingPatentArt === `${selectedPatentForIdeas?.id}-${idea.id}` ? (
+                          <>
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                            Drawing...
+                          </>
+                        ) : (
+                          <>
+                            <Pencil className="mr-1 h-3 w-3" />
+                            Drawing
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
                         className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500"
                         onClick={() => {
                           if (selectedPatentForIdeas) {
