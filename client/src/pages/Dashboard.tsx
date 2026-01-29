@@ -1666,7 +1666,7 @@ export default function Dashboard() {
                                     {patent.request.subdomain}
                                   </CardDescription>
                                 </div>
-                                <div className="flex flex-col gap-1">
+                                <div className="flex flex-col gap-1 shrink-0 items-end pr-2">
                                   <StatusBadge 
                                     status={normalizeStatus(patent.status)} 
                                     onStatusChange={(newStatus: PatentStatus) => {
