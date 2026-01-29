@@ -212,16 +212,22 @@ export default function PatentView() {
       const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/patent-art`);
       const data = await response.json();
       
-      if (data.imageData) {
+      if (data.imageDataUrl) {
         setPatentArtImage({
           patentId,
           ideaId,
-          dataUrl: `data:image/png;base64,${data.imageData}`
+          dataUrl: data.imageDataUrl
         });
         
         toast({
           title: "Patent Art Generated",
           description: "Your USPTO-compliant drawing is ready!",
+        });
+      } else {
+        toast({
+          title: "No Image Generated",
+          description: "The AI couldn't generate an image. Please try again.",
+          variant: "destructive",
         });
       }
     } catch (error) {
