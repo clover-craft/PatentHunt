@@ -1675,8 +1675,17 @@ export default function Dashboard() {
                                     disabled={updateStatusMutation.isPending}
                                   />
                                   <Badge 
-                                    variant={rank === 1 ? "default" : "secondary"} 
-                                    className={rank === 1 ? "bg-accent text-accent-foreground" : ""}
+                                    variant="default"
+                                    className={`text-white text-base sm:text-lg font-bold px-3 sm:px-4 py-1.5 sm:py-2 -mr-2 sm:-mr-24 order-first shadow-lg ${
+                                      rank === 1 
+                                        ? "bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500" 
+                                        : rank === 2 
+                                          ? "bg-gradient-to-r from-gray-400 via-slate-300 to-gray-400"
+                                          : rank === 3
+                                            ? "bg-gradient-to-r from-amber-700 via-orange-600 to-amber-700"
+                                            : "bg-gradient-to-r from-gray-500 to-gray-600"
+                                    }`}
+                                    data-testid={`badge-rank-${rank}`}
                                   >
                                     #{rank}
                                   </Badge>
