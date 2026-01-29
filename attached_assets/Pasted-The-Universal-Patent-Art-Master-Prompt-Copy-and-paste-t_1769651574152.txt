@@ -1,0 +1,49 @@
+The Universal Patent Art Master Prompt
+Copy and paste the block below, filling in the bracketed [ ] information for your specific invention.
+
+Role: Professional USPTO Patent Illustrator. Task: Create a formal technical drawing for a [Utility/Design] Patent Application compliant with 37 CFR 1.84.
+
+Technical Style Guidelines:
+
+Medium: Pure black ink on a stark white background. No grayscale, no shading, and no textures.
+
+Line Weights: Use 0.5mm heavy lines for outer boundaries and 0.2mm thin lines for internal details.
+
+Perspective: [Isometric / Orthogonal / Exploded] view.
+
+Numbering: Include sans-serif reference numerals (e.g., 100, 102, 104) with straight (not curved) lead lines pointing to specific components.
+
+Font: All text and numerals must be in Times New Roman, at least 11pt size.
+
+Subject Matter Details:
+
+Primary Object: [Describe the main device or system here].
+
+Component Breakdown: Show [Component A] connected to [Component B] via [Connection Method].
+
+Internal Features: Use dashed lines (hidden lines) to represent internal structures that are not visible from the exterior.
+
+Cross-Section (if applicable): Use 45-degree diagonal hatching to indicate cut surfaces.
+
+Final Formatting: Center the label "FIG. [X]" at the bottom. No borders around the image. Ensure the image is high-resolution (300 DPI minimum) and lacks any "artistic" shadows or gradients.
+
+📏 Visual Standards Checklist
+When you receive the art back from this prompt, check it against these three visual benchmarks:
+
+1. The "Exploded View" (Mechanical Accuracy)
+If your patent is for a physical device, the parts must be shown "floating" in their assembly order. This proves how the device is built without "New Matter" being added later.
+
+2. The "Logic Flow" (Software/Method Accuracy)
+For software patents (like your Transformer-based prediction), the USPTO requires rectangular blocks for processes and diamonds for decisions.
+
+3. The "Sectional View" (Internal Accuracy)
+If you are claiming a specific internal mechanism, you must use a "Sectional View" where the object is "cut" in half.
+
+🛡️ The "Death Knell" Protections (Legal Guardrails)
+To avoid a Notice of Omitted Drawings or a Section 112 rejection, ensure your art follows these "No-Go" rules:
+
+No Photos: Never use a photograph. The USPTO rarely accepts them, and they usually require a special petition and fee.
+
+The "2/3 Rule": Shrink your drawing to 66% on your screen. If the numbers or lines blur together, the USPTO will reject it as "illegible."
+
+One-Way Grouping: If you show a "System" in FIG. 1, all subsequent figures (FIG. 2, FIG. 3) must be subsets of that system. You cannot introduce a brand-new component in FIG. 4 that wasn't at least hinted at in FIG. 1.
