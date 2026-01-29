@@ -1196,6 +1196,12 @@ export async function registerRoutes(app: Express): Promise<void> {
       const { generateImage } = await import("./replit_integrations/image/client");
 
       // Build the USPTO-compliant patent art prompt
+      const claims = idea.claims;
+      const claimsText = claims ? `
+Method Claim: ${claims.method || 'N/A'}
+Device Claim: ${claims.device || 'N/A'}
+System Claim: ${claims.system || 'N/A'}` : idea.solution;
+
       const patentArtPrompt = `Role: Professional Patent Illustrator. Style: Technical line art compliant with 37 CFR 1.84.
 
 Technical Constraints:
@@ -1213,12 +1219,16 @@ Labels: Every figure must be labeled at the bottom center as "FIG. 1".
 Lead Lines: Use thin, solid lines to connect labels to specific parts. Lead lines must not cross and must originate close to the character.
 
 Drawing Instructions:
+
+Extract the claims and generate the Art one image at a time starting with the first one.
+
 Title: ${idea.title}
 Technical Solution: ${idea.solution}
-Key Components to Illustrate:
-${(idea as any).technicalApproach || idea.solution}
 
-Create a formal patent drawing showing the key technical components and their relationships. Use numbered reference characters (10, 20, 30, etc.) to label each component with lead lines.`;
+Patent Claims to Illustrate:
+${claimsText}
+
+Create a formal patent drawing showing the key technical components and their relationships based on the claims above. Use numbered reference characters (10, 20, 30, etc.) to label each component with lead lines.`;
 
       const imageDataUrl = await generateImage(patentArtPrompt);
 
