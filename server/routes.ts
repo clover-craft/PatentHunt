@@ -1195,40 +1195,59 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Import Gemini client dynamically
       const { generateImage } = await import("./replit_integrations/image/client");
 
-      // Build the USPTO-compliant patent art prompt
+      // Build the USPTO-compliant patent art prompt using Universal Master Template
       const claims = idea.claims;
       const claimsText = claims ? `
 Method Claim: ${claims.method || 'N/A'}
 Device Claim: ${claims.device || 'N/A'}
 System Claim: ${claims.system || 'N/A'}` : idea.solution;
 
-      const patentArtPrompt = `Role: Professional Patent Illustrator. Style: Technical line art compliant with 37 CFR 1.84.
+      // Determine patent type and perspective based on claims
+      const hasDeviceClaim = claims?.device && claims.device !== 'N/A';
+      const hasMethodClaim = claims?.method && claims.method !== 'N/A';
+      const patentType = hasDeviceClaim ? 'Utility' : 'Utility';
+      const perspective = hasDeviceClaim ? 'Isometric / Exploded' : 'Orthogonal / Logic Flow';
 
-Technical Constraints:
+      const patentArtPrompt = `Role: Professional USPTO Patent Illustrator. Task: Create a formal technical drawing for a ${patentType} Patent Application compliant with 37 CFR 1.84.
 
-Color & Lines: High-contrast black-and-white only. No grayscale, no color. Use solid black lines of uniform thickness (medium-heavy weight) to ensure legibility when reduced to 2/3 size.
+Technical Style Guidelines:
 
-Shading: No solid or gradient shading. Use parallel line hatching or stippling only if necessary to show surface texture or shape.
+Medium: Pure black ink on a stark white background. No grayscale, no shading, and no textures.
 
-Text & Fonts: All text must be in Times New Roman. Minimum text height must be 1/8 inch (0.32 cm). All text must be horizontal and oriented left-to-right.
+Line Weights: Use 0.5mm heavy lines for outer boundaries and 0.2mm thin lines for internal details.
 
-Margins: Maintain clear margins (1" Top/Left, 5/8" Right, 3/8" Bottom). No frames or borders around the drawing area.
+Perspective: ${perspective} view.
 
-Labels: Every figure must be labeled at the bottom center as "FIG. 1".
+Numbering: Include sans-serif reference numerals (e.g., 100, 102, 104) with straight (not curved) lead lines pointing to specific components.
 
-Lead Lines: Use thin, solid lines to connect labels to specific parts. Lead lines must not cross and must originate close to the character.
+Font: All text and numerals must be in Times New Roman, at least 11pt size.
 
-Drawing Instructions:
-
-Extract the claims and generate the Art one image at a time starting with the first one.
+Subject Matter Details:
 
 Title: ${idea.title}
-Technical Solution: ${idea.solution}
+Primary Object: ${idea.solution}
 
 Patent Claims to Illustrate:
 ${claimsText}
 
-Create a formal patent drawing showing the key technical components and their relationships based on the claims above. Use numbered reference characters (10, 20, 30, etc.) to label each component with lead lines.`;
+Component Breakdown: Show all major components connected via their functional relationships.
+
+Internal Features: Use dashed lines (hidden lines) to represent internal structures that are not visible from the exterior.
+
+Cross-Section (if applicable): Use 45-degree diagonal hatching to indicate cut surfaces.
+
+For Software/Method Patents: Use rectangular blocks for processes and diamonds for decisions in a logic flow diagram.
+
+For Physical Device Patents: Show parts "floating" in assembly order (exploded view) to prove how the device is built.
+
+Final Formatting: 
+- Center the label "FIG. 1" at the bottom
+- No borders around the image
+- Ensure high-resolution output (300 DPI minimum)
+- No "artistic" shadows or gradients
+- The "2/3 Rule": All numbers and lines must remain legible when shrunk to 66%
+
+Extract the claims and generate the Art one image at a time starting with the first claim. Create a formal patent drawing showing the key technical components and their relationships based on the claims above.`;
 
       const imageDataUrl = await generateImage(patentArtPrompt);
 
