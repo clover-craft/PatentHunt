@@ -4,8 +4,9 @@ import { type SavedPatent } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -39,6 +40,8 @@ export default function PatentView() {
   const [downloadingPDF, setDownloadingPDF] = useState(false);
   const [showChatModal, setShowChatModal] = useState(false);
   const [chatTarget, setChatTarget] = useState<{ patentId: string; idea: any } | null>(null);
+  const [generatingPatentArt, setGeneratingPatentArt] = useState<string | null>(null);
+  const [patentArtImage, setPatentArtImage] = useState<{ patentId: string; ideaId: string; dataUrl: string } | null>(null);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -195,6 +198,51 @@ export default function PatentView() {
     } finally {
       setDownloadingPDF(false);
     }
+  };
+
+  const handleGeneratePatentArt = async (patentId: string, ideaId: string) => {
+    setGeneratingPatentArt(ideaId);
+    
+    try {
+      toast({
+        title: "Generating Patent Art",
+        description: "Creating USPTO-compliant technical drawing...",
+      });
+
+      const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/patent-art`);
+      const data = await response.json();
+      
+      if (data.imageData) {
+        setPatentArtImage({
+          patentId,
+          ideaId,
+          dataUrl: `data:image/png;base64,${data.imageData}`
+        });
+        
+        toast({
+          title: "Patent Art Generated",
+          description: "Your USPTO-compliant drawing is ready!",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate patent art. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingPatentArt(null);
+    }
+  };
+
+  const downloadPatentArt = () => {
+    if (!patentArtImage) return;
+    const a = document.createElement("a");
+    a.href = patentArtImage.dataUrl;
+    a.download = `patent-art-${patentArtImage.ideaId}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   if (isLoading) {
@@ -505,6 +553,28 @@ export default function PatentView() {
                             )}
                           </Button>
                         )}
+                        {!isSharedRoute && isAdmin && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleGeneratePatentArt(patent.id, idea.id)}
+                            disabled={generatingPatentArt === idea.id}
+                            data-testid={`button-patent-art-${index}`}
+                            className="text-xs font-medium text-orange-500 transition-all duration-300 hover:shadow-[0_0_15px_rgba(249,115,22,0.6)] hover:scale-105"
+                          >
+                            {generatingPatentArt === idea.id ? (
+                              <>
+                                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                                Drawing...
+                              </>
+                            ) : (
+                              <>
+                                <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                Drawing
+                              </>
+                            )}
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="sm"
@@ -775,6 +845,38 @@ export default function PatentView() {
           patentId={chatTarget.patentId}
         />
       )}
+
+      {/* Patent Art Dialog */}
+      <Dialog open={patentArtImage !== null} onOpenChange={(open) => !open && setPatentArtImage(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="h-5 w-5 text-orange-500" />
+              USPTO Patent Art - FIG. 1
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {patentArtImage && (
+              <div className="border rounded-lg overflow-hidden bg-white">
+                <img 
+                  src={patentArtImage.dataUrl} 
+                  alt="Generated Patent Art" 
+                  className="w-full h-auto"
+                />
+              </div>
+            )}
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setPatentArtImage(null)}>
+                Close
+              </Button>
+              <Button onClick={downloadPatentArt}>
+                <Download className="mr-2 h-4 w-4" />
+                Download PNG
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
