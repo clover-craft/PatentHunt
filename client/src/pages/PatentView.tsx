@@ -6,8 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil, StickyNote, Save } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil, StickyNote, Save, Bot, User } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -45,6 +47,9 @@ export default function PatentView() {
   const [patentArtImage, setPatentArtImage] = useState<{ patentId: string; ideaId: string; dataUrl: string } | null>(null);
   const [editingNotes, setEditingNotes] = useState<{ [ideaId: string]: string }>({});
   const [savingNotes, setSavingNotes] = useState<string | null>(null);
+  const [activeNotesTab, setActiveNotesTab] = useState<{ [ideaId: string]: string }>({});
+  const [chatHistories, setChatHistories] = useState<{ [ideaId: string]: any[] }>({});
+  const [loadingChatHistory, setLoadingChatHistory] = useState<{ [ideaId: string]: boolean }>({});
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -282,6 +287,28 @@ export default function PatentView() {
       });
     } finally {
       setSavingNotes(null);
+    }
+  };
+
+  const fetchChatHistory = async (pId: string, ideaId: string) => {
+    if (chatHistories[ideaId] || loadingChatHistory[ideaId]) return;
+    
+    try {
+      setLoadingChatHistory(prev => ({ ...prev, [ideaId]: true }));
+      const response = await apiRequest("GET", `/api/patents/${pId}/ideas/${ideaId}/chat-history`);
+      const data = await response.json();
+      setChatHistories(prev => ({ ...prev, [ideaId]: data }));
+    } catch (error) {
+      console.error("Error fetching chat history:", error);
+    } finally {
+      setLoadingChatHistory(prev => ({ ...prev, [ideaId]: false }));
+    }
+  };
+
+  const handleTabChange = (ideaId: string, tab: string, pId: string) => {
+    setActiveNotesTab(prev => ({ ...prev, [ideaId]: tab }));
+    if (tab === "chat") {
+      fetchChatHistory(pId, ideaId);
     }
   };
 
@@ -855,51 +882,124 @@ export default function PatentView() {
                     </div>
                   )}
 
-                  {/* Notes Section - underneath prior art */}
+                  {/* Notes & AI Chat Section - underneath prior art */}
                   {!isSharedRoute && (
                     <div className="border-t pt-4 mt-4">
-                      <div className="flex items-center gap-2 mb-3">
-                        <StickyNote className="h-4 w-4 text-amber-500" />
-                        <h4 className="text-sm font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">Notes</h4>
-                      </div>
-                      
-                      {/* Display existing notes if not editing */}
-                      {idea.notes && editingNotes[idea.id] === undefined && (
-                        <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-                          <p className="text-sm leading-relaxed whitespace-pre-wrap">{idea.notes}</p>
-                        </div>
-                      )}
-                      
-                      {/* Textarea for editing/adding notes */}
-                      <div className="space-y-2">
-                        <Textarea
-                          data-testid={`textarea-notes-${idea.id}`}
-                          placeholder="Add your notes about this patent idea..."
-                          value={editingNotes[idea.id] !== undefined ? editingNotes[idea.id] : (idea.notes || "")}
-                          onChange={(e) => setEditingNotes(prev => ({ ...prev, [idea.id]: e.target.value }))}
-                          className="min-h-[80px] resize-none"
-                        />
-                        <div className="flex justify-end">
-                          <Button
-                            data-testid={`button-save-notes-${idea.id}`}
-                            size="sm"
-                            onClick={() => handleSaveNotes(patent.id, idea.id)}
-                            disabled={savingNotes === idea.id || editingNotes[idea.id] === undefined}
-                          >
-                            {savingNotes === idea.id ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Saving...
-                              </>
-                            ) : (
-                              <>
-                                <Save className="mr-2 h-4 w-4" />
-                                Save Notes
-                              </>
+                      <Tabs 
+                        value={activeNotesTab[idea.id] || "notes"} 
+                        onValueChange={(tab) => handleTabChange(idea.id, tab, patent.id)}
+                      >
+                        <TabsList className="mb-3">
+                          <TabsTrigger value="notes" className="gap-1.5" data-testid={`tab-notes-${idea.id}`}>
+                            <StickyNote className="h-3.5 w-3.5" />
+                            Notes
+                          </TabsTrigger>
+                          <TabsTrigger value="chat" className="gap-1.5" data-testid={`tab-chat-${idea.id}`}>
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            AI Chat
+                          </TabsTrigger>
+                        </TabsList>
+
+                        {/* Notes Tab */}
+                        <TabsContent value="notes" className="mt-0">
+                          {/* Display existing notes if not editing */}
+                          {idea.notes && editingNotes[idea.id] === undefined && (
+                            <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                              <p className="text-sm leading-relaxed whitespace-pre-wrap">{idea.notes}</p>
+                            </div>
+                          )}
+                          
+                          {/* Textarea for editing/adding notes */}
+                          <div className="space-y-2">
+                            <Textarea
+                              data-testid={`textarea-notes-${idea.id}`}
+                              placeholder="Add your notes about this patent idea..."
+                              value={editingNotes[idea.id] !== undefined ? editingNotes[idea.id] : (idea.notes || "")}
+                              onChange={(e) => setEditingNotes(prev => ({ ...prev, [idea.id]: e.target.value }))}
+                              className="min-h-[80px] resize-none"
+                            />
+                            <div className="flex justify-end">
+                              <Button
+                                data-testid={`button-save-notes-${idea.id}`}
+                                size="sm"
+                                onClick={() => handleSaveNotes(patent.id, idea.id)}
+                                disabled={savingNotes === idea.id || editingNotes[idea.id] === undefined}
+                              >
+                                {savingNotes === idea.id ? (
+                                  <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Saving...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Save className="mr-2 h-4 w-4" />
+                                    Save Notes
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        </TabsContent>
+
+                        {/* AI Chat Tab */}
+                        <TabsContent value="chat" className="mt-0">
+                          <div className="space-y-3">
+                            {loadingChatHistory[idea.id] && (
+                              <div className="flex items-center justify-center py-8">
+                                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                              </div>
                             )}
-                          </Button>
-                        </div>
-                      </div>
+
+                            {!loadingChatHistory[idea.id] && (!chatHistories[idea.id] || chatHistories[idea.id].length === 0) && (
+                              <div className="text-center py-8 bg-muted/30 rounded-lg">
+                                <MessageCircle className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+                                <p className="text-sm text-muted-foreground">No AI chat history yet.</p>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  Use the AI Research button to start a conversation about this patent.
+                                </p>
+                              </div>
+                            )}
+
+                            {!loadingChatHistory[idea.id] && chatHistories[idea.id] && chatHistories[idea.id].length > 0 && (
+                              <ScrollArea className="max-h-[400px] pr-2">
+                                <div className="space-y-4">
+                                  <p className="text-xs text-muted-foreground">
+                                    {chatHistories[idea.id].length} messages in research history
+                                  </p>
+                                  {chatHistories[idea.id].map((msg: any) => (
+                                    <div key={msg.id} className="flex gap-3">
+                                      <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                                        msg.role === "user" 
+                                          ? "bg-secondary" 
+                                          : "bg-primary/10"
+                                      }`}>
+                                        {msg.role === "user" ? (
+                                          <User className="h-4 w-4" />
+                                        ) : (
+                                          <Bot className="h-4 w-4 text-primary" />
+                                        )}
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                        <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+                                          {msg.content}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground mt-1">
+                                          {new Date(msg.createdAt).toLocaleString([], { 
+                                            month: 'short', 
+                                            day: 'numeric',
+                                            hour: '2-digit', 
+                                            minute: '2-digit' 
+                                          })}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </ScrollArea>
+                            )}
+                          </div>
+                        </TabsContent>
+                      </Tabs>
                     </div>
                   )}
                 </CardContent>
