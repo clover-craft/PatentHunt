@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil, StickyNote, Save } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -42,6 +43,8 @@ export default function PatentView() {
   const [chatTarget, setChatTarget] = useState<{ patentId: string; idea: any } | null>(null);
   const [generatingPatentArt, setGeneratingPatentArt] = useState<string | null>(null);
   const [patentArtImage, setPatentArtImage] = useState<{ patentId: string; ideaId: string; dataUrl: string } | null>(null);
+  const [editingNotes, setEditingNotes] = useState<{ [ideaId: string]: string }>({});
+  const [savingNotes, setSavingNotes] = useState<string | null>(null);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -249,6 +252,37 @@ export default function PatentView() {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+  };
+
+  const handleSaveNotes = async (pId: string, ideaId: string) => {
+    const notes = editingNotes[ideaId];
+    if (notes === undefined) return;
+    
+    try {
+      setSavingNotes(ideaId);
+      await apiRequest("PUT", `/api/patents/${pId}/ideas/${ideaId}/notes`, { notes });
+      await queryClient.invalidateQueries({ queryKey });
+      
+      // Clear from editing state
+      setEditingNotes(prev => {
+        const newState = { ...prev };
+        delete newState[ideaId];
+        return newState;
+      });
+      
+      toast({
+        title: "Notes Saved",
+        description: "Your notes have been saved successfully.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save notes. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingNotes(null);
+    }
   };
 
   if (isLoading) {
@@ -817,6 +851,54 @@ export default function PatentView() {
                             </ol>
                           </div>
                         )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Notes Section - underneath prior art */}
+                  {!isSharedRoute && (
+                    <div className="border-t pt-4 mt-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <StickyNote className="h-4 w-4 text-amber-500" />
+                        <h4 className="text-sm font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">Notes</h4>
+                      </div>
+                      
+                      {/* Display existing notes if not editing */}
+                      {idea.notes && editingNotes[idea.id] === undefined && (
+                        <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                          <p className="text-sm leading-relaxed whitespace-pre-wrap">{idea.notes}</p>
+                        </div>
+                      )}
+                      
+                      {/* Textarea for editing/adding notes */}
+                      <div className="space-y-2">
+                        <Textarea
+                          data-testid={`textarea-notes-${idea.id}`}
+                          placeholder="Add your notes about this patent idea..."
+                          value={editingNotes[idea.id] !== undefined ? editingNotes[idea.id] : (idea.notes || "")}
+                          onChange={(e) => setEditingNotes(prev => ({ ...prev, [idea.id]: e.target.value }))}
+                          className="min-h-[80px] resize-none"
+                        />
+                        <div className="flex justify-end">
+                          <Button
+                            data-testid={`button-save-notes-${idea.id}`}
+                            size="sm"
+                            onClick={() => handleSaveNotes(patent.id, idea.id)}
+                            disabled={savingNotes === idea.id || editingNotes[idea.id] === undefined}
+                          >
+                            {savingNotes === idea.id ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Saving...
+                              </>
+                            ) : (
+                              <>
+                                <Save className="mr-2 h-4 w-4" />
+                                Save Notes
+                              </>
+                            )}
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   )}

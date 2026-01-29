@@ -1262,6 +1262,48 @@ Extract the claims and generate the Art one image at a time starting with the fi
     }
   });
 
+  // Save notes for a patent idea
+  app.put("/api/patents/:patentId/ideas/:ideaId/notes", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const { notes } = req.body;
+      const userId = (req.session as any).userId;
+
+      // Get the patent and verify access
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId && patent.userId !== userId && !(req.session as any).isAdmin) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      // Find and update the specific idea with notes
+      const ideas = patent.ideas?.map((idea: any) => {
+        if (idea.id === ideaId) {
+          return { ...idea, notes: notes || "" };
+        }
+        return idea;
+      });
+
+      if (!ideas?.find((i: any) => i.id === ideaId)) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+
+      // Update the patent with modified ideas
+      await storage.updatePatent(patentId, { ideas });
+
+      res.json({ success: true, notes });
+    } catch (error) {
+      console.error("Error saving notes:", error);
+      res.status(500).json({ error: "Failed to save notes" });
+    }
+  });
+
   // Generate IDS document from prior art results
   app.post("/api/patents/:patentId/ideas/:ideaId/ids/generate", isAuthenticated, async (req, res) => {
     try {

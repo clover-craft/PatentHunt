@@ -853,6 +853,8 @@ export const patentIdeaSchema = z.object({
   cppsScores: cppsScoreSchema.optional(),
   // ROI Scoring (8-criteria monetization-focused)
   roiScores: roiScoreSchema.optional(),
+  // User notes for patent idea
+  notes: z.string().optional(),
 });
 
 export const patentGenerationRequestSchema = z.object({
