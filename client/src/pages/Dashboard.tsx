@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, ChevronUp, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X, Eye, AlertTriangle, Target, ArrowRight, Coins, TrendingUp } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, ChevronUp, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X, Eye, AlertTriangle, Target, ArrowRight, Coins, TrendingUp, Pencil } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -119,6 +119,8 @@ export default function Dashboard() {
   });
   const [generatingUSPTO, setGeneratingUSPTO] = useState<string | null>(null);
   const [generatingPatentHuntReport, setGeneratingPatentHuntReport] = useState<string | null>(null);
+  const [generatingPatentArt, setGeneratingPatentArt] = useState<string | null>(null);
+  const [patentArtImage, setPatentArtImage] = useState<{ dataUrl: string; ideaId: string } | null>(null);
   const [showInventorProfileModal, setShowInventorProfileModal] = useState(false);
   const [showFormatModal, setShowFormatModal] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
@@ -393,6 +395,53 @@ export default function Dashboard() {
     } finally {
       setGeneratingPatentHuntReport(null);
     }
+  };
+
+  const handleGeneratePatentArt = async (patentId: string, ideaId: string) => {
+    try {
+      setGeneratingPatentArt(`${patentId}-${ideaId}`);
+      
+      toast({
+        title: "Generating Patent Art",
+        description: "AI is creating USPTO-compliant patent drawings. This may take a moment...",
+      });
+
+      const response = await apiRequest("POST", `/api/patents/${patentId}/ideas/${ideaId}/patent-art`, {});
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to generate patent art");
+      }
+
+      const data = await response.json();
+      
+      setPatentArtImage({ dataUrl: data.imageDataUrl, ideaId });
+
+      toast({
+        title: "Patent Art Generated",
+        description: "Your USPTO-compliant drawing has been created. Click to download.",
+      });
+    } catch (error) {
+      console.error("Error generating patent art:", error);
+      toast({
+        title: "Patent Art Generation Failed",
+        description: error instanceof Error ? error.message : "Failed to generate patent art. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setGeneratingPatentArt(null);
+    }
+  };
+
+  const downloadPatentArt = () => {
+    if (!patentArtImage) return;
+    const link = document.createElement('a');
+    link.href = patentArtImage.dataUrl;
+    link.download = `patent_art_${patentArtImage.ideaId}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setPatentArtImage(null);
   };
 
   // Helper function to parse market value with M/B/K suffixes
@@ -1437,6 +1486,26 @@ export default function Dashboard() {
                                   <Button
                                     variant="default"
                                     size="sm"
+                                    className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-amber-400 hover:shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all duration-300 text-white hover:text-amber-400 border-2 border-transparent"
+                                    onClick={() => handleGeneratePatentArt(patent.id, idea.id)}
+                                    disabled={generatingPatentArt === `${patent.id}-${idea.id}`}
+                                    data-testid={`button-patent-art-top-${patent.id}-${idea.id}`}
+                                  >
+                                    {generatingPatentArt === `${patent.id}-${idea.id}` ? (
+                                      <>
+                                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                        Drawing...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Pencil className="mr-2 h-3 w-3" />
+                                        Drawing
+                                      </>
+                                    )}
+                                  </Button>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
                                     className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-emerald-400 hover:shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all duration-300 text-white hover:text-emerald-400 border-2 border-transparent"
                                     onClick={() => handleGeneratePatentHuntReport(patent.id, idea.id)}
                                     disabled={generatingPatentHuntReport === `${patent.id}-${idea.id}`}
@@ -1875,6 +1944,37 @@ export default function Dashboard() {
           profileId={selectedProfileId}
         />
       )}
+      {/* Patent Art Dialog */}
+      <Dialog open={patentArtImage !== null} onOpenChange={(open) => !open && setPatentArtImage(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="h-5 w-5 text-primary" />
+              USPTO Patent Art - FIG. 1
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {patentArtImage && (
+              <div className="border rounded-lg overflow-hidden bg-white">
+                <img 
+                  src={patentArtImage.dataUrl} 
+                  alt="Generated Patent Art" 
+                  className="w-full h-auto"
+                />
+              </div>
+            )}
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setPatentArtImage(null)}>
+                Close
+              </Button>
+              <Button onClick={downloadPatentArt}>
+                <Download className="mr-2 h-4 w-4" />
+                Download PNG
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       {/* Patent Ideas Dialog */}
       <Dialog open={selectedPatentForIdeas !== null} onOpenChange={(open) => !open && setSelectedPatentForIdeas(null)}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">

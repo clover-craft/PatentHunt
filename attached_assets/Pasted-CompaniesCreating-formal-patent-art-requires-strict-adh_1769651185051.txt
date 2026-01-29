@@ -1,0 +1,57 @@
+CompaniesCreating formal patent art requires strict adherence to 37 CFR 1.84 (the USPTO standards for drawings). To get the best results from an AI or a professional illustrator, your prompt must act as a "Technical Specification."
+
+Below is a Patent Art Master Prompt template followed by a draft of your specific Figure 11 based on these rules.
+
+The Patent Art Master Prompt
+
+Role: Professional Patent Illustrator.Style: Technical line art compliant with 37 CFR 1.84.
+
+Technical Constraints:
+
+
+
+Color & Lines: High-contrast black-and-white only. No grayscale, no color. Use solid black lines of uniform thickness (medium-heavy weight) to ensure legibility when reduced to 2/3 size.
+
+Shading: No solid or gradient shading. Use parallel line hatching or stippling only if necessary to show surface texture or shape.
+
+Text & Fonts: All text must be in Times New Roman. Minimum text height must be 1/8 inch (0.32 cm). All text must be horizontal and oriented left-to-right.
+
+Margins: Maintain clear margins (1" Top/Left, 5/8" Right, 3/8" Bottom). No frames or borders around the drawing area.
+
+Labels: Every figure must be labeled at the bottom center as "FIG. [Number]" (e.g., FIG. 1).
+
+Lead Lines: Use thin, solid lines to connect labels to specific parts. Lead lines must not cross and must originate close to the character.
+
+Drawing Instructions:
+
+[INSERT SPECIFIC CLAIM/FIGURE DESCRIPTION HERE] follow
+
+
+
+
+
+Extract the claims and generate the Art one image at a time starting with the first one
+
+The Patent Art Master Prompt
+
+Role: Professional Patent Illustrator.Style: Technical line art compliant with 37 CFR 1.84.
+
+Technical Constraints:
+
+
+
+Color & Lines: High-contrast black-and-white only. No grayscale, no color. Use solid black lines of uniform thickness (medium-heavy weight) to ensure legibility when reduced to 2/3 size.
+
+Shading: No solid or gradient shading. Use parallel line hatching or stippling only if necessary to show surface texture or shape.
+
+Text & Fonts: All text must be in Times New Roman. Minimum text height must be 1/8 inch (0.32 cm). All text must be horizontal and oriented left-to-right.
+
+Margins: Maintain clear margins (1" Top/Left, 5/8" Right, 3/8" Bottom). No frames or borders around the drawing area.
+
+Labels: Every figure must be labeled at the bottom center as "FIG. [Number]" (e.g., FIG. 1).
+
+Lead Lines: Use thin, solid lines to connect labels to specific parts. Lead lines must not cross and must originate close to the character.
+
+Drawing Instructions:
+
+[INSERT SPECIFIC CLAIM/FIGURE DESCRIPTION HERE]

@@ -1167,6 +1167,72 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
+  // Generate patent art for a patent idea
+  app.post("/api/patents/:patentId/ideas/:ideaId/patent-art", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      // Get the patent and verify access
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId && patent.userId !== userId && !(req.session as any).isAdmin) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
+      // Find the specific idea
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Patent idea not found" });
+        return;
+      }
+
+      // Import Gemini client dynamically
+      const { generateImage } = await import("./replit_integrations/image/client");
+
+      // Build the USPTO-compliant patent art prompt
+      const patentArtPrompt = `Role: Professional Patent Illustrator. Style: Technical line art compliant with 37 CFR 1.84.
+
+Technical Constraints:
+
+Color & Lines: High-contrast black-and-white only. No grayscale, no color. Use solid black lines of uniform thickness (medium-heavy weight) to ensure legibility when reduced to 2/3 size.
+
+Shading: No solid or gradient shading. Use parallel line hatching or stippling only if necessary to show surface texture or shape.
+
+Text & Fonts: All text must be in Times New Roman. Minimum text height must be 1/8 inch (0.32 cm). All text must be horizontal and oriented left-to-right.
+
+Margins: Maintain clear margins (1" Top/Left, 5/8" Right, 3/8" Bottom). No frames or borders around the drawing area.
+
+Labels: Every figure must be labeled at the bottom center as "FIG. 1".
+
+Lead Lines: Use thin, solid lines to connect labels to specific parts. Lead lines must not cross and must originate close to the character.
+
+Drawing Instructions:
+Title: ${idea.title}
+Technical Solution: ${idea.solution}
+Key Components to Illustrate:
+${(idea as any).technicalApproach || idea.solution}
+
+Create a formal patent drawing showing the key technical components and their relationships. Use numbered reference characters (10, 20, 30, etc.) to label each component with lead lines.`;
+
+      const imageDataUrl = await generateImage(patentArtPrompt);
+
+      res.json({
+        success: true,
+        imageDataUrl,
+        prompt: patentArtPrompt,
+      });
+    } catch (error) {
+      console.error("Error generating patent art:", error);
+      res.status(500).json({ error: "Failed to generate patent art" });
+    }
+  });
+
   // Generate IDS document from prior art results
   app.post("/api/patents/:patentId/ideas/:ideaId/ids/generate", isAuthenticated, async (req, res) => {
     try {
