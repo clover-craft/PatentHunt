@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Send, Loader2, Bot, User, Sparkles, Search, Lightbulb, FileText, History, MessageSquare, Trash2 } from "lucide-react";
+import { Send, Loader2, Bot, User, Sparkles, Search, Lightbulb, FileText, History, MessageSquare, Trash2, Expand, Building2, FileEdit } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 interface PatentIdea {
@@ -66,6 +66,9 @@ const quickPrompts = [
   { icon: Lightbulb, label: "Improve novelty", prompt: "How can I improve the novelty of this patent idea? What unique angles could strengthen it?" },
   { icon: FileText, label: "Prior art gaps", prompt: "What are the potential gaps in prior art that this invention could exploit?" },
   { icon: Sparkles, label: "Market opportunities", prompt: "What are the market opportunities and potential licensing targets for this patent?" },
+  { icon: Expand, label: "Expand patent scope", prompt: "Can this patent be expanded? What additional claims, variations, or applications could broaden its coverage?" },
+  { icon: Building2, label: "Interested companies", prompt: "What companies would be interested in licensing or acquiring this patent? Who are the potential buyers or partners?" },
+  { icon: FileEdit, label: "Draft patent claims", prompt: "Write the patent claims for this invention. Include independent claims and dependent claims following USPTO format." },
 ];
 
 export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentChatModalProps) {
