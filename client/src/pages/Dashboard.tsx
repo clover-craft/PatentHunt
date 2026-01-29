@@ -34,7 +34,7 @@ import {
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { USPTOFormatModal } from "@/components/USPTOFormatModal";
 import { ProfileWelcomeModal } from "@/components/ProfileWelcomeModal";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusBadge, type PatentStatus } from "@/components/StatusBadge";
 import { StatusSelector } from "@/components/StatusSelector";
 import { PatentAssignmentModal } from "@/components/PatentAssignmentModal";
 import { WorkflowPipeline } from "@/components/WorkflowPipeline";
@@ -1598,7 +1598,13 @@ export default function Dashboard() {
                                   </CardDescription>
                                 </div>
                                 <div className="flex flex-col gap-1">
-                                  <StatusBadge status={normalizeStatus(patent.status)} />
+                                  <StatusBadge 
+                                    status={normalizeStatus(patent.status)} 
+                                    onStatusChange={(newStatus: PatentStatus) => {
+                                      updateStatusMutation.mutate({ patentId: patent.id, status: newStatus });
+                                    }}
+                                    disabled={updateStatusMutation.isPending}
+                                  />
                                   <Badge 
                                     variant={rank === 1 ? "default" : "secondary"} 
                                     className={rank === 1 ? "bg-accent text-accent-foreground" : ""}
