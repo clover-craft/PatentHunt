@@ -855,6 +855,9 @@ export const patentIdeaSchema = z.object({
   roiScores: roiScoreSchema.optional(),
   // User notes for patent idea
   notes: z.string().optional(),
+  // Full patent draft (expanded from idea)
+  draft: z.string().optional(),
+  draftGeneratedAt: z.string().optional(),
 });
 
 export const patentGenerationRequestSchema = z.object({
