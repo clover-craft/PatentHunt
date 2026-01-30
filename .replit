@@ -1,48 +1,126 @@
-modules = ["nodejs-20", "web", "postgresql-16"]
-run = "npm run dev"
-hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
+import express, { type Request, Response, NextFunction } from "express";
+import { createServer } from "http";
+import { registerRoutes, resumeStuckBatchJobs } from "./routes";
+import { setupVite, serveStatic, log } from "./vite";
+import { db } from "./db";
+import { users } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { hashPassword } from "./auth";
+import { seedProfiles } from "./seed-profiles";
+import { seedIndustries } from "./seedIndustries";
+import crypto from "crypto";
 
-[nix]
-channel = "stable-24_05"
+const app = express();
+const PORT = 3000; // Locked to match your .replit config
 
-[deployment]
-deploymentTarget = "cloudrun"
-build = ["npm", "run", "build"]
-run = ["npm", "run", "start"]
+app.set('trust proxy', true);
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
-[[ports]]
-localPort = 3000
-externalPort = 80
+// 1. Request logging middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+  const path = req.path;
+  let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
-[env]
+  const originalResJson = res.json;
+  res.json = function (bodyJson, ...args) {
+    capturedJsonResponse = bodyJson;
+    return originalResJson.apply(res, [bodyJson, ...args]);
+  };
 
-[workflows]
-runButton = "Project"
+  res.on("finish", () => {
+    const duration = Date.now() - start;
+    if (path.startsWith("/api")) {
+      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+      if (capturedJsonResponse && logLine.length < 80) logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      log(logLine);
+    }
+  });
+  next();
+});
 
-[[workflows.workflow]]
-name = "Project"
-mode = "parallel"
-author = "agent"
+// 2. IMMEDIATE HEALTH CHECKS (Critical for Deployment)
+app.get("/healthz", (_req, res) => res.status(200).json({ status: "ok" }));
+app.get("/_health", (_req, res) => res.status(200).send("OK"));
+app.get("/", (req, res, next) => {
+  const accept = req.get("Accept") || "";
+  if (!accept.includes("text/html")) return res.status(200).json({ status: "ok" });
+  next();
+});
 
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Start application"
+// 3. DATABASE INITIALIZATION (Restructured for speed)
+async function initializeDatabase() {
+  try {
+    const isDev = process.env.NODE_ENV !== "production";
+    const [defaultUser] = await db.select().from(users).where(eq(users.id, "default-user"));
 
-[[workflows.workflow]]
-name = "Start application"
-author = "agent"
+    if (!defaultUser) {
+      log("Provisioning default user...");
+      const pw = isDev ? (process.env.DEV_DEFAULT_PASSWORD || "dev-password") : crypto.randomUUID();
+      const hashed = await hashPassword(pw);
+      await db.insert(users).values({ id: "default-user", username: "default", password: hashed });
+    }
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "npm run dev"
-waitForPort = 3000
+    // Expert User Provisioning Loop (Replaces ~60 lines of repetitive code)
+    if (isDev) {
+      const hashedDev = await hashPassword(process.env.DEV_DEFAULT_PASSWORD || "dev-password");
+      const experts = ["dennis@expert.com", "ken@expert.com", "sheri@expert.com", "giresh@expert.com"];
+      for (const email of experts) {
+        const [exists] = await db.select().from(users).where(eq(users.username, email));
+        if (!exists) {
+          await db.insert(users).values({ 
+            username: email, password: hashedDev, role: "expert", isApproved: true, industry: "Technology" 
+          });
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Database Init Error:", error);
+  }
+}
 
-[agent]
-integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_mem_db:1.0.0", "javascript_gemini_ai_integrations:2.0.0"]
+// 4. MAIN SERVER STARTUP
+function startServer(): Promise<void> {
+  return new Promise((resolve) => {
+    const httpServer = createServer(app);
+    httpServer.listen(PORT, "0.0.0.0", () => {
+      log(`✅ Server listening on port ${PORT}`);
+      initializeApp(app, httpServer);
+      resolve();
+    });
+  });
+}
 
-[userenv]
+// 5. BACKGROUND INITIALIZATION
+async function initializeApp(app: express.Express, httpServer: any) {
+  try {
+    await registerRoutes(app);
 
+    // Non-blocking delay for UI and Seeding
+    setTimeout(async () => {
+      process.env.NODE_ENV === "production" ? serveStatic(app) : await setupVite(app, httpServer);
 
-[userenv.shared]
-AI_INTEGRATIONS_GEMINI_BASE_URL = "http://localhost:1106/modelfarm/gemini"
-AI_INTEGRATIONS_GEMINI_API_KEY = "_DUMMY_API_KEY_"
+      app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+        res.status(err.status || 500).json({ message: err.message || "Internal Server Error" });
+      });
+
+      await initializeDatabase();
+      await seedProfiles();
+      await seedIndustries();
+      await resumeStuckBatchJobs();
+      log("🚀 System fully initialized");
+    }, 1000);
+  } catch (error) {
+    console.error("Initialization Error:", error);
+  }
+}
+
+// Execution Launcher
+(async () => {
+  try {
+    await startServer();
+  } catch (error) {
+    process.exit(1);
+  }
+})();
