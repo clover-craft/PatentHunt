@@ -472,7 +472,7 @@ Perfect for users with career analysis tools that output rich markdown reports. 
 ### Security & Authentication
 
 **Authentication Method:** Password Gate (single shared password)  
-**Password:** AIVHPATENT2025
+**Password:** (stored in environment variables)
 
 **Session Management:**
 - Express sessions with connect-pg-simple

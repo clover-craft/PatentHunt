@@ -11,12 +11,12 @@ Performance priority: Speed and responsiveness are key user concerns.
 
 ### User Login (Regular App)
 - **Email:** mike@mmivip.com
-- **Password:** AIVHPATENT2025
+- **Password:** (stored in environment variables)
 - **Role:** admin
 
 ### Admin Panel Login (/admin/login)
 - **Username:** admin
-- **Password:** patenthunt2025
+- **Password:** (stored in environment variables)
 
 ## System Architecture
 

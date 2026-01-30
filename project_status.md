@@ -83,7 +83,7 @@
 ## Admin Access
 
 - **Email:** mike@mmivip.com
-- **Password:** AIVHPATENT2025
+- **Password:** (stored in environment variables)
 - **Role:** admin
 
 ---
