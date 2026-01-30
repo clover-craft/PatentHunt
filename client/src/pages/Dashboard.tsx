@@ -831,7 +831,24 @@ export default function Dashboard() {
     try {
       setDownloadingIndustrySummary(industry);
       
-      const countValue = industryDownloadCount[industry] || "all";
+      // Handle custom count value
+      let countValue = industryDownloadCount[industry] || "all";
+      if (countValue === "custom") {
+        countValue = industryDownloadCount[`${industry}_customValue`] || "all";
+      }
+      
+      // Validate custom count
+      const numericCount = parseInt(countValue);
+      if (countValue !== "all" && (isNaN(numericCount) || numericCount < 1 || numericCount > 1000)) {
+        toast({
+          title: "Invalid Count",
+          description: "Please enter a number between 1 and 1000",
+          variant: "destructive",
+        });
+        setDownloadingIndustrySummary(null);
+        return;
+      }
+      
       const displayCount = countValue === "all" ? "all" : `top ${countValue}`;
       
       toast({
@@ -1564,30 +1581,71 @@ export default function Dashboard() {
                         </PopoverContent>
                       </Popover>
                       
-                      <div className="flex">
-                        <Select 
-                          value={industryDownloadCount[group.industry] || "all"} 
-                          onValueChange={(value) => {
-                            setIndustryDownloadCount(prev => ({ 
-                              ...prev, 
-                              [group.industry]: value 
-                            }));
-                          }}
-                        >
-                          <SelectTrigger 
-                            className="w-16 h-8 text-xs rounded-r-none border-r-0" 
-                            data-testid={`select-download-count-${group.industry}`}
-                            onClick={(e) => e.stopPropagation()}
+                      <div className="flex items-center">
+                        {industryDownloadCount[group.industry] === "custom" ? (
+                          <div className="flex items-center">
+                            <input
+                              type="number"
+                              min="1"
+                              max="1000"
+                              placeholder="#"
+                              className="w-14 h-8 px-2 text-xs border rounded-l-md rounded-r-none border-r-0 bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                              data-testid={`input-custom-count-${group.industry}`}
+                              onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setIndustryDownloadCount(prev => ({ 
+                                  ...prev, 
+                                  [`${group.industry}_customValue`]: val 
+                                }));
+                              }}
+                              value={industryDownloadCount[`${group.industry}_customValue`] || ""}
+                            />
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 px-1 rounded-none border-y"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setIndustryDownloadCount(prev => ({ 
+                                  ...prev, 
+                                  [group.industry]: "all" 
+                                }));
+                              }}
+                              data-testid={`button-reset-count-${group.industry}`}
+                            >
+                              ×
+                            </Button>
+                          </div>
+                        ) : (
+                          <Select 
+                            value={industryDownloadCount[group.industry] || "all"} 
+                            onValueChange={(value) => {
+                              setIndustryDownloadCount(prev => ({ 
+                                ...prev, 
+                                [group.industry]: value 
+                              }));
+                            }}
                           >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <SelectItem value="10">Top 10</SelectItem>
-                            <SelectItem value="20">Top 20</SelectItem>
-                            <SelectItem value="50">Top 50</SelectItem>
-                          </SelectContent>
-                        </Select>
+                            <SelectTrigger 
+                              className="w-20 h-8 text-xs rounded-r-none border-r-0" 
+                              data-testid={`select-download-count-${group.industry}`}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">All</SelectItem>
+                              <SelectItem value="5">Top 5</SelectItem>
+                              <SelectItem value="10">Top 10</SelectItem>
+                              <SelectItem value="20">Top 20</SelectItem>
+                              <SelectItem value="50">Top 50</SelectItem>
+                              <SelectItem value="100">Top 100</SelectItem>
+                              <SelectItem value="custom">Custom...</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
                         
                         <Button
                           variant="outline"

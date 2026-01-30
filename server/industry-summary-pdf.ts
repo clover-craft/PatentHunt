@@ -206,161 +206,196 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   yPos += 10;
   doc.setTextColor(0, 0, 0);
   
+  // Helper function to truncate text to max characters
+  const truncateText = (text: string, maxChars: number): string => {
+    if (!text || text.length <= maxChars) return text || "";
+    return text.substring(0, maxChars - 3) + "...";
+  };
+
   topIdeas.forEach((rankedIdea, index) => {
-    // Calculate required space dynamically based on content
-    const requiredSpace = 80; // Increased from 45 to prevent overlap
-    checkPageBreak(requiredSpace);
+    // === EACH PATENT ON ITS OWN PAGE ===
+    doc.addPage();
+    yPos = margin;
 
-    // Rank badge
+    // Header bar with rank
     doc.setFillColor(37, 99, 235);
-    doc.circle(margin + 5, yPos + 3, 5, "F");
+    doc.rect(0, 0, pageWidth, 25, "F");
+    
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(10);
+    doc.setFontSize(18);
     doc.setFont("helvetica", "bold");
-    doc.text(`${index + 1}`, margin + 5, yPos + 5, { align: "center" });
+    doc.text(`#${index + 1}`, margin, 16);
+    
+    // Title in header
+    doc.setFontSize(14);
+    const headerTitle = truncateText(rankedIdea.idea.title, 60);
+    doc.text(headerTitle, margin + 20, 16);
+    
     doc.setTextColor(0, 0, 0);
-
-    // Title
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "bold");
-    const titleLines = doc.splitTextToSize(rankedIdea.idea.title, contentWidth - 15);
-    doc.text(titleLines, margin + 15, yPos + 5);
-    yPos += titleLines.length * 5 + 3;
+    yPos = 35;
 
     // Problem area (subdomain)
-    doc.setFontSize(9);
+    doc.setFontSize(10);
     doc.setFont("helvetica", "italic");
     doc.setTextColor(100, 100, 100);
-    doc.text(`Problem Area: ${rankedIdea.patent.request.subdomain}`, margin + 15, yPos);
-    yPos += 7;
+    doc.text(`Industry: ${data.industry} | Problem Area: ${rankedIdea.patent.request.subdomain}`, margin, yPos);
+    yPos += 8;
     doc.setTextColor(0, 0, 0);
 
-    // Full solution description (not truncated)
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    const solutionHeight = addWrappedText(rankedIdea.idea.solution, margin + 15, yPos, contentWidth - 15, 9);
-    yPos += solutionHeight + 7;
-
-    // Check for page break before additional sections
-    checkPageBreak(40);
-
-    // Market Opportunity (if available)
-    if (rankedIdea.idea.marketOpportunity && rankedIdea.idea.marketOpportunity.trim()) {
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "bold");
-      doc.text("Market Opportunity:", margin + 15, yPos);
-      yPos += 5;
-      
-      doc.setFont("helvetica", "normal");
-      const marketHeight = addWrappedText(rankedIdea.idea.marketOpportunity, margin + 15, yPos, contentWidth - 15, 9);
-      yPos += marketHeight + 6;
-    }
-
-    // ROI Information (if available)
-    if (rankedIdea.idea.roi && rankedIdea.idea.roi.trim()) {
-      checkPageBreak(15);
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "bold");
-      doc.text("ROI Analysis:", margin + 15, yPos);
-      yPos += 5;
-      
-      doc.setFont("helvetica", "normal");
-      const roiHeight = addWrappedText(rankedIdea.idea.roi, margin + 15, yPos, contentWidth - 15, 9);
-      yPos += roiHeight + 6;
-    }
-
-    // Prior Art Gaps (competitive advantages)
-    if (rankedIdea.idea.priorArtGaps && rankedIdea.idea.priorArtGaps.length > 0) {
-      checkPageBreak(20);
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "bold");
-      doc.text("Key Differentiators:", margin + 15, yPos);
-      yPos += 5;
-      
-      doc.setFont("helvetica", "normal");
-      rankedIdea.idea.priorArtGaps.slice(0, 3).forEach((gap: string) => {
-        checkPageBreak(10);
-        const gapHeight = addWrappedText(`• ${gap}`, margin + 18, yPos, contentWidth - 18, 9);
-        yPos += gapHeight + 3;
-      });
-      yPos += 3;
-    }
-
-    // MVP Cost and Timeframe
-    if (rankedIdea.idea.mvpCost || rankedIdea.idea.mvpTimeframe) {
-      checkPageBreak(15);
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "bold");
-      doc.text("Development Estimates:", margin + 15, yPos);
-      yPos += 5;
-      
-      doc.setFont("helvetica", "normal");
-      const devInfo: string[] = [];
-      if (rankedIdea.idea.mvpCost) devInfo.push(`MVP Cost: ${rankedIdea.idea.mvpCost}`);
-      if (rankedIdea.idea.mvpTimeframe) devInfo.push(`Timeframe: ${rankedIdea.idea.mvpTimeframe}`);
-      if (rankedIdea.idea.provisionalPatentCost) devInfo.push(`Patent Filing: ${rankedIdea.idea.provisionalPatentCost}`);
-      
-      const devHeight = addWrappedText(devInfo.join(" | "), margin + 15, yPos, contentWidth - 15, 9);
-      yPos += devHeight + 6;
-    }
-
-    // Next steps (if available)
-    if (rankedIdea.idea.nextSteps && rankedIdea.idea.nextSteps.length > 0) {
-      checkPageBreak(15);
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "bold");
-      doc.text("Next Steps:", margin + 15, yPos);
-      yPos += 5;
-      
-      doc.setFont("helvetica", "normal");
-      const nextStepsHeight = addWrappedText(
-        rankedIdea.idea.nextSteps.slice(0, 2).join("; "),
-        margin + 15,
-        yPos,
-        contentWidth - 15,
-        9
-      );
-      yPos += nextStepsHeight + 6;
-    }
-
-    // Scores grid (now includes Speed to Claim)
-    checkPageBreak(20);
-    const scoreX = margin + 15;
-    const scoreWidth = (contentWidth - 15) / 5;
+    // === SCORES GRID (compact horizontal layout at top) ===
+    doc.setFillColor(248, 250, 252);
+    doc.rect(margin, yPos - 3, contentWidth, 22, "F");
+    doc.setDrawColor(220, 220, 220);
+    doc.rect(margin, yPos - 3, contentWidth, 22, "S");
     
     const novelty = rankedIdea.idea.scores?.novelty || 0;
     const defensibility = rankedIdea.idea.scores?.defensibility || 0;
     const speedToClaim = rankedIdea.idea.scores?.speedToClaim || 0;
     const marketValue = rankedIdea.idea.scores?.marketValue || "$0";
+    const detectability = rankedIdea.idea.scores?.detectability || 0;
+    const roiScore = rankedIdea.idea.roiScores?.roiScore || 0;
     
     const scores = [
+      { label: "Composite", value: `${rankedIdea.compositeScore.toFixed(0)}`, color: [139, 92, 246] },
       { label: "Novelty", value: `${novelty}/10`, color: novelty >= 7 ? [34, 197, 94] : [245, 158, 11] },
-      { label: "Defensibility", value: `${defensibility}/10`, color: [34, 197, 94] },
-      { label: "Speed to Claim", value: `${speedToClaim}/10`, color: [59, 130, 246] },
-      { label: "Market Value", value: marketValue, color: [37, 99, 235] },
-      { label: "Composite", value: `${rankedIdea.compositeScore.toFixed(1)}/100`, color: [139, 92, 246] },
+      { label: "Defense", value: `${defensibility}/10`, color: [34, 197, 94] },
+      { label: "Speed", value: `${speedToClaim}/10`, color: [59, 130, 246] },
+      { label: "Market", value: marketValue, color: [37, 99, 235] },
+      { label: "ROI", value: roiScore > 0 ? `${roiScore}` : "N/A", color: roiScore >= 70 ? [16, 185, 129] : [156, 163, 175] },
     ];
 
+    const scoreWidth = contentWidth / scores.length;
     scores.forEach((score, i) => {
-      const x = scoreX + (i * scoreWidth);
+      const x = margin + (i * scoreWidth) + 3;
       doc.setFontSize(7);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 100, 100);
-      doc.text(score.label, x, yPos);
+      doc.text(score.label, x, yPos + 4);
       
-      doc.setFontSize(9);
+      doc.setFontSize(11);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...score.color as [number, number, number]);
-      doc.text(score.value, x, yPos + 5);
+      doc.text(score.value, x, yPos + 12);
     });
     
     doc.setTextColor(0, 0, 0);
-    yPos += 12;
+    yPos += 28;
 
-    // Separator line with more spacing
-    doc.setDrawColor(220, 220, 220);
-    doc.line(margin, yPos, pageWidth - margin, yPos);
-    yPos += 8;
+    // === PROBLEM SECTION ===
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(37, 99, 235);
+    doc.text("PROBLEM", margin, yPos);
+    yPos += 5;
+    
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(9);
+    const problemText = truncateText(rankedIdea.idea.problem || "", 300);
+    const problemHeight = addWrappedText(problemText, margin, yPos, contentWidth, 9);
+    yPos += problemHeight + 8;
+
+    // === SOLUTION SECTION ===
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(37, 99, 235);
+    doc.text("SOLUTION", margin, yPos);
+    yPos += 5;
+    
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(9);
+    const solutionText = truncateText(rankedIdea.idea.solution || "", 500);
+    const solutionHeight = addWrappedText(solutionText, margin, yPos, contentWidth, 9);
+    yPos += solutionHeight + 8;
+
+    // === MARKET OPPORTUNITY (condensed) ===
+    if (rankedIdea.idea.marketOpportunity && rankedIdea.idea.marketOpportunity.trim()) {
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(37, 99, 235);
+      doc.text("MARKET OPPORTUNITY", margin, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(9);
+      const marketText = truncateText(rankedIdea.idea.marketOpportunity, 350);
+      const marketHeight = addWrappedText(marketText, margin, yPos, contentWidth, 9);
+      yPos += marketHeight + 8;
+    }
+
+    // === KEY DIFFERENTIATORS (2 items max) ===
+    if (rankedIdea.idea.priorArtGaps && rankedIdea.idea.priorArtGaps.length > 0) {
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(37, 99, 235);
+      doc.text("KEY DIFFERENTIATORS", margin, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(9);
+      rankedIdea.idea.priorArtGaps.slice(0, 2).forEach((gap: string) => {
+        const gapText = truncateText(gap, 150);
+        const gapHeight = addWrappedText(`• ${gapText}`, margin, yPos, contentWidth, 9);
+        yPos += gapHeight + 2;
+      });
+      yPos += 4;
+    }
+
+    // === DEVELOPMENT & COSTS (compact box) ===
+    const hasDevInfo = rankedIdea.idea.mvpCost || rankedIdea.idea.mvpTimeframe || rankedIdea.idea.provisionalPatentCost;
+    if (hasDevInfo) {
+      doc.setFillColor(248, 250, 252);
+      doc.rect(margin, yPos - 2, contentWidth, 18, "F");
+      doc.setDrawColor(220, 220, 220);
+      doc.rect(margin, yPos - 2, contentWidth, 18, "S");
+      
+      const devItems: { label: string; value: string }[] = [];
+      if (rankedIdea.idea.mvpCost) devItems.push({ label: "MVP Cost", value: rankedIdea.idea.mvpCost });
+      if (rankedIdea.idea.mvpTimeframe) devItems.push({ label: "Timeline", value: rankedIdea.idea.mvpTimeframe });
+      if (rankedIdea.idea.provisionalPatentCost) devItems.push({ label: "Patent Filing", value: rankedIdea.idea.provisionalPatentCost });
+      
+      const devItemWidth = contentWidth / Math.max(devItems.length, 1);
+      devItems.forEach((item, i) => {
+        const x = margin + (i * devItemWidth) + 5;
+        doc.setFontSize(7);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(100, 100, 100);
+        doc.text(item.label, x, yPos + 4);
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(37, 99, 235);
+        doc.text(item.value, x, yPos + 11);
+      });
+      
+      doc.setTextColor(0, 0, 0);
+      yPos += 22;
+    }
+
+    // === NEXT STEPS (1 item, compact) ===
+    if (rankedIdea.idea.nextSteps && rankedIdea.idea.nextSteps.length > 0) {
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(37, 99, 235);
+      doc.text("RECOMMENDED NEXT STEP", margin, yPos);
+      yPos += 5;
+      
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(9);
+      const nextStepText = truncateText(rankedIdea.idea.nextSteps[0], 200);
+      const nextStepHeight = addWrappedText(`→ ${nextStepText}`, margin, yPos, contentWidth, 9);
+      yPos += nextStepHeight + 6;
+    }
+
+    // === FOOTER ===
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(150, 150, 150);
+    doc.text(`PatentHunt.AI | ${data.industry} Portfolio | Page ${index + 2}`, margin, pageHeight - 10);
   });
 
   // === FINAL PAGE: NEXT STEPS & CONTACT ===
