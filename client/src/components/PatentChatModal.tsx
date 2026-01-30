@@ -110,7 +110,21 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
     },
   });
 
-  // Load chat history when modal opens
+  // Track current idea to detect changes
+  const currentIdeaIdRef = useRef<string | null>(null);
+
+  // Reset chat when idea changes (including when modal opens with different idea)
+  useEffect(() => {
+    if (idea?.id !== currentIdeaIdRef.current) {
+      // Clear messages immediately when switching to a different idea
+      setMessages([]);
+      setStreamingMessage("");
+      setInputValue("");
+      currentIdeaIdRef.current = idea?.id || null;
+    }
+  }, [idea?.id]);
+
+  // Load chat history when modal opens or idea changes
   useEffect(() => {
     if (open && idea && chatHistory.length > 0) {
       // Convert persisted messages to ChatMessage format for display
@@ -121,14 +135,15 @@ export function PatentChatModal({ open, onOpenChange, idea, patentId }: PatentCh
         timestamp: new Date(msg.createdAt),
       }));
       setMessages(loadedMessages);
+    } else if (open && idea && chatHistory.length === 0) {
+      // Explicitly clear messages if this idea has no history
+      setMessages([]);
     }
   }, [open, idea?.id, chatHistory]);
 
-  // Reset chat when modal opens with a new idea
+  // Reset UI state when modal opens with a new idea
   useEffect(() => {
     if (open && idea) {
-      setStreamingMessage("");
-      setInputValue("");
       setActiveTab("chat");
       // Refetch history when opening
       refetchHistory();
