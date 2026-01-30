@@ -181,7 +181,16 @@ Return a JSON object with an "ideas" array. Each idea must have this exact struc
       throw new Error("No response from AI");
     }
 
-    const parsed = JSON.parse(content);
+    let parsed;
+    try {
+      parsed = JSON.parse(content);
+    } catch (parseError) {
+      console.error("Failed to parse AI response. Content length:", content.length);
+      console.error("First 500 chars:", content.substring(0, 500));
+      console.error("Last 200 chars:", content.substring(content.length - 200));
+      throw new Error("AI returned invalid JSON response. Please try again.");
+    }
+    
     const ideas = parsed.ideas || [];
 
     if (!Array.isArray(ideas)) {
