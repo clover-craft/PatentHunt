@@ -2067,6 +2067,66 @@ ${script}`;
     }
   });
 
+  // Generate PDF for latest patent ideas (for expert sharing)
+  app.get("/api/latest-patents-pdf", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
+      
+      // Parse count parameter (default 20)
+      const count = Math.min(Math.max(parseInt(req.query.count as string) || 20, 1), 100);
+      
+      // Get patents
+      const allPatents = isAdminUser 
+        ? await storage.getPatents() 
+        : await storage.getPatents(userId);
+      
+      // Sort by date and get latest
+      const latestPatents = [...allPatents]
+        .sort((a, b) => {
+          const dateA = new Date(a.generatedAt || 0).getTime();
+          const dateB = new Date(b.generatedAt || 0).getTime();
+          return dateB - dateA;
+        })
+        .slice(0, count);
+      
+      if (latestPatents.length === 0) {
+        res.status(404).json({ error: "No patents found" });
+        return;
+      }
+      
+      // Generate PDF using the industry summary generator
+      const { generateIndustrySummaryPDF } = await import("./industry-summary-pdf");
+      
+      // Collect all ideas from latest patents
+      const ideas = latestPatents.flatMap(p => p.ideas || []);
+      const totalIdeas = ideas.length;
+      
+      const avgNovelty = ideas.reduce((sum, i) => sum + (i.scores?.novelty || 0), 0) / Math.max(totalIdeas, 1);
+      const avgDefensibility = ideas.reduce((sum, i) => sum + (i.scores?.defensibility || 0), 0) / Math.max(totalIdeas, 1);
+      const avgSpeedToClaim = ideas.reduce((sum, i) => sum + (i.scores?.speedToClaim || 5), 0) / Math.max(totalIdeas, 1);
+      
+      const pdfBuffer = await generateIndustrySummaryPDF({
+        industry: "Latest Ideas",
+        patents: latestPatents,
+        totalIdeas,
+        avgNovelty: avgNovelty.toFixed(1),
+        avgDefensibility: avgDefensibility.toFixed(1),
+        avgSpeedToClaim: avgSpeedToClaim.toFixed(1),
+        totalMarketValue: 0, // Multiple industries, no single total
+        count: null, // Include all ideas from selected patents
+      });
+      
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="Latest_Patent_Ideas_${new Date().toISOString().split('T')[0]}.pdf"`);
+      res.send(pdfBuffer);
+      
+    } catch (error) {
+      console.error("Error in /api/latest-patents-pdf:", error);
+      res.status(500).json({ error: "Failed to generate PDF" });
+    }
+  });
+
   // Generate PDF for a single patent
   app.get("/api/patents/:id/pdf", isAuthenticated, async (req, res) => {
     try {

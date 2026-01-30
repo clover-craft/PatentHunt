@@ -126,6 +126,7 @@ export default function Dashboard() {
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [pendingUSPTOGeneration, setPendingUSPTOGeneration] = useState<{ patentId: string; ideaId: string } | null>(null);
   const [downloadingIndustrySummary, setDownloadingIndustrySummary] = useState<string | null>(null);
+  const [downloadingLatestPDF, setDownloadingLatestPDF] = useState(false);
   const [showProfileWelcome, setShowProfileWelcome] = useState(false);
   const [hasCheckedProfiles, setHasCheckedProfiles] = useState(() => {
     // Check if user has already dismissed the profile welcome modal
@@ -907,6 +908,49 @@ export default function Dashboard() {
     }
   };
 
+  // Handler for downloading latest patent ideas as PDF
+  const handleDownloadLatestPDF = async () => {
+    try {
+      setDownloadingLatestPDF(true);
+      
+      toast({
+        title: "Generating Report",
+        description: "Creating PDF of latest patent ideas...",
+      });
+
+      const response = await fetch("/api/latest-patents-pdf?count=20", {
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to generate PDF");
+      }
+
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `Latest_Patent_Ideas_${new Date().toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(blobUrl);
+      document.body.removeChild(a);
+
+      toast({
+        title: "Download Complete",
+        description: "Latest patent ideas PDF has been downloaded",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingLatestPDF(false);
+    }
+  };
+
   return (
     <div className="min-h-screen patent-blueprint-bg">
       {/* Breadcrumbs and Search Bar */}
@@ -1238,7 +1282,7 @@ export default function Dashboard() {
             <Collapsible defaultOpen={false}>
               <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-accent/5">
                 <CardHeader>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-lg bg-primary/10">
                         <Sparkles className="h-5 w-5 text-primary" />
@@ -1248,11 +1292,29 @@ export default function Dashboard() {
                         <CardDescription>Your 20 most recent ideas across all statuses</CardDescription>
                       </div>
                     </div>
-                    <CollapsibleTrigger asChild>
-                      <Button variant="ghost" size="sm" data-testid="button-toggle-latest">
-                        <ChevronDown className="h-4 w-4" />
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleDownloadLatestPDF}
+                        disabled={downloadingLatestPDF}
+                        data-testid="button-download-latest-pdf"
+                      >
+                        {downloadingLatestPDF ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <>
+                            <Download className="h-4 w-4 mr-1.5" />
+                            PDF
+                          </>
+                        )}
                       </Button>
-                    </CollapsibleTrigger>
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm" data-testid="button-toggle-latest">
+                          <ChevronDown className="h-4 w-4" />
+                        </Button>
+                      </CollapsibleTrigger>
+                    </div>
                   </div>
                 </CardHeader>
                 <CollapsibleContent>
