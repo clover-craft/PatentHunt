@@ -4571,8 +4571,8 @@ RESPONSE GUIDELINES:
     }
   });
 
-  // Generate Full Patent Draft from Patent Idea
-  app.post("/api/patents/:patentId/ideas/:ideaId/generate-draft", isAuthenticated, async (req, res) => {
+  // Generate Full Patent Draft from Patent Idea (Admin Only)
+  app.post("/api/patents/:patentId/ideas/:ideaId/generate-draft", isAdmin, async (req, res) => {
     try {
       const { patentId, ideaId } = req.params;
       const userId = (req.session as any).userId;
@@ -4707,8 +4707,8 @@ Generate a comprehensive, USPTO-compliant patent application draft. Be thorough 
     }
   });
 
-  // Save/Update Patent Draft
-  app.put("/api/patents/:patentId/ideas/:ideaId/draft", isAuthenticated, async (req, res) => {
+  // Save/Update Patent Draft (Admin Only)
+  app.put("/api/patents/:patentId/ideas/:ideaId/draft", isAdmin, async (req, res) => {
     try {
       const { patentId, ideaId } = req.params;
       const { draft } = req.body;
