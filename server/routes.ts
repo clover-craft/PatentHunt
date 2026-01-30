@@ -4571,6 +4571,177 @@ RESPONSE GUIDELINES:
     }
   });
 
+  // Generate Full Patent Draft from Patent Idea
+  app.post("/api/patents/:patentId/ideas/:ideaId/generate-draft", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      // Set up SSE for streaming
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+
+      const { GoogleGenAI } = await import("@google/genai");
+      
+      const ai = new GoogleGenAI({
+        apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
+        httpOptions: {
+          apiVersion: "",
+          baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
+        },
+      });
+
+      const systemInstruction = `You are a senior patent attorney and technical writer specializing in drafting comprehensive USPTO-compliant patent applications. You must transform the given patent idea into a complete, professional patent application draft.
+
+REQUIREMENTS:
+- Write in formal patent language appropriate for USPTO submission
+- Include all standard patent sections
+- Be thorough and technically precise
+- Use proper patent claim formatting
+- Include detailed technical descriptions
+
+OUTPUT FORMAT - Generate a complete patent application with these sections:
+
+# TITLE OF THE INVENTION
+[Concise, descriptive title]
+
+# CROSS-REFERENCE TO RELATED APPLICATIONS
+[Standard placeholder text or None]
+
+# FIELD OF THE INVENTION
+[Technical field description - 1-2 paragraphs]
+
+# BACKGROUND OF THE INVENTION
+[Prior art discussion, problems with existing solutions - 3-5 paragraphs]
+
+# SUMMARY OF THE INVENTION
+[Brief description of the invention and its advantages - 2-3 paragraphs]
+
+# BRIEF DESCRIPTION OF THE DRAWINGS
+[List of figures to be included]
+
+# DETAILED DESCRIPTION OF THE INVENTION
+[Comprehensive technical description - multiple paragraphs covering all aspects]
+
+# CLAIMS
+[Formal patent claims - include at least 10 claims with proper dependencies]
+- Independent claims (method, system, apparatus)
+- Dependent claims with proper references
+
+# ABSTRACT
+[Single paragraph summary - max 150 words]`;
+
+      const prompt = `Generate a complete patent application draft based on this patent idea:
+
+TITLE: ${idea.title}
+
+PROBLEM: ${idea.problem}
+
+SOLUTION: ${idea.solution}
+
+MARKET OPPORTUNITY: ${idea.marketOpportunity || 'Not specified'}
+
+EXISTING CLAIMS:
+- Method: ${idea.claims?.method || 'Not specified'}
+- Device: ${idea.claims?.device || 'Not specified'}
+- System: ${idea.claims?.system || 'Not specified'}
+
+RISKS: ${idea.risks?.join(', ') || 'Not specified'}
+
+NEXT STEPS: ${idea.nextSteps?.join(', ') || 'Not specified'}
+
+Generate a comprehensive, USPTO-compliant patent application draft. Be thorough and technically detailed.`;
+
+      let fullDraft = "";
+
+      const stream = await ai.models.generateContentStream({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          systemInstruction: systemInstruction,
+        },
+      });
+
+      for await (const chunk of stream) {
+        const content = chunk.text || "";
+        if (content) {
+          fullDraft += content;
+          res.write(`data: ${JSON.stringify({ content })}\n\n`);
+        }
+      }
+
+      // Save the draft to the patent idea
+      await storage.updatePatentIdea(patentId, ideaId, {
+        draft: fullDraft,
+        draftGeneratedAt: new Date().toISOString(),
+      });
+
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+      res.end();
+    } catch (error) {
+      console.error("Error in POST /api/patents/:patentId/ideas/:ideaId/generate-draft:", error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Failed to generate patent draft" });
+      } else {
+        res.write(`data: ${JSON.stringify({ error: "Draft generation failed" })}\n\n`);
+        res.end();
+      }
+    }
+  });
+
+  // Save/Update Patent Draft
+  app.put("/api/patents/:patentId/ideas/:ideaId/draft", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const { draft } = req.body;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      if (patent.userId !== userId) {
+        res.status(403).json({ error: "Not authorized to access this patent" });
+        return;
+      }
+
+      const idea = patent.ideas?.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      await storage.updatePatentIdea(patentId, ideaId, {
+        draft: draft,
+      });
+
+      res.json({ success: true, message: "Draft saved successfully" });
+    } catch (error) {
+      console.error("Error in PUT /api/patents/:patentId/ideas/:ideaId/draft:", error);
+      res.status(500).json({ error: "Failed to save draft" });
+    }
+  });
+
   // IDS PDF Download
   app.get("/api/patents/:patentId/ideas/:ideaId/ids-pdf", isAuthenticated, async (req, res) => {
     try {
