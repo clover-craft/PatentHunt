@@ -834,19 +834,31 @@ export default function Dashboard() {
       // Handle custom count value
       let countValue = industryDownloadCount[industry] || "all";
       if (countValue === "custom") {
-        countValue = industryDownloadCount[`${industry}_customValue`] || "all";
-      }
-      
-      // Validate custom count
-      const numericCount = parseInt(countValue);
-      if (countValue !== "all" && (isNaN(numericCount) || numericCount < 1 || numericCount > 1000)) {
-        toast({
-          title: "Invalid Count",
-          description: "Please enter a number between 1 and 1000",
-          variant: "destructive",
-        });
-        setDownloadingIndustrySummary(null);
-        return;
+        const customValue = industryDownloadCount[`${industry}_customValue`];
+        
+        // Validate custom value - must be a number between 1-1000
+        if (customValue === undefined || customValue === null || customValue === "") {
+          toast({
+            title: "Invalid Count",
+            description: "Please enter a number between 1 and 1000",
+            variant: "destructive",
+          });
+          setDownloadingIndustrySummary(null);
+          return;
+        }
+        
+        const numericCount = parseInt(customValue);
+        if (isNaN(numericCount) || numericCount < 1 || numericCount > 1000) {
+          toast({
+            title: "Invalid Count",
+            description: "Please enter a number between 1 and 1000",
+            variant: "destructive",
+          });
+          setDownloadingIndustrySummary(null);
+          return;
+        }
+        
+        countValue = String(numericCount);
       }
       
       const displayCount = countValue === "all" ? "all" : `top ${countValue}`;

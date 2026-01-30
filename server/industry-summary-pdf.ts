@@ -188,22 +188,17 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   const topIdeas = data.count && data.count > 0 ? allIdeas.slice(0, data.count) : allIdeas;
   const isSubset = data.count && data.count > 0 && data.count < allIdeas.length;
 
-  // Display patent opportunities section
-  checkPageBreak(60);
-  yPos += 10;
-  doc.setFontSize(16);
-  doc.setFont("helvetica", "bold");
-  const sectionTitle = isSubset 
-    ? `Top ${data.count} Patent Opportunities (of ${allIdeas.length} Total Ideas)`
-    : `All Patent Opportunities (${allIdeas.length} Ideas)`;
-  doc.text(sectionTitle, margin, yPos);
-  yPos += 8;
-
-  doc.setFontSize(9);
+  // Note about individual patent pages
+  yPos += 15;
+  doc.setFontSize(10);
   doc.setFont("helvetica", "italic");
   doc.setTextColor(100, 100, 100);
-  doc.text("Ranked by composite score (Novelty 35%, Defensibility 35%, Speed to Claim 20%, Market Value 10%)", margin, yPos);
-  yPos += 10;
+  const patentCountText = isSubset 
+    ? `The following pages contain detailed profiles for the top ${topIdeas.length} patent ideas (of ${allIdeas.length} total).`
+    : `The following pages contain detailed profiles for all ${topIdeas.length} patent ideas.`;
+  doc.text(patentCountText, margin, yPos);
+  yPos += 5;
+  doc.text("Ranked by composite score: Novelty 35%, Defensibility 35%, Speed to Claim 20%, Market Value 10%", margin, yPos);
   doc.setTextColor(0, 0, 0);
   
   // Helper function to truncate text to max characters
