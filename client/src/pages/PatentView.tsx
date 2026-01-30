@@ -27,6 +27,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { InventorProfileModal } from "@/components/InventorProfileModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
 import { PatentChatModal } from "@/components/PatentChatModal";
+import { PatentDraftModal } from "@/components/PatentDraftModal";
 
 export default function PatentView() {
   const { isAdmin } = useAuth();
@@ -50,6 +51,8 @@ export default function PatentView() {
   const [activeNotesTab, setActiveNotesTab] = useState<{ [ideaId: string]: string }>({});
   const [chatHistories, setChatHistories] = useState<{ [ideaId: string]: any[] }>({});
   const [loadingChatHistory, setLoadingChatHistory] = useState<{ [ideaId: string]: boolean }>({});
+  const [showDraftModal, setShowDraftModal] = useState(false);
+  const [draftTarget, setDraftTarget] = useState<{ patentId: string; idea: any } | null>(null);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -162,6 +165,11 @@ export default function PatentView() {
   const handleOpenChat = (patentId: string, idea: any) => {
     setChatTarget({ patentId, idea });
     setShowChatModal(true);
+  };
+
+  const handleOpenDraft = (patentId: string, idea: any) => {
+    setDraftTarget({ patentId, idea });
+    setShowDraftModal(true);
   };
 
   const handleDownloadPDF = async () => {
@@ -664,6 +672,18 @@ export default function PatentView() {
                             AI Chat
                           </Button>
                         )}
+                        {!isSharedRoute && isAdmin && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleOpenDraft(patent.id, idea)}
+                            data-testid={`button-draft-${index}`}
+                            className="text-xs font-medium text-emerald-600 transition-all duration-300 hover:shadow-[0_0_15px_rgba(16,185,129,0.6)] hover:scale-105"
+                          >
+                            <FileText className="mr-1.5 h-3.5 w-3.5" />
+                            {idea.draft ? 'View Draft' : 'Draft'}
+                          </Button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1031,6 +1051,16 @@ export default function PatentView() {
           onOpenChange={setShowChatModal}
           idea={chatTarget.idea}
           patentId={chatTarget.patentId}
+        />
+      )}
+
+      {draftTarget && (
+        <PatentDraftModal
+          open={showDraftModal}
+          onOpenChange={setShowDraftModal}
+          idea={draftTarget.idea}
+          patentId={draftTarget.patentId}
+          onDraftUpdated={() => queryClient.invalidateQueries({ queryKey })}
         />
       )}
 
