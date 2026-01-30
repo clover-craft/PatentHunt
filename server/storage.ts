@@ -15,6 +15,11 @@ import {
   competitorAlerts,
   competitorFilings,
   patentChatHistory,
+  expertReviewSessions,
+  expertReviewComments,
+  expertReviewRequests,
+  adminNotifications,
+  expertStatusUpdates,
   type User,
   type InsertUser,
   type SavedPatent,
@@ -43,9 +48,19 @@ import {
   type InsertCompetitorFiling,
   type PatentChatMessage,
   type InsertPatentChatMessage,
+  type ExpertReviewSession,
+  type InsertExpertReviewSession,
+  type ExpertReviewComment,
+  type InsertExpertReviewComment,
+  type ExpertReviewRequest,
+  type InsertExpertReviewRequest,
+  type AdminNotification,
+  type InsertAdminNotification,
+  type ExpertStatusUpdate,
+  type InsertExpertStatusUpdate,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, ne } from "drizzle-orm";
+import { eq, desc, and, ne, inArray } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -1658,6 +1673,322 @@ export class DatabaseStorage implements IStorage {
         );
     } catch (error) {
       console.error("Error clearing chat history:", error);
+      throw error;
+    }
+  }
+
+  // =============================================================================
+  // Expert Review Portal - Password-protected review sessions
+  // =============================================================================
+
+  async createExpertReviewSession(data: InsertExpertReviewSession): Promise<ExpertReviewSession> {
+    try {
+      const [session] = await db
+        .insert(expertReviewSessions)
+        .values(data)
+        .returning();
+      return session;
+    } catch (error) {
+      console.error("Error creating expert review session:", error);
+      throw error;
+    }
+  }
+
+  async getExpertReviewSessions(): Promise<ExpertReviewSession[]> {
+    try {
+      return db
+        .select()
+        .from(expertReviewSessions)
+        .orderBy(desc(expertReviewSessions.createdAt));
+    } catch (error) {
+      console.error("Error fetching expert review sessions:", error);
+      throw error;
+    }
+  }
+
+  async getExpertReviewSessionByToken(accessToken: string): Promise<ExpertReviewSession | undefined> {
+    try {
+      const [session] = await db
+        .select()
+        .from(expertReviewSessions)
+        .where(eq(expertReviewSessions.accessToken, accessToken));
+      return session;
+    } catch (error) {
+      console.error("Error fetching expert review session:", error);
+      throw error;
+    }
+  }
+
+  async updateExpertReviewSessionAccess(sessionId: string): Promise<void> {
+    try {
+      const [session] = await db
+        .select()
+        .from(expertReviewSessions)
+        .where(eq(expertReviewSessions.id, sessionId));
+      
+      await db
+        .update(expertReviewSessions)
+        .set({
+          lastAccessedAt: new Date(),
+          accessCount: (session?.accessCount || 0) + 1,
+        })
+        .where(eq(expertReviewSessions.id, sessionId));
+    } catch (error) {
+      console.error("Error updating session access:", error);
+      throw error;
+    }
+  }
+
+  async deactivateExpertReviewSession(sessionId: string): Promise<void> {
+    try {
+      await db
+        .update(expertReviewSessions)
+        .set({ isActive: false })
+        .where(eq(expertReviewSessions.id, sessionId));
+    } catch (error) {
+      console.error("Error deactivating session:", error);
+      throw error;
+    }
+  }
+
+  async getPatentsByIds(patentIds: string[]): Promise<SavedPatent[]> {
+    try {
+      if (!patentIds || patentIds.length === 0) return [];
+      
+      const results = await db
+        .select()
+        .from(patents)
+        .where(inArray(patents.id, patentIds));
+      
+      return results.map(row => ({
+        id: row.id,
+        userId: row.userId,
+        generatedAt: row.generatedAt?.toISOString() || new Date().toISOString(),
+        request: {
+          industry: row.industry,
+          subdomain: row.subdomain,
+          problem: row.problem,
+          numIdeas: row.numIdeas,
+        },
+        ideas: row.ideas as PatentIdea[],
+        shareToken: row.shareToken,
+        status: row.status as "cold" | "warm" | "hot" | "won" | "rejected",
+        industry: row.industry,
+        subdomain: row.subdomain,
+        problem: row.problem,
+      }));
+    } catch (error) {
+      console.error("Error fetching patents by IDs:", error);
+      throw error;
+    }
+  }
+
+  // Expert Review Comments
+  async createExpertReviewComment(data: InsertExpertReviewComment): Promise<ExpertReviewComment> {
+    try {
+      const [comment] = await db
+        .insert(expertReviewComments)
+        .values(data)
+        .returning();
+      return comment;
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      throw error;
+    }
+  }
+
+  async getExpertReviewComments(sessionId: string): Promise<ExpertReviewComment[]> {
+    try {
+      return db
+        .select()
+        .from(expertReviewComments)
+        .where(eq(expertReviewComments.sessionId, sessionId))
+        .orderBy(desc(expertReviewComments.createdAt));
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      throw error;
+    }
+  }
+
+  // Expert Review Requests
+  async createExpertReviewRequest(data: InsertExpertReviewRequest): Promise<ExpertReviewRequest> {
+    try {
+      const [request] = await db
+        .insert(expertReviewRequests)
+        .values(data)
+        .returning();
+      return request;
+    } catch (error) {
+      console.error("Error creating request:", error);
+      throw error;
+    }
+  }
+
+  async getExpertReviewRequests(sessionId: string): Promise<ExpertReviewRequest[]> {
+    try {
+      return db
+        .select()
+        .from(expertReviewRequests)
+        .where(eq(expertReviewRequests.sessionId, sessionId))
+        .orderBy(desc(expertReviewRequests.createdAt));
+    } catch (error) {
+      console.error("Error fetching requests:", error);
+      throw error;
+    }
+  }
+
+  async getExpertReviewRequestById(requestId: string): Promise<ExpertReviewRequest | undefined> {
+    try {
+      const [request] = await db
+        .select()
+        .from(expertReviewRequests)
+        .where(eq(expertReviewRequests.id, requestId));
+      return request;
+    } catch (error) {
+      console.error("Error fetching request:", error);
+      throw error;
+    }
+  }
+
+  async getPendingExpertRequests(): Promise<ExpertReviewRequest[]> {
+    try {
+      return db
+        .select()
+        .from(expertReviewRequests)
+        .where(eq(expertReviewRequests.status, "pending"))
+        .orderBy(desc(expertReviewRequests.createdAt));
+    } catch (error) {
+      console.error("Error fetching pending requests:", error);
+      throw error;
+    }
+  }
+
+  async updateExpertReviewRequestStatus(requestId: string, status: string): Promise<void> {
+    try {
+      await db
+        .update(expertReviewRequests)
+        .set({ 
+          status: status as "pending" | "processing" | "approved" | "rejected" | "completed",
+          updatedAt: new Date(),
+        })
+        .where(eq(expertReviewRequests.id, requestId));
+    } catch (error) {
+      console.error("Error updating request status:", error);
+      throw error;
+    }
+  }
+
+  async updateExpertReviewRequestAIResponse(requestId: string, aiResponse: string, adminUserId: string): Promise<void> {
+    try {
+      await db
+        .update(expertReviewRequests)
+        .set({
+          aiResponse,
+          adminReviewedBy: adminUserId,
+          adminReviewedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(expertReviewRequests.id, requestId));
+    } catch (error) {
+      console.error("Error updating AI response:", error);
+      throw error;
+    }
+  }
+
+  async approveExpertReviewRequest(requestId: string, adminUserId: string, adminNotes?: string, modifiedResponse?: string): Promise<void> {
+    try {
+      await db
+        .update(expertReviewRequests)
+        .set({
+          status: "approved",
+          adminReviewedBy: adminUserId,
+          adminReviewedAt: new Date(),
+          adminNotes: adminNotes || null,
+          aiResponse: modifiedResponse || undefined,
+          sharedWithExpert: true,
+          sharedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(expertReviewRequests.id, requestId));
+    } catch (error) {
+      console.error("Error approving request:", error);
+      throw error;
+    }
+  }
+
+  async rejectExpertReviewRequest(requestId: string, adminUserId: string, adminNotes?: string): Promise<void> {
+    try {
+      await db
+        .update(expertReviewRequests)
+        .set({
+          status: "rejected",
+          adminReviewedBy: adminUserId,
+          adminReviewedAt: new Date(),
+          adminNotes: adminNotes || null,
+          updatedAt: new Date(),
+        })
+        .where(eq(expertReviewRequests.id, requestId));
+    } catch (error) {
+      console.error("Error rejecting request:", error);
+      throw error;
+    }
+  }
+
+  // Admin Notifications
+  async createAdminNotification(data: InsertAdminNotification): Promise<AdminNotification> {
+    try {
+      const [notification] = await db
+        .insert(adminNotifications)
+        .values(data)
+        .returning();
+      return notification;
+    } catch (error) {
+      console.error("Error creating notification:", error);
+      throw error;
+    }
+  }
+
+  async getAdminNotifications(unreadOnly: boolean = false): Promise<AdminNotification[]> {
+    try {
+      if (unreadOnly) {
+        return db
+          .select()
+          .from(adminNotifications)
+          .where(eq(adminNotifications.isRead, false))
+          .orderBy(desc(adminNotifications.createdAt));
+      }
+      return db
+        .select()
+        .from(adminNotifications)
+        .orderBy(desc(adminNotifications.createdAt));
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      throw error;
+    }
+  }
+
+  async markNotificationRead(notificationId: string): Promise<void> {
+    try {
+      await db
+        .update(adminNotifications)
+        .set({ isRead: true })
+        .where(eq(adminNotifications.id, notificationId));
+    } catch (error) {
+      console.error("Error marking notification read:", error);
+      throw error;
+    }
+  }
+
+  // Expert Status Updates
+  async createExpertStatusUpdate(data: InsertExpertStatusUpdate): Promise<ExpertStatusUpdate> {
+    try {
+      const [update] = await db
+        .insert(expertStatusUpdates)
+        .values(data)
+        .returning();
+      return update;
+    } catch (error) {
+      console.error("Error creating status update:", error);
       throw error;
     }
   }

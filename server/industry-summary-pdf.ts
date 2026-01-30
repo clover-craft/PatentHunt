@@ -237,11 +237,11 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     yPos += 8;
     doc.setTextColor(0, 0, 0);
 
-    // === SCORES GRID (compact horizontal layout at top) ===
+    // === SCORES GRID (all 9 metrics in 2 rows) ===
     doc.setFillColor(248, 250, 252);
-    doc.rect(margin, yPos - 3, contentWidth, 22, "F");
+    doc.rect(margin, yPos - 3, contentWidth, 36, "F");
     doc.setDrawColor(220, 220, 220);
-    doc.rect(margin, yPos - 3, contentWidth, 22, "S");
+    doc.rect(margin, yPos - 3, contentWidth, 36, "S");
     
     const novelty = rankedIdea.idea.scores?.novelty || 0;
     const defensibility = rankedIdea.idea.scores?.defensibility || 0;
@@ -249,32 +249,56 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     const marketValue = rankedIdea.idea.scores?.marketValue || "$0";
     const detectability = rankedIdea.idea.scores?.detectability || 0;
     const roiScore = rankedIdea.idea.roiScores?.roiScore || 0;
+    const mvpCost = rankedIdea.idea.mvpCost || "N/A";
+    const provisionalPatentCost = rankedIdea.idea.provisionalPatentCost || "N/A";
     
-    const scores = [
+    // Row 1: Core scores (5 items)
+    const scoresRow1 = [
       { label: "Composite", value: `${rankedIdea.compositeScore.toFixed(0)}`, color: [139, 92, 246] },
       { label: "Novelty", value: `${novelty}/10`, color: novelty >= 7 ? [34, 197, 94] : [245, 158, 11] },
-      { label: "Defense", value: `${defensibility}/10`, color: [34, 197, 94] },
-      { label: "Speed", value: `${speedToClaim}/10`, color: [59, 130, 246] },
-      { label: "Market", value: marketValue, color: [37, 99, 235] },
-      { label: "ROI", value: roiScore > 0 ? `${roiScore}` : "N/A", color: roiScore >= 70 ? [16, 185, 129] : [156, 163, 175] },
+      { label: "Defensibility", value: `${defensibility}/10`, color: [34, 197, 94] },
+      { label: "Speed to Claim", value: `${speedToClaim}/10`, color: [59, 130, 246] },
+      { label: "Detectability", value: detectability > 0 ? `${detectability}` : "N/A", color: detectability >= 70 ? [34, 197, 94] : detectability >= 50 ? [245, 158, 11] : [239, 68, 68] },
     ];
 
-    const scoreWidth = contentWidth / scores.length;
-    scores.forEach((score, i) => {
-      const x = margin + (i * scoreWidth) + 3;
-      doc.setFontSize(7);
+    // Row 2: Financial metrics (4 items)
+    const scoresRow2 = [
+      { label: "$ Market Value", value: marketValue, color: [37, 99, 235] },
+      { label: "ROI Score", value: roiScore > 0 ? `${roiScore}` : "N/A", color: roiScore >= 70 ? [16, 185, 129] : [156, 163, 175] },
+      { label: "MVP Cost", value: mvpCost, color: [100, 116, 139] },
+      { label: "Provisional Patent", value: provisionalPatentCost, color: [100, 116, 139] },
+    ];
+
+    const scoreWidth1 = contentWidth / scoresRow1.length;
+    scoresRow1.forEach((score, i) => {
+      const x = margin + (i * scoreWidth1) + 2;
+      doc.setFontSize(6);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 100, 100);
       doc.text(score.label, x, yPos + 4);
       
-      doc.setFontSize(11);
+      doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...score.color as [number, number, number]);
-      doc.text(score.value, x, yPos + 12);
+      doc.text(score.value, x, yPos + 11);
+    });
+    
+    const scoreWidth2 = contentWidth / scoresRow2.length;
+    scoresRow2.forEach((score, i) => {
+      const x = margin + (i * scoreWidth2) + 2;
+      doc.setFontSize(6);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(100, 100, 100);
+      doc.text(score.label, x, yPos + 19);
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(...score.color as [number, number, number]);
+      doc.text(score.value, x, yPos + 26);
     });
     
     doc.setTextColor(0, 0, 0);
-    yPos += 28;
+    yPos += 42;
 
     // === PROBLEM SECTION ===
     doc.setFontSize(10);

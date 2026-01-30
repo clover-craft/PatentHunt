@@ -4858,5 +4858,513 @@ Generate a comprehensive, USPTO-compliant patent application draft. Be thorough 
     }
   });
 
+  // ========================================
+  // EXPERT REVIEW PORTAL ROUTES
+  // ========================================
+
+  // Create a new expert review session (admin only)
+  app.post("/api/expert-review/sessions", isAdmin, async (req, res) => {
+    try {
+      const { name, assignedExpert, patentIds, password, expiresInDays } = req.body;
+      const userId = (req.session as any).userId;
+
+      if (!name || !patentIds || !Array.isArray(patentIds) || patentIds.length === 0) {
+        res.status(400).json({ error: "Name and at least one patent ID required" });
+        return;
+      }
+
+      if (!password || password.length < 6) {
+        res.status(400).json({ error: "Password must be at least 6 characters" });
+        return;
+      }
+
+      // Generate access token
+      const accessToken = randomUUID().replace(/-/g, '') + randomUUID().replace(/-/g, '').substring(0, 32);
+      const passwordHash = await hashPassword(password);
+
+      // Calculate expiration if specified
+      const expiresAt = expiresInDays ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000) : null;
+
+      const session = await storage.createExpertReviewSession({
+        accessToken,
+        passwordHash,
+        name,
+        createdBy: userId,
+        assignedExpert: assignedExpert || null,
+        patentIds,
+        expiresAt,
+        isActive: true,
+      });
+
+      // Return the shareable URL
+      const shareableUrl = `/expert-review/${accessToken}`;
+      
+      res.json({
+        success: true,
+        session,
+        shareableUrl,
+        accessToken,
+      });
+    } catch (error) {
+      console.error("Error creating expert review session:", error);
+      res.status(500).json({ error: "Failed to create review session" });
+    }
+  });
+
+  // List all expert review sessions (admin only)
+  app.get("/api/expert-review/sessions", isAdmin, async (req, res) => {
+    try {
+      const sessions = await storage.getExpertReviewSessions();
+      res.json(sessions);
+    } catch (error) {
+      console.error("Error fetching review sessions:", error);
+      res.status(500).json({ error: "Failed to fetch sessions" });
+    }
+  });
+
+  // Authenticate to an expert review session (public - password required)
+  app.post("/api/expert-review/:accessToken/auth", async (req, res) => {
+    try {
+      const { accessToken } = req.params;
+      const { password, expertName } = req.body;
+
+      if (!password) {
+        res.status(400).json({ error: "Password required" });
+        return;
+      }
+
+      const session = await storage.getExpertReviewSessionByToken(accessToken);
+      if (!session) {
+        res.status(404).json({ error: "Review session not found" });
+        return;
+      }
+
+      if (!session.isActive) {
+        res.status(403).json({ error: "This review session has been deactivated" });
+        return;
+      }
+
+      if (session.expiresAt && new Date(session.expiresAt) < new Date()) {
+        res.status(403).json({ error: "This review session has expired" });
+        return;
+      }
+
+      const passwordValid = await verifyPassword(password, session.passwordHash);
+      if (!passwordValid) {
+        res.status(401).json({ error: "Invalid password" });
+        return;
+      }
+
+      // Update last accessed
+      await storage.updateExpertReviewSessionAccess(session.id);
+
+      // Create a review session token in the request session
+      (req.session as any).expertReviewSession = {
+        sessionId: session.id,
+        accessToken,
+        expertName: expertName || session.assignedExpert || "Expert",
+        authenticatedAt: new Date().toISOString(),
+      };
+
+      res.json({
+        success: true,
+        sessionName: session.name,
+        expertName: expertName || session.assignedExpert || "Expert",
+      });
+    } catch (error) {
+      console.error("Error authenticating to review session:", error);
+      res.status(500).json({ error: "Authentication failed" });
+    }
+  });
+
+  // Get review session data (authenticated experts only)
+  app.get("/api/expert-review/:accessToken/data", async (req, res) => {
+    try {
+      const { accessToken } = req.params;
+      const expertSession = (req.session as any).expertReviewSession;
+
+      if (!expertSession || expertSession.accessToken !== accessToken) {
+        res.status(401).json({ error: "Please authenticate first" });
+        return;
+      }
+
+      const session = await storage.getExpertReviewSessionByToken(accessToken);
+      if (!session || !session.isActive) {
+        res.status(404).json({ error: "Session not found or inactive" });
+        return;
+      }
+
+      // Get patents for this session
+      const patents = await storage.getPatentsByIds(session.patentIds);
+
+      // Get comments for these patents in this session
+      const comments = await storage.getExpertReviewComments(session.id);
+
+      // Get requests (only those shared with expert)
+      const requests = await storage.getExpertReviewRequests(session.id);
+      const visibleRequests = requests.filter(r => r.sharedWithExpert || r.status === 'pending');
+
+      res.json({
+        session: {
+          id: session.id,
+          name: session.name,
+          createdAt: session.createdAt,
+        },
+        patents: patents.map(p => ({
+          id: p.id,
+          industry: p.request.industry,
+          subdomain: p.request.subdomain,
+          problem: p.request.problem,
+          status: p.status || 'cold',
+          ideas: p.ideas,
+          generatedAt: p.generatedAt,
+        })),
+        comments,
+        requests: visibleRequests,
+        expertName: expertSession.expertName,
+      });
+    } catch (error) {
+      console.error("Error fetching review data:", error);
+      res.status(500).json({ error: "Failed to fetch review data" });
+    }
+  });
+
+  // Add comment to a patent idea (authenticated experts)
+  app.post("/api/expert-review/:accessToken/comments", async (req, res) => {
+    try {
+      const { accessToken } = req.params;
+      const { patentId, ideaId, content } = req.body;
+      const expertSession = (req.session as any).expertReviewSession;
+
+      if (!expertSession || expertSession.accessToken !== accessToken) {
+        res.status(401).json({ error: "Please authenticate first" });
+        return;
+      }
+
+      if (!patentId || !ideaId || !content) {
+        res.status(400).json({ error: "Patent ID, idea ID, and content required" });
+        return;
+      }
+
+      const session = await storage.getExpertReviewSessionByToken(accessToken);
+      if (!session || !session.isActive) {
+        res.status(404).json({ error: "Session not found or inactive" });
+        return;
+      }
+
+      // Verify patent is in session
+      if (!session.patentIds.includes(patentId)) {
+        res.status(403).json({ error: "Patent not in this review session" });
+        return;
+      }
+
+      const comment = await storage.createExpertReviewComment({
+        sessionId: session.id,
+        patentId,
+        ideaId,
+        authorName: expertSession.expertName,
+        content,
+      });
+
+      // Create notification for admin
+      await storage.createAdminNotification({
+        type: "expert_comment",
+        title: "New Expert Comment",
+        message: `${expertSession.expertName} commented on a patent idea in session "${session.name}"`,
+        relatedSessionId: session.id,
+        relatedPatentId: patentId,
+      });
+
+      res.json(comment);
+    } catch (error) {
+      console.error("Error adding comment:", error);
+      res.status(500).json({ error: "Failed to add comment" });
+    }
+  });
+
+  // Update patent status (authenticated experts)
+  app.patch("/api/expert-review/:accessToken/patents/:patentId/status", async (req, res) => {
+    try {
+      const { accessToken, patentId } = req.params;
+      const { status, reason } = req.body;
+      const expertSession = (req.session as any).expertReviewSession;
+
+      if (!expertSession || expertSession.accessToken !== accessToken) {
+        res.status(401).json({ error: "Please authenticate first" });
+        return;
+      }
+
+      const validStatuses = ["cold", "warm", "hot", "rejected"];
+      if (!validStatuses.includes(status)) {
+        res.status(400).json({ error: "Invalid status. Must be cold, warm, hot, or rejected" });
+        return;
+      }
+
+      const session = await storage.getExpertReviewSessionByToken(accessToken);
+      if (!session || !session.isActive) {
+        res.status(404).json({ error: "Session not found or inactive" });
+        return;
+      }
+
+      if (!session.patentIds.includes(patentId)) {
+        res.status(403).json({ error: "Patent not in this review session" });
+        return;
+      }
+
+      // Get current patent status
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      const previousStatus = patent.status || "cold";
+
+      // Update patent status (expert name as updatedBy)
+      await storage.updatePatentStatus(patentId, status, expertSession.expertName);
+
+      // Record the status update
+      await storage.createExpertStatusUpdate({
+        sessionId: session.id,
+        patentId,
+        previousStatus,
+        newStatus: status,
+        updatedBy: expertSession.expertName,
+        reason: reason || null,
+      });
+
+      // Create notification for admin
+      await storage.createAdminNotification({
+        type: "status_update",
+        title: "Patent Status Updated",
+        message: `${expertSession.expertName} changed patent status from ${previousStatus} to ${status}`,
+        relatedSessionId: session.id,
+        relatedPatentId: patentId,
+      });
+
+      res.json({ success: true, previousStatus, newStatus: status });
+    } catch (error) {
+      console.error("Error updating patent status:", error);
+      res.status(500).json({ error: "Failed to update status" });
+    }
+  });
+
+  // Create a request (prior art search, full review, etc.) (authenticated experts)
+  app.post("/api/expert-review/:accessToken/requests", async (req, res) => {
+    try {
+      const { accessToken } = req.params;
+      const { patentId, ideaId, requestType, requestDetails } = req.body;
+      const expertSession = (req.session as any).expertReviewSession;
+
+      if (!expertSession || expertSession.accessToken !== accessToken) {
+        res.status(401).json({ error: "Please authenticate first" });
+        return;
+      }
+
+      const validTypes = ["prior_art_search", "full_review", "additional_info", "question"];
+      if (!validTypes.includes(requestType)) {
+        res.status(400).json({ error: "Invalid request type" });
+        return;
+      }
+
+      if (!patentId || !requestDetails) {
+        res.status(400).json({ error: "Patent ID and request details required" });
+        return;
+      }
+
+      const session = await storage.getExpertReviewSessionByToken(accessToken);
+      if (!session || !session.isActive) {
+        res.status(404).json({ error: "Session not found or inactive" });
+        return;
+      }
+
+      if (!session.patentIds.includes(patentId)) {
+        res.status(403).json({ error: "Patent not in this review session" });
+        return;
+      }
+
+      const request = await storage.createExpertReviewRequest({
+        sessionId: session.id,
+        patentId,
+        ideaId: ideaId || null,
+        requestType,
+        requestorName: expertSession.expertName,
+        requestDetails,
+      });
+
+      // Create high-priority notification for admin
+      await storage.createAdminNotification({
+        type: "expert_request",
+        title: `Expert Request: ${requestType.replace(/_/g, ' ').toUpperCase()}`,
+        message: `${expertSession.expertName} requested ${requestType.replace(/_/g, ' ')} for a patent in "${session.name}"`,
+        relatedSessionId: session.id,
+        relatedRequestId: request.id,
+        relatedPatentId: patentId,
+      });
+
+      res.json(request);
+    } catch (error) {
+      console.error("Error creating request:", error);
+      res.status(500).json({ error: "Failed to create request" });
+    }
+  });
+
+  // ========================================
+  // ADMIN NOTIFICATION & APPROVAL ROUTES
+  // ========================================
+
+  // Get all admin notifications
+  app.get("/api/admin/notifications", isAdmin, async (req, res) => {
+    try {
+      const unreadOnly = req.query.unreadOnly === 'true';
+      const notifications = await storage.getAdminNotifications(unreadOnly);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  // Mark notification as read
+  app.patch("/api/admin/notifications/:id/read", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.markNotificationRead(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking notification read:", error);
+      res.status(500).json({ error: "Failed to update notification" });
+    }
+  });
+
+  // Get pending expert requests for admin approval
+  app.get("/api/admin/expert-requests", isAdmin, async (req, res) => {
+    try {
+      const requests = await storage.getPendingExpertRequests();
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching expert requests:", error);
+      res.status(500).json({ error: "Failed to fetch requests" });
+    }
+  });
+
+  // Process an expert request (trigger AI, then require approval)
+  app.post("/api/admin/expert-requests/:id/process", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = (req.session as any).userId;
+
+      const request = await storage.getExpertReviewRequestById(id);
+      if (!request) {
+        res.status(404).json({ error: "Request not found" });
+        return;
+      }
+
+      // Update status to processing
+      await storage.updateExpertReviewRequestStatus(id, "processing");
+
+      // Get patent data
+      const patent = await storage.getPatentById(request.patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      let aiResponse = "";
+
+      // Trigger AI based on request type
+      if (request.requestType === "prior_art_search") {
+        const idea = patent.ideas?.find((i: any) => i.id === request.ideaId);
+        if (idea) {
+          try {
+            const claims = idea.claims || { method: idea.solution, device: idea.solution, system: idea.solution };
+            const priorArt = await searchPriorArtBasic(idea.title, idea.solution, claims);
+            aiResponse = `Prior Art Search Results:\n\n${priorArt.summary}\n\nSimilar Patents:\n${priorArt.similarPatents.map((p: any) => `- ${p.title} (${p.similarity} similarity)`).join('\n')}\n\nPatentability Score: ${priorArt.patentabilityScore}/100\n\nRecommendations:\n${priorArt.recommendations.join('\n')}`;
+          } catch (e) {
+            aiResponse = "Prior art search encountered an error. Please try again.";
+          }
+        }
+      } else if (request.requestType === "full_review") {
+        const idea = patent.ideas?.find((i: any) => i.id === request.ideaId);
+        if (idea) {
+          aiResponse = `Full Patent Review for: ${idea.title}\n\n` +
+            `Problem: ${idea.problem}\n\n` +
+            `Solution: ${idea.solution}\n\n` +
+            `Market Opportunity: ${idea.marketOpportunity}\n\n` +
+            `Claims:\n- Method: ${idea.claims?.method || 'N/A'}\n- Device: ${idea.claims?.device || 'N/A'}\n- System: ${idea.claims?.system || 'N/A'}\n\n` +
+            `Prior Art Gaps:\n${(idea.priorArtGaps || []).map((g: string) => `- ${g}`).join('\n')}\n\n` +
+            `Risks:\n${(idea.risks || []).map((r: string) => `- ${r}`).join('\n')}\n\n` +
+            `Next Steps:\n${(idea.nextSteps || []).map((s: string) => `- ${s}`).join('\n')}`;
+        }
+      } else {
+        aiResponse = `Response to question: "${request.requestDetails}"\n\nThis request requires admin review before sharing additional information.`;
+      }
+
+      // Save AI response but don't share yet (human-in-loop)
+      await storage.updateExpertReviewRequestAIResponse(id, aiResponse, userId);
+
+      res.json({
+        success: true,
+        request: await storage.getExpertReviewRequestById(id),
+        aiResponse,
+        message: "AI response generated. Review and approve to share with expert.",
+      });
+    } catch (error) {
+      console.error("Error processing request:", error);
+      res.status(500).json({ error: "Failed to process request" });
+    }
+  });
+
+  // Approve and share response with expert (human-in-loop approval)
+  app.post("/api/admin/expert-requests/:id/approve", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { adminNotes, modifiedResponse } = req.body;
+      const userId = (req.session as any).userId;
+
+      const request = await storage.getExpertReviewRequestById(id);
+      if (!request) {
+        res.status(404).json({ error: "Request not found" });
+        return;
+      }
+
+      // Update with approval
+      await storage.approveExpertReviewRequest(id, userId, adminNotes, modifiedResponse);
+
+      res.json({ success: true, message: "Response approved and shared with expert" });
+    } catch (error) {
+      console.error("Error approving request:", error);
+      res.status(500).json({ error: "Failed to approve request" });
+    }
+  });
+
+  // Reject expert request
+  app.post("/api/admin/expert-requests/:id/reject", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { adminNotes } = req.body;
+      const userId = (req.session as any).userId;
+
+      await storage.rejectExpertReviewRequest(id, userId, adminNotes);
+
+      res.json({ success: true, message: "Request rejected" });
+    } catch (error) {
+      console.error("Error rejecting request:", error);
+      res.status(500).json({ error: "Failed to reject request" });
+    }
+  });
+
+  // Deactivate an expert review session (admin only)
+  app.patch("/api/expert-review/sessions/:id/deactivate", isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deactivateExpertReviewSession(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deactivating session:", error);
+      res.status(500).json({ error: "Failed to deactivate session" });
+    }
+  });
+
   // Routes registered - no need to return httpServer, created in index.ts
 }

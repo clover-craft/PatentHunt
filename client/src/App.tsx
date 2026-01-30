@@ -24,6 +24,7 @@ import ExpertHome from "@/pages/ExpertHome";
 import ExpertEarnings from "@/pages/ExpertEarnings";
 import ExpertReferrals from "@/pages/ExpertReferrals";
 import ExpertReviewDashboard from "@/pages/ExpertReviewDashboard";
+import ExpertReviewPortal from "@/pages/ExpertReviewPortal";
 import VisitorPatentGenerator from "@/pages/VisitorPatentGenerator";
 import PitchDeck from "@/pages/PitchDeck";
 import Notifications from "@/pages/Notifications";
@@ -144,6 +145,9 @@ function Router() {
       <Route path="/referrals" component={ExpertReferrals} />
       <Route path="/experts/review" component={ExpertReviewDashboard} />
       
+      {/* Expert Review Portal - password protected */}
+      <Route path="/expert-review/:accessToken" component={ExpertReviewPortal} />
+      
       {/* Pitch Deck - public access */}
       <Route path="/pitch" component={PitchDeck} />
       
@@ -160,7 +164,7 @@ function App() {
   const [location] = useLocation();
   
   // Pages that should NOT use AppLayout (they have their own layouts)
-  const noLayoutPages = ["/admin/login", "/admin", "/admin/feedback", "/admin/jobs", "/pitch"];
+  const noLayoutPages = ["/admin/login", "/admin", "/admin/feedback", "/admin/jobs", "/pitch", "/expert-review"];
   const shouldUseLayout = !noLayoutPages.some(page => location.startsWith(page));
 
   return (

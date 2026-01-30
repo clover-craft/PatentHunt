@@ -500,6 +500,110 @@ export const competitorFilings = pgTable("competitor_filings", {
   index("idx_competitor_filings_discovered_at").on(table.discoveredAt),
 ]);
 
+// Expert Review Sessions - password-protected shareable URLs for expert review
+export const expertReviewSessions = pgTable("expert_review_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  accessToken: varchar("access_token", { length: 64 }).notNull().unique(), // URL token
+  passwordHash: text("password_hash").notNull(), // Hashed password for access
+  name: text("name").notNull(), // Session name (e.g., "Healthcare Portfolio Review")
+  createdBy: varchar("created_by").references(() => users.id).notNull(), // Admin who created it
+  assignedExpert: text("assigned_expert"), // Expert name/email (for tracking)
+  patentIds: jsonb("patent_ids").notNull().$type<string[]>(), // Array of patent IDs to share
+  expiresAt: timestamp("expires_at"), // Optional expiration
+  isActive: boolean("is_active").notNull().default(true),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  accessCount: integer("access_count").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_expert_review_sessions_access_token").on(table.accessToken),
+  index("idx_expert_review_sessions_created_by").on(table.createdBy),
+  index("idx_expert_review_sessions_is_active").on(table.isActive),
+]);
+
+// Expert Review Comments - comments/notes from experts on patent ideas
+export const expertReviewComments = pgTable("expert_review_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").references(() => expertReviewSessions.id).notNull(),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  ideaId: varchar("idea_id").notNull(), // Which idea within the patent
+  authorName: text("author_name").notNull(), // Expert name
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_expert_review_comments_session_id").on(table.sessionId),
+  index("idx_expert_review_comments_patent_id").on(table.patentId),
+  index("idx_expert_review_comments_created_at").on(table.createdAt),
+]);
+
+// Expert Review Requests - requests from experts for additional info (prior art, full review)
+export const expertReviewRequests = pgTable("expert_review_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").references(() => expertReviewSessions.id).notNull(),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  ideaId: varchar("idea_id"), // Optional - specific idea or whole patent
+  requestType: varchar("request_type", { 
+    enum: ["prior_art_search", "full_review", "additional_info", "question"] 
+  }).notNull(),
+  requestorName: text("requestor_name").notNull(), // Expert name
+  requestDetails: text("request_details").notNull(), // What they're asking for
+  status: varchar("status", { 
+    enum: ["pending", "processing", "approved", "rejected", "completed"] 
+  }).notNull().default("pending"),
+  aiResponse: text("ai_response"), // AI agent's generated response
+  adminReviewedAt: timestamp("admin_reviewed_at"),
+  adminReviewedBy: varchar("admin_reviewed_by").references(() => users.id),
+  adminNotes: text("admin_notes"), // Admin's decision notes
+  sharedWithExpert: boolean("shared_with_expert").notNull().default(false), // Has admin approved sharing?
+  sharedAt: timestamp("shared_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_expert_review_requests_session_id").on(table.sessionId),
+  index("idx_expert_review_requests_patent_id").on(table.patentId),
+  index("idx_expert_review_requests_status").on(table.status),
+  index("idx_expert_review_requests_created_at").on(table.createdAt),
+]);
+
+// Admin Notifications - notifications for human-in-loop approval
+export const adminNotifications = pgTable("admin_notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: varchar("type", { 
+    enum: ["expert_request", "expert_comment", "status_update", "session_access"] 
+  }).notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  relatedSessionId: varchar("related_session_id").references(() => expertReviewSessions.id),
+  relatedRequestId: varchar("related_request_id").references(() => expertReviewRequests.id),
+  relatedPatentId: varchar("related_patent_id").references(() => patents.id),
+  isRead: boolean("is_read").notNull().default(false),
+  isActioned: boolean("is_actioned").notNull().default(false),
+  actionedAt: timestamp("actioned_at"),
+  actionedBy: varchar("actioned_by").references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_admin_notifications_type").on(table.type),
+  index("idx_admin_notifications_is_read").on(table.isRead),
+  index("idx_admin_notifications_is_actioned").on(table.isActioned),
+  index("idx_admin_notifications_created_at").on(table.createdAt),
+]);
+
+// Expert Status Updates - track status changes made by experts in review sessions
+export const expertStatusUpdates = pgTable("expert_status_updates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").references(() => expertReviewSessions.id).notNull(),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  previousStatus: varchar("previous_status", { enum: ["cold", "warm", "hot", "won", "rejected"] }).notNull(),
+  newStatus: varchar("new_status", { enum: ["cold", "warm", "hot", "won", "rejected"] }).notNull(),
+  updatedBy: text("updated_by").notNull(), // Expert name
+  reason: text("reason"), // Why they changed the status
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("idx_expert_status_updates_session_id").on(table.sessionId),
+  index("idx_expert_status_updates_patent_id").on(table.patentId),
+  index("idx_expert_status_updates_created_at").on(table.createdAt),
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
@@ -509,6 +613,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   subscriptionAgreements: many(subscriptionAgreements),
   usptoApplications: many(usptoApplications),
   competitorAlerts: many(competitorAlerts),
+  expertReviewSessions: many(expertReviewSessions),
 }));
 
 export const inventorProfilesRelations = relations(inventorProfiles, ({ one }) => ({
@@ -1098,3 +1203,63 @@ export const insertCompetitorFilingSchema = createInsertSchema(competitorFilings
 
 export type InsertCompetitorFiling = z.infer<typeof insertCompetitorFilingSchema>;
 export type CompetitorFiling = typeof competitorFilings.$inferSelect;
+
+// Expert Review Sessions schemas
+export const insertExpertReviewSessionSchema = createInsertSchema(expertReviewSessions).omit({
+  id: true,
+  lastAccessedAt: true,
+  accessCount: true,
+  createdAt: true,
+});
+
+export type InsertExpertReviewSession = z.infer<typeof insertExpertReviewSessionSchema>;
+export type ExpertReviewSession = typeof expertReviewSessions.$inferSelect;
+
+// Expert Review Comments schemas
+export const insertExpertReviewCommentSchema = createInsertSchema(expertReviewComments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertExpertReviewComment = z.infer<typeof insertExpertReviewCommentSchema>;
+export type ExpertReviewComment = typeof expertReviewComments.$inferSelect;
+
+// Expert Review Requests schemas
+export const insertExpertReviewRequestSchema = createInsertSchema(expertReviewRequests).omit({
+  id: true,
+  status: true,
+  aiResponse: true,
+  adminReviewedAt: true,
+  adminReviewedBy: true,
+  adminNotes: true,
+  sharedWithExpert: true,
+  sharedAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertExpertReviewRequest = z.infer<typeof insertExpertReviewRequestSchema>;
+export type ExpertReviewRequest = typeof expertReviewRequests.$inferSelect;
+
+// Admin Notifications schemas
+export const insertAdminNotificationSchema = createInsertSchema(adminNotifications).omit({
+  id: true,
+  isRead: true,
+  isActioned: true,
+  actionedAt: true,
+  actionedBy: true,
+  createdAt: true,
+});
+
+export type InsertAdminNotification = z.infer<typeof insertAdminNotificationSchema>;
+export type AdminNotification = typeof adminNotifications.$inferSelect;
+
+// Expert Status Updates schemas
+export const insertExpertStatusUpdateSchema = createInsertSchema(expertStatusUpdates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertExpertStatusUpdate = z.infer<typeof insertExpertStatusUpdateSchema>;
+export type ExpertStatusUpdate = typeof expertStatusUpdates.$inferSelect;

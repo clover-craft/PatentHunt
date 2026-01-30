@@ -43,3 +43,9 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_mem_db:1.0.0"]
+
+[userenv]
+
+[userenv.development]
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "admin123"

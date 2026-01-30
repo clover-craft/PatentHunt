@@ -299,6 +299,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
             <TabsTrigger value="jobs">Job Management</TabsTrigger>
             <TabsTrigger value="public-pool" data-testid="tab-public-pool">Public Pool</TabsTrigger>
+            <TabsTrigger value="expert-reviews" data-testid="tab-expert-reviews">Expert Reviews</TabsTrigger>
             <TabsTrigger value="users" data-testid="tab-users">User Management</TabsTrigger>
           </TabsList>
 
@@ -735,6 +736,11 @@ export default function AdminDashboard() {
         </Card>
       </TabsContent>
 
+      {/* Expert Reviews Tab */}
+      <TabsContent value="expert-reviews">
+        <ExpertReviewsPanel />
+      </TabsContent>
+
       {/* User Management Tab */}
       <TabsContent value="users">
         <UserManagementPanel />
@@ -1118,6 +1124,292 @@ function CreateJobModal({
       </div>
     </form>
     </DialogContent>
+  );
+}
+
+// Expert Reviews Panel Component
+function ExpertReviewsPanel() {
+  const { toast } = useToast();
+  const [createSessionOpen, setCreateSessionOpen] = useState(false);
+  const [sessionName, setSessionName] = useState("");
+  const [sessionPassword, setSessionPassword] = useState("");
+  const [selectedPatentIds, setSelectedPatentIds] = useState<string[]>([]);
+
+  // Fetch all patents for selection
+  const { data: allPatents = [] } = useQuery<any[]>({
+    queryKey: ["/api/patents"],
+    queryFn: async () => {
+      const response = await fetch("/api/patents", { credentials: "include" });
+      if (!response.ok) throw new Error("Failed to fetch patents");
+      return response.json();
+    },
+  });
+
+  // Fetch expert review sessions
+  const { data: sessions = [], isLoading: loadingSessions, refetch: refetchSessions } = useQuery<any[]>({
+    queryKey: ["/api/expert-review/sessions"],
+    queryFn: async () => {
+      const headers = getAdminHeaders();
+      const response = await fetch("/api/expert-review/sessions", { headers });
+      if (!response.ok) throw new Error("Failed to fetch sessions");
+      return response.json();
+    },
+  });
+
+  // Fetch pending requests for admin approval
+  const { data: pendingRequests = [], refetch: refetchRequests } = useQuery<any[]>({
+    queryKey: ["/api/admin/expert-requests"],
+    queryFn: async () => {
+      const headers = getAdminHeaders();
+      const response = await fetch("/api/admin/expert-requests", { headers });
+      if (!response.ok) throw new Error("Failed to fetch requests");
+      return response.json();
+    },
+  });
+
+  const createSessionMutation = useMutation({
+    mutationFn: async () => {
+      const headers = { ...getAdminHeaders(), "Content-Type": "application/json" };
+      const response = await fetch("/api/expert-review/sessions", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ name: sessionName, password: sessionPassword, patentIds: selectedPatentIds }),
+      });
+      if (!response.ok) throw new Error("Failed to create session");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({ title: "Session Created", description: `Access URL: /expert-review/${data.accessToken}` });
+      setCreateSessionOpen(false);
+      setSessionName("");
+      setSessionPassword("");
+      setSelectedPatentIds([]);
+      refetchSessions();
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const approveRequestMutation = useMutation({
+    mutationFn: async ({ requestId, action }: { requestId: string; action: "approve" | "reject" }) => {
+      const headers = { ...getAdminHeaders(), "Content-Type": "application/json" };
+      const response = await fetch(`/api/admin/expert-requests/${requestId}/${action}`, {
+        method: "POST",
+        headers,
+      });
+      if (!response.ok) throw new Error("Failed to process request");
+      return response.json();
+    },
+    onSuccess: (_, { action }) => {
+      toast({ title: `Request ${action === "approve" ? "Approved" : "Rejected"}` });
+      refetchRequests();
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Link copied to clipboard" });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-semibold">Expert Review Sessions</h2>
+          <p className="text-sm text-muted-foreground">Create and manage password-protected review sessions for experts</p>
+        </div>
+        <Dialog open={createSessionOpen} onOpenChange={setCreateSessionOpen}>
+          <DialogTrigger asChild>
+            <Button data-testid="button-create-session">
+              <Plus className="w-4 h-4 mr-2" />
+              Create Session
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Create Expert Review Session</DialogTitle>
+              <DialogDescription>
+                Set up a password-protected session for experts to review patents
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="session-name">Session Name</Label>
+                <Input
+                  id="session-name"
+                  value={sessionName}
+                  onChange={(e) => setSessionName(e.target.value)}
+                  placeholder="Q1 2026 Healthcare Review"
+                  data-testid="input-session-name"
+                />
+              </div>
+              <div>
+                <Label htmlFor="session-password">Password</Label>
+                <Input
+                  id="session-password"
+                  type="password"
+                  value={sessionPassword}
+                  onChange={(e) => setSessionPassword(e.target.value)}
+                  placeholder="Enter a secure password"
+                  data-testid="input-session-password"
+                />
+              </div>
+              <div>
+                <Label>Select Patents ({selectedPatentIds.length} selected)</Label>
+                <div className="max-h-60 overflow-y-auto border rounded-md p-2 mt-2 space-y-2">
+                  {allPatents.map((patent: any) => (
+                    <label
+                      key={patent.id}
+                      className="flex items-center gap-2 p-2 hover:bg-muted rounded cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedPatentIds.includes(patent.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedPatentIds([...selectedPatentIds, patent.id]);
+                          } else {
+                            setSelectedPatentIds(selectedPatentIds.filter(id => id !== patent.id));
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      <div className="flex-1">
+                        <div className="font-medium text-sm">{patent.problem}</div>
+                        <div className="text-xs text-muted-foreground">{patent.industry} - {patent.subdomain}</div>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <Button
+                onClick={() => createSessionMutation.mutate()}
+                disabled={!sessionName || !sessionPassword || selectedPatentIds.length === 0 || createSessionMutation.isPending}
+                className="w-full"
+                data-testid="button-submit-session"
+              >
+                {createSessionMutation.isPending ? "Creating..." : "Create Session"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Pending Requests for Approval */}
+      {pendingRequests.length > 0 && (
+        <Card className="border-orange-200 dark:border-orange-800">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 text-orange-500" />
+              Pending Approval ({pendingRequests.length})
+            </CardTitle>
+            <CardDescription>Expert requests awaiting your approval before sharing</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {pendingRequests.map((request: any) => (
+                <div key={request.id} className="border rounded-lg p-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge variant="secondary">{request.requestType.replace(/_/g, ' ')}</Badge>
+                        <span className="text-sm text-muted-foreground">{request.expertName}</span>
+                      </div>
+                      <p className="text-sm mb-2">{request.requestDetails}</p>
+                      {request.aiResponse && (
+                        <div className="bg-muted p-3 rounded text-sm mt-2">
+                          <p className="font-medium mb-1">AI Response (Preview):</p>
+                          <p className="whitespace-pre-wrap text-muted-foreground">{request.aiResponse.slice(0, 500)}...</p>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => approveRequestMutation.mutate({ requestId: request.id, action: "approve" })}
+                        disabled={approveRequestMutation.isPending}
+                        data-testid={`button-approve-${request.id}`}
+                      >
+                        <Check className="w-4 h-4 mr-1" />
+                        Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => approveRequestMutation.mutate({ requestId: request.id, action: "reject" })}
+                        disabled={approveRequestMutation.isPending}
+                        data-testid={`button-reject-${request.id}`}
+                      >
+                        <X className="w-4 h-4 mr-1" />
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Sessions List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Active Sessions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loadingSessions ? (
+            <div className="text-center py-8 text-muted-foreground">Loading sessions...</div>
+          ) : sessions.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No sessions yet. Create one to get started.
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Session Name</TableHead>
+                  <TableHead>Patents</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sessions.map((session: any) => (
+                  <TableRow key={session.id} data-testid={`row-session-${session.id}`}>
+                    <TableCell className="font-medium">{session.name}</TableCell>
+                    <TableCell>{session.patentIds?.length || 0} patents</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {format(new Date(session.createdAt), "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={session.isActive ? "default" : "secondary"}>
+                        {session.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => copyToClipboard(`${window.location.origin}/expert-review/${session.accessToken}`)}
+                        data-testid={`button-copy-link-${session.id}`}
+                      >
+                        Copy Link
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
