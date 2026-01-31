@@ -20,6 +20,7 @@ import {
   expertReviewRequests,
   adminNotifications,
   expertStatusUpdates,
+  patentDeepResearch,
   type User,
   type InsertUser,
   type SavedPatent,
@@ -58,6 +59,9 @@ import {
   type InsertAdminNotification,
   type ExpertStatusUpdate,
   type InsertExpertStatusUpdate,
+  type PatentDeepResearch,
+  type InsertPatentDeepResearch,
+  type UpdatePatentDeepResearch,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ne, inArray } from "drizzle-orm";
@@ -190,6 +194,13 @@ export interface IStorage {
   saveChatMessage(data: InsertPatentChatMessage): Promise<PatentChatMessage>;
   getChatHistory(patentId: string, ideaId: string): Promise<PatentChatMessage[]>;
   clearChatHistory(patentId: string, ideaId: string): Promise<void>;
+  
+  // Patent Deep Research - Gemini-powered deep research for patent ideas
+  createDeepResearch(data: InsertPatentDeepResearch): Promise<PatentDeepResearch>;
+  getDeepResearchByPatentIdea(patentId: string, ideaId: string): Promise<PatentDeepResearch | undefined>;
+  getDeepResearchById(id: string): Promise<PatentDeepResearch | undefined>;
+  updateDeepResearch(id: string, data: UpdatePatentDeepResearch): Promise<PatentDeepResearch | undefined>;
+  getDeepResearchByPatent(patentId: string): Promise<PatentDeepResearch[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1989,6 +2000,87 @@ export class DatabaseStorage implements IStorage {
       return update;
     } catch (error) {
       console.error("Error creating status update:", error);
+      throw error;
+    }
+  }
+
+  // =============================================================================
+  // Patent Deep Research - Gemini-powered deep research for patent ideas
+  // =============================================================================
+
+  async createDeepResearch(data: InsertPatentDeepResearch): Promise<PatentDeepResearch> {
+    try {
+      const [research] = await db
+        .insert(patentDeepResearch)
+        .values(data)
+        .returning();
+      return research;
+    } catch (error) {
+      console.error("Error creating deep research:", error);
+      throw error;
+    }
+  }
+
+  async getDeepResearchByPatentIdea(patentId: string, ideaId: string): Promise<PatentDeepResearch | undefined> {
+    try {
+      const [research] = await db
+        .select()
+        .from(patentDeepResearch)
+        .where(
+          and(
+            eq(patentDeepResearch.patentId, patentId),
+            eq(patentDeepResearch.ideaId, ideaId)
+          )
+        )
+        .orderBy(desc(patentDeepResearch.createdAt))
+        .limit(1);
+      return research;
+    } catch (error) {
+      console.error("Error fetching deep research:", error);
+      throw error;
+    }
+  }
+
+  async getDeepResearchById(id: string): Promise<PatentDeepResearch | undefined> {
+    try {
+      const [research] = await db
+        .select()
+        .from(patentDeepResearch)
+        .where(eq(patentDeepResearch.id, id));
+      return research;
+    } catch (error) {
+      console.error("Error fetching deep research by ID:", error);
+      throw error;
+    }
+  }
+
+  async updateDeepResearch(id: string, data: UpdatePatentDeepResearch): Promise<PatentDeepResearch | undefined> {
+    try {
+      const updateData: any = { ...data, updatedAt: new Date() };
+      if (data.status === "completed") {
+        updateData.completedAt = new Date();
+      }
+      const [research] = await db
+        .update(patentDeepResearch)
+        .set(updateData)
+        .where(eq(patentDeepResearch.id, id))
+        .returning();
+      return research;
+    } catch (error) {
+      console.error("Error updating deep research:", error);
+      throw error;
+    }
+  }
+
+  async getDeepResearchByPatent(patentId: string): Promise<PatentDeepResearch[]> {
+    try {
+      return db
+        .select()
+        .from(patentDeepResearch)
+        .where(eq(patentDeepResearch.patentId, patentId))
+        .orderBy(desc(patentDeepResearch.createdAt));
+    } catch (error) {
+      console.error("Error fetching deep research for patent:", error);
       throw error;
     }
   }

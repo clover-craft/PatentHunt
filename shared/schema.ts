@@ -604,6 +604,51 @@ export const expertStatusUpdates = pgTable("expert_status_updates", {
   index("idx_expert_status_updates_created_at").on(table.createdAt),
 ]);
 
+// Patent Deep Research - stores Gemini-generated deep research for patent ideas
+export const patentDeepResearch = pgTable("patent_deep_research", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  patentId: varchar("patent_id").references(() => patents.id).notNull(),
+  ideaId: varchar("idea_id").notNull(),
+  userId: varchar("user_id").references(() => users.id),
+  status: varchar("status", { enum: ["pending", "processing", "completed", "failed"] }).notNull().default("pending"),
+  
+  // Research content sections
+  executiveSummary: text("executive_summary"),
+  marketAnalysis: text("market_analysis"),
+  competitiveLandscape: text("competitive_landscape"),
+  technicalFeasibility: text("technical_feasibility"),
+  ipStrategy: text("ip_strategy"),
+  implementationRoadmap: text("implementation_roadmap"),
+  riskAssessment: text("risk_assessment"),
+  recommendations: text("recommendations"),
+  
+  // AI-generated next steps/todos
+  nextSteps: jsonb("next_steps").$type<{
+    id: string;
+    title: string;
+    description: string;
+    priority: "high" | "medium" | "low";
+    category: "research" | "legal" | "technical" | "business";
+    completed: boolean;
+  }[]>(),
+  
+  // Metadata
+  modelUsed: text("model_used"), // e.g., "gemini-2.5-flash"
+  tokensUsed: integer("tokens_used"),
+  processingTimeMs: integer("processing_time_ms"),
+  errorMessage: text("error_message"),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+}, (table) => [
+  index("idx_patent_deep_research_patent_id").on(table.patentId),
+  index("idx_patent_deep_research_idea_id").on(table.ideaId),
+  index("idx_patent_deep_research_user_id").on(table.userId),
+  index("idx_patent_deep_research_status").on(table.status),
+  index("idx_patent_deep_research_created_at").on(table.createdAt),
+]);
+
 export const usersRelations = relations(users, ({ many }) => ({
   patents: many(patents),
   batchJobs: many(batchJobs),
@@ -1263,3 +1308,42 @@ export const insertExpertStatusUpdateSchema = createInsertSchema(expertStatusUpd
 
 export type InsertExpertStatusUpdate = z.infer<typeof insertExpertStatusUpdateSchema>;
 export type ExpertStatusUpdate = typeof expertStatusUpdates.$inferSelect;
+
+// Patent Deep Research schemas
+export const nextStepSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  priority: z.enum(["high", "medium", "low"]),
+  category: z.enum(["research", "legal", "technical", "business"]),
+  completed: z.boolean(),
+});
+
+export const insertPatentDeepResearchSchema = createInsertSchema(patentDeepResearch).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  completedAt: true,
+});
+
+export const updatePatentDeepResearchSchema = z.object({
+  status: z.enum(["pending", "processing", "completed", "failed"]).optional(),
+  executiveSummary: z.string().optional(),
+  marketAnalysis: z.string().optional(),
+  competitiveLandscape: z.string().optional(),
+  technicalFeasibility: z.string().optional(),
+  ipStrategy: z.string().optional(),
+  implementationRoadmap: z.string().optional(),
+  riskAssessment: z.string().optional(),
+  recommendations: z.string().optional(),
+  nextSteps: z.array(nextStepSchema).optional(),
+  modelUsed: z.string().optional(),
+  tokensUsed: z.number().optional(),
+  processingTimeMs: z.number().optional(),
+  errorMessage: z.string().optional(),
+});
+
+export type NextStep = z.infer<typeof nextStepSchema>;
+export type InsertPatentDeepResearch = z.infer<typeof insertPatentDeepResearchSchema>;
+export type UpdatePatentDeepResearch = z.infer<typeof updatePatentDeepResearchSchema>;
+export type PatentDeepResearch = typeof patentDeepResearch.$inferSelect;

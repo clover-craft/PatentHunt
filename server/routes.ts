@@ -4050,6 +4050,120 @@ ${script}`;
   });
 
   // ============================================
+  // DEEP RESEARCH ROUTES (Gemini-powered)
+  // ============================================
+
+  // Trigger deep research for a patent idea
+  app.post("/api/patents/:patentId/ideas/:ideaId/deep-research", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+      const userId = (req.session as any).userId;
+
+      const patent = await storage.getPatentById(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      const ideas = patent.ideas as any[];
+      const idea = ideas.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const { generateDeepResearch } = await import("./gemini-research");
+      const researchId = await generateDeepResearch({
+        patentId,
+        ideaId,
+        idea,
+        industry: patent.request.industry,
+        subdomain: patent.request.subdomain,
+        userId,
+      });
+
+      res.json({ success: true, researchId });
+    } catch (error) {
+      console.error("Error triggering deep research:", error);
+      res.status(500).json({ error: "Failed to trigger deep research" });
+    }
+  });
+
+  // Get deep research for a patent idea
+  app.get("/api/patents/:patentId/ideas/:ideaId/deep-research", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaId } = req.params;
+
+      const research = await storage.getDeepResearchByPatentIdea(patentId, ideaId);
+      if (!research) {
+        res.status(404).json({ error: "No research found for this idea" });
+        return;
+      }
+
+      res.json(research);
+    } catch (error) {
+      console.error("Error fetching deep research:", error);
+      res.status(500).json({ error: "Failed to fetch deep research" });
+    }
+  });
+
+  // Get deep research by ID
+  app.get("/api/deep-research/:researchId", isAuthenticated, async (req, res) => {
+    try {
+      const { researchId } = req.params;
+      const research = await storage.getDeepResearchById(researchId);
+      if (!research) {
+        res.status(404).json({ error: "Research not found" });
+        return;
+      }
+      res.json(research);
+    } catch (error) {
+      console.error("Error fetching deep research by ID:", error);
+      res.status(500).json({ error: "Failed to fetch deep research" });
+    }
+  });
+
+  // Get all deep research for a patent
+  app.get("/api/patents/:patentId/deep-research", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId } = req.params;
+      const research = await storage.getDeepResearchByPatent(patentId);
+      res.json(research);
+    } catch (error) {
+      console.error("Error fetching deep research for patent:", error);
+      res.status(500).json({ error: "Failed to fetch deep research" });
+    }
+  });
+
+  // Update next step completion status
+  app.patch("/api/deep-research/:researchId/next-steps/:stepId", isAuthenticated, async (req, res) => {
+    try {
+      const { researchId, stepId } = req.params;
+      const { completed } = req.body;
+
+      const research = await storage.getDeepResearchById(researchId);
+      if (!research) {
+        res.status(404).json({ error: "Research not found" });
+        return;
+      }
+
+      const nextSteps = (research.nextSteps as any[]) || [];
+      const updatedSteps = nextSteps.map((step: any) => 
+        step.id === stepId ? { ...step, completed } : step
+      );
+
+      const updated = await storage.updateDeepResearch(researchId, {
+        nextSteps: updatedSteps,
+      });
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating next step:", error);
+      res.status(500).json({ error: "Failed to update next step" });
+    }
+  });
+
+  // ============================================
   // ADMIN MIGRATION ROUTES
   // ============================================
 

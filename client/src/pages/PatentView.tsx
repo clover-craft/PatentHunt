@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil, StickyNote, Save, Bot, User } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil, StickyNote, Save, Bot, User, Telescope, CheckSquare, Square } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -53,6 +53,10 @@ export default function PatentView() {
   const [loadingChatHistory, setLoadingChatHistory] = useState<{ [ideaId: string]: boolean }>({});
   const [showDraftModal, setShowDraftModal] = useState(false);
   const [draftTarget, setDraftTarget] = useState<{ patentId: string; idea: any } | null>(null);
+  const [researchingDeepDive, setResearchingDeepDive] = useState<Set<string>>(new Set());
+  const [deepResearchData, setDeepResearchData] = useState<{ [ideaId: string]: any }>({});
+  const [loadingResearch, setLoadingResearch] = useState<{ [ideaId: string]: boolean }>({});
+  const [researchError, setResearchError] = useState<{ [ideaId: string]: string }>({});
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -313,10 +317,108 @@ export default function PatentView() {
     }
   };
 
+  const fetchDeepResearch = async (pId: string, ideaId: string) => {
+    if (loadingResearch[ideaId] || deepResearchData[ideaId]) return;
+    
+    setLoadingResearch(prev => ({ ...prev, [ideaId]: true }));
+    setResearchError(prev => ({ ...prev, [ideaId]: "" }));
+    try {
+      const response = await fetch(`/api/patents/${pId}/ideas/${ideaId}/deep-research`, {
+        credentials: 'include',
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setDeepResearchData(prev => ({ ...prev, [ideaId]: data }));
+      } else if (response.status === 404) {
+        // No research yet - this is normal, not an error
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        setResearchError(prev => ({ ...prev, [ideaId]: errorData.error || "Failed to load research" }));
+      }
+    } catch (error) {
+      console.error("Error fetching deep research:", error);
+      setResearchError(prev => ({ ...prev, [ideaId]: "Failed to connect to server" }));
+    } finally {
+      setLoadingResearch(prev => ({ ...prev, [ideaId]: false }));
+    }
+  };
+
+  const handleDeepResearch = async (pId: string, ideaId: string) => {
+    const key = `${pId}-${ideaId}`;
+    try {
+      setResearchingDeepDive(prev => new Set(Array.from(prev).concat(key)));
+      
+      toast({
+        title: "Deep Research Started",
+        description: "AI is conducting comprehensive market and IP analysis. This may take a minute...",
+      });
+
+      const response = await fetch(`/api/patents/${pId}/ideas/${ideaId}/deep-research`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to start deep research");
+      }
+
+      // Refresh research data after generation
+      const researchResponse = await fetch(`/api/patents/${pId}/ideas/${ideaId}/deep-research`, {
+        credentials: 'include',
+      });
+      if (researchResponse.ok) {
+        const data = await researchResponse.json();
+        setDeepResearchData(prev => ({ ...prev, [ideaId]: data }));
+      }
+
+      toast({
+        title: "Deep Research Complete",
+        description: "Comprehensive analysis is ready.",
+      });
+    } catch (error) {
+      console.error("Error triggering deep research:", error);
+      toast({
+        title: "Research Failed",
+        description: error instanceof Error ? error.message : "Failed to complete deep research. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setResearchingDeepDive(prev => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  };
+
+  const handleToggleNextStep = async (researchId: string, stepId: string, completed: boolean, ideaId: string) => {
+    try {
+      const response = await fetch(`/api/deep-research/${researchId}/next-steps/${stepId}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setDeepResearchData(prev => ({ ...prev, [ideaId]: data }));
+      }
+    } catch (error) {
+      console.error("Error updating next step:", error);
+    }
+  };
+
   const handleTabChange = (ideaId: string, tab: string, pId: string) => {
     setActiveNotesTab(prev => ({ ...prev, [ideaId]: tab }));
     if (tab === "chat") {
       fetchChatHistory(pId, ideaId);
+    }
+    if (tab === "research") {
+      fetchDeepResearch(pId, ideaId);
     }
   };
 
@@ -918,6 +1020,10 @@ export default function PatentView() {
                             <MessageCircle className="h-3.5 w-3.5" />
                             AI Chat
                           </TabsTrigger>
+                          <TabsTrigger value="research" className="gap-1.5" data-testid={`tab-research-${idea.id}`}>
+                            <Telescope className="h-3.5 w-3.5" />
+                            Research
+                          </TabsTrigger>
                         </TabsList>
 
                         {/* Notes Tab */}
@@ -1016,6 +1122,273 @@ export default function PatentView() {
                                   ))}
                                 </div>
                               </ScrollArea>
+                            )}
+                          </div>
+                        </TabsContent>
+
+                        {/* Research Tab */}
+                        <TabsContent value="research" className="mt-0">
+                          <div className="space-y-4">
+                            {loadingResearch[idea.id] && (
+                              <div className="flex items-center justify-center py-8">
+                                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                              </div>
+                            )}
+
+                            {/* Error State */}
+                            {researchError[idea.id] && !deepResearchData[idea.id] && (
+                              <div className="text-center py-8 space-y-4">
+                                <AlertTriangle className="h-12 w-12 text-destructive mx-auto" />
+                                <div>
+                                  <h4 className="font-medium text-destructive">Research Error</h4>
+                                  <p className="text-sm text-muted-foreground mt-1">
+                                    {researchError[idea.id]}
+                                  </p>
+                                </div>
+                                <Button
+                                  onClick={() => handleDeepResearch(patent.id, idea.id)}
+                                  disabled={researchingDeepDive.has(`${patent.id}-${idea.id}`)}
+                                  variant="outline"
+                                  data-testid={`button-retry-research-${idea.id}`}
+                                >
+                                  {researchingDeepDive.has(`${patent.id}-${idea.id}`) ? (
+                                    <>
+                                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                      Retrying...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Telescope className="mr-2 h-4 w-4" />
+                                      Try Again
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                            )}
+
+                            {/* No Research Yet */}
+                            {!loadingResearch[idea.id] && !deepResearchData[idea.id] && !researchError[idea.id] && (
+                              <div className="text-center py-8 space-y-4">
+                                <Telescope className="h-12 w-12 text-muted-foreground mx-auto" />
+                                <div>
+                                  <h4 className="font-medium text-foreground">No Research Yet</h4>
+                                  <p className="text-sm text-muted-foreground mt-1">
+                                    Run deep research to get comprehensive market analysis, IP strategy, and AI-generated next steps.
+                                  </p>
+                                </div>
+                                <Button
+                                  onClick={() => handleDeepResearch(patent.id, idea.id)}
+                                  disabled={researchingDeepDive.has(`${patent.id}-${idea.id}`)}
+                                  className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white"
+                                  data-testid={`button-run-research-${idea.id}`}
+                                >
+                                  {researchingDeepDive.has(`${patent.id}-${idea.id}`) ? (
+                                    <>
+                                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                      Researching...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Telescope className="mr-2 h-4 w-4" />
+                                      Run Deep Research
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                            )}
+
+                            {deepResearchData[idea.id] && (
+                              <div className="space-y-4">
+                                {/* Research Status */}
+                                <div className="flex items-center justify-between">
+                                  <Badge 
+                                    variant={deepResearchData[idea.id].status === "completed" ? "default" : "secondary"}
+                                    className="capitalize"
+                                  >
+                                    {deepResearchData[idea.id].status}
+                                  </Badge>
+                                  <span className="text-xs text-muted-foreground">
+                                    Generated {new Date(deepResearchData[idea.id].createdAt).toLocaleDateString()}
+                                  </span>
+                                </div>
+
+                                {/* Executive Summary */}
+                                {deepResearchData[idea.id].executiveSummary && (
+                                  <div className="p-3 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg border border-cyan-200 dark:border-cyan-800">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <FileText className="h-4 w-4" />
+                                      Executive Summary
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].executiveSummary}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Market Analysis */}
+                                {deepResearchData[idea.id].marketAnalysis && (
+                                  <div className="p-3 bg-muted/30 rounded-lg">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <TrendingUp className="h-4 w-4" />
+                                      Market Analysis
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].marketAnalysis}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Competitive Landscape */}
+                                {deepResearchData[idea.id].competitiveLandscape && (
+                                  <div className="p-3 bg-muted/30 rounded-lg">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <Shield className="h-4 w-4" />
+                                      Competitive Landscape
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].competitiveLandscape}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Technical Feasibility */}
+                                {deepResearchData[idea.id].technicalFeasibility && (
+                                  <div className="p-3 bg-muted/30 rounded-lg">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <Lightbulb className="h-4 w-4" />
+                                      Technical Feasibility
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].technicalFeasibility}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* IP Strategy */}
+                                {deepResearchData[idea.id].ipStrategy && (
+                                  <div className="p-3 bg-muted/30 rounded-lg">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <Shield className="h-4 w-4" />
+                                      IP Strategy
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].ipStrategy}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Implementation Roadmap */}
+                                {deepResearchData[idea.id].implementationRoadmap && (
+                                  <div className="p-3 bg-muted/30 rounded-lg">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <Calendar className="h-4 w-4" />
+                                      Implementation Roadmap
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].implementationRoadmap}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Risk Assessment */}
+                                {deepResearchData[idea.id].riskAssessment && (
+                                  <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <AlertTriangle className="h-4 w-4" />
+                                      Risk Assessment
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].riskAssessment}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* AI Next Steps */}
+                                {deepResearchData[idea.id].nextSteps && deepResearchData[idea.id].nextSteps.length > 0 && (
+                                  <div className="p-3 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
+                                    <h5 className="font-medium text-sm mb-3 flex items-center gap-2">
+                                      <CheckSquare className="h-4 w-4" />
+                                      AI-Generated Next Steps
+                                    </h5>
+                                    <div className="space-y-2">
+                                      {(deepResearchData[idea.id].nextSteps as any[]).map((step: any) => (
+                                        <div 
+                                          key={step.id}
+                                          className={`flex items-start gap-3 p-2 rounded-md transition-colors ${step.completed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-white/50 dark:bg-gray-800/50'}`}
+                                        >
+                                          <button
+                                            onClick={() => handleToggleNextStep(deepResearchData[idea.id].id, step.id, !step.completed, idea.id)}
+                                            className="mt-0.5 flex-shrink-0"
+                                            data-testid={`button-toggle-step-${step.id}`}
+                                          >
+                                            {step.completed ? (
+                                              <CheckSquare className="h-4 w-4 text-green-600" />
+                                            ) : (
+                                              <Square className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                                            )}
+                                          </button>
+                                          <div className="flex-1 min-w-0">
+                                            <div className={`text-sm font-medium ${step.completed ? 'line-through text-muted-foreground' : ''}`}>
+                                              {step.title}
+                                            </div>
+                                            <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
+                                            <div className="flex items-center gap-2 mt-1">
+                                              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                                                {step.priority}
+                                              </Badge>
+                                              <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                                {step.category}
+                                              </Badge>
+                                              {step.estimatedTime && (
+                                                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                                  <Clock className="h-3 w-3" />
+                                                  {step.estimatedTime}
+                                                </span>
+                                              )}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Recommendations */}
+                                {deepResearchData[idea.id].recommendations && (
+                                  <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                                    <h5 className="font-medium text-sm mb-2 flex items-center gap-2">
+                                      <CheckCircle2 className="h-4 w-4" />
+                                      Recommendations
+                                    </h5>
+                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                      {deepResearchData[idea.id].recommendations}
+                                    </p>
+                                  </div>
+                                )}
+
+                                {/* Refresh button */}
+                                <div className="flex justify-center pt-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleDeepResearch(patent.id, idea.id)}
+                                    disabled={researchingDeepDive.has(`${patent.id}-${idea.id}`)}
+                                    data-testid={`button-refresh-research-${idea.id}`}
+                                  >
+                                    {researchingDeepDive.has(`${patent.id}-${idea.id}`) ? (
+                                      <>
+                                        <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                        Researching...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Telescope className="mr-2 h-3 w-3" />
+                                        Refresh Research
+                                      </>
+                                    )}
+                                  </Button>
+                                </div>
+                              </div>
                             )}
                           </div>
                         </TabsContent>

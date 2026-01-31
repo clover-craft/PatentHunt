@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, ChevronUp, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X, Eye, AlertTriangle, Target, ArrowRight, Coins, TrendingUp, Pencil } from "lucide-react";
+import { FileText, Loader2, Share2, ExternalLink, Lightbulb, Clock, Shield, DollarSign, Award, ChevronDown, ChevronUp, Zap, Search, Briefcase, Gavel, Download, Trophy, ArrowUpDown, Sparkles, Users, Home, HelpCircle, History, X, Eye, AlertTriangle, Target, ArrowRight, Coins, TrendingUp, Pencil, Telescope } from "lucide-react";
 import { Link } from "wouter";
 import {
   Breadcrumb,
@@ -140,6 +140,7 @@ export default function Dashboard() {
   const [industryDownloadCount, setIndustryDownloadCount] = useState<Record<string, string>>({});
   const [selectedPatentForIdeas, setSelectedPatentForIdeas] = useState<SavedPatent | null>(null);
   const [selectedIdeaForDetails, setSelectedIdeaForDetails] = useState<PatentIdea | null>(null);
+  const [researchingDeepDive, setResearchingDeepDive] = useState<Set<string>>(new Set());
   
   const { data: patents, isLoading: patentsLoading, error: patentsError, refetch: refetchPatents } = useQuery<SavedPatent[]>({
     queryKey: ["/api/patents"],
@@ -395,6 +396,52 @@ export default function Dashboard() {
       });
     } finally {
       setGeneratingPatentHuntReport(null);
+    }
+  };
+
+  const handleDeepResearch = async (patentId: string, ideaId: string) => {
+    const key = `${patentId}-${ideaId}`;
+    try {
+      setResearchingDeepDive(prev => new Set(Array.from(prev).concat(key)));
+      
+      toast({
+        title: "Deep Research Started",
+        description: "AI is conducting comprehensive market and IP analysis. This may take a minute...",
+      });
+
+      const response = await fetch(`/api/patents/${patentId}/ideas/${ideaId}/deep-research`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to start deep research");
+      }
+
+      const result = await response.json();
+
+      toast({
+        title: "Deep Research Complete",
+        description: "Comprehensive analysis is ready. View it in the Research tab.",
+      });
+
+      // Invalidate patents query to refresh data
+      queryClient.invalidateQueries({ queryKey: ["/api/patents"] });
+    } catch (error) {
+      console.error("Error triggering deep research:", error);
+      toast({
+        title: "Research Failed",
+        description: error instanceof Error ? error.message : "Failed to complete deep research. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setResearchingDeepDive(prev => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
     }
   };
 
@@ -2031,6 +2078,28 @@ export default function Dashboard() {
                                       <FileText className="mr-2 h-3 w-3" />
                                       <span className="hidden sm:inline">PatentHunt Report</span>
                                       <span className="sm:hidden">Report</span>
+                                    </>
+                                  )}
+                                </Button>
+                                <Button
+                                  variant="default"
+                                  size="sm"
+                                  className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-transparent hover:to-transparent hover:bg-transparent hover:border-2 hover:border-cyan-400 hover:shadow-[0_0_15px_rgba(6,182,212,0.5)] transition-all duration-300 text-white hover:text-cyan-400 border-2 border-transparent"
+                                  onClick={() => handleDeepResearch(patent.id, idea.id)}
+                                  disabled={researchingDeepDive.has(`${patent.id}-${idea.id}`)}
+                                  data-testid={`button-deep-research-${patent.id}-${idea.id}`}
+                                >
+                                  {researchingDeepDive.has(`${patent.id}-${idea.id}`) ? (
+                                    <>
+                                      <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                      <span className="hidden sm:inline">Researching...</span>
+                                      <span className="sm:hidden">Research...</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Telescope className="mr-2 h-3 w-3" />
+                                      <span className="hidden sm:inline">Deep Dive Research</span>
+                                      <span className="sm:hidden">Deep Dive</span>
                                     </>
                                   )}
                                 </Button>
