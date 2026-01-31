@@ -25,9 +25,23 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   const contentWidth = pageWidth - (2 * margin);
   let yPos = margin;
 
+  // Confidentiality footer text
+  const confidentialityText = "Proprietary and Confidential — AI Venture Holdings LLC. All rights reserved.";
+
+  // Helper function to add confidentiality footer to current page
+  const addConfidentialityFooter = () => {
+    const footerY = pageHeight - 6; // Position at very bottom, below any page-specific footer
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(120, 120, 120);
+    doc.text(confidentialityText, pageWidth / 2, footerY, { align: "center" });
+    doc.setTextColor(0, 0, 0); // Reset text color
+  };
+
   // Helper function to add new page if needed
   const checkPageBreak = (requiredSpace: number) => {
-    if (yPos + requiredSpace > pageHeight - margin) {
+    if (yPos + requiredSpace > pageHeight - margin - 15) { // Account for footer space
+      addConfidentialityFooter(); // Add footer before page break
       doc.addPage();
       yPos = margin;
       return true;
@@ -200,6 +214,9 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   yPos += 5;
   doc.text("Ranked by composite score: Novelty 35%, Defensibility 35%, Speed to Claim 20%, Market Value 10%", margin, yPos);
   doc.setTextColor(0, 0, 0);
+  
+  // Add footer to first page (executive summary)
+  addConfidentialityFooter();
   
   // Helper function to truncate text to max characters
   const truncateText = (text: string, maxChars: number): string => {
@@ -414,7 +431,10 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     doc.setFontSize(8);
     doc.setFont("helvetica", "italic");
     doc.setTextColor(150, 150, 150);
-    doc.text(`PatentHunt.AI | ${data.industry} Portfolio | Page ${index + 2}`, margin, pageHeight - 10);
+    doc.text(`PatentHunt.AI | ${data.industry} Portfolio | Page ${index + 2}`, margin, pageHeight - 12);
+    
+    // Add confidentiality footer to each patent page (positioned below page info)
+    addConfidentialityFooter();
   });
 
   // === FINAL PAGE: NEXT STEPS & CONTACT ===
@@ -466,6 +486,9 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
   doc.setFontSize(8);
   doc.setFont("helvetica", "italic");
   doc.text("© 2025 PatentHunt.AI. All rights reserved.", margin + 5, yPos + 26);
+  
+  // Add confidentiality footer to final page
+  addConfidentialityFooter();
   
   // Convert to buffer
   const pdfBuffer = Buffer.from(doc.output("arraybuffer"));
