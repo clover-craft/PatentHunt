@@ -112,16 +112,34 @@ async function initializeDatabase() {
 }
 
 // 4. MAIN SERVER STARTUP
-function startServer(): Promise<void> {
+async function startServer(): Promise<void> {
+  const httpServer = createServer(app);
+
+  // Register API routes BEFORE starting the server
+  await registerRoutes(app);
+  log("✅ API routes registered");
+
+  // Setup static files / Vite BEFORE starting the server (must be ready for health checks)
+  if (process.env.NODE_ENV === "production") {
+    serveStatic(app);
+    log("✅ Static files middleware ready");
+  } else {
+    await setupVite(app, httpServer);
+    log("✅ Vite dev server ready");
+  }
+
+  // Final Error Handler (must be last)
+  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    res.status(err.status || 500).json({ message: err.message || "Internal Server Error" });
+  });
+
   return new Promise((resolve, reject) => {
     try {
-      const httpServer = createServer(app);
-
       httpServer.listen(PORT, "0.0.0.0", () => {
         log(`✅ Server listening on port ${PORT}`);
 
-        // CRITICAL FIX: Trigger initialization but don't let it block the startServer promise
-        initializeApp(app, httpServer);
+        // Run heavy background operations AFTER server is listening
+        runBackgroundTasks();
 
         resolve();
       });
@@ -133,37 +151,20 @@ function startServer(): Promise<void> {
   });
 }
 
-// 5. BACKGROUND APP INITIALIZATION (Restructured to be non-blocking)
-async function initializeApp(app: express.Express, httpServer: ReturnType<typeof createServer>) {
-  try {
-    // Step 1: Register API routes immediately
-    await registerRoutes(app);
-    log("✅ API routes registered");
-
-    // Step 2: Delay heavy UI/DB work by 1 second to let health checks pass
-    setTimeout(async () => {
-      if (process.env.NODE_ENV === "production") {
-        serveStatic(app);
-      } else {
-        await setupVite(app, httpServer);
-      }
-
-      // Final Error Handler
-      app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-        res.status(err.status || 500).json({ message: err.message || "Internal Server Error" });
-      });
-
-      // Background Chores
+// 5. BACKGROUND TASKS (Non-blocking, runs after server is listening)
+function runBackgroundTasks() {
+  // Use setImmediate to ensure this doesn't block the event loop
+  setImmediate(async () => {
+    try {
       await initializeDatabase();
       await seedProfiles();
       await seedIndustries();
       await resumeStuckBatchJobs();
-      log("🚀 System fully initialized");
-    }, 1000);
-
-  } catch (error) {
-    console.error("❌ Initialization error:", error);
-  }
+      log("🚀 Background tasks completed");
+    } catch (error) {
+      console.error("❌ Background task error:", error);
+    }
+  });
 }
 
 // Launcher
