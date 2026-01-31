@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { SidebarProvider, SidebarInset, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TopNavbar } from "@/components/TopNavbar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import {
@@ -74,6 +75,26 @@ export function AppLayout({ children }: AppLayoutProps) {
   const breadcrumbs = getBreadcrumbs(location);
   const showBreadcrumbs = location !== "/" && breadcrumbs.length > 0;
 
+  // For unauthenticated users, show top navbar layout
+  if (!isAuthenticated) {
+    return (
+      <div className="flex flex-col min-h-svh w-full">
+        <TopNavbar />
+        
+        {/* Main Content Area */}
+        <main className="flex-1" id="app-main-content">
+          <div className="max-w-7xl mx-auto px-3 py-6 md:px-4 lg:px-6">
+            {children}
+          </div>
+        </main>
+
+        {/* Full-width Footer */}
+        <PublicFooter />
+      </div>
+    );
+  }
+
+  // For authenticated users, show sidebar layout
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex flex-col min-h-svh w-full">
@@ -251,6 +272,72 @@ function FullWidthFooter() {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+
+        <div className="mt-6 pt-4 border-t text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} PatentHunt.AI. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function PublicFooter() {
+  return (
+    <footer className="border-t bg-muted/20 py-6" id="public-footer">
+      <div className="container max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
+          {/* About */}
+          <div>
+            <h3 className="font-semibold mb-2">About PatentHunt.AI</h3>
+            <p className="text-muted-foreground text-xs">
+              AI-powered patent generation platform connecting inventors with expert reviewers.
+            </p>
+          </div>
+
+          {/* For Inventors */}
+          <div>
+            <h3 className="font-semibold mb-2">For Inventors</h3>
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              <li>
+                <Link href="/visitor/generate">
+                  <span className="hover:text-primary cursor-pointer">Generate Patents</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/register">
+                  <span className="hover:text-primary cursor-pointer">Create Account</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* For Experts */}
+          <div>
+            <h3 className="font-semibold mb-2">For Experts</h3>
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              <li>
+                <Link href="/experts/opportunities">
+                  <span className="hover:text-primary cursor-pointer">Find Opportunities</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/register">
+                  <span className="hover:text-primary cursor-pointer">Apply as Expert</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h3 className="font-semibold mb-2">Legal</h3>
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              <li>Privacy Policy</li>
+              <li>Terms of Service</li>
+              <li>IP Protection</li>
+            </ul>
           </div>
         </div>
 
