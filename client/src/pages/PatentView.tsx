@@ -59,6 +59,7 @@ export default function PatentView() {
   const [researchError, setResearchError] = useState<{ [ideaId: string]: string }>({});
   const [elaboratingSolution, setElaboratingSolution] = useState<Set<string>>(new Set());
   const [solutionElaborations, setSolutionElaborations] = useState<{ [ideaId: string]: any }>({});
+  const [downloadingIdeaPDF, setDownloadingIdeaPDF] = useState<string | null>(null);
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -461,6 +462,47 @@ export default function PatentView() {
     }
   };
 
+  // Download single idea PDF
+  const handleDownloadIdeaPDF = async (pId: string, ideaId: string, ideaTitle: string) => {
+    try {
+      setDownloadingIdeaPDF(ideaId);
+      
+      const response = await fetch(`/api/patents/${pId}/ideas/${ideaId}/pdf`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate PDF");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const sanitizedTitle = ideaTitle.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50);
+      a.download = `Patent_Idea_${sanitizedTitle}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "PDF Downloaded",
+        description: "Your patent idea PDF has been downloaded.",
+      });
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
+      toast({
+        title: "Download Failed",
+        description: "Failed to download PDF. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingIdeaPDF(null);
+    }
+  };
+
   const handleTabChange = (ideaId: string, tab: string, pId: string) => {
     setActiveNotesTab(prev => ({ ...prev, [ideaId]: tab }));
     if (tab === "chat") {
@@ -797,6 +839,28 @@ export default function PatentView() {
                               <>
                                 <Pencil className="mr-1.5 h-3.5 w-3.5" />
                                 Drawing
+                              </>
+                            )}
+                          </Button>
+                        )}
+                        {!isSharedRoute && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDownloadIdeaPDF(patent.id, idea.id, idea.title)}
+                            disabled={downloadingIdeaPDF === idea.id}
+                            data-testid={`button-download-pdf-${index}`}
+                            className="text-xs font-medium text-blue-600 dark:text-blue-400 transition-all duration-300 hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] hover:scale-105"
+                          >
+                            {downloadingIdeaPDF === idea.id ? (
+                              <>
+                                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                                Generating...
+                              </>
+                            ) : (
+                              <>
+                                <FileDown className="mr-1.5 h-3.5 w-3.5" />
+                                PDF
                               </>
                             )}
                           </Button>

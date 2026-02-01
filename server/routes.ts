@@ -2164,6 +2164,51 @@ ${script}`;
     }
   });
 
+  // Generate PDF for a single patent idea
+  app.get("/api/patents/:patentId/ideas/:ideaId/pdf", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const isAdminUser = (req.session as any).isAdmin === true;
+      const { patentId, ideaId } = req.params;
+      
+      // Get the specific patent
+      const patent = await storage.getPatentById(patentId);
+      
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+      
+      // Check if user has access to this patent
+      if (!isAdminUser && patent.userId !== userId) {
+        res.status(403).json({ error: "Unauthorized" });
+        return;
+      }
+      
+      // Find the specific idea
+      const idea = patent.ideas.find((i: any) => i.id === ideaId);
+      if (!idea) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+      
+      // Generate PDF for single idea
+      const { generateSingleIdeaPDF } = await import("./patent-detail-pdf");
+      const pdfBuffer = await generateSingleIdeaPDF(patent, idea);
+      
+      // Send PDF
+      const sanitizedTitle = idea.title.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 50);
+      const filename = `Patent_Idea_${sanitizedTitle}_${ideaId.substring(0, 8)}.pdf`;
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send(pdfBuffer);
+      
+    } catch (error) {
+      console.error("Error in /api/patents/:patentId/ideas/:ideaId/pdf:", error);
+      res.status(500).json({ error: "Failed to generate idea PDF" });
+    }
+  });
+
   // Get PDF share history for a specific industry
   app.get("/api/pdf-share-history/:industry", isAuthenticated, async (req, res) => {
     try {
