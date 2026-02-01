@@ -465,7 +465,7 @@ export default function LandingPage() {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold bg-gradient-to-r from-[#10b981] to-[#06b6d4] bg-clip-text text-transparent mb-3" data-testid={`text-pay-${job.id}`}>
-                        ${job.payMin}-${job.payMax}/hr
+                        ${job.payMin}-${Math.min(job.payMax, 250)}/hr
                       </div>
                       <CardDescription className="line-clamp-3">
                         {getExpertiseDescription(job)}
