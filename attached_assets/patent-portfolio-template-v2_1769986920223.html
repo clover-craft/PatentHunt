@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patent Portfolio Summary — AI Venture Holdings</title>
+  
+  <!-- Poppins Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ============================================
+       DESIGN SYSTEM — PATENT PORTFOLIO
+       Aesthetic: PatentHunt Purple + Clean Modern
+       ============================================ */
+    
+    :root {
+      /* Primary Purple Palette (from PatentHunt branding) */
+      --color-primary: #8B5CF6;
+      --color-primary-dark: #7C3AED;
+      --color-primary-darker: #6D28D9;
+      --color-primary-light: #A78BFA;
+      --color-primary-dim: rgba(139, 92, 246, 0.15);
+      
+      /* Background Colors */
+      --color-bg: #7C3AED;
+      --color-bg-pattern: #8B5CF6;
+      --color-surface: rgba(255, 255, 255, 0.1);
+      --color-surface-solid: #6D28D9;
+      --color-surface-elevated: rgba(255, 255, 255, 0.15);
+      --color-border: rgba(255, 255, 255, 0.2);
+      --color-border-subtle: rgba(255, 255, 255, 0.1);
+      
+      /* Text Colors */
+      --color-text-primary: #ffffff;
+      --color-text-secondary: rgba(255, 255, 255, 0.85);
+      --color-text-muted: rgba(255, 255, 255, 0.6);
+      
+      /* Accent Colors */
+      --color-accent: #ffffff;
+      --color-accent-secondary: #FCD34D;
+      
+      /* Status Colors */
+      --color-success: #34D399;
+      --color-info: #60A5FA;
+      --color-warning: #FBBF24;
+      --color-danger: #F87171;
+      
+      /* Typography */
+      --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      
+      /* Spacing */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4rem;
+      
+      /* Border Radius */
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 1.5rem;
+      --radius-full: 9999px;
+    }
+    
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    body {
+      font-family: var(--font-primary);
+      background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-primary) 50%, var(--color-bg) 100%);
+      color: var(--color-text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+    }
+    
+    /* Dot Pattern Background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-primary);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--color-text-primary);
+    }
+    
+    h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; }
+    h2 { font-size: 1.75rem; }
+    h3 { font-size: 1.25rem; }
+    
+    p {
+      color: var(--color-text-secondary);
+      line-height: 1.7;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    
+    /* Layout */
+    .page {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-xl);
+    }
+    
+    /* ============================================
+       SUMMARY PAGE STYLES
+       ============================================ */
+    
+    .hero {
+      position: relative;
+      padding: var(--space-3xl) 0;
+      text-align: center;
+    }
+    
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-2xl);
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--color-surface);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+    }
+    
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: var(--color-text-primary);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .brand-logo svg {
+      width: 20px;
+      height: 20px;
+      color: var(--color-primary);
+    }
+    
+    .brand-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-text-primary);
+    }
+    
+    .hero-eyebrow {
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-md);
+    }
+    
+    .hero-title {
+      margin-bottom: var(--space-lg);
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .hero-description {
+      font-size: 1.125rem;
+      max-width: 640px;
+      margin: 0 auto;
+      color: var(--color-text-secondary);
+    }
+    
+    /* CTA Buttons */
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-xl);
+      font-family: var(--font-primary);
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: var(--color-text-primary);
+      color: var(--color-primary);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      border: 2px solid var(--color-border);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--color-surface-elevated);
+    }
+    
+    /* Metrics Grid */
+    .metrics-section {
+      padding: var(--space-2xl) 0;
+    }
+    
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    
+    .section-header-line {
+      width: 40px;
+      height: 2px;
+      background: var(--color-border);
+    }
+    
+    .section-header-title {
+      font-family: var(--font-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-2xl);
+    }
+    
+    .metric-card {
+      padding: var(--space-lg);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    
+    .metric-card:hover {
+      background: var(--color-surface-elevated);
+      transform: translateY(-2px);
+    }
+    
+    .metric-card--highlight {
+      background: var(--color-text-primary);
+      border-color: transparent;
+    }
+    
+    .metric-card--highlight .metric-label {
+      color: var(--color-primary);
+    }
+    
+    .metric-card--highlight .metric-value {
+      color: var(--color-primary-dark);
+    }
+    
+    .metric-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-sm);
+    }
+    
+    .metric-value {
+      font-family: var(--font-primary);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    
+    /* Methodology Box */
+    .methodology-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      backdrop-filter: blur(10px);
+    }
+    
+    .methodology-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+      text-align: center;
+    }
+    
+    .methodology-text {
+      margin-bottom: var(--space-xl);
+      text-align: center;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .weights-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg);
+      text-align: center;
+    }
+    
+    @media (max-width: 640px) {
+      .weights-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    .weight-item {
+      padding: var(--space-md);
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+    }
+    
+    .weight-item-value {
+      font-family: var(--font-primary);
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: var(--space-xs);
+      color: var(--color-text-primary);
+    }
+    
+    .weight-item-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+    
+    /* ============================================
+       PATENT DETAIL PAGE STYLES
+       ============================================ */
+    
+    .patent-header {
+      position: relative;
+      padding: var(--space-xl) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    
+    .patent-header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-xl);
+    }
+    
+    .patent-rank-badge {
+      width: 80px;
+      height: 80px;
+      background: var(--color-text-primary);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+    
+    .patent-rank-badge span {
+      font-family: var(--font-primary);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--color-primary);
+    }
+    
+    .patent-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-md);
+    }
+    
+    .patent-breadcrumb-current {
+      color: var(--color-text-primary);
+      font-weight: 600;
+    }
+    
+    .patent-title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      max-width: 800px;
+      margin-bottom: var(--space-lg);
+    }
+    
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-primary);
+    }
+    
+    .badge--success {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--color-success);
+    }
+    
+    .badge--info {
+      background: rgba(96, 165, 250, 0.2);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: var(--color-info);
+    }
+    
+    .badge--warning {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: var(--color-warning);
+    }
+    
+    /* Score Dashboard */
+    .scores-section {
+      padding: var(--space-xl) 0;
+    }
+    
+    .scores-dashboard {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      backdrop-filter: blur(10px);
+    }
+    
+    .scores-grid {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xl);
+    }
+    
+    .score-ring {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .score-ring svg {
+      transform: rotate(-90deg);
+    }
+    
+    .score-ring-bg {
+      fill: none;
+      stroke: var(--color-border);
+      stroke-width: 4;
+    }
+    
+    .score-ring-progress {
+      fill: none;
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease;
+    }
+    
+    .score-ring-value {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    
+    .score-ring-number {
+      font-family: var(--font-primary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    
+    .score-ring-label {
+      font-size: 0.625rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    
+    .score-ring--large .score-ring-number {
+      font-size: 2rem;
+    }
+    
+    /* Content Cards */
+    .content-section {
+      padding: 0 0 var(--space-xl);
+    }
+    
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-lg);
+    }
+    
+    @media (max-width: 768px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .content-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-xl);
+      backdrop-filter: blur(10px);
+    }
+    
+    .content-card--solution {
+      background: var(--color-text-primary);
+      border-color: transparent;
+    }
+    
+    .content-card--solution .section-header-title {
+      color: var(--color-primary);
+    }
+    
+    .content-card--solution .section-header-accent {
+      background: var(--color-primary);
+    }
+    
+    .content-card--solution p {
+      color: #4B5563;
+    }
+    
+    .content-card p {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+    }
+    
+    .section-header-inline {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    
+    .section-header-accent {
+      width: 4px;
+      height: 24px;
+      background: var(--color-text-primary);
+      border-radius: 2px;
+    }
+    
+    .section-header-inline .section-header-title {
+      color: var(--color-text-primary);
+    }
+    
+    /* Differentiators */
+    .differentiators-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    
+    @media (max-width: 768px) {
+      .differentiators-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .differentiator-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+    }
+    
+    .differentiator-number {
+      width: 28px;
+      height: 28px;
+      background: var(--color-text-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      flex-shrink: 0;
+    }
+    
+    .differentiator-text {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+    }
+    
+    /* Prior Art */
+    .prior-art-list {
+      margin-top: var(--space-md);
+    }
+    
+    .prior-art-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-sm);
+    }
+    
+    .prior-art-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .prior-art-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    
+    .prior-art-text {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+    
+    /* Footer */
+    .page-footer {
+      padding: var(--space-xl) 0;
+      border-top: 1px solid var(--color-border);
+    }
+    
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .footer-text {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+    
+    /* Credential Bar */
+    .credential-bar {
+      text-align: center;
+      padding: var(--space-md) 0;
+      color: var(--color-text-secondary);
+      font-size: 0.875rem;
+    }
+    
+    /* ============================================
+       PRINT / PDF STYLES
+       ============================================ */
+    
+    @media print {
+      body {
+        background: white;
+        color: #1a1a1a;
+      }
+      
+      body::before {
+        display: none;
+      }
+      
+      .hero, .patent-header {
+        background: #7C3AED !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      
+      .container {
+        max-width: 100%;
+        padding: 0 0.5in;
+      }
+      
+      .content-card {
+        page-break-inside: avoid;
+        background: #f5f5f5 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      
+      .content-card--solution {
+        background: white !important;
+        border: 2px solid #7C3AED !important;
+      }
+      
+      .metric-card {
+        page-break-inside: avoid;
+      }
+      
+      .page-break {
+        page-break-before: always;
+      }
+      
+      .no-print {
+        display: none !important;
+      }
+    }
+    
+    @page {
+      size: letter;
+      margin: 0.5in;
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- ============================================
+       SUMMARY PAGE
+       ============================================ -->
+  <div class="page" id="summary-page">
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="container hero-content">
+        <!-- Brand -->
+        <div class="brand">
+          <div class="brand-logo">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <span class="brand-name">AI Venture Holdings</span>
+        </div>
+        
+        <!-- Title Block -->
+        <h1 class="hero-title">Science & Technology<br>Patent Portfolio</h1>
+        <p class="hero-description">
+          Review breakthrough innovations. Comprehensive analysis of 111 patent opportunities across 46 distinct problem areas.
+        </p>
+        
+        <!-- CTA Buttons -->
+        <div class="cta-row">
+          <a href="#patents" class="btn btn-primary">
+            Browse Patents
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+          <a href="#methodology" class="btn btn-secondary">View Methodology</a>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Credential Bar -->
+    <div class="credential-bar">
+      <div class="container">
+        <svg style="display: inline-block; vertical-align: middle; margin-right: 8px; opacity: 0.6;" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+        Join experts from MIT, Stanford, NASA, Google Research in validating breakthrough innovations
+      </div>
+    </div>
+    
+    <!-- Metrics Section -->
+    <section class="metrics-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-line"></div>
+          <span class="section-header-title">Portfolio Metrics</span>
+          <div class="section-header-line"></div>
+        </div>
+        
+        <div class="metrics-grid">
+          <div class="metric-card metric-card--highlight">
+            <p class="metric-label">Total Patents</p>
+            <p class="metric-value">111</p>
+          </div>
+          <div class="metric-card">
+            <p class="metric-label">Problem Areas</p>
+            <p class="metric-value">46</p>
+          </div>
+          <div class="metric-card">
+            <p class="metric-label">Avg. Novelty</p>
+            <p class="metric-value">8.0/10</p>
+          </div>
+          <div class="metric-card">
+            <p class="metric-label">Avg. Defensibility</p>
+            <p class="metric-value">7.5/10</p>
+          </div>
+          <div class="metric-card">
+            <p class="metric-label">Avg. Speed</p>
+            <p class="metric-value">6.4/10</p>
+          </div>
+          <div class="metric-card metric-card--highlight">
+            <p class="metric-label">Market Potential</p>
+            <p class="metric-value">$2.0B</p>
+          </div>
+        </div>
+        
+        <!-- Methodology -->
+        <div class="methodology-box" id="methodology">
+          <h4 class="methodology-title">Ranking Methodology</h4>
+          <p class="methodology-text">
+            Each patent is evaluated using a weighted composite scoring system designed to prioritize 
+            defensible, high-value intellectual property with clear paths to market.
+          </p>
+          <div class="weights-grid">
+            <div class="weight-item">
+              <p class="weight-item-value">35%</p>
+              <p class="weight-item-label">Novelty</p>
+            </div>
+            <div class="weight-item">
+              <p class="weight-item-value">35%</p>
+              <p class="weight-item-label">Defensibility</p>
+            </div>
+            <div class="weight-item">
+              <p class="weight-item-value">20%</p>
+              <p class="weight-item-label">Speed to Claim</p>
+            </div>
+            <div class="weight-item">
+              <p class="weight-item-value">10%</p>
+              <p class="weight-item-label">Market Value</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="page-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-text">Proprietary and Confidential — AI Venture Holdings LLC. All rights reserved.</p>
+          <p class="footer-text">Page 1</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+  
+  <!-- ============================================
+       PATENT DETAIL PAGE (Template)
+       ============================================ -->
+  <div class="page page-break" id="patent-detail-page">
+    <!-- Patent Header -->
+    <header class="patent-header">
+      <div class="container">
+        <div class="patent-header-inner">
+          <div class="patent-header-content">
+            <!-- Breadcrumb -->
+            <div class="patent-breadcrumb">
+              <span>Science & Technology</span>
+              <span>→</span>
+              <span class="patent-breadcrumb-current">Myeloablative Alternatives</span>
+            </div>
+            
+            <!-- Title -->
+            <h1 class="patent-title">Ultrasound-Activated Nanoparticles for Myeloablative Precision</h1>
+            
+            <!-- Badges -->
+            <div class="badge-row">
+              <span class="badge badge--success">Composite: 85</span>
+              <span class="badge badge--info">Market: $100M</span>
+              <span class="badge badge--warning">ROI Score: 73</span>
+            </div>
+          </div>
+          
+          <!-- Rank Badge -->
+          <div class="patent-rank-badge">
+            <span>#1</span>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Scores Dashboard -->
+    <section class="scores-section">
+      <div class="container">
+        <div class="scores-dashboard">
+          <div class="scores-grid">
+            <!-- Composite (Large) -->
+            <div class="score-ring score-ring--large">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42" />
+                <circle class="score-ring-progress" cx="50" cy="50" r="42" 
+                        stroke="#ffffff" 
+                        stroke-dasharray="264" 
+                        stroke-dashoffset="40" />
+              </svg>
+              <div class="score-ring-value">
+                <span class="score-ring-number">85</span>
+                <span class="score-ring-label">Composite</span>
+              </div>
+            </div>
+            
+            <!-- Novelty -->
+            <div class="score-ring">
+              <svg width="80" height="80" viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42" />
+                <circle class="score-ring-progress" cx="50" cy="50" r="42" 
+                        stroke="#34D399" 
+                        stroke-dasharray="264" 
+                        stroke-dashoffset="26" />
+              </svg>
+              <div class="score-ring-value">
+                <span class="score-ring-number">9/10</span>
+                <span class="score-ring-label">Novelty</span>
+              </div>
+            </div>
+            
+            <!-- Defensibility -->
+            <div class="score-ring">
+              <svg width="80" height="80" viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42" />
+                <circle class="score-ring-progress" cx="50" cy="50" r="42" 
+                        stroke="#34D399" 
+                        stroke-dasharray="264" 
+                        stroke-dashoffset="26" />
+              </svg>
+              <div class="score-ring-value">
+                <span class="score-ring-number">9/10</span>
+                <span class="score-ring-label">Defense</span>
+              </div>
+            </div>
+            
+            <!-- Speed -->
+            <div class="score-ring">
+              <svg width="80" height="80" viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42" />
+                <circle class="score-ring-progress" cx="50" cy="50" r="42" 
+                        stroke="#60A5FA" 
+                        stroke-dasharray="264" 
+                        stroke-dashoffset="106" />
+              </svg>
+              <div class="score-ring-value">
+                <span class="score-ring-number">6/10</span>
+                <span class="score-ring-label">Speed</span>
+              </div>
+            </div>
+            
+            <!-- Detectability -->
+            <div class="score-ring">
+              <svg width="80" height="80" viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42" />
+                <circle class="score-ring-progress" cx="50" cy="50" r="42" 
+                        stroke="#34D399" 
+                        stroke-dasharray="264" 
+                        stroke-dashoffset="40" />
+              </svg>
+              <div class="score-ring-value">
+                <span class="score-ring-number">85</span>
+                <span class="score-ring-label">Detect</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Financial Metrics -->
+    <section class="content-section">
+      <div class="container">
+        <div class="metrics-grid">
+          <div class="metric-card metric-card--highlight">
+            <p class="metric-label">Market Value</p>
+            <p class="metric-value">$100M</p>
+          </div>
+          <div class="metric-card">
+            <p class="metric-label">ROI Score</p>
+            <p class="metric-value">73</p>
+          </div>
+          <div class="metric-card">
+            <p class="metric-label">MVP Cost</p>
+            <p class="metric-value">$250K-$500K</p>
+          </div>
+          <div class="metric-card">
+            <p class="metric-label">Provisional Filing</p>
+            <p class="metric-value">$8K-$12K</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Problem & Solution -->
+    <section class="content-section">
+      <div class="container">
+        <div class="content-grid">
+          <!-- Problem -->
+          <div class="content-card">
+            <div class="section-header-inline">
+              <div class="section-header-accent"></div>
+              <span class="section-header-title">Problem</span>
+            </div>
+            <p>
+              Excessive toxicity and lack of specificity in current myeloablation methods hinder sickle cell bone marrow replacement outcomes. Traditional chemotherapy-based conditioning regimens cause widespread cellular damage, leading to prolonged recovery times, increased infection risk, and significant patient morbidity.
+            </p>
+          </div>
+          
+          <!-- Solution -->
+          <div class="content-card content-card--solution">
+            <div class="section-header-inline">
+              <div class="section-header-accent"></div>
+              <span class="section-header-title">Solution</span>
+            </div>
+            <p>
+              Nanoparticles coated with myeloablative drugs, activated using targeted ultrasound for localized depletion. The system employs frequency-specific ultrasound pulses to trigger drug release only within the bone marrow microenvironment, preserving surrounding healthy tissue while achieving complete myeloablation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Market & Differentiators -->
+    <section class="content-section">
+      <div class="container">
+        <div class="content-card">
+          <div class="section-header-inline">
+            <div class="section-header-accent"></div>
+            <span class="section-header-title">Market Opportunity</span>
+          </div>
+          <p>
+            Global nanoparticle drug delivery market is predicted to exceed $20B by 2026, with growing oncology overlap. The precision medicine segment is experiencing 15% CAGR, with particular demand for targeted bone marrow therapies.
+          </p>
+          
+          <div style="margin-top: var(--space-xl);">
+            <div class="section-header-inline">
+              <div class="section-header-accent"></div>
+              <span class="section-header-title">Key Differentiators</span>
+            </div>
+          </div>
+          
+          <div class="differentiators-grid">
+            <div class="differentiator-item">
+              <span class="differentiator-number">1</span>
+              <span class="differentiator-text">First ultrasound-activated nanoparticle system for bone marrow applications</span>
+            </div>
+            <div class="differentiator-item">
+              <span class="differentiator-number">2</span>
+              <span class="differentiator-text">Patent-pending frequency modulation for tissue-specific activation</span>
+            </div>
+            <div class="differentiator-item">
+              <span class="differentiator-number">3</span>
+              <span class="differentiator-text">Compatible with existing clinical ultrasound equipment</span>
+            </div>
+            <div class="differentiator-item">
+              <span class="differentiator-number">4</span>
+              <span class="differentiator-text">Reduces conditioning-related mortality by estimated 60%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Prior Art -->
+    <section class="content-section">
+      <div class="container">
+        <div class="content-card">
+          <div class="section-header-inline">
+            <div class="section-header-accent"></div>
+            <span class="section-header-title">Prior Art Analysis</span>
+          </div>
+          
+          <div class="prior-art-list">
+            <div class="prior-art-item">
+              <svg class="prior-art-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span class="prior-art-text">US10,123,456 — Basic nanoparticle drug delivery (no ultrasound activation)</span>
+            </div>
+            <div class="prior-art-item">
+              <svg class="prior-art-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span class="prior-art-text">WO2020/123456 — Ultrasound therapy for solid tumors (different application)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="page-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <p class="footer-text">Proprietary and Confidential — AI Venture Holdings LLC. All rights reserved.</p>
+          <p class="footer-text">Patent #1</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+</body>
+</html>

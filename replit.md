@@ -32,6 +32,7 @@ The frontend uses React 18, TypeScript, Tailwind CSS with Radix UI, and shadcn/u
 - **Isolated AI Chat Sessions**: Each patent idea has its own separate, persistent AI chat thread.
 - **Expert Review Portal (Human-in-Loop Workflow)**: A password-protected portal for experts to review patents, update status, add comments, and request information. Admins manage and approve expert requests, and control the sharing of AI-generated responses.
 - **Deep Research (Gemini-Powered)**: Comprehensive AI-generated research reports for patent ideas using Google Gemini 2.5 Flash. Includes executive summary, market analysis, competitive landscape, technical feasibility, IP strategy, implementation roadmap, risk assessment, and AI-generated next steps with priority levels. Users can trigger deep research from the Dashboard's "Deep Dive Research" button or from the "Research" tab on the patent detail page. Next steps are interactive checkboxes that persist completion status.
+- **Automatic Solution Elaboration (Perplexity-Powered)**: Every generated patent idea automatically receives a comprehensive solution elaboration via Perplexity AI. The elaboration includes methodology, clinical context, Phase 1 timeline, and detailed analysis. This runs in the background after patent generation, so users see the expanded solution details by default without manual triggering.
 
 ### System Design Choices
 The backend is built with Node.js and Express, using TypeScript and ESM modules, providing RESTful APIs. Business logic is abstracted for AI integration, and request validation uses Zod schemas. Data is stored in a PostgreSQL Database via Neon serverless, managed with Drizzle ORM. Authentication is token-based for admins and session-based for experts using `connect-pg-simple`. Server startup is optimized for Cloud Run deployment, with health checks (`/healthz`, `/`) responding immediately and expensive operations running in the background. The Neon database client uses the `drizzle-orm/neon-http` adapter for serverless compatibility.
@@ -42,6 +43,7 @@ All innovations are owned by AI Venture Holdings. Public-facing areas use "innov
 ## External Dependencies
 - **OpenAI API**: For AI services (GPT-4o).
 - **Google Gemini API**: For deep research analysis (Gemini 2.5 Flash via Replit AI Integrations).
+- **Perplexity API**: For automatic solution elaboration with clinical context and Phase 1 timelines (sonar model).
 - **Neon Serverless PostgreSQL**: Primary database.
 - **jsPDF**: Client-side PDF generation.
 - **Framer Motion**: Animation library.

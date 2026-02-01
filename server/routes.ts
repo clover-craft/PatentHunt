@@ -657,6 +657,41 @@ export async function registerRoutes(app: Express): Promise<void> {
         console.error(`[JobBoard] Error in job board automation for patent ${saved.id}:`, err);
       });
 
+      // Trigger Perplexity solution elaboration for each idea (non-blocking)
+      (async () => {
+        try {
+          const { elaborateSolution } = await import("./perplexity");
+          const industry = validatedData.industry;
+          const updatedIdeas = [...saved.ideas];
+          
+          console.log(`[Perplexity] Starting solution elaboration for ${updatedIdeas.length} ideas in patent ${saved.id}`);
+          
+          for (let i = 0; i < updatedIdeas.length; i++) {
+            const idea = updatedIdeas[i];
+            try {
+              const elaboration = await elaborateSolution(
+                idea.problem || "",
+                idea.solution || "",
+                industry
+              );
+              updatedIdeas[i] = {
+                ...updatedIdeas[i],
+                solutionElaboration: elaboration,
+              };
+              console.log(`[Perplexity] Elaborated solution for idea ${i + 1}/${updatedIdeas.length} in patent ${saved.id}`);
+            } catch (ideaError) {
+              console.error(`[Perplexity] Failed to elaborate idea ${i + 1} in patent ${saved.id}:`, ideaError);
+            }
+          }
+          
+          // Save all elaborations
+          await storage.updatePatent(saved.id, { ideas: updatedIdeas });
+          console.log(`[Perplexity] Completed solution elaboration for patent ${saved.id}`);
+        } catch (error) {
+          console.error(`[Perplexity] Error in solution elaboration for patent ${saved.id}:`, error);
+        }
+      })();
+
       res.json({ ideas: saved.ideas, patentId: saved.id });
     } catch (error) {
       console.error("Error in /api/generate:", error);
