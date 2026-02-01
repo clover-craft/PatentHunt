@@ -31,6 +31,37 @@ function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
 }
 
+// Helper function to generate expertise-focused description for jobs
+function getExpertiseDescription(job: { industry?: string; title?: string; complexity?: string }): string {
+  const industry = job.industry || 'Technology';
+  const complexity = job.complexity?.toLowerCase() || 'standard';
+  
+  const industryDescriptions: Record<string, string> = {
+    'Healthcare': 'Seeking experts with deep knowledge in medical devices, clinical workflows, or healthcare IT systems to evaluate technical feasibility and innovation potential.',
+    'Biotechnology': 'Looking for specialists in molecular biology, bioinformatics, or pharmaceutical development to assess novel approaches and scientific validity.',
+    'Artificial Intelligence': 'Need AI/ML experts with hands-on experience in model development, neural networks, or applied machine learning to review technical implementations.',
+    'Robotics': 'Seeking engineers with expertise in mechatronics, control systems, or autonomous systems to evaluate mechanical and software integration.',
+    'Clean Energy': 'Looking for specialists in renewable energy, battery technology, or grid systems to assess sustainability and technical innovation.',
+    'FinTech': 'Need experts in financial systems, blockchain, or payment infrastructure to evaluate security and regulatory compliance.',
+    'Cybersecurity': 'Seeking security professionals with expertise in threat analysis, encryption, or network security to review defensive innovations.',
+    'Aerospace': 'Looking for aerospace engineers with experience in propulsion, materials science, or avionics systems.',
+    'Agriculture': 'Need specialists in precision agriculture, crop science, or agricultural machinery to evaluate farming innovations.',
+    'Automotive': 'Seeking engineers with expertise in EV systems, autonomous driving, or vehicle manufacturing processes.',
+    'Construction': 'Looking for specialists in structural engineering, smart buildings, or construction technology.',
+    'Consumer Electronics': 'Need experts in hardware design, embedded systems, or consumer product development.',
+    'Education': 'Seeking specialists in educational technology, learning science, or curriculum development.',
+    'Entertainment': 'Looking for experts in media technology, gaming systems, or content delivery platforms.',
+    'Manufacturing': 'Need specialists in industrial automation, quality control, or production optimization.',
+    'Materials Science': 'Seeking experts in advanced materials, nanotechnology, or materials engineering.',
+    'Telecommunications': 'Looking for specialists in network infrastructure, 5G systems, or communications protocols.',
+    'Transportation': 'Need experts in logistics systems, fleet management, or transportation infrastructure.',
+  };
+  
+  const defaultDescription = `Seeking domain experts with ${complexity === 'high' ? 'advanced' : 'strong'} knowledge in ${industry} to evaluate technical feasibility and innovation potential of emerging solutions.`;
+  
+  return industryDescriptions[industry] || defaultDescription;
+}
+
 // Testimonials data
 const testimonials = [
   {
@@ -437,7 +468,7 @@ export default function LandingPage() {
                         ${job.payMin}-${job.payMax}/hr
                       </div>
                       <CardDescription className="line-clamp-3">
-                        {stripHtml(job.description)}
+                        {getExpertiseDescription(job)}
                       </CardDescription>
                     </CardContent>
                   </Card>
