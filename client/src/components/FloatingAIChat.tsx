@@ -135,9 +135,9 @@ export function FloatingAIChat({ isOpen: controlledOpen, onClose }: FloatingAICh
 
   if (isMinimized) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
-        <Card className="w-72 shadow-xl">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3 px-4 border-b cursor-pointer" onClick={() => setIsMinimized(false)} data-testid="header-chat-minimized">
+      <div className="fixed top-[200px] right-[200px] z-50">
+        <Card className="w-72 shadow-2xl bg-background/80 backdrop-blur-xl border border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3 px-4 border-b border-border/50 cursor-pointer" onClick={() => setIsMinimized(false)} data-testid="header-chat-minimized">
             <div className="flex items-center gap-2">
               <div className="p-1 bg-primary rounded-full">
                 <Bot className="h-3 w-3 text-primary-foreground" />
@@ -180,8 +180,8 @@ export function FloatingAIChat({ isOpen: controlledOpen, onClose }: FloatingAICh
   }
 
   return (
-    <Card className="fixed bottom-6 right-6 w-96 h-[500px] shadow-xl z-50 flex flex-col">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3 px-4 border-b">
+    <Card className="fixed top-[200px] right-[200px] w-96 h-[500px] shadow-2xl z-50 flex flex-col bg-background/80 backdrop-blur-xl border border-border/50">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3 px-4 border-b border-border/50">
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-primary rounded-full">
             <Bot className="h-4 w-4 text-primary-foreground" />
