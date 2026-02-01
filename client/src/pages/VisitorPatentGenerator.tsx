@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { PatentGenerationRequest, PatentIdea } from "@shared/schema";
 import { Sparkles, UserPlus, ArrowRight } from "lucide-react";
+import { TopNavbar } from "@/components/TopNavbar";
 
 export default function VisitorPatentGenerator() {
   const [, setLocation] = useLocation();
@@ -110,6 +111,9 @@ export default function VisitorPatentGenerator() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Top Navigation */}
+      <TopNavbar />
+      
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
@@ -247,6 +251,14 @@ export default function VisitorPatentGenerator() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <footer className="border-t mt-16 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <p className="text-center text-sm text-muted-foreground">
+            PatentHunt.AI • Transforming industry problems into defensible patents • Powered by AI
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
