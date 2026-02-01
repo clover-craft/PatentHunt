@@ -164,8 +164,8 @@ function App() {
   const [location] = useLocation();
   
   // Pages that should NOT use AppLayout (they have their own layouts)
-  const noLayoutPages = ["/admin/login", "/admin", "/admin/feedback", "/admin/jobs", "/pitch", "/expert-review"];
-  const shouldUseLayout = !noLayoutPages.some(page => location.startsWith(page));
+  const noLayoutPages = ["/", "/admin/login", "/admin", "/admin/feedback", "/admin/jobs", "/pitch", "/expert-review"];
+  const shouldUseLayout = location !== "/" && !noLayoutPages.some(page => location.startsWith(page));
 
   return (
     <QueryClientProvider client={queryClient}>
