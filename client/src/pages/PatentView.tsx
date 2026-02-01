@@ -20,7 +20,7 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
@@ -80,6 +80,57 @@ export default function PatentView() {
     queryKey,
     enabled: !!(shareToken || patentId),
   });
+
+  // Track which ideas we've already started auto-elaborating to prevent duplicates
+  const autoElaboratedRef = useRef<Set<string>>(new Set());
+
+  // Auto-elaborate solutions for ideas that don't have elaboration yet
+  useEffect(() => {
+    if (!patent || isSharedRoute || !patent.ideas) return;
+    
+    const elaborateIdeasWithoutData = async () => {
+      for (let i = 0; i < patent.ideas.length; i++) {
+        const idea = patent.ideas[i];
+        const hasElaboration = idea.solutionElaboration || solutionElaborations[idea.id];
+        const isAlreadyElaborating = elaboratingSolution.has(idea.id);
+        const wasAutoElaborated = autoElaboratedRef.current.has(idea.id);
+        
+        if (!hasElaboration && !isAlreadyElaborating && !wasAutoElaborated) {
+          // Mark as auto-elaborated to prevent duplicate calls
+          autoElaboratedRef.current.add(idea.id);
+          
+          // Trigger elaboration in background (non-blocking)
+          (async () => {
+            try {
+              setElaboratingSolution(prev => new Set(prev).add(idea.id));
+              
+              const response = await fetch(`/api/patents/${patent.id}/ideas/${i}/elaborate-solution`, {
+                method: 'POST',
+                credentials: 'include',
+              });
+              
+              if (response.ok) {
+                const data = await response.json();
+                setSolutionElaborations(prev => ({ ...prev, [idea.id]: data.elaboration }));
+                // Refresh patent data to get persisted elaboration
+                queryClient.invalidateQueries({ queryKey });
+              }
+            } catch (error) {
+              console.error(`Auto-elaboration failed for idea ${idea.id}:`, error);
+            } finally {
+              setElaboratingSolution(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(idea.id);
+                return newSet;
+              });
+            }
+          })();
+        }
+      }
+    };
+    
+    elaborateIdeasWithoutData();
+  }, [patent, isSharedRoute, solutionElaborations, elaboratingSolution, queryKey]);
 
   const handleGenerateUSPTO = async (patentId: string, ideaId: string) => {
     setPendingUSPTOGeneration({ patentId, ideaId });
@@ -942,13 +993,27 @@ export default function PatentView() {
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">{idea.solution}</p>
                     
-                    {/* Solution Elaboration Display */}
-                    {(solutionElaborations[idea.id] || idea.solutionElaboration) && (
-                      <div className="mt-3 space-y-3 p-4 bg-violet-50 dark:bg-violet-900/20 rounded-lg border border-violet-200 dark:border-violet-800" data-testid={`elaboration-${idea.id}`}>
-                        <div className="flex items-center gap-2 mb-2">
-                          <Wand2 className="h-4 w-4 text-violet-500" />
-                          <span className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">AI Elaboration</span>
+                    {/* Solution Elaboration Display - Always shown */}
+                    <div className="mt-3 space-y-3 p-4 bg-violet-50 dark:bg-violet-900/20 rounded-lg border border-violet-200 dark:border-violet-800" data-testid={`elaboration-${idea.id}`}>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Wand2 className="h-4 w-4 text-violet-500" />
+                        <span className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">AI Elaboration</span>
+                        {elaboratingSolution.has(idea.id) && (
+                          <Loader2 className="h-3 w-3 animate-spin text-violet-500 ml-1" />
+                        )}
+                      </div>
+                      
+                      {/* Loading State */}
+                      {elaboratingSolution.has(idea.id) && !solutionElaborations[idea.id] && !idea.solutionElaboration && (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Generating detailed analysis with Perplexity AI...</span>
                         </div>
+                      )}
+                      
+                      {/* Content when elaboration exists */}
+                      {(solutionElaborations[idea.id] || idea.solutionElaboration) && (
+                        <>
                         
                         {/* Methodology */}
                         {(solutionElaborations[idea.id]?.methodology || idea.solutionElaboration?.methodology) && (
@@ -1005,8 +1070,9 @@ export default function PatentView() {
                             </ul>
                           </div>
                         )}
-                      </div>
-                    )}
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   {/* Claims Section */}
