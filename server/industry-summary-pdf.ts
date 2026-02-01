@@ -266,11 +266,11 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     yPos += 8;
     doc.setTextColor(0, 0, 0);
 
-    // === SCORES GRID (all 9 metrics in 2 rows) ===
+    // === SCORES GRID (all 9 metrics in 2 rows - larger, bolder fonts) ===
     doc.setFillColor(248, 250, 252);
-    doc.rect(margin, yPos - 3, contentWidth, 36, "F");
+    doc.rect(margin, yPos - 3, contentWidth, 48, "F");
     doc.setDrawColor(220, 220, 220);
-    doc.rect(margin, yPos - 3, contentWidth, 36, "S");
+    doc.rect(margin, yPos - 3, contentWidth, 48, "S");
     
     const novelty = rankedIdea.idea.scores?.novelty || 0;
     const defensibility = rankedIdea.idea.scores?.defensibility || 0;
@@ -301,33 +301,33 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     const scoreWidth1 = contentWidth / scoresRow1.length;
     scoresRow1.forEach((score, i) => {
       const x = margin + (i * scoreWidth1) + 2;
-      doc.setFontSize(6);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(100, 100, 100);
-      doc.text(score.label, x, yPos + 4);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(80, 80, 80);
+      doc.text(score.label, x, yPos + 5);
       
-      doc.setFontSize(10);
+      doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...score.color as [number, number, number]);
-      doc.text(score.value, x, yPos + 11);
+      doc.text(score.value, x, yPos + 14);
     });
     
     const scoreWidth2 = contentWidth / scoresRow2.length;
     scoresRow2.forEach((score, i) => {
       const x = margin + (i * scoreWidth2) + 2;
-      doc.setFontSize(6);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(100, 100, 100);
-      doc.text(score.label, x, yPos + 19);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(80, 80, 80);
+      doc.text(score.label, x, yPos + 26);
       
-      doc.setFontSize(10);
+      doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...score.color as [number, number, number]);
-      doc.text(score.value, x, yPos + 26);
+      doc.text(score.value, x, yPos + 35);
     });
     
     doc.setTextColor(0, 0, 0);
-    yPos += 42;
+    yPos += 54;
 
     // === PROBLEM SECTION ===
     doc.setFontSize(10);
