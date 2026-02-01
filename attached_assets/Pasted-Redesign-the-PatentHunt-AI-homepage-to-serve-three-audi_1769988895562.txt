@@ -1,0 +1,787 @@
+Redesign the PatentHunt.AI homepage to serve three audiences (Inventors, Experts, Investors) with full SEO optimization. Keep the existing dark dashboard design system. This is a complete homepage overhaul.
+
+## SEO REQUIREMENTS (CRITICAL)
+
+### 1. Meta Tags (add to <head>)
+```html
+<title>PatentHunt.AI — AI-Powered Patent Generation & Expert Validation | $500 Patents</title>
+<meta name="description" content="Generate USPTO-ready provisional patents in 72 hours using AI. Expert validation included. Save $12,000+ vs traditional patent attorneys. 5,000+ patents created.">
+<meta name="keywords" content="patent generator, AI patent, provisional patent application, patent attorney alternative, USPTO filing, patent validation, invention protection, intellectual property, patent cost, patent lawyer">
+<meta name="robots" content="index, follow">
+<meta name="author" content="AI Venture Holdings LLC">
+<link rel="canonical" href="https://patenthunt.ai/">
+
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://patenthunt.ai/">
+<meta property="og:title" content="PatentHunt.AI — AI-Powered Patent Generation in 72 Hours">
+<meta property="og:description" content="Turn your invention into a protected patent for $500. AI drafts, experts validate, you own the IP.">
+<meta property="og:image" content="https://patenthunt.ai/og-image.png">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PatentHunt.AI — AI-Powered Patent Generation">
+<meta name="twitter:description" content="Generate USPTO-ready patents in 72 hours. Save $12,000+ vs traditional attorneys.">
+```
+
+### 2. Schema.org Structured Data (add before </head>)
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PatentHunt.AI",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "AI-powered patent generation platform that creates USPTO-ready provisional patent applications with expert validation",
+  "offers": {
+    "@type": "Offer",
+    "price": "499",
+    "priceCurrency": "USD"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "ratingCount": "127"
+  },
+  "provider": {
+    "@type": "Organization",
+    "name": "AI Venture Holdings LLC",
+    "url": "https://patenthunt.ai"
+  }
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much does a patent cost with PatentHunt.AI?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Provisional patent applications start at $499, compared to $8,000-$15,000 with traditional patent attorneys."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does it take to generate a patent?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AI generates your initial draft in minutes. With expert validation, most patents are USPTO-ready within 72 hours."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is an AI-generated patent legally valid?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Our AI generates USPTO-compliant provisional patent applications. All patents are validated by domain experts and can be filed directly with the USPTO."
+      }
+    }
+  ]
+}
+</script>
+```
+
+### 3. Semantic HTML Structure
+Use proper heading hierarchy:
+- H1: Only ONE per page (main headline)
+- H2: Section headings
+- H3: Subsection headings
+- Use <main>, <section>, <article>, <aside>, <nav>, <footer> tags
+- Add aria-labels for accessibility
+
+---
+
+## PAGE STRUCTURE & COPY
+
+### SECTION 1: Navigation (Updated)
+```html
+<nav aria-label="Main navigation">
+  <div class="nav-brand">
+    <img src="/logo.svg" alt="PatentHunt.AI Logo" width="32" height="32">
+    <span>PatentHunt.AI</span>
+  </div>
+  
+  <div class="nav-links">
+    <div class="nav-dropdown">
+      <span>For Inventors</span>
+      <div class="dropdown-menu">
+        <a href="/generate">Generate Patent</a>
+        <a href="/how-it-works">How It Works</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/sample-patents">Sample Patents</a>
+      </div>
+    </div>
+    <div class="nav-dropdown">
+      <span>For Experts</span>
+      <div class="dropdown-menu">
+        <a href="/expert-jobs">Browse Opportunities</a>
+        <a href="/expert-apply">Apply as Expert</a>
+        <a href="/expert-faq">Expert FAQ</a>
+      </div>
+    </div>
+    <a href="/pricing">Pricing</a>
+    <a href="/about">About</a>
+  </div>
+  
+  <div class="nav-actions">
+    <a href="/login" class="btn-ghost">Login</a>
+    <a href="/register" class="btn-primary">Get Started Free</a>
+  </div>
+</nav>
+```
+
+### SECTION 2: Hero with Audience Tabs
+```html
+<section class="hero" aria-labelledby="hero-heading">
+  <!-- Audience Selector Tabs -->
+  <div class="hero-tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="inventors" class="active">I'm an Inventor</button>
+    <button role="tab" aria-selected="false" data-tab="experts">I'm an Expert</button>
+    <button role="tab" aria-selected="false" data-tab="investors">I'm an Investor</button>
+  </div>
+  
+  <!-- Inventor Hero (Default) -->
+  <div class="hero-content" id="tab-inventors" role="tabpanel">
+    <p class="hero-eyebrow">AI-Powered Patent Generation</p>
+    <h1 id="hero-heading">Turn Your Invention Into a<br><span class="text-accent">Protected Patent in 72 Hours</span></h1>
+    <p class="hero-description">Our AI generates USPTO-ready provisional patents for $499. Expert validation included. Save $12,000+ compared to traditional patent attorneys.</p>
+    <div class="hero-ctas">
+      <a href="/generate" class="btn-primary btn-lg">Generate Your Patent Free →</a>
+      <a href="/sample-patents" class="btn-secondary btn-lg">See Sample Patents</a>
+    </div>
+    <p class="hero-subtext">No credit card required • First patent analysis free • USPTO-compliant</p>
+  </div>
+  
+  <!-- Expert Hero -->
+  <div class="hero-content hidden" id="tab-experts" role="tabpanel">
+    <p class="hero-eyebrow">Elite Expert Network</p>
+    <h1>Get Paid <span class="text-accent">$80-140/hr</span> to<br>Validate Breakthrough Innovations</h1>
+    <p class="hero-description">Review cutting-edge inventions across 20+ industries. Work remotely on your schedule. Fast, reliable payments.</p>
+    <div class="hero-ctas">
+      <a href="/expert-jobs" class="btn-primary btn-lg">Browse Opportunities →</a>
+      <a href="/expert-apply" class="btn-secondary btn-lg">Apply as Expert</a>
+    </div>
+    <p class="hero-subtext">Join experts from MIT, Stanford, NASA, Google Research</p>
+  </div>
+  
+  <!-- Investor Hero -->
+  <div class="hero-content hidden" id="tab-investors" role="tabpanel">
+    <p class="hero-eyebrow">Investment Opportunity</p>
+    <h1>Access <span class="text-accent">$84B+</span> in<br>Pre-Validated Patent Deal Flow</h1>
+    <p class="hero-description">5,299 patent ideas scored and validated. 81 industries. First-mover advantage on breakthrough IP.</p>
+    <div class="hero-ctas">
+      <a href="/investor-deck" class="btn-primary btn-lg">Request Investor Deck →</a>
+      <a href="/portfolio" class="btn-secondary btn-lg">View Patent Portfolio</a>
+    </div>
+    <p class="hero-subtext">AI Venture Holdings LLC • Proprietary AI + Expert Network</p>
+  </div>
+</section>
+```
+
+### SECTION 3: Trust Bar / Social Proof Logos
+```html
+<section class="trust-bar" aria-label="Trusted by leading institutions">
+  <p>Our experts come from</p>
+  <div class="trust-logos">
+    <img src="/logos/mit.svg" alt="MIT" width="80" height="40" loading="lazy">
+    <img src="/logos/stanford.svg" alt="Stanford University" width="100" height="40" loading="lazy">
+    <img src="/logos/nasa.svg" alt="NASA" width="60" height="40" loading="lazy">
+    <img src="/logos/google.svg" alt="Google Research" width="90" height="40" loading="lazy">
+    <img src="/logos/harvard.svg" alt="Harvard" width="80" height="40" loading="lazy">
+  </div>
+</section>
+```
+
+### SECTION 4: Traction Metrics
+```html
+<section class="metrics-section" aria-labelledby="metrics-heading">
+  <h2 id="metrics-heading" class="sr-only">Platform Statistics</h2>
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <span class="metric-value">5,299</span>
+      <span class="metric-label">Patents Generated</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value metric-value--accent">$84.3B</span>
+      <span class="metric-label">Total Market Potential</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value metric-value--purple">81</span>
+      <span class="metric-label">Industries Covered</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-value">500+</span>
+      <span class="metric-label">Expert Validators</span>
+    </div>
+  </div>
+</section>
+```
+
+### SECTION 5: For Inventors (Primary Revenue Section)
+```html
+<section class="inventor-section" aria-labelledby="inventor-heading" id="for-inventors">
+  <div class="section-header">
+    <p class="section-eyebrow">For Inventors</p>
+    <h2 id="inventor-heading">Patent Protection Made Simple</h2>
+    <p class="section-description">From idea to USPTO filing in 72 hours. No legal jargon. No $15,000 attorney fees.</p>
+  </div>
+  
+  <div class="features-grid">
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--cyan">
+        <svg><!-- Lightning bolt icon --></svg>
+      </div>
+      <h3>AI Drafts in Minutes</h3>
+      <p>Describe your invention in plain English. Our AI generates claims, specifications, and drawings automatically.</p>
+    </article>
+    
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--purple">
+        <svg><!-- Shield check icon --></svg>
+      </div>
+      <h3>Expert Validation</h3>
+      <p>Domain experts review feasibility and prior art. Get feedback from PhDs and industry veterans.</p>
+    </article>
+    
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--teal">
+        <svg><!-- Document icon --></svg>
+      </div>
+      <h3>USPTO-Ready Documents</h3>
+      <p>Download provisional patent applications formatted for direct USPTO filing. We handle the paperwork.</p>
+    </article>
+    
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--green">
+        <svg><!-- Dollar icon --></svg>
+      </div>
+      <h3>Save $12,000+</h3>
+      <p>Traditional patent attorneys charge $8,000-$15,000. Get the same protection for $499.</p>
+    </article>
+  </div>
+  
+  <!-- Pricing Preview -->
+  <div class="pricing-preview">
+    <div class="pricing-card">
+      <span class="pricing-label">Provisional Patent</span>
+      <span class="pricing-value">$499</span>
+      <span class="pricing-compare">vs $8,000-$15,000 traditional</span>
+      <ul class="pricing-features">
+        <li>✓ AI-generated claims & specifications</li>
+        <li>✓ Prior art search included</li>
+        <li>✓ Expert validation review</li>
+        <li>✓ USPTO-ready PDF documents</li>
+        <li>✓ 12-month priority date protection</li>
+      </ul>
+      <a href="/generate" class="btn-primary btn-block">Start Your Patent →</a>
+    </div>
+  </div>
+</section>
+```
+
+### SECTION 6: How It Works (3-Step Visual)
+```html
+<section class="how-it-works" aria-labelledby="how-heading">
+  <div class="section-header">
+    <h2 id="how-heading">How It Works</h2>
+    <p class="section-description">Three simple steps to protect your invention</p>
+  </div>
+  
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-number">1</div>
+      <h3>Describe Your Invention</h3>
+      <p>Enter your idea in plain English. Upload sketches or diagrams if you have them. Takes about 5 minutes.</p>
+    </div>
+    
+    <div class="step-connector">→</div>
+    
+    <div class="step-card">
+      <div class="step-number">2</div>
+      <h3>AI + Expert Review</h3>
+      <p>Our AI generates your patent draft. Domain experts validate feasibility and identify prior art.</p>
+    </div>
+    
+    <div class="step-connector">→</div>
+    
+    <div class="step-card">
+      <div class="step-number">3</div>
+      <h3>File with USPTO</h3>
+      <p>Download USPTO-ready documents. File directly or let us handle submission. You own 100% of the IP.</p>
+    </div>
+  </div>
+  
+  <div class="steps-cta">
+    <a href="/generate" class="btn-primary btn-lg">Generate Your Patent Now →</a>
+  </div>
+</section>
+```
+
+### SECTION 7: For Experts (Keep existing content, restructure)
+```html
+<section class="expert-section" aria-labelledby="expert-heading" id="for-experts">
+  <div class="section-header">
+    <p class="section-eyebrow">For Domain Experts</p>
+    <h2 id="expert-heading">Get Paid to Validate Innovation</h2>
+    <p class="section-description">Join 500+ experts earning $45-120/hr reviewing breakthrough inventions</p>
+  </div>
+  
+  <div class="features-grid">
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--purple">
+        <svg><!-- Lightbulb icon --></svg>
+      </div>
+      <h3>Browse Opportunities</h3>
+      <p>Explore innovation validation projects across 20+ industries. Find opportunities matching your expertise.</p>
+    </article>
+    
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--cyan">
+        <svg><!-- Users icon --></svg>
+      </div>
+      <h3>Apply in Minutes</h3>
+      <p>Simple application process. Share your background and domain expertise. Get approved within 48 hours.</p>
+    </article>
+    
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--teal">
+        <svg><!-- Shield icon --></svg>
+      </div>
+      <h3>Review Innovations</h3>
+      <p>Validate technical feasibility and assess IP protectability. Work remotely on your own schedule.</p>
+    </article>
+    
+    <article class="feature-card">
+      <div class="feature-icon feature-icon--green">
+        <svg><!-- Dollar icon --></svg>
+      </div>
+      <h3>Get Paid Fast</h3>
+      <p>Earn $45-120/hr based on complexity. Fast, reliable payments. Build a consistent income stream.</p>
+    </article>
+  </div>
+  
+  <!-- Expert Job Cards (show 3) -->
+  <div class="expert-jobs-preview">
+    <h3>Featured Opportunities</h3>
+    <!-- Keep existing job card component, show 3 cards -->
+  </div>
+  
+  <div class="expert-cta">
+    <a href="/expert-jobs" class="btn-primary">Browse All Opportunities →</a>
+    <a href="/expert-apply" class="btn-secondary">Apply as Expert</a>
+  </div>
+</section>
+```
+
+### SECTION 8: Industries Covered
+```html
+<section class="industries-section" aria-labelledby="industries-heading">
+  <div class="section-header">
+    <h2 id="industries-heading">Expertise Across Every Domain</h2>
+    <p class="section-description">Patent protection and validation in 81 industries</p>
+  </div>
+  
+  <div class="industries-grid">
+    <!-- Show industry badges in a grid, link each to filtered search -->
+    <a href="/patents?industry=ai-ml" class="industry-badge">Artificial Intelligence & Machine Learning</a>
+    <a href="/patents?industry=aerospace" class="industry-badge">Aerospace Engineering</a>
+    <a href="/patents?industry=biotech" class="industry-badge">Biotechnology & Life Sciences</a>
+    <a href="/patents?industry=healthcare" class="industry-badge">Healthcare & Medical Devices</a>
+    <a href="/patents?industry=fintech" class="industry-badge">Financial Technology (FinTech)</a>
+    <a href="/patents?industry=cleantech" class="industry-badge">Clean Energy & Sustainability</a>
+    <!-- Add more, make scrollable or expandable -->
+  </div>
+</section>
+```
+
+### SECTION 9: Testimonials (Mix inventors + experts)
+```html
+<section class="testimonials-section" aria-labelledby="testimonials-heading">
+  <div class="section-header">
+    <h2 id="testimonials-heading">Real Results from Real People</h2>
+  </div>
+  
+  <div class="testimonials-grid">
+    <!-- Inventor Testimonial -->
+    <article class="testimonial-card">
+      <div class="testimonial-content">
+        <p>"I had an idea for a medical device but thought patents were only for big companies. PatentHunt generated my provisional in 2 days for $499. My attorney quoted $12,000."</p>
+      </div>
+      <div class="testimonial-author">
+        <img src="/testimonials/inventor-1.jpg" alt="James Mitchell" width="48" height="48" loading="lazy">
+        <div>
+          <strong>James Mitchell</strong>
+          <span>Medical Device Inventor</span>
+        </div>
+      </div>
+    </article>
+    
+    <!-- Expert Testimonial -->
+    <article class="testimonial-card">
+      <div class="testimonial-content">
+        <p>"PatentHunt connected me with breakthrough innovations that perfectly matched my expertise. The compensation and flexibility are exceptional."</p>
+      </div>
+      <div class="testimonial-author">
+        <img src="/testimonials/expert-1.jpg" alt="Dr. Sarah Chen" width="48" height="48" loading="lazy">
+        <div>
+          <strong>Dr. Sarah Chen</strong>
+          <span>Ph.D. Computer Vision | MIT</span>
+        </div>
+      </div>
+    </article>
+    
+    <!-- Another Inventor -->
+    <article class="testimonial-card">
+      <div class="testimonial-content">
+        <p>"Filed 3 provisionals through PatentHunt. The AI understood my technical descriptions better than most attorneys I've worked with."</p>
+      </div>
+      <div class="testimonial-author">
+        <img src="/testimonials/inventor-2.jpg" alt="Marcus Johnson" width="48" height="48" loading="lazy">
+        <div>
+          <strong>Marcus Johnson</strong>
+          <span>Serial Inventor, 12 Patents</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+```
+
+### SECTION 10: FAQ (SEO-rich)
+```html
+<section class="faq-section" aria-labelledby="faq-heading">
+  <div class="section-header">
+    <h2 id="faq-heading">Frequently Asked Questions</h2>
+  </div>
+  
+  <div class="faq-grid">
+    <details class="faq-item">
+      <summary><h3>How much does a patent cost with PatentHunt.AI?</h3></summary>
+      <p>Provisional patent applications start at $499, which includes AI generation, prior art search, and expert validation. Traditional patent attorneys typically charge $8,000-$15,000 for the same service.</p>
+    </details>
+    
+    <details class="faq-item">
+      <summary><h3>How long does it take to generate a patent?</h3></summary>
+      <p>Our AI generates your initial draft in minutes. With expert validation and revisions, most patents are USPTO-ready within 72 hours. Rush processing available for time-sensitive inventions.</p>
+    </details>
+    
+    <details class="faq-item">
+      <summary><h3>Is an AI-generated patent legally valid?</h3></summary>
+      <p>Yes. Our AI generates USPTO-compliant provisional patent applications that meet all legal requirements. The inventor (you) is the legal applicant. We recommend consulting a patent attorney for utility patent conversion.</p>
+    </details>
+    
+    <details class="faq-item">
+      <summary><h3>What's the difference between provisional and utility patents?</h3></summary>
+      <p>A provisional patent gives you a 12-month priority date and "Patent Pending" status for $499. A utility patent provides 20 years of protection but requires a more complex application. Most inventors start with provisional.</p>
+    </details>
+    
+    <details class="faq-item">
+      <summary><h3>Do I own 100% of my patent?</h3></summary>
+      <p>Yes. You retain full ownership of all intellectual property. PatentHunt.AI is a service provider only. We never claim any rights to your inventions.</p>
+    </details>
+    
+    <details class="faq-item">
+      <summary><h3>How do experts get paid?</h3></summary>
+      <p>Experts earn $45-120/hr depending on project complexity and expertise level. Payments are processed weekly via direct deposit or PayPal. Most experts complete 5-10 reviews per week.</p>
+    </details>
+  </div>
+</section>
+```
+
+### SECTION 11: Final CTA
+```html
+<section class="final-cta" aria-labelledby="cta-heading">
+  <h2 id="cta-heading">Ready to Protect Your Invention?</h2>
+  <p>Join thousands of inventors who've secured their ideas with PatentHunt.AI</p>
+  
+  <div class="cta-buttons">
+    <a href="/generate" class="btn-primary btn-xl">Generate Your Patent Free →</a>
+    <a href="/expert-jobs" class="btn-secondary btn-xl">Or Earn as an Expert</a>
+  </div>
+  
+  <p class="cta-subtext">No credit card required • First analysis free • USPTO-compliant</p>
+</section>
+```
+
+### SECTION 12: Footer (SEO-optimized)
+```html
+<footer class="site-footer" aria-label="Site footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <img src="/logo.svg" alt="PatentHunt.AI" width="140" height="32">
+      <p>AI-powered patent generation and expert validation. Protect your inventions for a fraction of traditional costs.</p>
+      <div class="footer-social">
+        <a href="https://linkedin.com/company/patenthunt" aria-label="LinkedIn"><svg>...</svg></a>
+        <a href="https://twitter.com/patenthuntai" aria-label="Twitter"><svg>...</svg></a>
+      </div>
+    </div>
+    
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <div class="footer-column">
+        <h4>For Inventors</h4>
+        <ul>
+          <li><a href="/generate">Generate Patent</a></li>
+          <li><a href="/how-it-works">How It Works</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/sample-patents">Sample Patents</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-column">
+        <h4>For Experts</h4>
+        <ul>
+          <li><a href="/expert-jobs">Browse Opportunities</a></li>
+          <li><a href="/expert-apply">Apply as Expert</a></li>
+          <li><a href="/expert-faq">Expert FAQ</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-column">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/careers">Careers</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-column">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/patent-policy">Patent Policy</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  
+  <div class="footer-bottom">
+    <p>© 2026 AI Venture Holdings LLC. All rights reserved.</p>
+    <p>PatentHunt.AI is not a law firm. For complex patent matters, consult a registered patent attorney.</p>
+  </div>
+</footer>
+```
+
+---
+
+## STYLING REQUIREMENTS
+
+Use the existing dark dashboard design system:
+- Background: #0B1120
+- Surface: #1E293B
+- Border: #334155
+- Accent Cyan: #2DD4BF
+- Accent Purple: #8B5CF6
+- Text Primary: #F8FAFC
+- Text Secondary: #94A3B8
+- Font: Poppins
+
+### Additional CSS for New Components
+```css
+/* Hero Tabs */
+.hero-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.hero-tabs button {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: 1px solid #334155;
+  border-radius: 9999px;
+  color: #94A3B8;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.hero-tabs button.active,
+.hero-tabs button:hover {
+  background: #8B5CF6;
+  border-color: #8B5CF6;
+  color: white;
+}
+
+/* Text Accent */
+.text-accent {
+  color: #2DD4BF;
+}
+
+/* Trust Bar */
+.trust-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  padding: 2rem;
+  border-top: 1px solid #334155;
+  border-bottom: 1px solid #334155;
+  background: #0F172A;
+}
+
+.trust-logos {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  opacity: 0.6;
+}
+
+/* Pricing Preview */
+.pricing-preview {
+  max-width: 400px;
+  margin: 3rem auto 0;
+}
+
+.pricing-card {
+  background: #1E293B;
+  border: 2px solid #2DD4BF;
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.pricing-value {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #2DD4BF;
+}
+
+/* FAQ */
+.faq-item {
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.faq-item summary {
+  padding: 1.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-item summary h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.faq-item[open] summary {
+  border-bottom: 1px solid #334155;
+}
+
+.faq-item p {
+  padding: 1.25rem;
+  margin: 0;
+}
+
+/* Steps */
+.steps-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.step-number {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #8B5CF6, #2DD4BF);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0 auto 1rem;
+}
+
+.step-connector {
+  color: #334155;
+  font-size: 1.5rem;
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+```
+
+---
+
+## JAVASCRIPT FOR TAB SWITCHING
+```javascript
+// Hero tab switching
+document.querySelectorAll('.hero-tabs button').forEach(button => {
+  button.addEventListener('click', () => {
+    // Update active tab
+    document.querySelectorAll('.hero-tabs button').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    button.classList.add('active');
+    button.setAttribute('aria-selected', 'true');
+    
+    // Show corresponding content
+    const tabId = button.dataset.tab;
+    document.querySelectorAll('.hero-content').forEach(content => {
+      content.classList.add('hidden');
+    });
+    document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+  });
+});
+```
+
+---
+
+## IMPLEMENTATION CHECKLIST
+
+- [ ] Add all meta tags to <head>
+- [ ] Add Schema.org structured data
+- [ ] Update navigation with dropdowns
+- [ ] Implement hero with audience tabs
+- [ ] Add trust bar with logos (create placeholder SVGs)
+- [ ] Add traction metrics section
+- [ ] Create inventor section with pricing
+- [ ] Add "How It Works" steps
+- [ ] Keep expert section (restructure)
+- [ ] Add industries grid
+- [ ] Update testimonials (add inventor quotes)
+- [ ] Add FAQ section with <details> elements
+- [ ] Add final CTA section
+- [ ] Update footer with full navigation
+- [ ] Add tab switching JavaScript
+- [ ] Test all internal links
+- [ ] Verify mobile responsiveness
+- [ ] Run Lighthouse audit for SEO score
+
+---
+
+## SEO PERFORMANCE TARGETS
+
+After implementation, verify:
+- Lighthouse SEO score: 95+
+- Lighthouse Accessibility score: 90+
+- All images have alt text
+- Proper heading hierarchy (no skipped levels)
+- All links have descriptive text
+- Mobile-friendly at all breakpoints
+- Page loads under 3 seconds
+
+Build this complete homepage redesign. Maintain the existing dark dashboard aesthetic while adding all new sections and SEO optimizations.

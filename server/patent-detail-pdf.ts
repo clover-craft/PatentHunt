@@ -448,6 +448,66 @@ export async function generatePatentDetailPDF(patent: SavedPatent): Promise<Buff
     yPos += addWrappedText(idea.solution, margin, yPos, contentWidth, 10);
     yPos += 5;
 
+    // Solution Elaboration (Expanded Solution - if available)
+    if (idea.solutionElaboration) {
+      checkPageBreak(40);
+      doc.setFillColor(243, 232, 255); // Light purple
+      doc.rect(margin, yPos - 3, contentWidth, 8, "F");
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(124, 58, 237); // Purple
+      doc.text("Expanded Solution (AI Elaboration)", margin + 3, yPos + 2);
+      doc.setTextColor(0, 0, 0);
+      yPos += 10;
+
+      if (idea.solutionElaboration.methodology) {
+        checkPageBreak(20);
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.text("Methodology:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        yPos += addWrappedText(idea.solutionElaboration.methodology, margin + 3, yPos, contentWidth - 6, 9);
+        yPos += 4;
+      }
+
+      if (idea.solutionElaboration.clinicalContext) {
+        checkPageBreak(20);
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.text("Clinical Context:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        yPos += addWrappedText(idea.solutionElaboration.clinicalContext, margin + 3, yPos, contentWidth - 6, 9);
+        yPos += 4;
+      }
+
+      if (idea.solutionElaboration.phase1Timeline) {
+        checkPageBreak(20);
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.text("Phase 1 Timeline:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        yPos += addWrappedText(idea.solutionElaboration.phase1Timeline, margin + 3, yPos, contentWidth - 6, 9);
+        yPos += 4;
+      }
+
+      if (idea.solutionElaboration.elaboration) {
+        checkPageBreak(20);
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.text("Detailed Analysis:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        yPos += addWrappedText(idea.solutionElaboration.elaboration, margin + 3, yPos, contentWidth - 6, 9);
+        yPos += 4;
+      }
+
+      yPos += 3;
+    }
+
     // Claims
     if (idea.claims) {
       checkPageBreak(40);

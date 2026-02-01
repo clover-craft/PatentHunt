@@ -357,6 +357,70 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     const solutionHeight = addWrappedText(solutionText, margin, yPos, contentWidth, 9);
     yPos += solutionHeight + 8;
 
+    // === EXPANDED SOLUTION (AI Elaboration) ===
+    if (rankedIdea.idea.solutionElaboration) {
+      checkPageBreak(40);
+      doc.setFillColor(243, 232, 255); // Light purple background
+      doc.rect(margin, yPos - 3, contentWidth, 8, "F");
+      
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(124, 58, 237); // Purple text
+      doc.text("EXPANDED SOLUTION (AI Elaboration)", margin + 3, yPos + 2);
+      doc.setTextColor(0, 0, 0);
+      yPos += 10;
+
+      if (rankedIdea.idea.solutionElaboration.methodology) {
+        checkPageBreak(18);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+        doc.text("Methodology:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        const methodText = truncateText(rankedIdea.idea.solutionElaboration.methodology, 300);
+        yPos += addWrappedText(methodText, margin + 3, yPos, contentWidth - 6, 8);
+        yPos += 4;
+      }
+
+      if (rankedIdea.idea.solutionElaboration.clinicalContext) {
+        checkPageBreak(18);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+        doc.text("Clinical Context:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        const clinicalText = truncateText(rankedIdea.idea.solutionElaboration.clinicalContext, 300);
+        yPos += addWrappedText(clinicalText, margin + 3, yPos, contentWidth - 6, 8);
+        yPos += 4;
+      }
+
+      if (rankedIdea.idea.solutionElaboration.phase1Timeline) {
+        checkPageBreak(18);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+        doc.text("Phase 1 Timeline:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        const timelineText = truncateText(rankedIdea.idea.solutionElaboration.phase1Timeline, 300);
+        yPos += addWrappedText(timelineText, margin + 3, yPos, contentWidth - 6, 8);
+        yPos += 4;
+      }
+
+      if (rankedIdea.idea.solutionElaboration.elaboration) {
+        checkPageBreak(18);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+        doc.text("Detailed Analysis:", margin + 3, yPos);
+        yPos += 4;
+        doc.setFont("helvetica", "normal");
+        const elaborationText = truncateText(rankedIdea.idea.solutionElaboration.elaboration, 400);
+        yPos += addWrappedText(elaborationText, margin + 3, yPos, contentWidth - 6, 8);
+        yPos += 4;
+      }
+
+      yPos += 4;
+    }
+
     // === MARKET OPPORTUNITY (condensed) ===
     if (rankedIdea.idea.marketOpportunity && rankedIdea.idea.marketOpportunity.trim()) {
       doc.setFontSize(10);
