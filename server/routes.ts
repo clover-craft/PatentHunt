@@ -4174,7 +4174,7 @@ ${script}`;
       const ideaIdx = parseInt(ideaIndex, 10);
 
       // Fetch the patent
-      const patent = await storage.getPatent(patentId);
+      const patent = await storage.getPatentById(patentId);
       if (!patent) {
         res.status(404).json({ error: "Patent not found" });
         return;

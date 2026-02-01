@@ -1008,6 +1008,14 @@ export const patentIdeaSchema = z.object({
   // Full patent draft (expanded from idea)
   draft: z.string().optional(),
   draftGeneratedAt: z.string().optional(),
+  // Perplexity AI solution elaboration
+  solutionElaboration: z.object({
+    elaboration: z.string(),
+    clinicalContext: z.string(),
+    methodology: z.string(),
+    phase1Timeline: z.string(),
+    citations: z.array(z.string()),
+  }).optional(),
 });
 
 export const patentGenerationRequestSchema = z.object({

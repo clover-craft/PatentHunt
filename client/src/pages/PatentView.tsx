@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil, StickyNote, Save, Bot, User, Telescope, CheckSquare, Square } from "lucide-react";
+import { Lightbulb, Calendar, TrendingUp, FileText, Loader2, Home, Shield, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, Download, Search, Clock, Coins, HelpCircle, MessageSquare, FileDown, MessageCircle, Pencil, StickyNote, Save, Bot, User, Telescope, CheckSquare, Square, Wand2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -57,6 +57,8 @@ export default function PatentView() {
   const [deepResearchData, setDeepResearchData] = useState<{ [ideaId: string]: any }>({});
   const [loadingResearch, setLoadingResearch] = useState<{ [ideaId: string]: boolean }>({});
   const [researchError, setResearchError] = useState<{ [ideaId: string]: string }>({});
+  const [elaboratingSolution, setElaboratingSolution] = useState<Set<string>>(new Set());
+  const [solutionElaborations, setSolutionElaborations] = useState<{ [ideaId: string]: any }>({});
   
   const shareToken = paramsShared?.shareToken;
   const patentId = paramsDirect?.id;
@@ -409,6 +411,53 @@ export default function PatentView() {
       }
     } catch (error) {
       console.error("Error updating next step:", error);
+    }
+  };
+
+  // Elaborate solution using Perplexity AI
+  const handleElaborateSolution = async (pId: string, ideaId: string, ideaIndex: number) => {
+    try {
+      setElaboratingSolution(prev => new Set(Array.from(prev).concat(ideaId)));
+      
+      toast({
+        title: "Elaborating Solution",
+        description: "AI is analyzing clinical context and Phase 1 timeline...",
+      });
+
+      const response = await fetch(`/api/patents/${pId}/ideas/${ideaIndex}/elaborate-solution`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to elaborate solution");
+      }
+
+      const data = await response.json();
+      setSolutionElaborations(prev => ({ ...prev, [ideaId]: data.elaboration }));
+
+      // Refresh patent data to get persisted elaboration
+      queryClient.invalidateQueries({ queryKey });
+
+      toast({
+        title: "Solution Elaborated",
+        description: "Clinical context and Phase 1 timeline are ready.",
+      });
+    } catch (error) {
+      console.error("Error elaborating solution:", error);
+      toast({
+        title: "Elaboration Failed",
+        description: error instanceof Error ? error.message : "Failed to elaborate solution. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setElaboratingSolution(prev => {
+        const next = new Set(prev);
+        next.delete(ideaId);
+        return next;
+      });
     }
   };
 
@@ -800,8 +849,100 @@ export default function PatentView() {
 
                   {/* Solution Section */}
                   <div className="space-y-2">
-                    <h3 className="text-sm font-semibold text-foreground">Solution</h3>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-foreground">Solution</h3>
+                      {!isSharedRoute && (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => handleElaborateSolution(patent.id, idea.id, index)}
+                                disabled={elaboratingSolution.has(idea.id)}
+                                data-testid={`button-elaborate-${idea.id}`}
+                              >
+                                {elaboratingSolution.has(idea.id) ? (
+                                  <Loader2 className="h-4 w-4 animate-spin text-violet-500" />
+                                ) : (
+                                  <Wand2 className="h-4 w-4 text-violet-500" />
+                                )}
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Elaborate with AI (clinical context, methodology, Phase 1 timeline)</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
+                    </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">{idea.solution}</p>
+                    
+                    {/* Solution Elaboration Display */}
+                    {(solutionElaborations[idea.id] || idea.solutionElaboration) && (
+                      <div className="mt-3 space-y-3 p-4 bg-violet-50 dark:bg-violet-900/20 rounded-lg border border-violet-200 dark:border-violet-800" data-testid={`elaboration-${idea.id}`}>
+                        <div className="flex items-center gap-2 mb-2">
+                          <Wand2 className="h-4 w-4 text-violet-500" />
+                          <span className="text-xs font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">AI Elaboration</span>
+                        </div>
+                        
+                        {/* Methodology */}
+                        {(solutionElaborations[idea.id]?.methodology || idea.solutionElaboration?.methodology) && (
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Methodology</p>
+                            <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                              {solutionElaborations[idea.id]?.methodology || idea.solutionElaboration?.methodology}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {/* Clinical Context */}
+                        {(solutionElaborations[idea.id]?.clinicalContext || idea.solutionElaboration?.clinicalContext) && (
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Clinical Context</p>
+                            <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                              {solutionElaborations[idea.id]?.clinicalContext || idea.solutionElaboration?.clinicalContext}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {/* Phase 1 Timeline */}
+                        {(solutionElaborations[idea.id]?.phase1Timeline || idea.solutionElaboration?.phase1Timeline) && (
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Phase 1 Timeline</p>
+                            <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                              {solutionElaborations[idea.id]?.phase1Timeline || idea.solutionElaboration?.phase1Timeline}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {/* Elaborated Details */}
+                        {(solutionElaborations[idea.id]?.elaboration || idea.solutionElaboration?.elaboration) && (
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Detailed Analysis</p>
+                            <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                              {solutionElaborations[idea.id]?.elaboration || idea.solutionElaboration?.elaboration}
+                            </p>
+                          </div>
+                        )}
+                        
+                        {/* Citations */}
+                        {(((solutionElaborations[idea.id]?.citations?.length ?? 0) > 0) || ((idea.solutionElaboration?.citations?.length ?? 0) > 0)) && (
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">Sources</p>
+                            <ul className="text-xs text-muted-foreground space-y-1">
+                              {(solutionElaborations[idea.id]?.citations || idea.solutionElaboration?.citations || []).map((citation: string, i: number) => (
+                                <li key={i} className="truncate hover:text-clip">
+                                  <a href={citation} target="_blank" rel="noopener noreferrer" className="hover:underline text-blue-600 dark:text-blue-400">
+                                    {citation}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Claims Section */}
