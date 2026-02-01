@@ -76,6 +76,11 @@
   --chart-4: 38 92% 50%;
   --chart-5: 14 86% 56%;
 
+  /* Design System Accent Colors (Light Mode) */
+  --accent-cyan: 168 76% 42%;
+  --accent-purple: 262 83% 58%;
+  --accent-purple-light: 262 72% 68%;
+
   --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
@@ -132,25 +137,26 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 222 47% 11%;
+  /* New Dark Slate Design System */
+  --background: 222 59% 8%;
 
   --foreground: 210 40% 98%;
 
-  --border: 217 33% 17%;
+  --border: 215 25% 27%;
 
-  --card: 222 47% 13%;
+  --card: 217 33% 17%;
 
   --card-foreground: 210 40% 98%;
 
-  --card-border: 217 33% 17%;
+  --card-border: 215 25% 27%;
 
   --sidebar: 222 47% 11%;
 
   --sidebar-foreground: 210 40% 98%;
 
-  --sidebar-border: 217 33% 17%;
+  --sidebar-border: 215 25% 27%;
 
-  --sidebar-primary: 262 83% 58%;
+  --sidebar-primary: 262 83% 66%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
@@ -158,27 +164,27 @@
 
   --sidebar-accent-foreground: 210 40% 98%;
 
-  --sidebar-ring: 262 83% 58%;
+  --sidebar-ring: 262 83% 66%;
 
-  --popover: 222 47% 13%;
+  --popover: 217 33% 17%;
 
   --popover-foreground: 210 40% 98%;
 
-  --popover-border: 217 33% 17%;
+  --popover-border: 215 25% 27%;
 
-  --primary: 262 83% 58%;
+  --primary: 262 83% 66%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 217 91% 60%;
+  --secondary: 168 76% 51%;
 
-  --secondary-foreground: 0 0% 100%;
+  --secondary-foreground: 222 59% 8%;
 
-  --muted: 217 33% 17%;
+  --muted: 215 25% 27%;
 
   --muted-foreground: 215 20% 65%;
 
-  --accent: 262 83% 58%;
+  --accent: 262 83% 66%;
 
   --accent-foreground: 0 0% 100%;
 
@@ -186,13 +192,24 @@
 
   --destructive-foreground: 0 0% 100%;
 
-  --input: 217 33% 17%;
-  --ring: 262 83% 58%;
+  --input: 215 25% 27%;
+  --ring: 262 83% 66%;
   --chart-1: 262 83% 68%;
-  --chart-2: 217 91% 70%;
+  --chart-2: 168 76% 51%;
   --chart-3: 160 84% 49%;
   --chart-4: 38 92% 60%;
   --chart-5: 14 86% 66%;
+
+  /* Design System Accent Colors */
+  --accent-cyan: 168 76% 51%;
+  --accent-purple: 262 83% 66%;
+  --accent-purple-light: 262 72% 76%;
+
+  /* Status Colors */
+  --color-success: 160 84% 39%;
+  --color-info: 217 91% 60%;
+  --color-warning: 38 92% 50%;
+  --color-danger: 0 84% 60%;
 
   --shadow-2xs: 0px 1px 2px 0px hsl(215 25% 0% / 0.30);
   --shadow-xs: 0px 1px 3px 0px hsl(215 25% 0% / 0.35);
@@ -521,5 +538,90 @@
     line-height: 1.4;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+  }
+
+  /* Category Badge Styles - Industry Colors */
+  .badge--ecommerce {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10B981;
+  }
+
+  .badge--healthcare {
+    background: rgba(139, 92, 246, 0.15);
+    color: #A78BFA;
+  }
+
+  .badge--software {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60A5FA;
+  }
+
+  .badge--automotive {
+    background: rgba(245, 158, 11, 0.15);
+    color: #FBBF24;
+  }
+
+  .badge--science {
+    background: rgba(34, 211, 238, 0.15);
+    color: #22D3EE;
+  }
+
+  .badge--finance {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10B981;
+  }
+
+  .badge--manufacturing {
+    background: rgba(249, 115, 22, 0.15);
+    color: #FB923C;
+  }
+
+  .badge--aerospace {
+    background: rgba(34, 211, 238, 0.15);
+    color: #22D3EE;
+  }
+
+  .badge--energy {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22C55E;
+  }
+
+  /* Progress Bar Gradient */
+  .progress-gradient {
+    background: linear-gradient(90deg, #8B5CF6, #2DD4BF);
+    border-radius: 9999px;
+  }
+
+  /* Section Header Accent */
+  .section-accent {
+    width: 4px;
+    height: 20px;
+    background: #2DD4BF;
+    border-radius: 2px;
+  }
+
+  /* Metric Value Styles */
+  .metric-value {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .metric-value--cyan {
+    color: #2DD4BF;
+  }
+
+  .metric-value--purple {
+    color: #A78BFA;
+  }
+
+  /* Patent Card Hover Effect */
+  .patent-card-hover {
+    transition: all 0.2s ease;
+  }
+
+  .patent-card-hover:hover {
+    border-color: #8B5CF6;
+    transform: translateY(-2px);
   }
 }

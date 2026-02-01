@@ -81,6 +81,17 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        "accent-cyan": {
+          DEFAULT: "hsl(var(--accent-cyan) / <alpha-value>)",
+        },
+        "accent-purple": {
+          DEFAULT: "hsl(var(--accent-purple) / <alpha-value>)",
+          light: "hsl(var(--accent-purple-light) / <alpha-value>)",
+        },
+        surface: {
+          DEFAULT: "#1E293B",
+          elevated: "#334155",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
