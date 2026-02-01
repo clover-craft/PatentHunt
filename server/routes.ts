@@ -4798,7 +4798,6 @@ RESPONSE GUIDELINES:
   app.post("/api/patents/:patentId/ideas/:ideaId/generate-draft", isAdmin, async (req, res) => {
     try {
       const { patentId, ideaId } = req.params;
-      const userId = (req.session as any).userId;
 
       const patent = await storage.getPatentById(patentId);
       if (!patent) {
@@ -4806,10 +4805,7 @@ RESPONSE GUIDELINES:
         return;
       }
 
-      if (patent.userId !== userId) {
-        res.status(403).json({ error: "Not authorized to access this patent" });
-        return;
-      }
+      // Admin can access any patent (route already protected by isAdmin middleware)
 
       const idea = patent.ideas?.find((i: any) => i.id === ideaId);
       if (!idea) {
