@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { SidebarProvider, SidebarInset, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
@@ -14,7 +15,8 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
-import { Home, ChevronRight, PanelLeftClose, PanelLeft } from "lucide-react";
+import { Home, ChevronRight, PanelLeftClose, PanelLeft, MessageCircle } from "lucide-react";
+import { FloatingAIChat } from "@/components/FloatingAIChat";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -71,6 +73,7 @@ function getBreadcrumbs(pathname: string) {
 export function AppLayout({ children }: AppLayoutProps) {
   const [location] = useLocation();
   const { isAuthenticated } = useAuth();
+  const [chatOpen, setChatOpen] = useState(false);
 
   const breadcrumbs = getBreadcrumbs(location);
   const showBreadcrumbs = location !== "/" && breadcrumbs.length > 0;
@@ -149,11 +152,24 @@ export function AppLayout({ children }: AppLayoutProps) {
               {/* Right side spacer */}
               <div className="flex-1" />
 
+              {/* AI Assistant Button */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setChatOpen(true)}
+                data-testid="button-open-ai-chat-auth"
+              >
+                <MessageCircle className="h-5 w-5" />
+              </Button>
+
               {/* Mobile theme toggle (desktop is in sidebar) */}
               <div className="md:hidden">
                 <ThemeToggle />
               </div>
             </header>
+            
+            {/* AI Chat for authenticated users */}
+            <FloatingAIChat isOpen={chatOpen} onClose={() => setChatOpen(false)} />
 
             {/* Main Content Area */}
             <main className="flex-1" id="app-main-content">
