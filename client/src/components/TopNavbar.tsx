@@ -1,12 +1,14 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Lightbulb, Briefcase, LogIn, UserPlus, Menu, X } from "lucide-react";
+import { Lightbulb, Briefcase, LogIn, UserPlus, Menu, X, MessageCircle } from "lucide-react";
 import { useState } from "react";
+import { FloatingAIChat } from "@/components/FloatingAIChat";
 
 export function TopNavbar() {
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const navLinks = [
     { href: "/", label: "Home", id: "nav-home" },
@@ -51,6 +53,16 @@ export function TopNavbar() {
 
           {/* Right side actions */}
           <div className="flex items-center gap-2">
+            {/* AI Assistant Button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setChatOpen(true)}
+              data-testid="button-open-ai-chat"
+            >
+              <MessageCircle className="h-5 w-5" />
+            </Button>
+            
             <ThemeToggle />
             
             {/* Desktop Auth Buttons */}
@@ -123,6 +135,9 @@ export function TopNavbar() {
           </div>
         )}
       </div>
+      
+      {/* AI Chat - controlled from header */}
+      <FloatingAIChat isOpen={chatOpen} onClose={() => setChatOpen(false)} />
     </header>
   );
 }

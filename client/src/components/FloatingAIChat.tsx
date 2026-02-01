@@ -48,27 +48,55 @@ export function useAIChat() {
   return context;
 }
 
-export function FloatingAIChat() {
-  const { messages, setMessages, isOpen, setIsOpen, isMinimized, setIsMinimized } = useAIChat();
+interface FloatingAIChatProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function FloatingAIChat({ isOpen: controlledOpen, onClose }: FloatingAIChatProps = {}) {
+  const context = useContext(AIChatContext);
+  
+  // Use controlled props if provided, otherwise fall back to context
+  const messages = context?.messages ?? [];
+  const setMessages = context?.setMessages ?? (() => {});
+  const contextOpen = context?.isOpen ?? false;
+  const setContextOpen = context?.setIsOpen ?? (() => {});
+  const isMinimized = context?.isMinimized ?? false;
+  const setIsMinimized = context?.setIsMinimized ?? (() => {});
+  
+  // Use controlled open state if provided
+  const isOpen = controlledOpen !== undefined ? controlledOpen : contextOpen;
+  const setIsOpen = onClose ? (open: boolean) => { if (!open) onClose(); } : setContextOpen;
+  
   const [input, setInput] = useState("");
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [localMessages, setLocalMessages] = useState<Message[]>([
+    {
+      role: "assistant",
+      content: "Hello! I'm your AI Patent Assistant. I can help you with patent strategy, USPTO guidelines, prior art research, and intellectual property questions. How can I assist you today?",
+    },
+  ]);
+  
+  // Use context messages if available, otherwise use local state
+  const activeMessages = context ? messages : localMessages;
+  const setActiveMessages = context ? setMessages : setLocalMessages;
 
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
       const response = await apiRequest("POST", "/api/ai/chat", {
         message,
-        history: messages,
+        history: activeMessages,
       });
       return response.json();
     },
     onSuccess: (data: { response: string }) => {
-      setMessages((prev) => [
+      setActiveMessages((prev) => [
         ...prev,
         { role: "assistant", content: data.response },
       ]);
     },
     onError: () => {
-      setMessages((prev) => [
+      setActiveMessages((prev) => [
         ...prev,
         { role: "assistant", content: "Sorry, I encountered an error. Please try again." },
       ]);
@@ -79,7 +107,7 @@ export function FloatingAIChat() {
     if (!input.trim() || chatMutation.isPending) return;
 
     const userMessage = input.trim();
-    setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
+    setActiveMessages((prev) => [...prev, { role: "user", content: userMessage }]);
     setInput("");
     chatMutation.mutate(userMessage);
   };
@@ -98,18 +126,11 @@ export function FloatingAIChat() {
         viewport.scrollTop = viewport.scrollHeight;
       }
     }
-  }, [messages]);
+  }, [activeMessages]);
 
+  // When not open, return nothing (header button controls opening)
   if (!isOpen) {
-    return (
-      <button
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-50 bg-primary text-primary-foreground flex items-center justify-center hover-elevate active-elevate-2"
-        onClick={() => setIsOpen(true)}
-        data-testid="button-open-chat"
-      >
-        <MessageCircle className="h-6 w-6" />
-      </button>
-    );
+    return null;
   }
 
   if (isMinimized) {
@@ -122,8 +143,8 @@ export function FloatingAIChat() {
                 <Bot className="h-3 w-3 text-primary-foreground" />
               </div>
               <CardTitle className="text-sm">AI Assistant</CardTitle>
-              {messages.length > 1 && (
-                <span className="text-xs text-muted-foreground">({messages.length - 1} messages)</span>
+              {activeMessages.length > 1 && (
+                <span className="text-xs text-muted-foreground">({activeMessages.length - 1} messages)</span>
               )}
             </div>
             <div className="flex items-center gap-1">
@@ -191,7 +212,7 @@ export function FloatingAIChat() {
       <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
         <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
           <div className="space-y-4">
-            {messages.map((message, index) => (
+            {activeMessages.map((message, index) => (
               <div
                 key={index}
                 className={`flex gap-3 ${
