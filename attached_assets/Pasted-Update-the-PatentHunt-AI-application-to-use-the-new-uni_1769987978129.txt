@@ -1,0 +1,236 @@
+Update the PatentHunt.AI application to use the new unified dark dashboard design system. Apply these changes globally across all pages.
+
+## DESIGN SYSTEM SPECIFICATIONS
+
+### Color Palette (CSS Variables)
+Add these to your global CSS or tailwind.config.js:
+```css
+:root {
+  /* Backgrounds */
+  --color-bg: #0B1120;
+  --color-bg-secondary: #0F172A;
+  --color-surface: #1E293B;
+  --color-surface-elevated: #334155;
+  --color-border: #334155;
+  
+  /* Text */
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #64748B;
+  
+  /* Accents */
+  --color-accent-cyan: #2DD4BF;
+  --color-accent-purple: #8B5CF6;
+  --color-accent-purple-light: #A78BFA;
+  
+  /* Status */
+  --color-success: #10B981;
+  --color-info: #3B82F6;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+}
+```
+
+### Tailwind Config (if using Tailwind)
+```js
+// tailwind.config.js
+module.exports = {
+  theme: {
+    extend: {
+      colors: {
+        background: '#0B1120',
+        surface: '#1E293B',
+        'surface-elevated': '#334155',
+        border: '#334155',
+        accent: {
+          cyan: '#2DD4BF',
+          purple: '#8B5CF6',
+        }
+      },
+      fontFamily: {
+        sans: ['Poppins', 'sans-serif'],
+      }
+    }
+  }
+}
+```
+
+### Typography
+- Font: Poppins (import from Google Fonts)
+- Weights: 400, 500, 600, 700, 800
+- Headlines: font-weight 700-800
+- Body: font-weight 400-500
+- Labels: uppercase, tracking-wide, font-weight 600
+
+### Component Styles to Update
+
+#### 1. Page Background
+All pages should have:
+```css
+background-color: #0B1120;
+min-height: 100vh;
+```
+
+#### 2. Header/Navigation
+- Background: #0F172A
+- Border-bottom: 1px solid #334155
+- Logo badge (patent count): bg-purple-500 (#8B5CF6), white text, rounded-full
+
+#### 3. Metric Cards
+```css
+.metric-card {
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+.metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+.metric-value--accent {
+  color: #2DD4BF; /* cyan for money values */
+}
+.metric-value--purple {
+  color: #A78BFA; /* purple for scores */
+}
+```
+
+#### 4. Patent/Job Cards
+```css
+.patent-card {
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  transition: all 0.2s ease;
+}
+.patent-card:hover {
+  border-color: #8B5CF6;
+  transform: translateY(-2px);
+}
+.patent-rate {
+  color: #2DD4BF;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+```
+
+#### 5. Category Badges (Color by Industry)
+```css
+/* E-commerce & Retail */
+.badge--ecommerce { background: rgba(16, 185, 129, 0.15); color: #10B981; }
+
+/* Healthcare & Medical Devices */
+.badge--healthcare { background: rgba(139, 92, 246, 0.15); color: #A78BFA; }
+
+/* Software & Cloud Computing */
+.badge--software { background: rgba(59, 130, 246, 0.15); color: #60A5FA; }
+
+/* Automotive & Transportation */
+.badge--automotive { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
+
+/* Science & Technology */
+.badge--science { background: rgba(34, 211, 238, 0.15); color: #22D3EE; }
+```
+
+#### 6. Progress Bar (Batch Import)
+```css
+.progress-bar {
+  height: 6px;
+  background: #0B1120;
+  border-radius: 9999px;
+}
+.progress-bar-fill {
+  background: linear-gradient(90deg, #8B5CF6, #2DD4BF);
+  border-radius: 9999px;
+}
+```
+
+#### 7. Filter Dropdowns
+```css
+select, input {
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  color: #F8FAFC;
+  padding: 0.5rem 1rem;
+}
+```
+
+#### 8. Score Ring Charts (Patent Detail)
+- Background circle: stroke #334155
+- Progress circle: stroke color based on score
+  - High (80%+): #2DD4BF (cyan)
+  - Medium (60-79%): #3B82F6 (blue)
+  - Low (<60%): #F59E0B (amber)
+- Composite ring: #8B5CF6 (purple)
+
+#### 9. Content Cards (Problem/Solution)
+```css
+.content-card {
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+.content-card--highlight {
+  border-color: #2DD4BF;
+  background: rgba(45, 212, 191, 0.05);
+}
+```
+
+#### 10. Section Headers
+```css
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.section-header-accent {
+  width: 4px;
+  height: 20px;
+  background: #2DD4BF;
+  border-radius: 2px;
+}
+.section-header-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #2DD4BF;
+}
+```
+
+### Pages to Update
+1. Dashboard/Home page
+2. Patent Ideas list view
+3. Patent detail/view page
+4. Expert Jobs page
+5. Expert application page
+6. Generate Patent page
+7. Settings/Profile pages
+8. Any modals or dialogs
+
+### Implementation Checklist
+- [ ] Add Poppins font import to index.html or _document
+- [ ] Update CSS variables in global stylesheet
+- [ ] Update Tailwind config (if applicable)
+- [ ] Apply new background color to body/main wrapper
+- [ ] Update all card components to new surface color
+- [ ] Update all text colors (primary/secondary/muted)
+- [ ] Apply accent colors (cyan for values, purple for badges)
+- [ ] Update hover states and transitions
+- [ ] Ensure dark theme is consistent across all pages
+- [ ] Test responsive behavior on mobile
+
+### Font Import
+Add to <head>:
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+```
+
+Apply this design system globally. Make the dark slate background (#0B1120) and cyan accent (#2DD4BF) the default across the entire application. All existing functionality should remain unchanged - only update the visual styling.

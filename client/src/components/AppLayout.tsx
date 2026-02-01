@@ -179,9 +179,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             </main>
           </SidebarInset>
         </div>
-
-        {/* Full-width Footer */}
-        <FullWidthFooter />
       </div>
     </SidebarProvider>
   );
