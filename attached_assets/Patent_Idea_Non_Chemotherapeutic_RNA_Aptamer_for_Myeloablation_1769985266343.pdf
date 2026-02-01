@@ -1,0 +1,700 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 5484
+>>
+stream
+0.5670000000000001 w
+0 G
+0.15 0.39 0.92 rg
+0. 792. 612. -127.5590551181102512 re
+f
+BT
+/F2 18 Tf
+20.6999999999999993 TL
+1. g
+56.6929133858267775 740.9763779527559109 Td
+(Patent Idea Report) Tj
+ET
+BT
+/F1 11 Tf
+12.6499999999999986 TL
+1. g
+56.6929133858267775 712.6299212598424901 Td
+(Science & Technology • Myeloablative Alternatives) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+1. g
+56.6929133858267775 684.2834645669290694 Td
+(Generated: 2/1/2026) Tj
+ET
+0.96 0.97 0.98 rg
+56.6929133858267775 650.2677165354331237 498.6141732283464307 -56.6929133858267775 re
+f
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0. g
+65.1968503937007995 627.5905511811023416 Td
+(Non-Chemotherapeutic RNA Aptamer for Myeloablation in Gene Editing) Tj
+ET
+0.94 0.98 1. rg
+56.6929133858267775 591.0803149606299485 498.6141732283464307 -62.3622047244094517 re
+f
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+70.8661417322834666 574.0724409448819188 Td
+(Novelty: 9/10) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+212.5984251968504282 574.0724409448819188 Td
+(Defensibility: 8/10) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+354.3307086614173613 574.0724409448819188 Td
+(Speed to Claim: 5/10) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+70.8661417322834666 551.3952755905511367 Td
+(Market Value: $50M) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+212.5984251968504282 551.3952755905511367 Td
+(MVP Cost: $300K-$500K) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+354.3307086614173613 551.3952755905511367 Td
+(Timeline: 9-12 months with AI support for aptamer design.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0. g
+56.6929133858267775 511.7102362204724386 Td
+(Problem Statement) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+56.6929133858267775 494.7023622047244089 Td
+(Sickle cell patients require myeloablation for bone marrow replacement. Chemotherapy introduces severe) Tj
+T* (toxicity, showing 10-30% risk of major side effects.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0. g
+56.6929133858267775 448.2141732283463966 Td
+(Solution) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+56.6929133858267775 431.2062992125983669 Td
+(An RNA-based aptamer targeting bone marrow hematopoietic stem cells to induce temporary depletion without) Tj
+T* (chemotherapeutic agents.) Tj
+ET
+0.95 0.91 1. rg
+56.6929133858267775 393.2220472440944263 498.6141732283464307 -22.677165354330711 re
+f
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.486 0.227 0.929 rg
+65.1968503937007995 379.048818897637716 Td
+(AI Elaboration) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 356.3716535433070476 Td
+(Methodology:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 342.1984251968503372 Td
+(The solution involves generating and deploying RNA aptamers—short, single-stranded oligonucleotides selected via) Tj
+T* (SELEX \(Systematic Evolution of Ligands by EXponential enrichment\) to bind specifically to surface markers on) Tj
+T* (hematopoietic stem cells \(HSCs\), such as CD34, CD90, or CD45RA, inducing temporary depletion without DNA damage) Tj
+T* (or systemic toxicity. Implementation steps: \(1\) Identify HSC-specific targets using flow cytometry and single-cell RNA-seq) Tj
+T* (on bone marrow samples; \(2\) Perform high-throughput SELEX on human HSC-enriched populations \(e.g., mobilized) Tj
+T* (peripheral blood or bone marrow aspirates\) to isolate high-affinity aptamers \(Kd <10 nM\), screening for depletion activity) Tj
+T* (in vitro via apoptosis induction or cell cycle arrest assays; \(3\) Optimize aptamer stability with 2'-fluoro or 2'-O-methyl) Tj
+T* (modifications to resist nuclease degradation; \(4\) Formulate for systemic delivery, potentially as lipid nanoparticles \(LNPs\)) Tj
+T* (for bone marrow targeting or conjugated to delivery vehicles like antibodies for enhanced HSC uptake; \(5\) Administer) Tj
+T* (intravenously at escalating doses to achieve transient myeloablation \(e.g., HSC reduction >90% for 7-14 days\), monitored) Tj
+T* (by serial blood counts and bone marrow biopsies, followed by infusion of donor or gene-corrected autologous HSCs.) Tj
+T* (Required resources: GMP-grade synthesis facilities, animal models \(NSG mice with humanized bone marrow\),) Tj
+T* (IND-enabling toxicology labs, and expertise in oligonucleotide chemistry.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 188.7307086614172249 Td
+(Clinical Context:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 174.5574803149605714 Td
+(Sickle cell disease \(SCD\) is an inherited hemoglobinopathy causing vaso-occlusive crises, chronic anemia, organ) Tj
+T* (damage, and reduced life expectancy, affecting ~100,000 in the US.[1][4] Current standard of care includes hydroxyurea) Tj
+T* (\(fetal hemoglobin induction\), transfusions, and curative allogeneic hematopoietic stem cell transplantation \(HSCT\), which) Tj
+T* (requires myeloablative conditioning \(e.g., busulfan, cyclophosphamide\) with 10-30% risk of severe toxicity like infertility,) Tj
+T* (secondary malignancies, and infection.[5] Unmet needs: safer conditioning for HSCT to expand access beyond pediatric) Tj
+T* (HLA-matched siblings \(success rates ~90% OS in young patients but limited donors\).[4][5] Gene therapies like exa-cel) Tj
+T* (\(CRISPR-edited autologous HSCs\) also rely on myeloablation, limiting scalability.[7] This aptamer solution addresses) Tj
+T* (toxicity by enabling non-genotoxic, reversible HSC depletion, fitting as a conditioning adjunct in the evolving landscape of) Tj
+T* (reduced-intensity conditioning \(RIC\) regimens \(e.g., alemtuzumab-based\) and in vivo editing approaches avoiding ex vivo) Tj
+T* (manipulation.[5][6]) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 5205
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 735.3070866141732722 Td
+(Phase 1 Timeline:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 721.133858267716505 Td
+(Realistic timeline to Phase 1 \(first-in-human SAD/MAD trial\): 3-4 years from project initiation, justified by oligonucleotide) Tj
+T* (therapeutics precedents \(e.g., aptamer drugs like pegaptanib reached clinic in ~3 years post-discovery\) and existing SCD) Tj
+T* (aptamer data.[1][2] Preclinical development \(18-24 months\): Months 1-6: Aptamer discovery/optimization in vitro \(human) Tj
+T* (HSCs, flow cytometry\); Months 7-12: In vivo efficacy in humanized mouse models \(NSG-HSC engraftment, depletion) Tj
+T* (kinetics, HSCT compatibility\); Months 13-18: GLP tox/pK in rodents/nonhuman primates \(NHPs, critical for IND due to) Tj
+T* (human-specific targets\), biodistribution, off-target screening. Regulatory pathway: FDA IND via CBER \(cellular/gene) Tj
+T* (therapy oversight if HSCT-linked\), pre-IND meeting at month 15; RMAT/breakthrough designation possible given SCD) Tj
+T* (orphan status. Key milestones/dependencies: Proof-of-concept data \(month 9, dependency: access to human bone) Tj
+T* (marrow\), tox package \(month 20, dependency: NHP studies costing $500K+\), CMC scale-up \(GMP aptamer production\).) Tj
+T* (Delays possible from aptamer immunogenicity or incomplete depletion data.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 599.8110236220472871 Td
+(Detailed Analysis:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 585.6377952755905199 Td
+(Expand the RNA aptamer to a multivalent, chemically modified construct \(e.g., 40-80 nt with 2'-F/2'-OMe backbone,) Tj
+T* (PEGylated for half-life extension to 24-48h\) targeting CD34+CD90+CD45RA- long-term HSCs, exploiting) Tj
+T* (aptamer-induced clustering of death receptors \(e.g., TRAIL-R or CD95/Fas\) or complement activation for selective) Tj
+T* (apoptosis, achieving 95% depletion in 48-72h with repopulation in 2-4 weeks post-clearance. Enhance specificity via) Tj
+T* (truncation and truncation libraries post-SELEX, validated by SPR \(affinity\) and CRISPR knockdown confirming on-target) Tj
+T* (effects. Delivery via neutral LNPs \(ionizable lipids like LNP-168\) for bone marrow homing without antibodies, dosed at) Tj
+T* (1-10 mg/kg IV qdx3, monitored by chimerism assays post-HSCT.[6] Safety features: Transient action \(no genomic) Tj
+T* (integration\), low immunogenicity \(unlike antibodies\), ambient stability. Synergy potential with partial mobilizers \(e.g.,) Tj
+T* (plerixafor\) for enhanced access; preclinical readout: >80% donor chimerism in SCD mouse models without busulfan) Tj
+T* (toxicity. Addresses key gap in non-myeloablative conditioning for gene therapies like exa-cel or LNP-mRNA editing.[6][7]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0. g
+56.6929133858267775 455.8110236220472302 Td
+(Patent Claims) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 438.8031496062992005 Td
+(Method Claim:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 424.6299212598424901 Td
+(1. A method for myeloablation comprising: \(a\) introducing RNA aptamers targeted at specific hematopoietic stem cell) Tj
+T* (receptors; \(b\) binding the aptamers to the receptors to initiate stem cell depletion; \(c\) monitoring stem cell reduction via) Tj
+T* (flow cytometry; and \(d\) preparing the patient for bone marrow transplantation.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 378.3118110236219991 Td
+(Device Claim:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 364.1385826771652887 Td
+(3. A device for administering RNA aptamers comprising: a syringe configured to deliver lipid nanoparticle-encapsulated) Tj
+T* (RNA; a storage compartment for temperature-sensitive RNA aptamer formulations; and a controller for precise dosage) Tj
+T* (management.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 317.8204724409448545 Td
+(System Claim:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 303.6472440944881441 Td
+(5. A system comprising: a delivery device configured to administer RNA aptamers; a monitoring apparatus detecting) Tj
+T* (hematopoietic cell depletion; and a centralized control module coordinating administration and monitoring.) Tj
+ET
+0.86 0.92 1. rg
+56.6929133858267775 262.3748031496062367 498.6141732283464307 -22.677165354330711 re
+f
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+65.1968503937007995 248.2015748031495832 Td
+(ROI Estimate) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+56.6929133858267775 225.5244094488188011 Td
+(50% cost savings in toxicity management over 3 years) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0. g
+56.6929133858267775 190.9417322834644892 Td
+(Next Steps) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 173.9338582677164595 Td
+(1. Synthesize aptamer designs for testing.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 153.5244094488189148 Td
+(2. Conduct animal trials for efficacy/safety validation.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 133.1149606299212564 Td
+(3. File provisional patent with experimental data.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 3047
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0. g
+56.6929133858267775 735.3070866141732722 Td
+(Key Risks) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 718.2992125984251288 Td
+(• Regulatory approval challenges) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 697.8897637795275841 Td
+(• Aptamer off-target effects) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+65.1968503937007995 677.4803149606299257 Td
+(• Low initial adoption rates) Tj
+ET
+1. 0.95 0.78 rg
+56.6929133858267775 651.401574803149515 498.6141732283464307 -28.3464566929133888 re
+f
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0. g
+65.1968503937007995 634.3937007874014853 Td
+(Prior Art Search Results) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.086 0.639 0.29 rg
+56.6929133858267775 603.2125984251968021 Td
+(Patentability Score: 85/100) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+56.6929133858267775 580.5354330708661337 Td
+(The prior art search indicates a growing field of RNA-based therapies with significant activity in bone marrow) Tj
+T* (targeting and gene editing applications. The landscape is moderately dense, with advancements in lipid) Tj
+T* (nanoparticle delivery systems and cellular depletion technologies. However, minimal direct overlaps with) Tj
+T* (non-chemotherapeutic RNA aptamers specifically targeting hematopoietic stem cells for temporary depletion) Tj
+T* (were found.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0. g
+56.6929133858267775 503.9999999999999432 Td
+(Patentability Assessment:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+56.6929133858267775 489.8267716535432328 Td
+(The invention appears to address a unique solution in the field of non-chemotherapeutic hematopoietic stem cell depletion) Tj
+T* (using RNA aptamers, which is underexplored compared to the broader landscape of RNA-based therapies. While there are) Tj
+T* (related patents for RNA delivery, lipid nanoparticles, and cellular depletion, none specifically combine these into a system) Tj
+T* (targeting hematopoietic stem cells for temporary depletion. With careful claim drafting focusing on the specific) Tj
+T* (aptamer-receptor targeting and temporary depletion aspects, patentability prospects are promising.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0. g
+56.6929133858267775 422.0787401574802971 Td
+(Recommendations:) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 407.9055118110235867 Td
+(1. Refine claims to emphasize the non-chemotherapeutic nature and temporary effects) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 391.521259842519612 Td
+(2. Focus on aptamer specificity to hematopoietic stem cell receptors) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0. g
+65.1968503937007995 375.1370078740156941 Td
+(3. Consider filing additional claims on the integrated monitoring and delivery system) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.392 g
+56.6929133858267775 28.3464566929134207 Td
+(Generated by PatentHunt.AI on 2/1/2026) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.392 g
+385.2283464566928615 28.3464566929134207 Td
+(Confidential - For Expert Review Only) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R ]
+/Count 3
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 9 0 R
+/F2 10 0 R
+/F3 11 0 R
+/F4 12 0 R
+/F5 13 0 R
+/F6 14 0 R
+/F7 15 0 R
+/F8 16 0 R
+/F9 17 0 R
+/F10 18 0 R
+/F11 19 0 R
+/F12 20 0 R
+/F13 21 0 R
+/F14 22 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+23 0 obj
+<<
+/Producer (jsPDF 4.0.0)
+/CreationDate (D:20260201223327-00'00')
+>>
+endobj
+24 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 25
+0000000000 65535 f 
+0000014222 00000 n 
+0000016055 00000 n 
+0000000015 00000 n 
+0000000120 00000 n 
+0000005656 00000 n 
+0000005761 00000 n 
+0000011018 00000 n 
+0000011123 00000 n 
+0000014291 00000 n 
+0000014416 00000 n 
+0000014547 00000 n 
+0000014681 00000 n 
+0000014819 00000 n 
+0000014943 00000 n 
+0000015072 00000 n 
+0000015204 00000 n 
+0000015340 00000 n 
+0000015468 00000 n 
+0000015595 00000 n 
+0000015724 00000 n 
+0000015857 00000 n 
+0000015959 00000 n 
+0000016307 00000 n 
+0000016393 00000 n 
+trailer
+<<
+/Size 25
+/Root 24 0 R
+/Info 23 0 R
+/ID [ <F318B696B35562D611621EA9468F642C> <F318B696B35562D611621EA9468F642C> ]
+>>
+startxref
+16497
+%%EOF

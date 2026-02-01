@@ -13,7 +13,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { Lightbulb, Upload } from "lucide-react";
-import { TopNavbar } from "@/components/TopNavbar";
 
 export default function Home() {
   const [generatedIdeas, setGeneratedIdeas] = useState<PatentIdea[] | null>(null);
@@ -282,9 +281,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen patent-blueprint-bg">
-      {/* Top Navigation */}
-      <TopNavbar />
-      
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 patent-texture">
         {generateMutation.isPending ? (
           <LoadingState />

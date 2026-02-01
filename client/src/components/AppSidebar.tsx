@@ -370,12 +370,7 @@ export function AppSidebar() {
                     <Link href={item.href}>
                       <item.icon className="size-4" />
                       <span>{item.label}</span>
-                      {item.badge && (
-                        <Badge variant="secondary" className="ml-auto text-xs">
-                          {item.badge}
-                        </Badge>
-                      )}
-                      {isActive(item.href) && !item.badge && (
+                      {isActive(item.href) && (
                         <ChevronRight className="ml-auto size-4 text-primary" />
                       )}
                     </Link>
