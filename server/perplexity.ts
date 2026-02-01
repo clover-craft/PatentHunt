@@ -58,15 +58,12 @@ Format your response as JSON with these exact keys:
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "llama-3.1-sonar-small-128k-online",
+        model: "sonar",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
         ],
-        max_tokens: 2000,
         temperature: 0.3,
-        return_images: false,
-        return_related_questions: false,
         stream: false,
       }),
     });

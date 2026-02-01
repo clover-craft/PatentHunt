@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { TopNavbar } from "@/components/TopNavbar";
 import { motion, useInView } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { 
@@ -135,6 +136,9 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Top Navigation */}
+      <TopNavbar />
+      
       {/* 1. HERO SECTION */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* Animated gradient background */}
