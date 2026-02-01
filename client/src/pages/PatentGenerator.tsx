@@ -280,80 +280,70 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen patent-blueprint-bg">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 patent-texture">
-        {generateMutation.isPending ? (
-          <LoadingState />
-        ) : generatedIdeas ? (
-          <PatentResults
-            ideas={generatedIdeas}
-            patentId={generatedPatentId}
-            onDownloadPDF={handleDownloadPDF}
-            onReset={handleReset}
-            onGenerateUSPTO={handleGenerateUSPTO}
-          />
-        ) : (
-          <div className="max-w-4xl mx-auto space-y-6">
-            {/* Header with animated logo */}
-            <div className="text-center space-y-4">
-              <div className="flex justify-center">
-                <div className="p-4 rounded-xl bg-primary/20 dark:bg-primary/30 animate-glow-pulse">
-                  <Lightbulb className="h-10 w-10 text-primary drop-shadow-[0_0_10px_rgba(124,58,237,0.5)]" />
-                </div>
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold">AI Patent Discovery</h2>
-                <p className="text-muted-foreground mt-1">
-                  Generate comprehensive patent concepts with USPTO-compliant AI analysis
-                </p>
+    <div className="space-y-6">
+      {generateMutation.isPending ? (
+        <LoadingState />
+      ) : generatedIdeas ? (
+        <PatentResults
+          ideas={generatedIdeas}
+          patentId={generatedPatentId}
+          onDownloadPDF={handleDownloadPDF}
+          onReset={handleReset}
+          onGenerateUSPTO={handleGenerateUSPTO}
+        />
+      ) : (
+        <div className="max-w-4xl mx-auto space-y-6">
+          {/* Header with animated logo */}
+          <div className="text-center space-y-4">
+            <div className="flex justify-center">
+              <div className="p-4 rounded-xl bg-primary/20 dark:bg-primary/30 animate-glow-pulse">
+                <Lightbulb className="h-10 w-10 text-primary drop-shadow-[0_0_10px_rgba(124,58,237,0.5)]" />
               </div>
             </div>
-
-            {/* Consolidated input section */}
-            <Tabs defaultValue="single" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 h-12">
-                <TabsTrigger value="single" data-testid="tab-single-query" className="h-10 text-base">
-                  <Lightbulb className="h-4 w-4 mr-2" />
-                  Single Query
-                </TabsTrigger>
-                <TabsTrigger value="batch" data-testid="tab-batch-import" className="h-10 text-base">
-                  <Upload className="h-4 w-4 mr-2" />
-                  Bulk Import
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="single" className="mt-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-xl">Generate Patent Ideas</CardTitle>
-                    <CardDescription>
-                      Describe your industry, domain, and problem to generate AI-powered patent concepts
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <PatentGeneratorForm
-                      onSubmit={(data) => generateMutation.mutate(data)}
-                      isLoading={generateMutation.isPending}
-                    />
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="batch" className="mt-6">
-                <CSVImport onQueriesImported={handleBatchImport} />
-              </TabsContent>
-            </Tabs>
+            <div>
+              <h2 className="text-2xl font-bold">AI Patent Discovery</h2>
+              <p className="text-muted-foreground mt-1">
+                Generate comprehensive patent concepts with USPTO-compliant AI analysis
+              </p>
+            </div>
           </div>
-        )}
-      </main>
 
-      <footer className="border-t mt-16 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <p className="text-center text-sm text-muted-foreground">
-            PatentHunt.AI • Transforming industry problems into defensible patents • Powered by AI
-          </p>
+          {/* Consolidated input section */}
+          <Tabs defaultValue="single" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 h-12">
+              <TabsTrigger value="single" data-testid="tab-single-query" className="h-10 text-base">
+                <Lightbulb className="h-4 w-4 mr-2" />
+                Single Query
+              </TabsTrigger>
+              <TabsTrigger value="batch" data-testid="tab-batch-import" className="h-10 text-base">
+                <Upload className="h-4 w-4 mr-2" />
+                Bulk Import
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="single" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl">Generate Patent Ideas</CardTitle>
+                  <CardDescription>
+                    Describe your industry, domain, and problem to generate AI-powered patent concepts
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PatentGeneratorForm
+                    onSubmit={(data) => generateMutation.mutate(data)}
+                    isLoading={generateMutation.isPending}
+                  />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="batch" className="mt-6">
+              <CSVImport onQueriesImported={handleBatchImport} />
+            </TabsContent>
+          </Tabs>
         </div>
-      </footer>
+      )}
 
       <InventorProfileModal
         open={showInventorProfileModal}

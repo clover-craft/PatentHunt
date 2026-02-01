@@ -100,7 +100,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   // For authenticated users, show sidebar layout
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex flex-col min-h-svh w-full">
+      <div className="flex flex-col min-h-svh w-full" data-testid="authenticated-layout">
         {/* Sidebar + Content wrapper - takes available space above footer */}
         <div className="flex flex-1 overflow-hidden">
           <AppSidebar />

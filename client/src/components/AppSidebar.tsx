@@ -261,7 +261,7 @@ export function AppSidebar() {
   const currentStage = new URLSearchParams(window.location.search).get("stage");
 
   return (
-    <Sidebar collapsible="icon" className="border-r">
+    <Sidebar collapsible="icon" className="border-r" data-testid="app-sidebar">
       {/* Header with Logo and Stats */}
       <SidebarHeader className="border-b pb-3">
         <SidebarMenu>
@@ -365,6 +365,7 @@ export function AppSidebar() {
                     asChild
                     isActive={isActive(item.href)}
                     id={item.id}
+                    data-testid={item.id}
                     tooltip={item.label}
                   >
                     <Link href={item.href}>

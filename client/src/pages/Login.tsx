@@ -84,8 +84,8 @@ export default function Login() {
       
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       
-      // Redirect to saved location or default to /generate
-      const redirectTo = localStorage.getItem("redirectAfterLogin") || "/generate";
+      // Redirect to saved location or default to dashboard
+      const redirectTo = localStorage.getItem("redirectAfterLogin") || "/dashboard";
       localStorage.removeItem("redirectAfterLogin");
       
       setLocation(redirectTo);

@@ -1,0 +1,164 @@
+Build an Expert Patent Review Portal for PatentHunt.ai that allows domain experts to review patent patterns on any device without downloading large PDFs.
+
+## BUSINESS CONTEXT
+Domain experts review patent disclosures but current PDF-based workflow is failing:
+- PDFs are too large due to expanded solutions
+- No mobile-friendly review option
+- No way to capture expert feedback efficiently
+- Need to integrate Perplexity-expanded solutions into every pattern
+
+## SYSTEM REQUIREMENTS
+
+### 1. AUTHENTICATION & ACCESS
+- Password-protected landing pages (unique URL per expert per review session)
+- Token-based access links sent via email (no account creation required)
+- Links expire after 30 days or configurable timeframe
+- Track: who accessed, when, from what device, time spent per section
+
+### 2. EXPERT REVIEW INTERFACE
+Build a responsive web interface that displays patent patterns with these sections:
+
+**Section A: Problem Statement**
+- Clear problem definition
+- Industry context
+- Pain points addressed
+
+**Section B: Prior Art Analysis**
+- Existing solutions table
+- Disadvantages of current approaches
+- Links to referenced patents/papers
+
+**Section C: Proposed Solution (Expanded)**
+- High-level solution summary
+- Detailed technical implementation
+- Perplexity-expanded content (pulled from database)
+- Alternative embodiments
+
+**Section D: Scoring & KPIs**
+- 8-dimension scoring display (novelty, defensibility, detectability, market potential, etc.)
+- Radar chart visualization
+- Comparative ranking against portfolio
+
+**Section E: Expert Feedback Capture**
+Multiple input methods:
+- Text input fields per section
+- Voice recording with transcription (Web Speech API)
+- Audio file upload option
+- Dictation mode with real-time text display
+- Thumbs up/down quick reactions per claim
+- "Flag for discussion" markers
+
+### 3. PDF INTEGRATION
+- "Download Full PDF" button generates current pattern as PDF
+- "Customize PDF" modal allows expert to:
+  - Select which sections to include
+  - Choose detail level (summary vs. full)
+  - Add their comments to PDF export
+- PDF generation via reportlab or equivalent
+
+### 4. DATABASE INTEGRATION
+Connect to existing PatentHunt.ai PostgreSQL database:
+- Read patterns from `patents` or equivalent table
+- Store expert feedback in new `expert_reviews` table
+- Schema for expert_reviews:
+```sql
+  CREATE TABLE expert_reviews (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    pattern_id UUID REFERENCES patents(id),
+    expert_email VARCHAR(255),
+    access_token VARCHAR(64) UNIQUE,
+    section_feedback JSONB,
+    voice_transcripts JSONB,
+    ratings JSONB,
+    flags JSONB,
+    accessed_at TIMESTAMP,
+    completed_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT NOW()
+  );
+```
+
+### 5. PERPLEXITY EXPANSION AUTOMATION
+Create a background job/script that:
+- Iterates through all patterns in database
+- For each pattern missing expanded_solution:
+  - Calls Perplexity API with solution + problem context
+  - Requests: deeper technical detail, implementation variations, market applications
+  - Stores result in `expanded_solution` column
+- Runs on schedule or manual trigger
+- Tracks: patterns processed, failures, last run time
+
+### 6. TECH STACK
+- Frontend: Next.js 14 with Tailwind CSS
+- Backend: Next.js API routes
+- Database: PostgreSQL (existing PatentHunt connection)
+- Auth: Token-based (no external auth service needed)
+- Voice: Web Speech API for browser-based transcription
+- PDF: @react-pdf/renderer or server-side reportlab
+- Hosting: Prepare for Hostinger VPS deployment
+
+### 7. UI/UX REQUIREMENTS
+- Mobile-first responsive design
+- Dark/light mode toggle
+- Progress indicator showing sections reviewed
+- Auto-save feedback every 30 seconds
+- "Submit Review" button with confirmation
+- Clean, professional aesthetic suitable for patent professionals
+
+### 8. FILE STRUCTURE
+/expert-review-portal
+├── app/
+│   ├── page.tsx (landing/auth page)
+│   ├── review/[token]/page.tsx (main review interface)
+│   ├── api/
+│   │   ├── auth/validate/route.ts
+│   │   ├── patterns/[id]/route.ts
+│   │   ├── feedback/route.ts
+│   │   ├── pdf/generate/route.ts
+│   │   └── expand/route.ts (Perplexity integration)
+│   └── layout.tsx
+├── components/
+│   ├── PatternSection.tsx
+│   ├── FeedbackInput.tsx
+│   ├── VoiceRecorder.tsx
+│   ├── ScoreRadar.tsx
+│   ├── PDFCustomizer.tsx
+│   └── ProgressBar.tsx
+├── lib/
+│   ├── db.ts (PostgreSQL connection)
+│   ├── perplexity.ts (API wrapper)
+│   └── pdf.ts (generation logic)
+├── scripts/
+│   └── expand-all-patterns.ts (batch Perplexity expansion)
+├── .env.example
+└── README.md
+
+### 9. ENV VARIABLES REQUIRED
+DATABASE_URL=postgresql://...
+PERPLEXITY_API_KEY=...
+BASE_URL=https://review.patenthunt.ai
+EMAIL_FROM=reviews@patenthunt.ai
+
+### 10. ADMIN FEATURES
+- Admin dashboard to:
+  - Generate new review links for experts
+  - View feedback submitted
+  - Export feedback as CSV
+  - Trigger Perplexity expansion batch job
+  - See which patterns lack expanded solutions
+
+## DELIVERABLES
+1. Complete working application with all files
+2. Database migration script
+3. Perplexity batch expansion script
+4. README with setup instructions
+5. .env.example with all required variables
+
+## VALIDATION
+Success = Expert can:
+1. Click unique link on phone
+2. See full pattern with expanded solution
+3. Record voice feedback that transcribes
+4. Download customized PDF
+5. Submit review that saves to database
+
+Build the complete system now.
