@@ -229,22 +229,34 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
     doc.addPage();
     yPos = margin;
 
-    // Header bar with rank
+    // Header bar with rank - dynamic height for wrapped title
+    const rankText = `#${index + 1}`;
+    const titleMaxWidth = contentWidth - 25; // Leave space for rank
+    
+    // Calculate wrapped title lines
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    const titleLines = doc.splitTextToSize(rankedIdea.idea.title, titleMaxWidth);
+    const titleLineHeight = 5;
+    const headerHeight = Math.max(25, 12 + (titleLines.length * titleLineHeight) + 4);
+    
     doc.setFillColor(37, 99, 235);
-    doc.rect(0, 0, pageWidth, 25, "F");
+    doc.rect(0, 0, pageWidth, headerHeight, "F");
     
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(18);
     doc.setFont("helvetica", "bold");
-    doc.text(`#${index + 1}`, margin, 16);
+    doc.text(rankText, margin, 14);
     
-    // Title in header
-    doc.setFontSize(14);
-    const headerTitle = truncateText(rankedIdea.idea.title, 60);
-    doc.text(headerTitle, margin + 20, 16);
+    // Title in header - wrapped to multiple lines
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    titleLines.forEach((line: string, lineIndex: number) => {
+      doc.text(line, margin + 20, 12 + (lineIndex * titleLineHeight));
+    });
     
     doc.setTextColor(0, 0, 0);
-    yPos = 35;
+    yPos = headerHeight + 8;
 
     // Problem area (subdomain)
     doc.setFontSize(10);
@@ -380,20 +392,34 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
       yPos += 4;
     }
 
-    // === DEVELOPMENT & COSTS (compact box) ===
+    // === DEVELOPMENT & COSTS (compact box with text wrapping) ===
     const hasDevInfo = rankedIdea.idea.mvpCost || rankedIdea.idea.mvpTimeframe || rankedIdea.idea.provisionalPatentCost;
     if (hasDevInfo) {
-      doc.setFillColor(248, 250, 252);
-      doc.rect(margin, yPos - 2, contentWidth, 18, "F");
-      doc.setDrawColor(220, 220, 220);
-      doc.rect(margin, yPos - 2, contentWidth, 18, "S");
-      
       const devItems: { label: string; value: string }[] = [];
       if (rankedIdea.idea.mvpCost) devItems.push({ label: "MVP Cost", value: rankedIdea.idea.mvpCost });
       if (rankedIdea.idea.mvpTimeframe) devItems.push({ label: "Timeline", value: rankedIdea.idea.mvpTimeframe });
       if (rankedIdea.idea.provisionalPatentCost) devItems.push({ label: "Patent Filing", value: rankedIdea.idea.provisionalPatentCost });
       
       const devItemWidth = contentWidth / Math.max(devItems.length, 1);
+      const valueFontSize = 9;
+      const valueMaxWidth = devItemWidth - 10;
+      
+      // Calculate max height needed based on wrapped text
+      let maxValueHeight = 7;
+      devItems.forEach((item) => {
+        doc.setFontSize(valueFontSize);
+        const wrappedLines = doc.splitTextToSize(item.value, valueMaxWidth);
+        const itemHeight = wrappedLines.length * (valueFontSize * 0.42);
+        if (itemHeight > maxValueHeight) maxValueHeight = itemHeight;
+      });
+      
+      const boxHeight = maxValueHeight + 12;
+      
+      doc.setFillColor(248, 250, 252);
+      doc.rect(margin, yPos - 2, contentWidth, boxHeight, "F");
+      doc.setDrawColor(220, 220, 220);
+      doc.rect(margin, yPos - 2, contentWidth, boxHeight, "S");
+      
       devItems.forEach((item, i) => {
         const x = margin + (i * devItemWidth) + 5;
         doc.setFontSize(7);
@@ -401,30 +427,37 @@ export async function generateIndustrySummaryPDF(data: IndustrySummaryData): Pro
         doc.setTextColor(100, 100, 100);
         doc.text(item.label, x, yPos + 4);
         
-        doc.setFontSize(10);
+        doc.setFontSize(valueFontSize);
         doc.setFont("helvetica", "bold");
         doc.setTextColor(37, 99, 235);
-        doc.text(item.value, x, yPos + 11);
+        const wrappedValue = doc.splitTextToSize(item.value, valueMaxWidth);
+        wrappedValue.forEach((line: string, lineIdx: number) => {
+          doc.text(line, x, yPos + 10 + (lineIdx * (valueFontSize * 0.42)));
+        });
       });
       
       doc.setTextColor(0, 0, 0);
-      yPos += 22;
+      yPos += boxHeight + 4;
     }
 
-    // === NEXT STEPS (1 item, compact) ===
+    // === NEXT STEPS (1 item, compact - consistent font styling) ===
     if (rankedIdea.idea.nextSteps && rankedIdea.idea.nextSteps.length > 0) {
       doc.setFontSize(10);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(37, 99, 235);
       doc.text("RECOMMENDED NEXT STEP", margin, yPos);
-      yPos += 5;
+      yPos += 6;
       
       doc.setFont("helvetica", "normal");
       doc.setTextColor(0, 0, 0);
       doc.setFontSize(9);
-      const nextStepText = truncateText(rankedIdea.idea.nextSteps[0], 200);
-      const nextStepHeight = addWrappedText(`→ ${nextStepText}`, margin, yPos, contentWidth, 9);
-      yPos += nextStepHeight + 6;
+      // Use full text without truncation, wrap instead
+      const nextStepText = rankedIdea.idea.nextSteps[0] || "";
+      const wrappedNextStep = doc.splitTextToSize("1. " + nextStepText, contentWidth);
+      wrappedNextStep.forEach((line: string, lineIdx: number) => {
+        doc.text(line, margin, yPos + (lineIdx * 4));
+      });
+      yPos += (wrappedNextStep.length * 4) + 6;
     }
 
     // === FOOTER ===
