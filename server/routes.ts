@@ -4164,6 +4164,55 @@ ${script}`;
   });
 
   // ============================================
+  // PERPLEXITY AI - SOLUTION ELABORATION
+  // ============================================
+
+  // Elaborate on a solution using Perplexity AI
+  app.post("/api/patents/:patentId/ideas/:ideaIndex/elaborate-solution", isAuthenticated, async (req, res) => {
+    try {
+      const { patentId, ideaIndex } = req.params;
+      const ideaIdx = parseInt(ideaIndex, 10);
+
+      // Fetch the patent
+      const patent = await storage.getPatent(patentId);
+      if (!patent) {
+        res.status(404).json({ error: "Patent not found" });
+        return;
+      }
+
+      const ideas = patent.ideas || [];
+      if (ideaIdx < 0 || ideaIdx >= ideas.length) {
+        res.status(404).json({ error: "Idea not found" });
+        return;
+      }
+
+      const idea = ideas[ideaIdx];
+      const problem = idea.problem || "";
+      const solution = idea.solution || "";
+      const industry = patent.request?.industry || "Healthcare";
+
+      // Call Perplexity API
+      const { elaborateSolution } = await import("./perplexity");
+      const elaboration = await elaborateSolution(problem, solution, industry);
+
+      // Store the elaboration in the idea
+      const updatedIdeas = [...ideas];
+      updatedIdeas[ideaIdx] = {
+        ...updatedIdeas[ideaIdx],
+        solutionElaboration: elaboration,
+      };
+
+      await storage.updatePatent(patentId, { ideas: updatedIdeas });
+
+      res.json({ success: true, elaboration });
+    } catch (error) {
+      console.error("Error elaborating solution:", error);
+      const message = error instanceof Error ? error.message : "Failed to elaborate solution";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // ============================================
   // ADMIN MIGRATION ROUTES
   // ============================================
 
