@@ -656,8 +656,12 @@ export class DatabaseStorage implements IStorage {
       completedJobs: job.completedJobs,
       queries: job.queries as any,
       contextNotes: job.contextNotes,
-      createdAt: job.createdAt.toISOString(),
-      updatedAt: job.updatedAt.toISOString(),
+      createdAt: job.createdAt instanceof Date && !isNaN(job.createdAt.getTime()) 
+        ? job.createdAt.toISOString() 
+        : new Date().toISOString(),
+      updatedAt: job.updatedAt instanceof Date && !isNaN(job.updatedAt.getTime()) 
+        ? job.updatedAt.toISOString() 
+        : new Date().toISOString(),
     }));
   }
 
