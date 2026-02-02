@@ -35,6 +35,7 @@ import { seedProfiles } from "./seed-profiles";
 import { processPatentForJobBoard } from "./jobBoardAutomation";
 import { sendEmail, createApplicationReceivedEmail, createApplicationStatusEmail } from "./emailService";
 import { visitorPatentLimiter } from "./rateLimiter";
+import { runBackfillElaborations, getBackfillProgress, stopBackfill } from "./perplexity";
 
 // Background batch job processing
 async function processBatchJob(batchJobId: string, userId: string, queries: BatchQuery[], resuming: boolean = false) {
@@ -5602,6 +5603,54 @@ Generate a comprehensive, USPTO-compliant patent application draft. Be thorough 
     } catch (error) {
       console.error("Error deactivating session:", error);
       res.status(500).json({ error: "Failed to deactivate session" });
+    }
+  });
+
+  // ============================================
+  // SOLUTION ELABORATION BACKFILL ENDPOINTS
+  // ============================================
+
+  // Start backfill for solution elaborations (admin only)
+  app.post("/api/admin/backfill-elaborations", isAdmin, async (req, res) => {
+    try {
+      const { batchSize = 10, delayMs = 2000, maxPatents } = req.body;
+
+      const result = await runBackfillElaborations(
+        Number(batchSize),
+        Number(delayMs),
+        maxPatents ? Number(maxPatents) : undefined
+      );
+
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(400).json(result);
+      }
+    } catch (error) {
+      console.error("Error starting backfill:", error);
+      res.status(500).json({ error: "Failed to start backfill" });
+    }
+  });
+
+  // Get backfill progress (admin only)
+  app.get("/api/admin/backfill-progress", isAdmin, async (req, res) => {
+    try {
+      const progress = getBackfillProgress();
+      res.json(progress);
+    } catch (error) {
+      console.error("Error getting backfill progress:", error);
+      res.status(500).json({ error: "Failed to get backfill progress" });
+    }
+  });
+
+  // Stop backfill (admin only)
+  app.post("/api/admin/backfill-stop", isAdmin, async (req, res) => {
+    try {
+      const result = stopBackfill();
+      res.json(result);
+    } catch (error) {
+      console.error("Error stopping backfill:", error);
+      res.status(500).json({ error: "Failed to stop backfill" });
     }
   });
 
