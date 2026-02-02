@@ -5613,12 +5613,13 @@ Generate a comprehensive, USPTO-compliant patent application draft. Be thorough 
   // Start backfill for solution elaborations (admin only)
   app.post("/api/admin/backfill-elaborations", isAdmin, async (req, res) => {
     try {
-      const { batchSize = 10, delayMs = 2000, maxPatents } = req.body;
+      const { batchSize = 10, delayMs = 2000, maxPatents, topPerIndustry = 5 } = req.body;
 
       const result = await runBackfillElaborations(
         Number(batchSize),
         Number(delayMs),
-        maxPatents ? Number(maxPatents) : undefined
+        maxPatents ? Number(maxPatents) : undefined,
+        Number(topPerIndustry)
       );
 
       if (result.success) {

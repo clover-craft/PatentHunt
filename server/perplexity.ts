@@ -161,7 +161,8 @@ Format your response as JSON with these exact keys:
 export async function runBackfillElaborations(
   batchSize: number = 10,
   delayMs: number = 2000,
-  maxPatents?: number
+  maxPatents?: number,
+  topPerIndustry: number = 5
 ): Promise<{ success: boolean; message: string }> {
   // Prevent multiple concurrent backfill runs
   if (backfillProgress.status === "running") {
@@ -194,7 +195,7 @@ export async function runBackfillElaborations(
   };
 
   // Run backfill in background
-  processBackfill(batchSize, delayMs, maxPatents).catch((error) => {
+  processBackfill(batchSize, delayMs, maxPatents, topPerIndustry).catch((error) => {
     console.error("Backfill error:", error);
     backfillProgress.status = "failed";
     backfillProgress.error = error.message;
@@ -203,21 +204,60 @@ export async function runBackfillElaborations(
 
   return {
     success: true,
-    message: `Backfill started. Processing in batches of ${batchSize} with ${delayMs}ms delay. Check progress with GET /api/admin/backfill-progress`,
+    message: `Backfill started. Processing top ${topPerIndustry} patents per industry in batches of ${batchSize}. Check progress with GET /api/admin/backfill-progress`,
   };
 }
 
 async function processBackfill(
   batchSize: number,
   delayMs: number,
-  maxPatents?: number
+  maxPatents?: number,
+  topPerIndustry: number = 5
 ): Promise<void> {
   try {
     console.log("[Backfill] Starting solution elaboration backfill...");
+    console.log(`[Backfill] Processing top ${topPerIndustry} patents per industry`);
 
     // Get all patents
     const allPatents = await storage.getAllPatents();
     console.log(`[Backfill] Found ${allPatents.length} total patents`);
+
+    // Group patents by industry and sort by composite score
+    const patentsByIndustry: Map<string, typeof allPatents> = new Map();
+    
+    for (const patent of allPatents) {
+      const industry = patent.request?.industry || "Technology";
+      if (!patentsByIndustry.has(industry)) {
+        patentsByIndustry.set(industry, []);
+      }
+      patentsByIndustry.get(industry)!.push(patent);
+    }
+
+    // Sort each industry's patents by composite score (highest first) and take top N
+    const topPatentsPerIndustry: typeof allPatents = [];
+    
+    const industries = Array.from(patentsByIndustry.entries());
+    for (const [industry, patents] of industries) {
+      // Sort by average score of ideas (descending) - use novelty + defensibility as proxy
+      const sorted = patents.sort((a: typeof allPatents[0], b: typeof allPatents[0]) => {
+        const aScore = a.ideas.reduce((sum: number, idea: PatentIdea) => {
+          const novelty = idea.scores?.novelty || 0;
+          const defensibility = idea.scores?.defensibility || 0;
+          return sum + novelty + defensibility;
+        }, 0) / (a.ideas.length || 1);
+        const bScore = b.ideas.reduce((sum: number, idea: PatentIdea) => {
+          const novelty = idea.scores?.novelty || 0;
+          const defensibility = idea.scores?.defensibility || 0;
+          return sum + novelty + defensibility;
+        }, 0) / (b.ideas.length || 1);
+        return bScore - aScore;
+      });
+      
+      // Take top N per industry
+      const top = sorted.slice(0, topPerIndustry);
+      console.log(`[Backfill] Industry "${industry}": ${patents.length} total, taking top ${top.length}`);
+      topPatentsPerIndustry.push(...top);
+    }
 
     // Filter patents that have ideas without elaboration
     const patentsNeedingElaboration: Array<{
@@ -226,7 +266,7 @@ async function processBackfill(
       ideas: PatentIdea[];
     }> = [];
 
-    for (const patent of allPatents) {
+    for (const patent of topPatentsPerIndustry) {
       const ideasWithoutElaboration = patent.ideas.filter(
         (idea) => !idea.solutionElaboration
       );
@@ -240,7 +280,7 @@ async function processBackfill(
       }
     }
 
-    // Apply maxPatents limit if specified
+    // Apply maxPatents limit if specified (on top of the per-industry limit)
     const patentsToProcess = maxPatents
       ? patentsNeedingElaboration.slice(0, maxPatents)
       : patentsNeedingElaboration;
