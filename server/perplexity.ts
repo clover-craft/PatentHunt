@@ -1,7 +1,47 @@
 import fetch from "node-fetch";
+import { storage } from "./storage";
+import type { PatentIdea } from "@shared/schema";
 
 const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY;
 const PERPLEXITY_API_URL = "https://api.perplexity.ai/chat/completions";
+
+// Backfill progress tracking
+interface BackfillProgress {
+  status: "idle" | "running" | "completed" | "failed";
+  totalPatents: number;
+  totalIdeas: number;
+  processedIdeas: number;
+  currentPatent: string;
+  currentIdea: string;
+  startedAt: Date | null;
+  completedAt: Date | null;
+  error: string | null;
+  batchSize: number;
+  delayMs: number;
+}
+
+let backfillProgress: BackfillProgress = {
+  status: "idle",
+  totalPatents: 0,
+  totalIdeas: 0,
+  processedIdeas: 0,
+  currentPatent: "",
+  currentIdea: "",
+  startedAt: null,
+  completedAt: null,
+  error: null,
+  batchSize: 10,
+  delayMs: 2000,
+};
+
+export function getBackfillProgress(): BackfillProgress {
+  return { ...backfillProgress };
+}
+
+// Helper to delay between API calls
+function delay(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 export interface SolutionElaboration {
   elaboration: string;
@@ -115,4 +155,199 @@ Format your response as JSON with these exact keys:
     console.error("Error calling Perplexity API:", error);
     throw error;
   }
+}
+
+// Backfill solution elaborations for existing patents
+export async function runBackfillElaborations(
+  batchSize: number = 10,
+  delayMs: number = 2000,
+  maxPatents?: number
+): Promise<{ success: boolean; message: string }> {
+  // Prevent multiple concurrent backfill runs
+  if (backfillProgress.status === "running") {
+    return {
+      success: false,
+      message: "Backfill is already running. Check progress with GET /api/admin/backfill-progress",
+    };
+  }
+
+  if (!PERPLEXITY_API_KEY) {
+    return {
+      success: false,
+      message: "PERPLEXITY_API_KEY is not configured",
+    };
+  }
+
+  // Reset progress
+  backfillProgress = {
+    status: "running",
+    totalPatents: 0,
+    totalIdeas: 0,
+    processedIdeas: 0,
+    currentPatent: "",
+    currentIdea: "",
+    startedAt: new Date(),
+    completedAt: null,
+    error: null,
+    batchSize,
+    delayMs,
+  };
+
+  // Run backfill in background
+  processBackfill(batchSize, delayMs, maxPatents).catch((error) => {
+    console.error("Backfill error:", error);
+    backfillProgress.status = "failed";
+    backfillProgress.error = error.message;
+    backfillProgress.completedAt = new Date();
+  });
+
+  return {
+    success: true,
+    message: `Backfill started. Processing in batches of ${batchSize} with ${delayMs}ms delay. Check progress with GET /api/admin/backfill-progress`,
+  };
+}
+
+async function processBackfill(
+  batchSize: number,
+  delayMs: number,
+  maxPatents?: number
+): Promise<void> {
+  try {
+    console.log("[Backfill] Starting solution elaboration backfill...");
+
+    // Get all patents
+    const allPatents = await storage.getAllPatents();
+    console.log(`[Backfill] Found ${allPatents.length} total patents`);
+
+    // Filter patents that have ideas without elaboration
+    const patentsNeedingElaboration: Array<{
+      patentId: string;
+      industry: string;
+      ideas: PatentIdea[];
+    }> = [];
+
+    for (const patent of allPatents) {
+      const ideasWithoutElaboration = patent.ideas.filter(
+        (idea) => !idea.solutionElaboration
+      );
+
+      if (ideasWithoutElaboration.length > 0) {
+        patentsNeedingElaboration.push({
+          patentId: patent.id,
+          industry: patent.request?.industry || "Technology",
+          ideas: ideasWithoutElaboration,
+        });
+      }
+    }
+
+    // Apply maxPatents limit if specified
+    const patentsToProcess = maxPatents
+      ? patentsNeedingElaboration.slice(0, maxPatents)
+      : patentsNeedingElaboration;
+
+    const totalIdeas = patentsToProcess.reduce(
+      (sum, p) => sum + p.ideas.length,
+      0
+    );
+
+    backfillProgress.totalPatents = patentsToProcess.length;
+    backfillProgress.totalIdeas = totalIdeas;
+
+    console.log(
+      `[Backfill] Processing ${patentsToProcess.length} patents with ${totalIdeas} ideas needing elaboration`
+    );
+
+    if (patentsToProcess.length === 0) {
+      backfillProgress.status = "completed";
+      backfillProgress.completedAt = new Date();
+      console.log("[Backfill] No patents need elaboration. Done!");
+      return;
+    }
+
+    let processedIdeas = 0;
+    let batchCount = 0;
+
+    for (const patent of patentsToProcess) {
+      backfillProgress.currentPatent = patent.patentId;
+
+      for (const idea of patent.ideas) {
+        backfillProgress.currentIdea = idea.title || idea.id;
+
+        try {
+          console.log(
+            `[Backfill] Processing idea: ${idea.title} (patent: ${patent.patentId})`
+          );
+
+          // Call Perplexity API
+          const elaboration = await elaborateSolution(
+            idea.problem || "",
+            idea.solution || "",
+            patent.industry
+          );
+
+          // Update the idea with elaboration
+          await storage.updatePatentIdea(patent.patentId, idea.id, {
+            solutionElaboration: elaboration,
+          });
+
+          processedIdeas++;
+          backfillProgress.processedIdeas = processedIdeas;
+          batchCount++;
+
+          console.log(
+            `[Backfill] Completed ${processedIdeas}/${totalIdeas}: ${idea.title}`
+          );
+
+          // Apply rate limiting delay after each batch
+          if (batchCount >= batchSize) {
+            console.log(
+              `[Backfill] Batch complete. Waiting ${delayMs}ms before next batch...`
+            );
+            await delay(delayMs);
+            batchCount = 0;
+          } else {
+            // Small delay between individual API calls
+            await delay(500);
+          }
+        } catch (error: any) {
+          console.error(
+            `[Backfill] Error processing idea ${idea.id}:`,
+            error.message
+          );
+          // Continue with next idea even if one fails
+        }
+      }
+    }
+
+    backfillProgress.status = "completed";
+    backfillProgress.completedAt = new Date();
+    console.log(
+      `[Backfill] Completed! Processed ${processedIdeas}/${totalIdeas} ideas`
+    );
+  } catch (error: any) {
+    console.error("[Backfill] Fatal error:", error);
+    backfillProgress.status = "failed";
+    backfillProgress.error = error.message;
+    backfillProgress.completedAt = new Date();
+    throw error;
+  }
+}
+
+// Stop the backfill process
+export function stopBackfill(): { success: boolean; message: string } {
+  if (backfillProgress.status !== "running") {
+    return {
+      success: false,
+      message: "No backfill is currently running",
+    };
+  }
+
+  backfillProgress.status = "completed";
+  backfillProgress.completedAt = new Date();
+  backfillProgress.error = "Stopped by user";
+
+  return {
+    success: true,
+    message: `Backfill stopped. Processed ${backfillProgress.processedIdeas}/${backfillProgress.totalIdeas} ideas`,
+  };
 }
