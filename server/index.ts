@@ -60,25 +60,12 @@ app.get("/_health", (_req, res) => {
   res.status(200).send("OK");
 });
 
-// Root endpoint for health checks - unconditional fast response for non-browser requests
+// Root endpoint for health checks - simplified for fast response
 app.get("/", (req, res, next) => {
-  const userAgent = req.get("User-Agent") || "";
   const acceptHeader = req.get("Accept") || "";
   
-  // Health check clients typically don't send browser-like headers
-  // Respond immediately for health checks, curl, and non-browser clients
-  const isBrowser = acceptHeader.includes("text/html") && 
-    /mozilla|chrome|safari|firefox|edge|opera/i.test(userAgent);
-  
-  // Also check for common health check patterns
-  const isHealthCheck = userAgent.includes("kube-probe") ||
-    userAgent.includes("GoogleHC") ||
-    userAgent.includes("health") ||
-    userAgent === "" ||
-    acceptHeader === "*/*" ||
-    !acceptHeader.includes("text/html");
-
-  if (!isBrowser || isHealthCheck) {
+  // Respond immediately for health checks and non-HTML requests
+  if (!acceptHeader.includes("text/html")) {
     return res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
   }
   next();
