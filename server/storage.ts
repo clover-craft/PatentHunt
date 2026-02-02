@@ -285,10 +285,18 @@ export class DatabaseStorage implements IStorage {
     
     const patentRecords = await query;
     
+    const safeToISOString = (date: Date | null | undefined): string | undefined => {
+      if (!date) return undefined;
+      if (date instanceof Date && !isNaN(date.getTime())) {
+        return date.toISOString();
+      }
+      return undefined;
+    };
+
     return patentRecords.map(p => ({
       id: p.id,
       userId: p.userId,
-      generatedAt: p.generatedAt.toISOString(),
+      generatedAt: safeToISOString(p.generatedAt) || new Date().toISOString(),
       request: {
         industry: p.industry,
         subdomain: p.subdomain,
@@ -298,11 +306,11 @@ export class DatabaseStorage implements IStorage {
       ideas: p.ideas as PatentIdea[],
       assignedToExpert: p.assignedToExpert,
       assignedExpertName: p.assignedExpertName,
-      assignedAt: p.assignedAt?.toISOString(),
-      estimatedCompletionDate: p.estimatedCompletionDate?.toISOString(),
+      assignedAt: safeToISOString(p.assignedAt),
+      estimatedCompletionDate: safeToISOString(p.estimatedCompletionDate),
       status: p.status,
-      statusUpdatedAt: p.statusUpdatedAt?.toISOString(),
-      validatedAt: p.validatedAt?.toISOString(),
+      statusUpdatedAt: safeToISOString(p.statusUpdatedAt),
+      validatedAt: safeToISOString(p.validatedAt),
       validationNotes: p.validationNotes,
     }));
   }
