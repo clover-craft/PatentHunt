@@ -11,7 +11,13 @@ import { seedIndustries } from "./seedIndustries";
 import crypto from "crypto";
 
 const app = express();
+// Use PORT env var (Cloud Run sets this to 8080), fallback to 5000 for local development
 const PORT = parseInt(process.env.PORT || '5000', 10);
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+// Log startup information
+console.log(`[Startup] NODE_ENV: ${process.env.NODE_ENV}`);
+console.log(`[Startup] PORT: ${PORT}`);
 
 app.set('trust proxy', true);
 app.use(express.json());
@@ -179,14 +185,39 @@ function runBackgroundTasks() {
   });
 }
 
-// Launcher
+// Launcher - Keep process running in foreground
 (async () => {
   try {
     await startServer();
-    setInterval(() => {
-      if (process.env.NODE_ENV === "production") log(`[Heartbeat] ${new Date().toISOString()}`);
+    
+    // Heartbeat to prevent process from appearing idle
+    const heartbeatInterval = setInterval(() => {
+      if (IS_PRODUCTION) {
+        console.log(`[Heartbeat] ${new Date().toISOString()} - Server running on port ${PORT}`);
+      }
     }, 30000);
+
+    // Keep the process alive indefinitely
+    // This prevents the Node.js process from exiting when all async operations complete
+    const keepAlive = () => {
+      // Empty timeout to keep event loop active
+      setTimeout(keepAlive, 2147483647); // Max 32-bit signed integer (~24.8 days)
+    };
+    keepAlive();
+
+    // Graceful shutdown handlers
+    const shutdown = (signal: string) => {
+      console.log(`[Shutdown] Received ${signal}, shutting down gracefully...`);
+      clearInterval(heartbeatInterval);
+      process.exit(0);
+    };
+
+    process.on('SIGINT', () => shutdown('SIGINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+    console.log(`[Startup] Server started successfully, process will run indefinitely`);
   } catch (error) {
+    console.error('[Startup] Fatal error:', error);
     process.exit(1);
   }
 })();
