@@ -830,7 +830,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
             {/* Column 1: Logo & Company */}
             <div>
-              <div className="text-2xl font-bold bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] bg-clip-text text-transparent mb-4">
+              <div className="text-2xl font-bold text-white mb-4">
                 PatentHunt.AI
               </div>
               <p className="text-sm text-slate-400">
