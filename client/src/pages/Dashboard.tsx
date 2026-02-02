@@ -221,17 +221,10 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, [hasActiveJobs, refetchPatents, refetchBatchJobs]);
 
-  // Check for profiles on first load and show welcome modal if needed
+  // Check for profiles on first load (no longer auto-shows modal)
   useEffect(() => {
     if (profiles && !hasCheckedProfiles) {
       setHasCheckedProfiles(true);
-      // Show welcome modal for first-time users or if they have no profiles
-      if (profiles.length === 0) {
-        // Small delay to let the dashboard render first
-        setTimeout(() => {
-          setShowProfileWelcome(true);
-        }, 500);
-      }
     }
   }, [profiles, hasCheckedProfiles]);
 
