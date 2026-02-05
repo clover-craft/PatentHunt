@@ -4,16 +4,14 @@ import * as schema from '@shared/schema';
 
 const { Pool } = pg;
 
-// Get DATABASE_URL directly from environment
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error('DATABASE_URL environment variable is not set');
-}
-
-// Create PostgreSQL connection pool
+// Create PostgreSQL connection pool using individual PG* variables (more reliable)
 const pool = new Pool({
-  connectionString: databaseUrl,
+  host: process.env.PGHOST,
+  port: parseInt(process.env.PGPORT || '5432'),
+  user: process.env.PGUSER,
+  password: process.env.PGPASSWORD,
+  database: process.env.PGDATABASE,
+  ssl: { rejectUnauthorized: false }
 });
 
 // Initialize Drizzle with node-postgres adapter
