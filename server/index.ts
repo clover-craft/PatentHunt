@@ -10,16 +10,22 @@ import { seedProfiles } from "./seed-profiles";
 import { seedIndustries } from "./seedIndustries";
 import crypto from "crypto";
 
-const app = express();
-// Use PORT env var (Cloud Run sets this to 8080), fallback to 5000 for local development
-const PORT = parseInt(process.env.PORT || '5000', 10);
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+// --- Global error handlers: prevent silent process death ---
+process.on("uncaughtException", (err) => {
+  console.error("[FATAL] Uncaught exception:", err);
+});
+process.on("unhandledRejection", (reason) => {
+  console.error("[FATAL] Unhandled rejection:", reason);
+});
 
-// Log startup information
+const app = express();
+// Cloud Run sets PORT=8080; fallback to 5000 for local dev
+const PORT = parseInt(process.env.PORT || "5000", 10);
+
 console.log(`[Startup] NODE_ENV: ${process.env.NODE_ENV}`);
 console.log(`[Startup] PORT: ${PORT}`);
 
-app.set('trust proxy', true);
+app.set("trust proxy", true);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -63,7 +69,7 @@ app.get("/_health", (_req, res) => {
 // Root endpoint for health checks - simplified for fast response
 app.get("/", (req, res, next) => {
   const acceptHeader = req.get("Accept") || "";
-  
+
   // Respond immediately for health checks and non-HTML requests
   if (!acceptHeader.includes("text/html")) {
     return res.status(200).json({ status: "ok", service: "PatentHunt.AI" });
@@ -71,7 +77,7 @@ app.get("/", (req, res, next) => {
   next();
 });
 
-// 3. DATABASE INITIALIZATION (Your exact logic)
+// 3. DATABASE INITIALIZATION
 async function initializeDatabase() {
   try {
     const isDevelopment = process.env.NODE_ENV === "development";
@@ -116,95 +122,64 @@ async function initializeDatabase() {
   }
 }
 
-// 4. MAIN SERVER STARTUP
-async function startServer(): Promise<void> {
-  const httpServer = createServer(app);
-
-  // Register API routes BEFORE starting the server
-  await registerRoutes(app);
-  log("✅ API routes registered");
-
-  // Setup static files / Vite BEFORE starting the server (must be ready for health checks)
-  if (process.env.NODE_ENV === "production") {
-    serveStatic(app);
-    log("✅ Static files middleware ready");
-  } else {
-    await setupVite(app, httpServer);
-    log("✅ Vite dev server ready");
-  }
-
-  // Final Error Handler (must be last)
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    res.status(err.status || 500).json({ message: err.message || "Internal Server Error" });
-  });
-
-  return new Promise((resolve, reject) => {
-    try {
-      httpServer.listen(PORT, "0.0.0.0", () => {
-        log(`✅ Server listening on port ${PORT}`);
-
-        // Run heavy background operations AFTER server is listening
-        runBackgroundTasks();
-
-        resolve();
-      });
-
-      process.on("SIGTERM", () => httpServer.close(() => process.exit(0)));
-    } catch (error) {
-      reject(error);
-    }
-  });
-}
-
-// 5. BACKGROUND TASKS (Non-blocking, runs after server is listening)
+// 4. BACKGROUND TASKS (Non-blocking, runs after server is listening)
 function runBackgroundTasks() {
-  // Use setImmediate to ensure this doesn't block the event loop
   setImmediate(async () => {
     try {
       await initializeDatabase();
       await seedProfiles();
       await seedIndustries();
       await resumeStuckBatchJobs();
-      log("🚀 Background tasks completed");
+      log("Background tasks completed");
     } catch (error) {
-      console.error("❌ Background task error:", error);
+      console.error("Background task error:", error);
     }
   });
 }
 
-// Launcher - Keep process running in foreground
-(async () => {
-  try {
-    await startServer();
-    
-    // Heartbeat to prevent process from appearing idle
-    const heartbeatInterval = setInterval(() => {
-      if (IS_PRODUCTION) {
-        console.log(`[Heartbeat] ${new Date().toISOString()} - Server running on port ${PORT}`);
-      }
-    }, 30000);
+// 5. MAIN SERVER STARTUP — uses top-level await (ESM) so Node.js keeps the module alive
+const httpServer = createServer(app);
 
-    // Keep the process alive indefinitely
-    // This prevents the Node.js process from exiting when all async operations complete
-    const keepAlive = () => {
-      // Empty timeout to keep event loop active
-      setTimeout(keepAlive, 2147483647); // Max 32-bit signed integer (~24.8 days)
-    };
-    keepAlive();
+// Register API routes
+await registerRoutes(app);
+log("API routes registered");
 
-    // Graceful shutdown handlers
-    const shutdown = (signal: string) => {
-      console.log(`[Shutdown] Received ${signal}, shutting down gracefully...`);
-      clearInterval(heartbeatInterval);
-      process.exit(0);
-    };
+// Setup static files / Vite
+if (process.env.NODE_ENV === "production") {
+  serveStatic(app);
+  log("Static files middleware ready");
+} else {
+  await setupVite(app, httpServer);
+  log("Vite dev server ready");
+}
 
-    process.on('SIGINT', () => shutdown('SIGINT'));
-    process.on('SIGTERM', () => shutdown('SIGTERM'));
+// Final Error Handler (must be last middleware)
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  res.status(err.status || 500).json({ message: err.message || "Internal Server Error" });
+});
 
-    console.log(`[Startup] Server started successfully, process will run indefinitely`);
-  } catch (error) {
-    console.error('[Startup] Fatal error:', error);
-    process.exit(1);
-  }
-})();
+// Catch server-level errors (e.g. EADDRINUSE)
+httpServer.on("error", (err) => {
+  console.error("[FATAL] HTTP server error:", err);
+  process.exit(1);
+});
+
+// Start listening — this keeps the event loop (and process) alive
+httpServer.listen(PORT, "0.0.0.0", () => {
+  log(`Server listening on port ${PORT}`);
+
+  // Run heavy background operations AFTER server is listening
+  runBackgroundTasks();
+});
+
+// Graceful shutdown
+process.on("SIGTERM", () => {
+  console.log("[Shutdown] SIGTERM received, closing server...");
+  httpServer.close(() => process.exit(0));
+});
+process.on("SIGINT", () => {
+  console.log("[Shutdown] SIGINT received, closing server...");
+  httpServer.close(() => process.exit(0));
+});
+
+console.log(`[Startup] Server initialization complete`);
