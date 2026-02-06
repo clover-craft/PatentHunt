@@ -4,7 +4,7 @@ import MemoryStore from "memorystore";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 import { storage } from "./storage";
-import { pool } from "./db";
+import { databaseUrl } from "./db";
 
 // Validate environment at runtime, not import time (for Cloud Run compatibility)
 function validateEnvironment() {
@@ -33,7 +33,7 @@ export function getSession() {
     try {
       const pgStore = connectPg(session);
       sessionStore = new pgStore({
-        pool: pool, // Reuse the shared pool from db.ts
+        conString: databaseUrl, // Reuse the connection URL resolved by db.ts
         createTableIfMissing: true, // Auto-create if missing
         ttl: sessionTtl,
         tableName: "sessions",
