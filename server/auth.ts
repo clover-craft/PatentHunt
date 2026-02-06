@@ -4,15 +4,13 @@ import MemoryStore from "memorystore";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 import { storage } from "./storage";
+import { pool } from "./db";
 
 // Validate environment at runtime, not import time (for Cloud Run compatibility)
 function validateEnvironment() {
   if (!process.env.SESSION_SECRET) {
     console.error("WARNING: SESSION_SECRET not set, using fallback for development");
     process.env.SESSION_SECRET = "dev-fallback-secret-change-in-production";
-  }
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL environment variable is required");
   }
 }
 
@@ -31,11 +29,11 @@ export function getSession() {
   // Use memory store as fallback for faster startup, switch to PG in production
   let sessionStore: session.Store;
 
-  if (process.env.NODE_ENV === "production" && process.env.DATABASE_URL) {
+  if (process.env.NODE_ENV === "production") {
     try {
       const pgStore = connectPg(session);
       sessionStore = new pgStore({
-        conString: process.env.DATABASE_URL,
+        pool: pool, // Reuse the shared pool from db.ts
         createTableIfMissing: true, // Auto-create if missing
         ttl: sessionTtl,
         tableName: "sessions",
