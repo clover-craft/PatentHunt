@@ -574,12 +574,12 @@ export default function Dashboard() {
     // Then filter by search query if provided
     if (!searchQuery.trim()) return filtered;
 
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.toLowerCase().trim();
+    const queryWords = query.split(/\s+/).filter(w => w.length > 0);
 
     return filtered.map(patent => ({
       ...patent,
       ideas: patent.ideas.filter(idea => {
-        // Search in all text fields
         const searchableText = [
           idea.title,
           idea.problem,
@@ -597,17 +597,18 @@ export default function Dashboard() {
           idea.provisionalPatentCost,
           patent.request.industry,
           patent.request.subdomain,
-          // Also search in prior art if available
+          patent.request.problem,
           idea.priorArt?.summary,
           idea.priorArt?.patentabilityAssessment,
           ...(idea.priorArt?.recommendations || []),
           ...(idea.priorArt?.similarPatents?.map(p => p.title) || []),
+          ...(idea.priorArt?.similarPatents?.map(p => p.description) || []),
         ]
-          .filter(Boolean) // Remove null/undefined values
+          .filter(Boolean)
           .join(' ')
           .toLowerCase();
 
-        return searchableText.includes(query);
+        return queryWords.every(word => searchableText.includes(word));
       })
     })).filter(patent => patent.ideas.length > 0);
   }, [patents, searchQuery, statusFilter, recommendationFilter, normalizeStatus]);
