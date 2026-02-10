@@ -650,26 +650,35 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createBatchJob(batchJob: InsertBatchJob, userId: string): Promise<BatchJob> {
-    const [created] = await db
-      .insert(batchJobs)
-      .values({
-        ...batchJob,
-        userId,
-        queries: batchJob.queries as any,
-      })
-      .returning();
+    const id = crypto.randomUUID();
+    const now = new Date();
+    
+    const insertValues = {
+      id,
+      userId,
+      name: batchJob.name || null,
+      status: "pending" as const,
+      totalJobs: batchJob.totalJobs,
+      completedJobs: 0,
+      queries: batchJob.queries as any,
+      contextNotes: batchJob.contextNotes || null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    
+    await db.insert(batchJobs).values(insertValues);
     
     return {
-      id: created.id,
-      userId: created.userId,
-      name: created.name,
-      status: created.status,
-      totalJobs: created.totalJobs,
-      completedJobs: created.completedJobs,
-      queries: created.queries as any,
-      contextNotes: created.contextNotes,
-      createdAt: created.createdAt.toISOString(),
-      updatedAt: created.updatedAt.toISOString(),
+      id,
+      userId,
+      name: insertValues.name,
+      status: insertValues.status,
+      totalJobs: insertValues.totalJobs,
+      completedJobs: insertValues.completedJobs,
+      queries: batchJob.queries as any,
+      contextNotes: insertValues.contextNotes,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
     };
   }
 
