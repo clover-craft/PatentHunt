@@ -267,7 +267,7 @@ export class DatabaseStorage implements IStorage {
     return {
       id: savedPatent.id,
       userId: savedPatent.userId,
-      generatedAt: savedPatent.generatedAt.toISOString(),
+      generatedAt: (savedPatent.generatedAt instanceof Date && !isNaN(savedPatent.generatedAt.getTime())) ? savedPatent.generatedAt.toISOString() : new Date().toISOString(),
       request: {
         industry: savedPatent.industry,
         subdomain: savedPatent.subdomain,
@@ -322,10 +322,18 @@ export class DatabaseStorage implements IStorage {
       return undefined;
     }
 
+    const safeToISOString = (date: Date | null | undefined): string | undefined => {
+      if (!date) return undefined;
+      if (date instanceof Date && !isNaN(date.getTime())) {
+        return date.toISOString();
+      }
+      return undefined;
+    };
+
     return {
       id: patent.id,
       userId: patent.userId,
-      generatedAt: patent.generatedAt.toISOString(),
+      generatedAt: safeToISOString(patent.generatedAt) || new Date().toISOString(),
       request: {
         industry: patent.industry,
         subdomain: patent.subdomain,
@@ -336,11 +344,11 @@ export class DatabaseStorage implements IStorage {
       shareToken: patent.shareToken,
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
-      assignedAt: patent.assignedAt?.toISOString(),
-      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
+      assignedAt: safeToISOString(patent.assignedAt),
+      estimatedCompletionDate: safeToISOString(patent.estimatedCompletionDate),
       status: patent.status,
-      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
-      validatedAt: patent.validatedAt?.toISOString(),
+      statusUpdatedAt: safeToISOString(patent.statusUpdatedAt),
+      validatedAt: safeToISOString(patent.validatedAt),
       validationNotes: patent.validationNotes,
     };
   }
@@ -365,10 +373,16 @@ export class DatabaseStorage implements IStorage {
       return undefined;
     }
 
+    const safeDate = (date: Date | null | undefined): string | undefined => {
+      if (!date) return undefined;
+      if (date instanceof Date && !isNaN(date.getTime())) return date.toISOString();
+      return undefined;
+    };
+
     return {
       id: patent.id,
       userId: patent.userId,
-      generatedAt: patent.generatedAt.toISOString(),
+      generatedAt: safeDate(patent.generatedAt) || new Date().toISOString(),
       request: {
         industry: patent.industry,
         subdomain: patent.subdomain,
@@ -379,11 +393,11 @@ export class DatabaseStorage implements IStorage {
       shareToken: patent.shareToken,
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
-      assignedAt: patent.assignedAt?.toISOString(),
-      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
+      assignedAt: safeDate(patent.assignedAt),
+      estimatedCompletionDate: safeDate(patent.estimatedCompletionDate),
       status: patent.status,
-      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
-      validatedAt: patent.validatedAt?.toISOString(),
+      statusUpdatedAt: safeDate(patent.statusUpdatedAt),
+      validatedAt: safeDate(patent.validatedAt),
       validationNotes: patent.validationNotes,
     };
   }
@@ -492,10 +506,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(patents.assignedToExpert, expertUserId))
       .orderBy(desc(patents.assignedAt));
     
+    const safeDate = (date: Date | null | undefined): string | undefined => {
+      if (!date) return undefined;
+      if (date instanceof Date && !isNaN(date.getTime())) return date.toISOString();
+      return undefined;
+    };
+
     return results.map(patent => ({
       id: patent.id,
       userId: patent.userId,
-      generatedAt: patent.generatedAt.toISOString(),
+      generatedAt: safeDate(patent.generatedAt) || new Date().toISOString(),
       request: {
         industry: patent.industry,
         subdomain: patent.subdomain,
@@ -506,11 +526,11 @@ export class DatabaseStorage implements IStorage {
       shareToken: patent.shareToken,
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
-      assignedAt: patent.assignedAt?.toISOString(),
-      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
+      assignedAt: safeDate(patent.assignedAt),
+      estimatedCompletionDate: safeDate(patent.estimatedCompletionDate),
       status: patent.status,
-      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
-      validatedAt: patent.validatedAt?.toISOString(),
+      statusUpdatedAt: safeDate(patent.statusUpdatedAt),
+      validatedAt: safeDate(patent.validatedAt),
       validationNotes: patent.validationNotes,
     }));
   }
@@ -522,10 +542,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(patents.status, status))
       .orderBy(desc(patents.generatedAt));
     
+    const safeDate = (date: Date | null | undefined): string | undefined => {
+      if (!date) return undefined;
+      if (date instanceof Date && !isNaN(date.getTime())) return date.toISOString();
+      return undefined;
+    };
+
     return results.map(patent => ({
       id: patent.id,
       userId: patent.userId,
-      generatedAt: patent.generatedAt.toISOString(),
+      generatedAt: safeDate(patent.generatedAt) || new Date().toISOString(),
       request: {
         industry: patent.industry,
         subdomain: patent.subdomain,
@@ -536,11 +562,11 @@ export class DatabaseStorage implements IStorage {
       shareToken: patent.shareToken,
       assignedToExpert: patent.assignedToExpert,
       assignedExpertName: patent.assignedExpertName,
-      assignedAt: patent.assignedAt?.toISOString(),
-      estimatedCompletionDate: patent.estimatedCompletionDate?.toISOString(),
+      assignedAt: safeDate(patent.assignedAt),
+      estimatedCompletionDate: safeDate(patent.estimatedCompletionDate),
       status: patent.status,
-      statusUpdatedAt: patent.statusUpdatedAt?.toISOString(),
-      validatedAt: patent.validatedAt?.toISOString(),
+      statusUpdatedAt: safeDate(patent.statusUpdatedAt),
+      validatedAt: safeDate(patent.validatedAt),
       validationNotes: patent.validationNotes,
     }));
   }
@@ -726,10 +752,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(patents.batchJobId, batchJobId))
       .orderBy(desc(patents.generatedAt));
     
+    const safeDate = (date: Date | null | undefined): string | undefined => {
+      if (!date) return undefined;
+      if (date instanceof Date && !isNaN(date.getTime())) return date.toISOString();
+      return undefined;
+    };
+
     return batchPatents.map(patent => ({
       id: patent.id,
       userId: patent.userId,
-      generatedAt: patent.generatedAt.toISOString(),
+      generatedAt: safeDate(patent.generatedAt) || new Date().toISOString(),
       request: {
         industry: patent.industry,
         subdomain: patent.subdomain,
@@ -1198,7 +1230,7 @@ export class DatabaseStorage implements IStorage {
       return {
         id: savedPatent.id,
         userId: savedPatent.userId,
-        generatedAt: savedPatent.generatedAt.toISOString(),
+        generatedAt: (savedPatent.generatedAt instanceof Date && !isNaN(savedPatent.generatedAt.getTime())) ? savedPatent.generatedAt.toISOString() : new Date().toISOString(),
         request: {
           industry: savedPatent.industry,
           subdomain: savedPatent.subdomain,
@@ -1221,22 +1253,29 @@ export class DatabaseStorage implements IStorage {
         .where(eq(patents.isPublicPool, true))
         .orderBy(desc(patents.generatedAt));
 
-      return patentRecords.map(p => ({
-        id: p.id,
-        userId: p.userId,
-        generatedAt: p.generatedAt.toISOString(),
-        request: {
-          industry: p.industry,
-          subdomain: p.subdomain,
-          problem: p.problem,
-          numIdeas: p.numIdeas,
-        },
-        ideas: p.ideas as PatentIdea[],
-        visitorContact: p.visitorContact as any, // Include visitor contact info
-        publicPoolStatus: p.publicPoolStatus, // Include review status
-        publicPoolReviewedBy: p.publicPoolReviewedBy,
-        publicPoolReviewedAt: p.publicPoolReviewedAt?.toISOString(),
-      }));
+      return patentRecords.map(p => {
+        const safeDate = (date: Date | null | undefined): string | undefined => {
+          if (!date) return undefined;
+          if (date instanceof Date && !isNaN(date.getTime())) return date.toISOString();
+          return undefined;
+        };
+        return {
+          id: p.id,
+          userId: p.userId,
+          generatedAt: safeDate(p.generatedAt) || new Date().toISOString(),
+          request: {
+            industry: p.industry,
+            subdomain: p.subdomain,
+            problem: p.problem,
+            numIdeas: p.numIdeas,
+          },
+          ideas: p.ideas as PatentIdea[],
+          visitorContact: p.visitorContact as any,
+          publicPoolStatus: p.publicPoolStatus,
+          publicPoolReviewedBy: p.publicPoolReviewedBy,
+          publicPoolReviewedAt: safeDate(p.publicPoolReviewedAt),
+        };
+      });
     } catch (error) {
       console.error("Error fetching public pool patents:", error);
       throw error;
