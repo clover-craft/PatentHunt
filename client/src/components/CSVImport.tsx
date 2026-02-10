@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import Papa from "papaparse";
-import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste, FileText, Lightbulb, FlaskConical } from "lucide-react";
+import { Upload, X, FileSpreadsheet, Check, CheckSquare, Square, ClipboardPaste, FileText, Lightbulb, FlaskConical, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { PatentGenerationRequest } from "@shared/schema";
 
 interface CSVImportProps {
@@ -203,16 +204,23 @@ function parseConcatenatedTable(text: string): ParseResult {
   const queries: PatentGenerationRequest[] = [];
   const additionalContext: string[] = [];
   
-  // Known industry prefixes to detect row boundaries (longer matches first)
   const industryPrefixes = [
     'Pharma/CGT', 'MedTech/AI', 'BME/Pharma', 'Life Sciences',
-    'Pharma', 'MedTech', 'Diagnostics', 'BME', 'Robotics', 
-    'NeuroTech', 'BioProcessing', 'Biotech', 'AI/ML', 'Healthcare', 'AgTech'
+    'Health Tech / IoT', 'Health Tech / AI', 'Health Tech/IoT', 'Health Tech/AI',
+    'Longevity/Wellness', 'Biomedical Engineering', 'Data Infrastructure',
+    'Computer Vision', 'Wellness Optimization', 'Distributed AI',
+    'Pharma', 'MedTech', 'Diagnostics', 'BME', 'Robotics',
+    'NeuroTech', 'BioProcessing', 'Biotech', 'AI/ML', 'Healthcare', 'AgTech',
+    'Telehealth', 'FinTech', 'EdTech', 'CleanTech', 'SpaceTech',
+    'Quantum Computing', 'Cybersecurity', 'Energy', 'Agriculture',
+    'Manufacturing', 'Transportation', 'Aerospace', 'Defense',
   ];
   
-  // Remove header row if present
-  let cleanText = text.replace(/^Industry\s*Subdomain\s*Problem\s*Patentable\s*Solution\??\s*Why[^\n]*\n?/i, '');
-  cleanText = cleanText.trim();
+  let cleanText = text
+    .replace(/^Patent Opportunity Matrix\s*\n?/i, '')
+    .replace(/^Industry\s*Subdomain\s*Problem\s*Patentable\s*Solution\??\s*Why[^\n]*\n?/i, '')
+    .replace(/IndustrySubdomainProblemPatentable Solution\??Why[^A-Z]*/i, '')
+    .trim();
   
   // Split by known industry patterns
   const industryPattern = new RegExp(
@@ -318,8 +326,12 @@ function parseConcatenatedTable(text: string): ParseResult {
 function parseScientificProblems(text: string, defaultIndustry: string = "Science & Technology"): ParseResult {
   const queries: PatentGenerationRequest[] = [];
   
-  // Check if this looks like a concatenated table format (has known industry prefixes)
-  const tableIndicators = ['Pharma/CGT', 'MedTech/AI', 'Diagnostics', 'BME/Pharma'];
+  const tableIndicators = [
+    'Pharma/CGT', 'MedTech/AI', 'Diagnostics', 'BME/Pharma',
+    'Longevity/Wellness', 'Health Tech', 'Biomedical Engineering',
+    'Computer Vision', 'Wellness Optimization', 'Distributed AI',
+    'Data Infrastructure', 'Telehealth',
+  ];
   if (tableIndicators.some(ind => text.includes(ind))) {
     return parseConcatenatedTable(text);
   }
@@ -383,17 +395,19 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
   const [scientificProblemsText, setScientificProblemsText] = useState<string>("");
   const [contextNotes, setContextNotes] = useState<string | undefined>();
   const [ideasPerQuery, setIdeasPerQuery] = useState<number>(5);
+  const [isAIParsing, setIsAIParsing] = useState(false);
   const { toast } = useToast();
 
-  const processImportedData = (text: string, sourceName: string) => {
+  const processImportedData = async (text: string, sourceName: string) => {
     const parsed = parseCSV(text);
     
     if (parsed.queries.length === 0) {
       toast({
-        title: "No Valid Queries Found",
-        description: "Could not find valid patent queries. Ensure you have columns: Industry, Subdomain, Problem, Patentable Solution? (Problem must be at least 10 characters)",
-        variant: "destructive",
+        title: "Standard parsing found no results",
+        description: "Trying AI-powered smart parsing...",
       });
+      setPastedText(text);
+      await handleAIParse(text);
       return;
     }
 
@@ -454,6 +468,85 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
 
     processImportedData(pastedText, "Pasted Data");
     setPastedText("");
+  };
+
+  const handleAIParse = async (inputText?: string) => {
+    const textToProcess = inputText || pastedText;
+    if (!textToProcess.trim()) {
+      toast({
+        title: "No Data to Import",
+        description: "Please paste some data first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsAIParsing(true);
+    try {
+      const response = await apiRequest("POST", "/api/parse-patent-text", { text: textToProcess });
+      const data = await response.json();
+
+      if (!data.entries || data.entries.length === 0) {
+        toast({
+          title: "No Entries Found",
+          description: "AI could not extract any patent opportunities from the pasted text. Try rewording or restructuring.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const parsed: PatentGenerationRequest[] = data.entries
+        .filter((e: any) => e.industry && e.subdomain && e.problem && e.problem.length >= 10)
+        .map((e: any) => ({
+          industry: e.industry.trim(),
+          subdomain: e.subdomain.trim(),
+          problem: e.problem.trim(),
+          patentableSolution: e.patentableSolution?.trim() || undefined,
+          numIdeas: 5,
+        }));
+
+      if (parsed.length === 0) {
+        toast({
+          title: "No Valid Entries",
+          description: "Entries were found but none had sufficient data (industry, subdomain, and problem of at least 10 characters required).",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const contextParts: string[] = [];
+      const strategicValues = data.entries
+        .filter((e: any) => e.strategicValue)
+        .map((e: any) => `**${e.industry} - ${e.subdomain}**: ${e.strategicValue}`);
+
+      if (strategicValues.length > 0) {
+        contextParts.push('### Strategic Value Context\n');
+        contextParts.push(strategicValues.join('\n\n'));
+      }
+
+      if (data.contextNotes) {
+        contextParts.push('\n' + data.contextNotes);
+      }
+
+      setQueries(parsed);
+      setContextNotes(contextParts.length > 0 ? contextParts.join('\n').trim() : undefined);
+      setSelectedIndices(new Set(Array.from({ length: parsed.length }, (_, i) => i)));
+      setFileName("AI-Parsed Data");
+      setPastedText("");
+
+      toast({
+        title: "AI Parsing Complete",
+        description: `Extracted ${parsed.length} patent ${parsed.length === 1 ? 'opportunity' : 'opportunities'} from your text`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "AI Parsing Failed",
+        description: error.message || "Could not parse text with AI. Try the standard import instead.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAIParsing(false);
+    }
   };
 
   const handleScientificProblemsImport = () => {
@@ -616,12 +709,16 @@ export function CSVImport({ onQueriesImported }: CSVImportProps) {
               <div className="space-y-3">
                 <div>
                   <label className="text-sm font-medium mb-2 block">
-                    Paste data from Excel, Google Sheets, or any spreadsheet
+                    Paste data from Excel, Google Sheets, matrices, or any text format
                   </label>
                   <Textarea
-                    placeholder="Industry       Subdomain       Problem Patentable Solution?
-Quantum Computing       Encryption      Need quantum-resistant cryptography for data security     High probability - novel encryption method
-Healthcare      Diagnostics     Real-time AI analysis of medical imaging for early disease detection        Medium - needs differentiation from existing AI tools"
+                    placeholder="Paste any format — structured tables, matrices, concatenated text, or free-form lists of patent opportunities. AI will automatically parse and organize them.
+
+Example formats that work:
+• CSV/TSV with columns: Industry, Subdomain, Problem
+• Markdown tables with | delimiters
+• Concatenated text like: IndustrySubdomainProblemSolution...
+• Free-form lists of problems and solutions"
                     value={pastedText}
                     onChange={(e) => setPastedText(e.target.value)}
                     rows={10}
@@ -633,18 +730,39 @@ Healthcare      Diagnostics     Real-time AI analysis of medical imaging for ear
                     spellCheck="false"
                   />
                   <p className="text-xs text-muted-foreground mt-2">
-                    Tip: Copy cells from Excel/Sheets and paste here. Both comma and tab separators work!
+                    Tip: Use "Smart Parse with AI" for messy or concatenated text. Use "Standard Import" for clean CSV/TSV data.
                   </p>
                 </div>
-                <Button
-                  onClick={handlePasteImport}
-                  className="w-full h-12 text-base touch-manipulation"
-                  disabled={!pastedText.trim()}
-                  data-testid="button-import-pasted"
-                >
-                  <ClipboardPaste className="mr-2 h-4 w-4" />
-                  Import Pasted Data
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Button
+                    onClick={() => handleAIParse()}
+                    className="flex-1 h-12 text-base touch-manipulation"
+                    disabled={!pastedText.trim() || isAIParsing}
+                    data-testid="button-ai-parse"
+                  >
+                    {isAIParsing ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        AI Parsing...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Smart Parse with AI
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    onClick={handlePasteImport}
+                    variant="outline"
+                    className="flex-1 h-12 text-base touch-manipulation"
+                    disabled={!pastedText.trim() || isAIParsing}
+                    data-testid="button-import-pasted"
+                  >
+                    <ClipboardPaste className="mr-2 h-4 w-4" />
+                    Standard Import
+                  </Button>
+                </div>
               </div>
             </TabsContent>
 

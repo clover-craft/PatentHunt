@@ -551,6 +551,97 @@ export async function registerRoutes(app: Express): Promise<void> {
   });
 
   // Batch jobs routes
+  app.post("/api/parse-patent-text", isAuthenticated, async (req, res) => {
+    try {
+      const { text } = req.body;
+      if (!text || typeof text !== "string" || text.trim().length < 20) {
+        return res.status(400).json({ message: "Text must be at least 20 characters" });
+      }
+
+      if (text.length > 50000) {
+        return res.status(400).json({ message: "Text is too long. Please limit to 50,000 characters." });
+      }
+
+      const OpenAI = (await import("openai")).default;
+      const openai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert at parsing unstructured text into structured patent opportunity data. 
+You will receive raw pasted text that may be a concatenated table, matrix, spreadsheet copy-paste, or free-form list of patent opportunities.
+The text may have columns run together without delimiters.
+
+Extract every patent opportunity entry and return a JSON object with this exact structure:
+{
+  "entries": [
+    {
+      "industry": "Industry name",
+      "subdomain": "Subdomain/category",
+      "problem": "The problem description (at least 10 chars)",
+      "patentableSolution": "The proposed patentable solution if mentioned",
+      "strategicValue": "Why this is valuable if mentioned"
+    }
+  ],
+  "contextNotes": "Any overall context, strategic notes, or additional information from the text that doesn't fit into individual entries"
+}
+
+Rules:
+- Extract ALL entries, do not skip any
+- If the text has a header row or title, skip it and extract only data rows
+- The "problem" field should be the core problem statement, not the solution
+- If a patentable solution is mentioned (often starts with "Yes —" or similar), include it
+- Keep industry and subdomain concise
+- If industry/subdomain values repeat across entries, that is normal
+- Preserve the original meaning and technical terminology
+- If you cannot determine a clear industry, use the most relevant category`
+          },
+          {
+            role: "user",
+            content: text
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_completion_tokens: 8192,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error("No response from AI");
+      }
+
+      const parsed = JSON.parse(content);
+
+      if (!parsed.entries || !Array.isArray(parsed.entries)) {
+        return res.status(500).json({ message: "AI returned an invalid response format. Please try again." });
+      }
+
+      const validatedEntries = parsed.entries
+        .filter((e: any) => e && typeof e === "object")
+        .map((e: any) => ({
+          industry: typeof e.industry === "string" ? e.industry.trim() : "",
+          subdomain: typeof e.subdomain === "string" ? e.subdomain.trim() : "",
+          problem: typeof e.problem === "string" ? e.problem.trim() : "",
+          patentableSolution: typeof e.patentableSolution === "string" ? e.patentableSolution.trim() : undefined,
+          strategicValue: typeof e.strategicValue === "string" ? e.strategicValue.trim() : undefined,
+        }))
+        .filter((e: any) => e.industry && e.subdomain && e.problem && e.problem.length >= 10);
+
+      res.json({
+        entries: validatedEntries,
+        contextNotes: typeof parsed.contextNotes === "string" ? parsed.contextNotes : undefined,
+      });
+    } catch (error: any) {
+      console.error("Error parsing patent text with AI:", error);
+      res.status(500).json({ message: error.message || "Failed to parse text" });
+    }
+  });
+
   app.get("/api/batch-jobs", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.session as any).userId;
