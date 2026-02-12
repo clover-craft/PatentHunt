@@ -10,14 +10,6 @@ deploymentTarget = "cloudrun"
 build = ["npm", "run", "build"]
 run = ["npm", "run", "start"]
 
-[[ports]]
-localPort = 3000
-externalPort = 4200
-
-[[ports]]
-localPort = 5000
-externalPort = 80
-
 [env]
 
 [workflows]
@@ -40,6 +32,3 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
-
-[agent]
-integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_mem_db:1.0.0"]

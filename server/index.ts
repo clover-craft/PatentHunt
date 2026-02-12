@@ -19,8 +19,8 @@ process.on("unhandledRejection", (reason) => {
 });
 
 const app = express();
-// Cloud Run sets PORT=8080; fallback to 5000 for local dev
-const PORT = parseInt(process.env.PORT || "5000", 10);
+// Cloud Run sets PORT=8080; fallback to 8080 for local dev
+const PORT = parseInt(process.env.PORT || "8080", 10);
 
 console.log(`[Startup] NODE_ENV: ${process.env.NODE_ENV}`);
 console.log(`[Startup] PORT: ${PORT}`);
